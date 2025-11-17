@@ -36,6 +36,7 @@ class Project(BaseModel):
     organization = relationship("Organization", back_populates="projects")
     creator = relationship("User", back_populates="created_projects", foreign_keys=[created_by])
     missions = relationship("Mission", back_populates="project", cascade="all, delete-orphan")
+    comm_scenarios = relationship("CommScenario", back_populates="project", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<Project(id={self.id}, name='{self.name}', org_id={self.organization_id})>"
