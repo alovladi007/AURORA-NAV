@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.api import auth, organizations, projects, missions, simulation_runs
+from app.api import auth, organizations, projects, missions, simulation_runs, simulations
 
 # Create FastAPI application
 app = FastAPI(
@@ -63,6 +63,7 @@ app.include_router(organizations.router, prefix=settings.API_V1_PREFIX)
 app.include_router(projects.router, prefix=settings.API_V1_PREFIX)
 app.include_router(missions.router, prefix=settings.API_V1_PREFIX)
 app.include_router(simulation_runs.router, prefix=settings.API_V1_PREFIX)
+app.include_router(simulations.router, prefix=settings.API_V1_PREFIX)
 
 
 # Global exception handler
