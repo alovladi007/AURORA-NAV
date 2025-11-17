@@ -6,11 +6,17 @@ from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session
 from typing import Dict, Any
 
+from fastapi.responses import Response
+
 from app.core.security import get_current_user
 from app.core.permissions import check_org_permission
 from app.db.session import get_db
 from app.models.user import User
 from app.sim.runner import run_simulation
+from app.sim.monte_carlo import MonteCarloConfig, run_monte_carlo_ins_drift, run_monte_carlo_dvl_aiding, generate_monte_carlo_report
+from app.sim.allan_variance import generate_imu_sample_data, characterize_imu_from_data
+from app.sim.export import export_to_csv, export_to_json, export_to_matlab
+import numpy as np
 
 router = APIRouter(prefix="/simulations", tags=["Simulations"])
 
@@ -172,6 +178,204 @@ def list_available_demos(
                 "description": "15-state EKF combining all sensors",
                 "expected_accuracy": "< 0.5% drift, < 2m acoustic CEP",
                 "status": "coming_soon"
+            },
+            {
+                "type": "monte_carlo",
+                "name": "Monte Carlo Analysis",
+                "description": "Statistical performance analysis with batch simulations",
+                "configurable": ["n_runs", "randomization_options"]
+            },
+            {
+                "type": "allan_variance",
+                "name": "Allan Variance Tool",
+                "description": "IMU characterization and noise analysis",
+                "configurable": ["duration", "rate_hz"]
             }
         ]
     }
+
+
+@router.post("/run/monte-carlo", response_model=Dict[str, Any])
+def run_monte_carlo_simulation(
+    config: Dict[str, Any] = Body(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """
+    Run Monte Carlo simulation analysis.
+
+    Performs multiple randomized runs to compute statistical performance.
+
+    Example config:
+    ```json
+    {
+        "simulation_type": "ins_drift",
+        "n_runs": 100,
+        "randomize_biases": true,
+        "trajectory": {
+            "start": [0, 0],
+            "end": [1000, 0],
+            "speed": 2.0
+        }
+    }
+    ```
+    """
+    try:
+        # Extract Monte Carlo config
+        mc_config = MonteCarloConfig(
+            n_runs=config.get('n_runs', 100),
+            randomize_biases=config.get('randomize_biases', True),
+            randomize_noise=config.get('randomize_noise', True),
+            randomize_initial_conditions=config.get('randomize_initial_conditions', True),
+            parallel=config.get('parallel', True),
+            seed_base=config.get('seed', 42)
+        )
+
+        # Base simulation config
+        base_config = config.get('trajectory', {})
+
+        # Run Monte Carlo
+        sim_type = config.get('simulation_type', 'ins_drift')
+
+        if sim_type == 'ins_drift':
+            results = run_monte_carlo_ins_drift(mc_config, base_config)
+        elif sim_type == 'dvl_aiding':
+            results = run_monte_carlo_dvl_aiding(mc_config, base_config)
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Unsupported simulation type for Monte Carlo: {sim_type}"
+            )
+
+        # Generate report
+        report = generate_monte_carlo_report(results)
+
+        return {
+            'type': 'monte_carlo',
+            'simulation_type': sim_type,
+            'config': mc_config.__dict__,
+            'results': results.to_dict(),
+            'report': report
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Monte Carlo simulation failed: {str(e)}"
+        )
+
+
+@router.post("/analyze/allan-variance", response_model=Dict[str, Any])
+def analyze_allan_variance(
+    config: Dict[str, Any] = Body(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """
+    Perform Allan variance analysis on IMU data.
+
+    Example config:
+    ```json
+    {
+        "duration_hours": 2.0,
+        "rate_hz": 100.0,
+        "imu_grade": "tactical"
+    }
+    ```
+    """
+    try:
+        duration = config.get('duration_hours', 2.0)
+        rate_hz = config.get('rate_hz', 100.0)
+        imu_grade = config.get('imu_grade', 'tactical')
+
+        # Generate sample IMU data
+        if imu_grade == 'consumer':
+            bias_inst = 0.1
+            random_walk = 0.01
+        elif imu_grade == 'navigation':
+            bias_inst = 0.001
+            random_walk = 0.0001
+        else:  # tactical
+            bias_inst = 0.01
+            random_walk = 0.001
+
+        # Generate data for all 6 axes
+        gyro_data = np.zeros((3, int(duration * 3600 * rate_hz)))
+        accel_data = np.zeros((3, int(duration * 3600 * rate_hz)))
+
+        for i in range(3):
+            gyro_data[i] = generate_imu_sample_data(
+                duration, rate_hz, bias_inst, random_walk, 'gyro', seed=42+i
+            )
+            accel_data[i] = generate_imu_sample_data(
+                duration, rate_hz, bias_inst * 10, random_walk * 10, 'accel', seed=100+i
+            )
+
+        # Characterize
+        results = characterize_imu_from_data(gyro_data, accel_data, rate_hz)
+
+        return {
+            'type': 'allan_variance',
+            'config': {
+                'duration_hours': duration,
+                'rate_hz': rate_hz,
+                'imu_grade': imu_grade
+            },
+            'results': results
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Allan variance analysis failed: {str(e)}"
+        )
+
+
+@router.post("/export/{format}")
+def export_simulation_results(
+    format: str,
+    data: Dict[str, Any] = Body(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Response:
+    """
+    Export simulation results in various formats.
+
+    Supported formats: csv, json, mat
+
+    Args:
+        format: Export format ('csv', 'json', 'mat')
+        data: Simulation results to export
+    """
+    try:
+        if format == 'csv':
+            content = export_to_csv(data)
+            media_type = 'text/csv'
+            filename = 'simulation_results.csv'
+        elif format == 'json':
+            content = export_to_json(data)
+            media_type = 'application/json'
+            filename = 'simulation_results.json'
+        elif format == 'mat':
+            content = export_to_matlab(data)
+            media_type = 'application/octet-stream'
+            filename = 'simulation_results.mat'
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Unsupported export format: {format}"
+            )
+
+        return Response(
+            content=content,
+            media_type=media_type,
+            headers={
+                'Content-Disposition': f'attachment; filename="{filename}"'
+            }
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Export failed: {str(e)}"
+        )
