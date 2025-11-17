@@ -50,6 +50,30 @@ from app.sim.comms.channel_coding import (
     ConvCodeConfig,
     RSConfig
 )
+from app.sim.comms.ofdm_acoustic_modem import (
+    OFDMParams,
+    simulate_ofdm_acoustic_link,
+    get_ofdm_info
+)
+from app.sim.comms.mac_protocols import (
+    MACProtocolType,
+    MACConfig,
+    simulate_mac_protocol,
+    compare_mac_protocols,
+    get_mac_protocol_info
+)
+from app.sim.comms.spectrum_sensing import (
+    SpectrumSensingParams,
+    energy_detection,
+    spectrum_sensing_report,
+    generate_test_signal
+)
+from app.sim.comms.rf_relay_buoy import (
+    BuoyConfig,
+    RFRelayBuoy,
+    PacketPriority,
+    end_to_end_latency_breakdown
+)
 
 
 router = APIRouter()
@@ -446,4 +470,310 @@ def run_acoustic_link_demo(config: Dict[str, Any] = None):
             "snr_db": snr_achieved,
             "link_viable": link_result.fade_margin_db > 0
         }
+    }
+
+# ============================================================================
+# OFDM Acoustic Modem (Phase 5)
+# ============================================================================
+
+@router.get("/ofdm/info", response_model=Dict[str, Any])
+def get_ofdm_configuration_info(
+    fft_size: int = 512,
+    modulation: str = "qpsk"
+):
+    """
+    Get OFDM configuration information.
+
+    Query params:
+    - fft_size: FFT size (default: 512)
+    - modulation: Modulation type (default: qpsk)
+    """
+    try:
+        mod_type = ModulationType(modulation)
+    except ValueError:
+        mod_type = ModulationType.QPSK
+
+    params = OFDMParams(fft_size=fft_size, modulation=mod_type)
+    info = get_ofdm_info(params)
+
+    return info
+
+
+@router.post("/ofdm/simulate", response_model=Dict[str, Any])
+def simulate_ofdm_link(config: Dict[str, Any]):
+    """
+    Simulate OFDM acoustic link.
+
+    Body params:
+    - num_bits: Number of data bits (default: 1000)
+    - range_m: Communication range (default: 1000)
+    - frequency_khz: Carrier frequency (default: 25)
+    - modulation: Modulation type (default: qpsk)
+    - fft_size: FFT size (default: 512)
+    """
+    num_bits = config.get("num_bits", 1000)
+    range_m = config.get("range_m", 1000.0)
+    frequency_khz = config.get("frequency_khz", 25.0)
+    modulation = config.get("modulation", "qpsk")
+    fft_size = config.get("fft_size", 512)
+
+    # Generate random data
+    rng = np.random.RandomState(42)
+    data_bits = rng.randint(0, 2, num_bits).astype(np.uint8)
+
+    # OFDM parameters
+    try:
+        mod_type = ModulationType(modulation)
+    except ValueError:
+        mod_type = ModulationType.QPSK
+
+    ofdm_params = OFDMParams(fft_size=fft_size, modulation=mod_type, center_frequency_khz=frequency_khz)
+
+    # Channel parameters
+    channel_params = UnderwaterChannelParams(range_m=range_m, frequency_khz=frequency_khz)
+
+    # Simulate
+    result = simulate_ofdm_acoustic_link(data_bits, ofdm_params, channel_params)
+
+    return result
+
+
+# ============================================================================
+# MAC Protocols (Phase 5)
+# ============================================================================
+
+@router.get("/mac/protocols", response_model=Dict[str, Any])
+def list_mac_protocols():
+    """List available MAC protocols with info."""
+    protocols = {}
+
+    for protocol_type in MACProtocolType:
+        protocols[protocol_type.value] = get_mac_protocol_info(protocol_type)
+
+    return {
+        "protocols": protocols,
+        "count": len(protocols)
+    }
+
+
+@router.post("/mac/simulate", response_model=Dict[str, Any])
+def simulate_mac(config: Dict[str, Any]):
+    """
+    Simulate MAC protocol.
+
+    Body params:
+    - protocol: MAC protocol type (pure_aloha, slotted_aloha, csma_ca, tdma)
+    - num_nodes: Number of nodes (default: 5)
+    - simulation_duration_s: Duration (default: 100)
+    - packet_generation_rate_hz: Packets per second per node (default: 0.1)
+    """
+    protocol_str = config.get("protocol", "pure_aloha")
+
+    try:
+        protocol = MACProtocolType(protocol_str)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid protocol: {protocol_str}"
+        )
+
+    mac_config = MACConfig(
+        protocol_type=protocol,
+        num_nodes=config.get("num_nodes", 5),
+        simulation_duration_s=config.get("simulation_duration_s", 100.0),
+        packet_generation_rate_hz=config.get("packet_generation_rate_hz", 0.1)
+    )
+
+    result = simulate_mac_protocol(mac_config)
+
+    return {
+        "protocol": result.protocol_type.value,
+        "total_packets_generated": result.total_packets_generated,
+        "total_packets_successful": result.total_packets_successful,
+        "total_collisions": result.total_collisions,
+        "throughput_bps": result.throughput_bps,
+        "throughput_kbps": result.throughput_bps / 1000.0,
+        "average_delay_s": result.average_delay_s,
+        "average_delay_ms": result.average_delay_s * 1000.0,
+        "collision_probability": result.collision_probability,
+        "channel_utilization": result.channel_utilization,
+        "packet_delivery_ratio": result.packet_delivery_ratio,
+        "detailed_stats": result.detailed_stats
+    }
+
+
+@router.post("/mac/compare", response_model=Dict[str, Any])
+def compare_macs(config: Dict[str, Any]):
+    """
+    Compare multiple MAC protocols.
+
+    Body params:
+    - protocols: List of protocol names
+    - num_nodes: Number of nodes
+    - simulation_duration_s: Duration
+    """
+    protocol_strs = config.get("protocols", ["pure_aloha", "slotted_aloha", "csma_ca", "tdma"])
+
+    protocols = []
+    for p in protocol_strs:
+        try:
+            protocols.append(MACProtocolType(p))
+        except ValueError:
+            continue
+
+    base_config = MACConfig(
+        protocol_type=MACProtocolType.PURE_ALOHA,  # Will be overridden
+        num_nodes=config.get("num_nodes", 5),
+        simulation_duration_s=config.get("simulation_duration_s", 100.0),
+        packet_generation_rate_hz=config.get("packet_generation_rate_hz", 0.1)
+    )
+
+    results = compare_mac_protocols(protocols, base_config)
+
+    # Convert to serializable format
+    output = {}
+    for protocol_name, result in results.items():
+        output[protocol_name] = {
+            "throughput_bps": result.throughput_bps,
+            "throughput_kbps": result.throughput_bps / 1000.0,
+            "average_delay_ms": result.average_delay_s * 1000.0,
+            "collision_probability": result.collision_probability,
+            "packet_delivery_ratio": result.packet_delivery_ratio,
+            "channel_utilization": result.channel_utilization
+        }
+
+    return {
+        "results": output,
+        "config": config
+    }
+
+
+# ============================================================================
+# Spectrum Sensing (Phase 5)
+# ============================================================================
+
+@router.post("/spectrum/sense", response_model=Dict[str, Any])
+def perform_spectrum_sensing(config: Dict[str, Any]):
+    """
+    Perform spectrum sensing on generated or provided signal.
+
+    Body params:
+    - signal_type: "noise", "tone", "qpsk", "ofdm" (default: tone)
+    - duration_s: Signal duration (default: 1.0)
+    - sample_rate_hz: Sampling rate (default: 48000)
+    - carrier_freq_hz: Carrier frequency (default: 10000)
+    - snr_db: SNR for test signal (default: 10)
+    """
+    signal_type = config.get("signal_type", "tone")
+    duration_s = config.get("duration_s", 1.0)
+    sample_rate_hz = config.get("sample_rate_hz", 48000.0)
+    carrier_freq_hz = config.get("carrier_freq_hz", 10000.0)
+    snr_db = config.get("snr_db", 10.0)
+
+    # Generate test signal
+    signal = generate_test_signal(
+        signal_type=signal_type,
+        duration_s=duration_s,
+        sample_rate_hz=sample_rate_hz,
+        carrier_freq_hz=carrier_freq_hz,
+        snr_db=snr_db
+    )
+
+    # Spectrum sensing
+    params = SpectrumSensingParams(sample_rate_hz=sample_rate_hz)
+    report = spectrum_sensing_report(signal, params)
+
+    return report
+
+
+# ============================================================================
+# RF Relay Buoy (Phase 5)
+# ============================================================================
+
+@router.post("/relay-buoy/latency-breakdown", response_model=Dict[str, Any])
+def get_relay_latency_breakdown(config: Dict[str, Any]):
+    """
+    Get end-to-end latency breakdown for AUV → Buoy → Shore path.
+
+    Body params:
+    - acoustic_range_m: Range to AUV (default: 1000)
+    - rf_range_km: Range to satellite (default: 500)
+    - acoustic_data_rate_bps: Acoustic link rate (default: 1000)
+    - rf_data_rate_bps: RF link rate (default: 1e6)
+    """
+    buoy_config = BuoyConfig(
+        acoustic_range_m=config.get("acoustic_range_m", 1000.0),
+        rf_range_km=config.get("rf_range_km", 500.0),
+        acoustic_data_rate_bps=config.get("acoustic_data_rate_bps", 1000.0),
+        rf_data_rate_bps=config.get("rf_data_rate_bps", 1e6)
+    )
+
+    breakdown = end_to_end_latency_breakdown(buoy_config)
+
+    return breakdown
+
+
+@router.post("/relay-buoy/simulate", response_model=Dict[str, Any])
+def simulate_relay_buoy(config: Dict[str, Any]):
+    """
+    Simulate RF relay buoy traffic.
+
+    Body params:
+    - duration_s: Simulation duration (default: 100)
+    - uplink_packet_rate_hz: Packet rate from AUV (default: 0.5)
+    - downlink_packet_rate_hz: Packet rate from shore (default: 0.2)
+    - acoustic_range_m: Range to AUV (default: 1000)
+    - rf_range_km: Range to satellite (default: 500)
+    """
+    buoy_config = BuoyConfig(
+        acoustic_range_m=config.get("acoustic_range_m", 1000.0),
+        rf_range_km=config.get("rf_range_km", 500.0),
+        acoustic_data_rate_bps=config.get("acoustic_data_rate_bps", 1000.0),
+        rf_data_rate_bps=config.get("rf_data_rate_bps", 1e6)
+    )
+
+    buoy = RFRelayBuoy(buoy_config)
+
+    result = buoy.simulate_traffic(
+        duration_s=config.get("duration_s", 100.0),
+        uplink_packet_rate_hz=config.get("uplink_packet_rate_hz", 0.5),
+        downlink_packet_rate_hz=config.get("downlink_packet_rate_hz", 0.2)
+    )
+
+    return result
+
+
+# ============================================================================
+# Updated Demos List
+# ============================================================================
+
+@router.get("/demos/phase5", response_model=Dict[str, Any])
+def list_phase5_demos():
+    """List Phase 5 advanced communications demos."""
+    demos = {
+        "ofdm_modem": {
+            "name": "OFDM Acoustic Modem",
+            "description": "Simulate OFDM with FFT/IFFT and Doppler compensation",
+            "endpoint": "/api/v1/communications/ofdm/simulate"
+        },
+        "mac_protocols": {
+            "name": "MAC Protocol Comparison",
+            "description": "Compare ALOHA, CSMA/CA, and TDMA performance",
+            "endpoint": "/api/v1/communications/mac/compare"
+        },
+        "spectrum_sensing": {
+            "name": "Spectrum Sensing",
+            "description": "Energy detection and cyclostationary feature detection",
+            "endpoint": "/api/v1/communications/spectrum/sense"
+        },
+        "rf_relay": {
+            "name": "RF Relay Buoy",
+            "description": "End-to-end AUV ↔ Buoy ↔ Satellite latency and throughput",
+            "endpoint": "/api/v1/communications/relay-buoy/simulate"
+        }
+    }
+
+    return {
+        "demos": demos,
+        "count": len(demos)
     }
