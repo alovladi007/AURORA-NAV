@@ -743,6 +743,95 @@ def simulate_relay_buoy(config: Dict[str, Any]):
     return result
 
 
+@router.post("/modulation/simulate", response_model=Dict[str, Any])
+def simulate_modulation_ber(
+    config: Dict[str, Any],
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Simulate modulation with constellation diagram and BER analysis.
+
+    Body params:
+    - modulation_type: BPSK, QPSK, PSK8, QAM16, QAM64, QAM256
+    - snr_db: Signal-to-noise ratio
+    - num_symbols: Number of symbols to generate
+    """
+    mod_type_str = config.get("modulation_type", "QPSK")
+    snr_db = config.get("snr_db", 10.0)
+    num_symbols = config.get("num_symbols", 1000)
+
+    try:
+        mod_type = ModulationType(mod_type_str)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid modulation type: {mod_type_str}"
+        )
+
+    # Get modulation info
+    mod_info = get_modulation_info(mod_type)
+
+    # Generate constellation
+    constellation = get_constellation_points(mod_type)
+
+    # Generate random symbols
+    rng = np.random.RandomState(42)
+    symbol_indices = rng.randint(0, len(constellation), num_symbols)
+    tx_symbols = constellation[symbol_indices]
+
+    # Add AWGN noise
+    snr_linear = 10.0 ** (snr_db / 10.0)
+    noise_power = 1.0 / snr_linear
+    noise = np.sqrt(noise_power / 2.0) * (
+        rng.randn(num_symbols) + 1j * rng.randn(num_symbols)
+    )
+    rx_symbols = tx_symbols + noise
+
+    # Demodulate (nearest neighbor)
+    rx_symbol_indices = np.zeros(num_symbols, dtype=int)
+    for i, rx_sym in enumerate(rx_symbols):
+        distances = np.abs(constellation - rx_sym)
+        rx_symbol_indices[i] = np.argmin(distances)
+
+    # Compute BER
+    # Simplified: assume Gray coding, count symbol errors
+    symbol_errors = np.sum(symbol_indices != rx_symbol_indices)
+    ber = symbol_errors * mod_info['bits_per_symbol'] / (num_symbols * mod_info['bits_per_symbol'])
+
+    # Theoretical BER curve
+    ber_curve = simulate_ber_curve(mod_type, snr_range_db=np.linspace(-5, 30, 50))
+
+    # Find error symbols
+    error_mask = symbol_indices != rx_symbol_indices
+    error_symbols = rx_symbols[error_mask]
+
+    # Eye diagram data
+    eye_data = generate_eye_diagram_data(tx_symbols[:200])
+
+    return {
+        "modulation_type": mod_type.value,
+        "modulation_info": mod_info,
+        "snr_db": snr_db,
+        "num_symbols": num_symbols,
+        "ber": float(ber),
+        "theoretical_ber": float(ber_curve['ber'][np.argmin(np.abs(ber_curve['snr_db'] - snr_db))]),
+        "tx_symbols_real": tx_symbols.real.tolist(),
+        "tx_symbols_imag": tx_symbols.imag.tolist(),
+        "rx_symbols_real": rx_symbols.real.tolist(),
+        "rx_symbols_imag": rx_symbols.imag.tolist(),
+        "error_symbols_real": error_symbols.real.tolist() if len(error_symbols) > 0 else [],
+        "error_symbols_imag": error_symbols.imag.tolist() if len(error_symbols) > 0 else [],
+        "ber_curve": {
+            "snr_db": ber_curve['snr_db'].tolist(),
+            "theoretical_ber": ber_curve['ber'].tolist()
+        },
+        "eye_diagram": {
+            "time": eye_data['time'].tolist(),
+            "amplitude": eye_data['amplitude'].tolist()
+        }
+    }
+
+
 # ============================================================================
 # Updated Demos List
 # ============================================================================

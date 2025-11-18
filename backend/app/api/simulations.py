@@ -506,3 +506,269 @@ def get_environment_report(
     report = generate_environmental_report(environment, position, time)
 
     return report
+
+
+@router.post("/ins-drift", response_model=Dict[str, Any])
+def simulate_ins_drift(
+    config: Dict[str, Any],
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Simulate INS drift without aiding.
+
+    Body params:
+    - duration_s: Simulation duration
+    - gyro_noise_rad_s: Gyro noise
+    - accel_noise_m_s2: Accelerometer noise
+    - dt: Time step
+    """
+    from app.sim.ins import INS, IMUConfig
+
+    duration_s = config.get("duration_s", 3600.0)
+    dt = config.get("dt", 1.0)
+    num_steps = int(duration_s / dt)
+
+    # Create IMU config
+    imu_config = IMUConfig(
+        gyro_noise_density=config.get("gyro_noise_rad_s", 0.01),
+        accel_noise_density=config.get("accel_noise_m_s2", 0.001),
+        gyro_bias_stability=0.001,
+        accel_bias_stability=0.0001
+    )
+
+    # Initialize INS
+    ins = INS(imu_config=imu_config)
+
+    # Simulate
+    time_steps = []
+    position_errors = []
+    velocity_errors = []
+    attitude_errors = []
+
+    for i in range(num_steps):
+        t = i * dt
+
+        # Stationary (all zeros)
+        accel = np.array([0.0, 0.0, 0.0])
+        gyro = np.array([0.0, 0.0, 0.0])
+
+        ins.update(accel, gyro, dt)
+
+        time_steps.append(t)
+        position_errors.append(ins.position.tolist())
+        velocity_errors.append(ins.velocity.tolist())
+
+        # Attitude as Euler angles
+        roll = np.arctan2(ins.orientation[1, 2], ins.orientation[2, 2])
+        pitch = np.arcsin(-ins.orientation[0, 2])
+        yaw = np.arctan2(ins.orientation[0, 1], ins.orientation[0, 0])
+        attitude_errors.append([np.rad2deg(roll), np.rad2deg(pitch), np.rad2deg(yaw)])
+
+    return {
+        "duration_s": duration_s,
+        "num_steps": num_steps,
+        "time_s": time_steps,
+        "position_error_m": position_errors,
+        "velocity_error_ms": velocity_errors,
+        "attitude_error_deg": attitude_errors,
+        "final_position_error_m": float(np.linalg.norm(ins.position)),
+        "final_velocity_error_ms": float(np.linalg.norm(ins.velocity)),
+        "final_attitude_error_deg": float(np.linalg.norm(attitude_errors[-1]))
+    }
+
+
+@router.post("/dvl-aiding", response_model=Dict[str, Any])
+def simulate_dvl_aiding(
+    config: Dict[str, Any],
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Compare INS-only vs DVL-aided navigation.
+
+    Body params:
+    - duration_s: Simulation duration
+    - dvl_noise_ms: DVL velocity noise
+    - altitude_m: Altitude above seafloor
+    - dt: Time step
+    """
+    from app.sim.ins import INS, IMUConfig
+    from app.sim.dvl import DVL, DVLConfig
+
+    duration_s = config.get("duration_s", 1800.0)
+    dt = config.get("dt", 1.0)
+    num_steps = int(duration_s / dt)
+
+    # IMU config
+    imu_config = IMUConfig(
+        gyro_noise_density=0.01,
+        accel_noise_density=0.001,
+        gyro_bias_stability=0.001,
+        accel_bias_stability=0.0001
+    )
+
+    # DVL config
+    dvl_config = DVLConfig(
+        velocity_noise_std_ms=config.get("dvl_noise_ms", 0.005),
+        max_altitude_m=500.0
+    )
+
+    # Two INS instances
+    ins_only = INS(imu_config=imu_config)
+    ins_aided = INS(imu_config=imu_config)
+    dvl = DVL(dvl_config)
+
+    # Simulate
+    time_steps = []
+    ins_only_errors = []
+    dvl_aided_errors = []
+    ins_only_traj = []
+    dvl_aided_traj = []
+    dvl_velocities = []
+
+    altitude = config.get("altitude_m", 50.0)
+
+    for i in range(num_steps):
+        t = i * dt
+
+        # Stationary
+        accel = np.array([0.0, 0.0, 0.0])
+        gyro = np.array([0.0, 0.0, 0.0])
+
+        # INS-only update
+        ins_only.update(accel, gyro, dt)
+
+        # DVL-aided update
+        ins_aided.update(accel, gyro, dt)
+
+        # DVL measurement
+        true_velocity = np.array([0.0, 0.0, 0.0])
+        dvl_meas = dvl.measure(true_velocity, altitude, np.eye(3))
+        dvl_velocities.append(dvl_meas.velocity.tolist())
+
+        # Simple correction (in real system, use EKF)
+        if dvl_meas.bottom_lock:
+            ins_aided.velocity = dvl_meas.velocity * 0.8 + ins_aided.velocity * 0.2
+
+        time_steps.append(t)
+        ins_only_errors.append(float(np.linalg.norm(ins_only.position)))
+        dvl_aided_errors.append(float(np.linalg.norm(ins_aided.position)))
+        ins_only_traj.append(ins_only.position.tolist())
+        dvl_aided_traj.append(ins_aided.position.tolist())
+
+    return {
+        "duration_s": duration_s,
+        "time_s": time_steps,
+        "ins_only_error_m": ins_only_errors,
+        "dvl_aided_error_m": dvl_aided_errors,
+        "ins_only_trajectory": ins_only_traj,
+        "dvl_aided_trajectory": dvl_aided_traj,
+        "dvl_velocities": dvl_velocities,
+        "ins_only_final_error_m": ins_only_errors[-1],
+        "dvl_aided_final_error_m": dvl_aided_errors[-1],
+        "improvement_factor": ins_only_errors[-1] / max(dvl_aided_errors[-1], 0.01)
+    }
+
+
+@router.post("/lbl-positioning", response_model=Dict[str, Any])
+def simulate_lbl_positioning(
+    config: Dict[str, Any],
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Simulate LBL positioning with GDOP analysis.
+
+    Body params:
+    - num_transponders: Number of transponders
+    - range_noise_m: Range measurement noise
+    - baseline_length_m: Baseline length
+    - num_positions: Number of test positions
+    """
+    from app.sim.lbl import LBLArray, LBLConfig, compute_lbl_position, compute_gdop
+
+    num_transponders = config.get("num_transponders", 4)
+    range_noise = config.get("range_noise_m", 0.5)
+    baseline = config.get("baseline_length_m", 1000.0)
+    num_positions = config.get("num_positions", 100)
+
+    # Create LBL array (square pattern)
+    lbl_config = LBLConfig(
+        num_transponders=num_transponders,
+        range_noise_std_m=range_noise
+    )
+
+    # Position transponders in square
+    transponder_positions = []
+    if num_transponders == 4:
+        transponder_positions = [
+            np.array([-baseline/2, -baseline/2, 0.0]),
+            np.array([baseline/2, -baseline/2, 0.0]),
+            np.array([baseline/2, baseline/2, 0.0]),
+            np.array([-baseline/2, baseline/2, 0.0]),
+        ]
+    else:
+        # Circular pattern
+        for i in range(num_transponders):
+            angle = 2 * np.pi * i / num_transponders
+            transponder_positions.append(
+                np.array([baseline * np.cos(angle), baseline * np.sin(angle), 0.0])
+            )
+
+    lbl_array = LBLArray(lbl_config, transponder_positions)
+
+    # Test positions (random within array)
+    rng = np.random.RandomState(42)
+    true_positions = []
+    estimated_positions = []
+    position_errors = []
+    gdop_values = []
+
+    for _ in range(num_positions):
+        true_pos = np.array([
+            rng.uniform(-baseline*0.8, baseline*0.8),
+            rng.uniform(-baseline*0.8, baseline*0.8),
+            -50.0
+        ])
+
+        # Measure ranges
+        ranges = lbl_array.measure_ranges(true_pos)
+
+        # Estimate position
+        est_pos = compute_lbl_position(transponder_positions, ranges['ranges'], initial_guess=np.array([0.0, 0.0, -50.0]))
+
+        # Compute GDOP
+        gdop = compute_gdop(transponder_positions, true_pos)
+
+        true_positions.append(true_pos.tolist())
+        estimated_positions.append(est_pos.tolist())
+        position_errors.append(float(np.linalg.norm(est_pos - true_pos)))
+        gdop_values.append(gdop)
+
+    # Create GDOP heatmap
+    grid_size = 50
+    x_range = np.linspace(-baseline*1.2, baseline*1.2, grid_size)
+    y_range = np.linspace(-baseline*1.2, baseline*1.2, grid_size)
+    gdop_grid = np.zeros((grid_size, grid_size))
+
+    for i, x in enumerate(x_range):
+        for j, y in enumerate(y_range):
+            pos = np.array([x, y, -50.0])
+            gdop_grid[j, i] = compute_gdop(transponder_positions, pos)
+
+    # CEP (Circular Error Probable - 50th percentile)
+    cep = float(np.median(position_errors))
+
+    return {
+        "num_transponders": num_transponders,
+        "baseline_length_m": baseline,
+        "num_positions": num_positions,
+        "transponder_positions": [p.tolist() for p in transponder_positions],
+        "true_positions": true_positions,
+        "estimated_positions": estimated_positions,
+        "position_errors": position_errors,
+        "average_position_error_m": float(np.mean(position_errors)),
+        "average_gdop": float(np.mean(gdop_values)),
+        "cep_m": cep,
+        "gdop_grid": gdop_grid.tolist(),
+        "gdop_x": x_range.tolist(),
+        "gdop_y": y_range.tolist()
+    }
