@@ -379,3 +379,130 @@ def export_simulation_results(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Export failed: {str(e)}"
         )
+
+
+# ============================================================================
+# Phase 6: Advanced Features
+# ============================================================================
+
+from app.sim.multi_auv_network import (
+    FormationType,
+    simulate_multi_auv_mission
+)
+from app.sim.mission_planning import (
+    PathPattern,
+    MissionArea,
+    generate_mission_plan
+)
+from app.sim.ocean_environment import (
+    OceanEnvironment,
+    CurrentModel,
+    generate_environmental_report
+)
+
+
+@router.post("/multi-auv/simulate", response_model=Dict[str, Any])
+def simulate_multi_auv(
+    config: Dict[str, Any],
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Simulate multi-AUV cooperative mission.
+
+    Body params:
+    - num_auvs: Number of AUVs (default: 5)
+    - formation_type: Formation geometry (grid, line, triangle, circle)
+    - duration_s: Mission duration (default: 300)
+    - cooperative_localization: Enable cooperative positioning (default: true)
+    """
+    num_auvs = config.get("num_auvs", 5)
+    formation_str = config.get("formation_type", "grid")
+    duration_s = config.get("duration_s", 300.0)
+    coop_loc = config.get("cooperative_localization", True)
+
+    try:
+        formation = FormationType(formation_str)
+    except ValueError:
+        formation = FormationType.GRID
+
+    result = simulate_multi_auv_mission(
+        num_auvs=num_auvs,
+        formation_type=formation,
+        duration_s=duration_s,
+        cooperative_localization=coop_loc
+    )
+
+    return result
+
+
+@router.post("/mission-planning/generate", response_model=Dict[str, Any])
+def generate_mission(
+    config: Dict[str, Any],
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Generate mission plan with waypoints, GDOP map, and coverage analysis.
+
+    Body params:
+    - pattern: Path pattern (lawnmower, spiral, perimeter)
+    - area: {center: [x, y], length_m, width_m, depth_m}
+    - speed_ms: Vehicle speed (default: 2.0)
+    - track_spacing_m: For lawnmower pattern (default: 50)
+    """
+    pattern_str = config.get("pattern", "lawnmower")
+    area_config = config.get("area", {})
+    speed_ms = config.get("speed_ms", 2.0)
+
+    try:
+        pattern = PathPattern(pattern_str)
+    except ValueError:
+        pattern = PathPattern.LAWNMOWER
+
+    # Mission area
+    center = np.array(area_config.get("center", [0.0, 0.0]))
+    area = MissionArea(
+        center=center,
+        length_m=area_config.get("length_m", 500.0),
+        width_m=area_config.get("width_m", 500.0),
+        depth_m=area_config.get("depth_m", -50.0)
+    )
+
+    # Generate plan
+    plan = generate_mission_plan(
+        pattern=pattern,
+        area=area,
+        speed_ms=speed_ms,
+        track_spacing_m=config.get("track_spacing_m", 50.0),
+        radius_m=config.get("radius_m", 100.0),
+        turns=config.get("turns", 5)
+    )
+
+    return plan
+
+
+@router.post("/environment/report", response_model=Dict[str, Any])
+def get_environment_report(
+    config: Dict[str, Any],
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Get environmental conditions report.
+
+    Body params:
+    - position: [x, y, z]
+    - time: Time in seconds
+    - current_model: uniform, shear, tidal, eddy (default: uniform)
+    """
+    position = np.array(config.get("position", [0.0, 0.0, -50.0]))
+    time = config.get("time", 0.0)
+    current_model_str = config.get("current_model", "uniform")
+
+    try:
+        current_model = CurrentModel(current_model_str)
+    except ValueError:
+        current_model = CurrentModel.UNIFORM
+
+    environment = OceanEnvironment(current_model=current_model)
+    report = generate_environmental_report(environment, position, time)
+
+    return report
