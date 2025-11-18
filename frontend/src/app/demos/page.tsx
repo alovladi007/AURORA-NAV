@@ -1,260 +1,166 @@
-/**
- * Interactive simulation demos page.
- * Allows users to run and visualize navigation simulations.
- */
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/lib/auth-context';
-import api from '@/lib/api';
+import React from 'react';
+import Link from 'next/link';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 export default function DemosPage() {
-  const router = useRouter();
-  const { user, logout } = useAuth();
-  const [activeDemo, setActiveDemo] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState<any | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const demos = [
+  const demoCategories = [
     {
-      type: 'ins_drift',
-      name: 'INS Drift Simulator',
-      description: 'Demonstrates unbounded position drift from IMU errors without corrections',
-      expectedDrift: '1-2% of distance traveled',
-      icon: '📊',
+      title: 'Navigation',
+      description: 'Multi-sensor fusion for AUV navigation in GPS-denied underwater environments',
+      path: '/demos/nav',
+      icon: '🧭',
+      color: 'from-blue-500 to-cyan-500',
+      demos: [
+        'INS Drift Simulation',
+        'DVL Velocity Measurements',
+        'LBL Acoustic Positioning',
+        'Extended Kalman Filter',
+      ],
+      available: 4,
+      total: 8,
     },
     {
-      type: 'dvl_aiding',
-      name: 'DVL Aiding Demo',
-      description: 'Shows drift reduction with Doppler Velocity Log aiding',
-      expectedDrift: '< 0.2% of distance traveled',
-      icon: '🌊',
-    },
-    {
-      type: 'lbl_positioning',
-      name: 'LBL Acoustic Positioning',
-      description: 'Long Baseline positioning with GDOP analysis',
-      expectedAccuracy: '< 2m CEP',
+      title: 'Communications',
+      description: 'Underwater acoustic communications with adaptive modulation and channel modeling',
+      path: '/demos/comms',
       icon: '📡',
+      color: 'from-green-500 to-emerald-500',
+      demos: [
+        'Modulation Schemes (BPSK, QPSK, QAM)',
+        'OFDM Transmission',
+        'MAC Protocol Simulation',
+        'Link Budget Calculator',
+      ],
+      available: 4,
+      total: 12,
+    },
+    {
+      title: 'Machine Learning',
+      description: 'AI-enhanced navigation, anomaly detection, and channel prediction',
+      path: '/demos/ml',
+      icon: '🤖',
+      color: 'from-purple-500 to-pink-500',
+      demos: [
+        'Channel Prediction (LSTM)',
+        'INS Error Correction (CNN)',
+        'Sensor Anomaly Detection (Autoencoder)',
+      ],
+      available: 3,
+      total: 3,
     },
   ];
 
-  const runSimulation = async (demoType: string) => {
-    setLoading(true);
-    setError(null);
-    setResults(null);
-    setActiveDemo(demoType);
-
-    try {
-      const config = {
-        trajectory: {
-          start: [0, 0],
-          end: [1000, 0],
-          speed: 2.0,
-          dt: 0.1,
-        },
-        imu_grade: 'tactical',
-      };
-
-      const response = await api.post(`/api/v1/simulations/run/${demoType}`, config);
-      setResults(response.data);
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Simulation failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <nav className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => router.push('/orgs')}
-                className="text-sm text-gray-500 hover:text-gray-700"
-              >
-                ← Back to Dashboard
-              </button>
-              <h1 className="text-2xl font-bold text-primary-600">Interactive Demos</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-700">{user?.full_name}</span>
-              <button
-                onClick={logout}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900">Navigation Simulation Demos</h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Explore multi-sensor fusion for AUV navigation in GPS-denied environments
-          </p>
-        </div>
-
-        {/* Demo Cards */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 mb-8">
-          {demos.map((demo) => (
-            <div
-              key={demo.type}
-              className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow"
-            >
-              <div className="p-6">
-                <div className="flex items-center mb-4">
-                  <span className="text-4xl mr-3">{demo.icon}</span>
-                  <h3 className="text-lg font-medium text-gray-900">{demo.name}</h3>
-                </div>
-                <p className="text-sm text-gray-600 mb-4">{demo.description}</p>
-                <div className="mb-4">
-                  <span className="text-xs font-semibold text-primary-600">
-                    {demo.expectedDrift || demo.expectedAccuracy}
-                  </span>
-                </div>
-                <button
-                  onClick={() => runSimulation(demo.type)}
-                  disabled={loading && activeDemo === demo.type}
-                  className="w-full px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-50"
-                >
-                  {loading && activeDemo === demo.type ? 'Running...' : 'Run Simulation'}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Results Section */}
-        {loading && (
-          <div className="bg-white shadow rounded-lg p-8">
-            <div className="flex items-center justify-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-              <span className="ml-4 text-lg text-gray-700">Running simulation...</span>
-            </div>
-          </div>
-        )}
-
-        {error && (
-          <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            {error}
-          </div>
-        )}
-
-        {results && !loading && (
-          <div className="bg-white shadow rounded-lg p-6">
-            <h3 className="text-xl font-bold mb-4">Simulation Results</h3>
-
-            {results.type === 'ins_drift' && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">Final Horizontal Error</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {results.errors.final_horizontal_error_m.toFixed(2)} m
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">Drift Percentage</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {results.errors.drift_percent.toFixed(2)}%
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">Distance Traveled</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {results.errors.distance_traveled_m.toFixed(0)} m
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">Max Error</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {results.errors.max_horizontal_error_m.toFixed(2)} m
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <p className="text-sm text-gray-600">IMU Grade: {results.imu_config.grade}</p>
-                  <p className="text-sm text-gray-600">
-                    Number of states: {results.true_trajectory.length}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {results.type === 'dvl_aiding' && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">INS-Only Drift</p>
-                    <p className="text-2xl font-bold text-red-600">
-                      {results.improvement.ins_only_drift_percent.toFixed(2)}%
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">DVL-Aided Drift</p>
-                    <p className="text-2xl font-bold text-green-600">
-                      {results.improvement.dvl_aided_drift_percent.toFixed(2)}%
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">Improvement Factor</p>
-                    <p className="text-2xl font-bold text-primary-600">
-                      {results.improvement.improvement_factor.toFixed(1)}x
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">Distance Traveled</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {results.improvement.distance_traveled_m.toFixed(0)} m
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {results.type === 'lbl_positioning' && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">CEP (50%)</p>
-                    <p className="text-2xl font-bold text-primary-600">
-                      {results.cep_m.toFixed(2)} m
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">RMS Error</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {results.rms_error_m.toFixed(2)} m
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">Valid Measurements</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {results.num_valid_measurements}
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded">
-                    <p className="text-sm text-gray-600">Transponders</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {results.transponder_positions.length}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+    <div className="container mx-auto p-6 space-y-6">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold">Interactive Demos</h1>
+        <p className="text-muted-foreground">
+          Explore comprehensive simulations for autonomous underwater vehicle navigation and communications.
+        </p>
       </div>
+
+      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950">
+        <CardHeader>
+          <CardTitle>About AURORA-NAV Demos</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm">
+            AURORA-NAV provides interactive demonstrations of cutting-edge technologies for underwater navigation,
+            communications, and machine learning. Each demo is built on production-grade algorithms and
+            physics-based simulations.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div className="space-y-1">
+              <div className="font-semibold text-blue-600 dark:text-blue-400">Navigation Demos</div>
+              <p className="text-muted-foreground">
+                Simulate INS drift, DVL aiding, LBL positioning, EKF fusion, terrain-aided navigation, and more.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <div className="font-semibold text-green-600 dark:text-green-400">Communications Demos</div>
+              <p className="text-muted-foreground">
+                Explore modulation schemes, OFDM, channel models, FEC, MAC protocols, and link budget calculations.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <div className="font-semibold text-purple-600 dark:text-purple-400">Machine Learning Demos</div>
+              <p className="text-muted-foreground">
+                Experience ML-powered channel prediction, INS error correction, and real-time anomaly detection.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {demoCategories.map((category) => (
+          <Card key={category.path} className="flex flex-col">
+            <CardHeader>
+              <div className="flex items-start justify-between mb-2">
+                <div className={`text-4xl p-3 rounded-lg bg-gradient-to-r ${category.color} text-white`}>
+                  {category.icon}
+                </div>
+                <Badge variant="secondary">
+                  {category.available}/{category.total} Available
+                </Badge>
+              </div>
+              <CardTitle className="text-xl">{category.title}</CardTitle>
+              <CardDescription>{category.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 flex flex-col justify-between">
+              <div className="space-y-2 mb-4">
+                <p className="text-xs font-semibold text-muted-foreground">Featured Demos:</p>
+                <ul className="text-xs space-y-1">
+                  {category.demos.map((demo, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-blue-600 dark:text-blue-400">•</span>
+                      <span>{demo}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <Link href={category.path}>
+                <Button className={`w-full bg-gradient-to-r ${category.color} hover:opacity-90`}>
+                  Explore {category.title}
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Getting Started</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div className="space-y-2">
+              <h3 className="font-semibold">Running Simulations</h3>
+              <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
+                <li>Select a demo category (Navigation, Communications, or ML)</li>
+                <li>Choose a specific simulation from the available options</li>
+                <li>Configure parameters using the interactive controls</li>
+                <li>Click &quot;Run Simulation&quot; or &quot;Predict&quot; to execute</li>
+                <li>View real-time visualizations and results</li>
+              </ol>
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-semibold">Technical Requirements</h3>
+              <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                <li>Backend API must be running (localhost:8000)</li>
+                <li>Modern web browser with JavaScript enabled</li>
+                <li>For ML demos: TensorFlow models must be available</li>
+                <li>Recommended: Desktop/laptop for optimal visualization</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
