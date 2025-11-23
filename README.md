@@ -77,30 +77,32 @@ AURORA-NAV is an enterprise-grade simulation and analysis platform for autonomou
   - ✅ Sensor Anomaly Detection (Autoencoder)
   - ✅ ML Model Overview & Documentation
 
-### ✅ Testing (40% Complete)
-- **Backend Tests** (30%)
+### ✅ Testing (60% Complete)
+- **Backend Tests** (60%)
   - ✅ INS module tests (150+ lines)
   - ✅ DVL module tests (200+ lines)
   - ✅ Modulation tests (200+ lines)
+  - ✅ API integration tests (600+ lines, all endpoints)
+  - ✅ Communications module tests (900+ lines, OFDM, coding, MAC, routing)
   - ✅ Pytest fixtures and configuration
-  - ⏸️ API integration tests
-  - ⏸️ Communications module tests
+  - ⏸️ ML model tests
+  - ⏸️ End-to-end workflow tests
 - **Frontend Tests** (40%)
   - ✅ Jest + React Testing Library setup
   - ✅ Component tests (Button, Card)
   - ✅ Page tests (Demos overview)
   - ⏸️ Additional component tests
-  - ⏸️ E2E tests
+  - ⏸️ E2E tests with Playwright
 
-### ✅ Documentation (90% Complete)
+### ✅ Documentation (95% Complete)
 - ✅ Architecture documentation
 - ✅ README with quick start
 - ✅ Navigation Theory Guide (400+ lines, complete mathematical foundations)
 - ✅ Communications Theory Guide (450+ lines, underwater acoustics, protocols)
 - ✅ API Reference (350+ lines, all endpoints with examples)
 - ✅ User Guide (750+ lines, end-user documentation for all demos)
-- ⏸️ Deployment guide
-- ⏸️ Contributing guide
+- ✅ Deployment Guide (1350+ lines, Docker, K8s, security, monitoring, scaling)
+- ⏸️ Contributing guide (final documentation piece)
 
 ### Enterprise Features (0% Complete)
 - ⏸️ Celery background workers
