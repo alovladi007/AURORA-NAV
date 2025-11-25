@@ -20,6 +20,7 @@ from app.models.comms_simulation_run import (
     CommsSimulationRun,
     SimulationStatus as CommsSimulationStatus,
 )
+from app.models.audit_log import AuditLog, AuditAction
 
 __all__ = [
     "User",
@@ -41,4 +42,6 @@ __all__ = [
     "MACProtocol",
     "CommsSimulationRun",
     "CommsSimulationStatus",
+    "AuditLog",
+    "AuditAction",
 ]

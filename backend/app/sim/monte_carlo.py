@@ -377,11 +377,11 @@ def generate_monte_carlo_report(results: MonteCarloResults) -> Dict[str, Any]:
     report = {
         'executive_summary': {
             'n_runs': results.n_runs,
-            'cep_50_m': stats['cep_50_m'],
-            'r95_m': stats['r95_m'],
-            'mean_drift_percent': stats['drift_mean_percent'],
-            'success_rate_2pct': stats['success_rate_2pct'],
-            'success_rate_0.5pct': stats['success_rate_0.5pct'],
+            'cep_50_m': stats.get('cep_50_m'),
+            'r95_m': stats.get('r95_m'),
+            'mean_drift_percent': stats.get('drift_mean_percent'),
+            'success_rate_2pct': stats.get('success_rate_2pct'),
+            'success_rate_0.5pct': stats.get('success_rate_0.5pct'),
         },
         'detailed_statistics': stats,
         'distributions': {
@@ -397,3 +397,60 @@ def generate_monte_carlo_report(results: MonteCarloResults) -> Dict[str, Any]:
     }
 
     return report
+
+
+# Alias for backwards compatibility with tasks.py
+class MonteCarloSimulator(MonteCarloEngine):
+    """
+    Monte Carlo simulator (alias for MonteCarloEngine).
+
+    Provides a simplified interface for background tasks.
+    """
+
+    def __init__(self, config: MonteCarloConfig):
+        """Initialize simulator with config."""
+        # Handle the alternative config format from tasks.py
+        if hasattr(config, 'num_runs'):
+            # Old-style config with num_runs
+            super().__init__(MonteCarloConfig(
+                n_runs=getattr(config, 'num_runs', 100),
+                parallel=getattr(config, 'parallel', False),
+                seed_base=getattr(config, 'seed', 42) or 42
+            ))
+            self.base_config = getattr(config, 'base_config', {})
+        else:
+            super().__init__(config)
+            self.base_config = {}
+
+    def run_analysis(self, progress_callback: Optional[Callable] = None) -> Dict[str, Any]:
+        """
+        Run Monte Carlo analysis and return results as dictionary.
+
+        Args:
+            progress_callback: Optional callback for progress updates
+
+        Returns:
+            Dictionary with analysis results
+        """
+        from app.sim.runner import run_simulation
+
+        def simulation_function(run_config: Dict[str, Any]) -> Dict[str, Any]:
+            """Single simulation run."""
+            result = run_simulation(run_config)
+            return {
+                'final_horizontal_error_m': result.get('errors', {}).get('final_horizontal_error_m', 0),
+                'drift_percent': result.get('errors', {}).get('drift_percent', 0),
+                'distance_traveled_m': result.get('errors', {}).get('distance_traveled_m', 0),
+            }
+
+        results = self.run_batch(simulation_function, self.base_config, progress_callback)
+
+        # Convert results to dictionary format expected by tasks
+        return {
+            'n_runs': results.n_runs,
+            'cep_50': results.summary_statistics.get('cep_50_m'),
+            'cep_95': results.summary_statistics.get('r95_m'),
+            'mean_final_error': results.summary_statistics.get('final_error_mean_m'),
+            'std_final_error': results.summary_statistics.get('final_error_std_m'),
+            'summary_statistics': results.summary_statistics,
+        }

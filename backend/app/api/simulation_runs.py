@@ -4,6 +4,7 @@ Handles CRUD operations and execution of simulation runs.
 """
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
+from typing import Optional
 
 from app.core.security import get_current_user
 from app.core.permissions import check_org_permission, require_org_engineer
@@ -11,13 +12,14 @@ from app.db.session import get_db
 from app.models.user import User
 from app.models.project import Project
 from app.models.mission import Mission
-from app.models.simulation_run import SimulationRun
+from app.models.simulation_run import SimulationRun, SimulationType
 from app.schemas.simulation_run import (
     SimulationRunCreate,
     SimulationRunUpdate,
     SimulationRunResponse,
 )
 from app.schemas.common import MessageResponse
+from app.workers.tasks import run_simulation_task, run_monte_carlo_task, export_results_task
 
 router = APIRouter(
     prefix="/organizations/{org_id}/projects/{project_id}/missions/{mission_id}/runs",
@@ -76,7 +78,22 @@ def create_simulation_run(
     db.commit()
     db.refresh(new_run)
 
-    # TODO: Queue Celery task for execution
+    # Queue Celery task for execution
+    config = run_data.parameters or {}
+    config["simulation_type"] = run_data.simulation_type.value if hasattr(run_data.simulation_type, "value") else run_data.simulation_type
+
+    if run_data.simulation_type == SimulationType.MONTE_CARLO:
+        # Queue Monte Carlo simulation
+        num_runs = config.get("num_runs", 100)
+        task = run_monte_carlo_task.delay(new_run.id, config, num_runs)
+    else:
+        # Queue single simulation
+        task = run_simulation_task.delay(new_run.id, config)
+
+    # Store task ID for status tracking
+    new_run.parameters = {**(new_run.parameters or {}), "task_id": task.id}
+    db.commit()
+    db.refresh(new_run)
 
     return new_run
 
@@ -211,3 +228,165 @@ def delete_simulation_run(
     db.commit()
 
     return MessageResponse(message="Simulation run deleted successfully")
+
+
+@router.get("/{run_id}/status", response_model=dict)
+def get_simulation_status(
+    org_id: int,
+    project_id: int,
+    mission_id: int,
+    run_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """
+    Get detailed status of a simulation run including Celery task progress.
+
+    Returns current status, progress percentage, and any available metrics.
+    """
+    from celery.result import AsyncResult
+
+    check_org_permission(db, current_user, org_id)
+    verify_mission_access(db, org_id, project_id, mission_id)
+
+    run = (
+        db.query(SimulationRun)
+        .filter(SimulationRun.id == run_id, SimulationRun.mission_id == mission_id)
+        .first()
+    )
+    if not run:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Simulation run not found",
+        )
+
+    result = {
+        "run_id": run.id,
+        "status": run.status.value,
+        "simulation_type": run.simulation_type.value,
+        "started_at": run.started_at.isoformat() if run.started_at else None,
+        "completed_at": run.completed_at.isoformat() if run.completed_at else None,
+    }
+
+    # Get Celery task status if available
+    task_id = run.parameters.get("task_id") if run.parameters else None
+    if task_id:
+        task_result = AsyncResult(task_id)
+        result["task_status"] = task_result.status
+        if task_result.info and isinstance(task_result.info, dict):
+            result["progress"] = task_result.info.get("progress")
+            result["percent_complete"] = task_result.info.get("percent_complete")
+
+    # Include summary metrics if available
+    if run.summary_metrics:
+        result["summary_metrics"] = run.summary_metrics
+
+    # Include error message if failed
+    if run.error_message:
+        result["error_message"] = run.error_message
+
+    return result
+
+
+@router.post("/{run_id}/export", response_model=dict)
+def export_simulation_results(
+    org_id: int,
+    project_id: int,
+    mission_id: int,
+    run_id: int,
+    export_format: str = Query("json", description="Export format: json, csv, matlab, hdf5"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """
+    Export simulation results to specified format.
+
+    Queues an export task and returns the task ID for tracking.
+    """
+    check_org_permission(db, current_user, org_id)
+    verify_mission_access(db, org_id, project_id, mission_id)
+
+    run = (
+        db.query(SimulationRun)
+        .filter(SimulationRun.id == run_id, SimulationRun.mission_id == mission_id)
+        .first()
+    )
+    if not run:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Simulation run not found",
+        )
+
+    if not run.results_location:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No results available for export. Simulation may not be complete.",
+        )
+
+    # Validate export format
+    valid_formats = ["json", "csv", "matlab", "hdf5"]
+    if export_format not in valid_formats:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid export format. Choose from: {valid_formats}",
+        )
+
+    # Queue export task
+    task = export_results_task.delay(run.id, export_format)
+
+    return {
+        "message": "Export task queued",
+        "task_id": task.id,
+        "export_format": export_format,
+        "run_id": run.id,
+    }
+
+
+@router.post("/{run_id}/cancel", response_model=MessageResponse)
+def cancel_simulation_run(
+    org_id: int,
+    project_id: int,
+    mission_id: int,
+    run_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> MessageResponse:
+    """
+    Cancel a running simulation.
+
+    Terminates the Celery task and updates status to CANCELLED.
+    """
+    from celery.result import AsyncResult
+    from app.models.simulation_run import SimulationStatus
+
+    require_org_engineer(db, current_user, org_id)
+    verify_mission_access(db, org_id, project_id, mission_id)
+
+    run = (
+        db.query(SimulationRun)
+        .filter(SimulationRun.id == run_id, SimulationRun.mission_id == mission_id)
+        .first()
+    )
+    if not run:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Simulation run not found",
+        )
+
+    if run.status not in [SimulationStatus.PENDING, SimulationStatus.RUNNING]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot cancel simulation with status: {run.status.value}",
+        )
+
+    # Revoke Celery task if exists
+    task_id = run.parameters.get("task_id") if run.parameters else None
+    if task_id:
+        from app.workers.celery_app import celery_app
+        celery_app.control.revoke(task_id, terminate=True)
+
+    # Update status
+    run.status = SimulationStatus.CANCELLED
+    db.commit()
+
+    return MessageResponse(message="Simulation run cancelled successfully")

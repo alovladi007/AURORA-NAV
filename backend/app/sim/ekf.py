@@ -62,6 +62,45 @@ class EKFState:
         )
 
 
+@dataclass
+class EKFConfig:
+    """
+    EKF configuration parameters.
+
+    Attributes:
+        dt: Time step in seconds
+        position_noise: Position process noise (m)
+        velocity_noise: Velocity process noise (m/s)
+        attitude_noise: Attitude process noise (rad)
+        accel_bias_walk: Accelerometer bias random walk (m/s^2/sqrt(Hz))
+        gyro_bias_walk: Gyroscope bias random walk (rad/s/sqrt(Hz))
+        dvl_noise: DVL velocity measurement noise (m/s)
+        lbl_noise: LBL position measurement noise (m)
+        usbl_noise: USBL position measurement noise (m)
+        pressure_noise: Pressure depth measurement noise (m)
+    """
+    dt: float = 0.01
+    position_noise: float = 0.1
+    velocity_noise: float = 0.01
+    attitude_noise: float = 0.001
+    accel_bias_walk: float = 1e-5
+    gyro_bias_walk: float = 1e-6
+    dvl_noise: float = 0.01
+    lbl_noise: float = 0.5
+    usbl_noise: float = 1.0
+    pressure_noise: float = 0.1
+
+    def to_process_noise_dict(self) -> Dict[str, float]:
+        """Convert config to process noise dictionary."""
+        return {
+            'position_noise': self.position_noise,
+            'velocity_noise': self.velocity_noise,
+            'attitude_noise': self.attitude_noise,
+            'accel_bias_walk': self.accel_bias_walk,
+            'gyro_bias_walk': self.gyro_bias_walk,
+        }
+
+
 class ExtendedKalmanFilter:
     """
     15-state EKF for INS/DVL/LBL/pressure fusion.

@@ -1,32 +1,330 @@
 /**
- * Home page - redirects to organizations list or shows landing.
+ * Home page - Landing page showcasing all AURORA-NAV features.
  */
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 
 export default function HomePage() {
-  const router = useRouter();
-  const { user, loading } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
-  useEffect(() => {
-    if (!loading) {
-      if (user) {
-        router.push('/orgs');
-      } else {
-        router.push('/login');
-      }
-    }
-  }, [user, loading, router]);
+  const features = [
+    {
+      title: 'Navigation Simulations',
+      description: 'Multi-sensor fusion for GPS-denied underwater navigation with INS, DVL, LBL, and EKF.',
+      icon: (
+        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+        </svg>
+      ),
+      href: '/simulations/nav',
+      color: 'from-blue-500 to-cyan-500',
+      stats: '8 simulation types',
+    },
+    {
+      title: 'Communications',
+      description: 'Underwater acoustic communications with modulation, OFDM, channel modeling, and MAC protocols.',
+      icon: (
+        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+        </svg>
+      ),
+      href: '/simulations/comms',
+      color: 'from-green-500 to-emerald-500',
+      stats: '11 simulation types',
+    },
+    {
+      title: 'Machine Learning',
+      description: 'AI-powered channel prediction, INS error correction, and real-time anomaly detection.',
+      icon: (
+        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+      ),
+      href: '/simulations/ml',
+      color: 'from-purple-500 to-pink-500',
+      stats: '3 simulation types',
+    },
+    {
+      title: 'Enterprise Dashboard',
+      description: 'Manage organizations, projects, missions, and simulation runs with full analytics.',
+      icon: (
+        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        </svg>
+      ),
+      href: '/orgs',
+      color: 'from-orange-500 to-red-500',
+      stats: 'Full management suite',
+      requiresAuth: true,
+    },
+  ];
+
+  const capabilities = [
+    { label: 'Sensor Types', value: '8+', desc: 'IMU, DVL, LBL, USBL, Pressure, GPS, TAN, Compass' },
+    { label: 'Simulation Types', value: '22+', desc: 'Navigation, Communications, ML predictions' },
+    { label: 'CEP Accuracy', value: '<0.5%', desc: 'With multi-sensor EKF fusion' },
+    { label: 'Data Rate', value: '100 kbps', desc: 'Acoustic communications bandwidth' },
+  ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-900 to-secondary-900">
-      <div className="text-center text-white">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto"></div>
-        <p className="mt-4 text-lg">Loading...</p>
-      </div>
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <section className="relative bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white overflow-hidden">
+        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20"></div>
+        <div className="absolute inset-0">
+          <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+          <div className="absolute bottom-20 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse delay-1000"></div>
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
+          <div className="text-center">
+            <div className="inline-flex items-center px-4 py-2 bg-blue-500/20 rounded-full border border-blue-500/30 mb-8">
+              <span className="text-blue-300 text-sm font-medium">Enterprise AUV Simulation Platform</span>
+            </div>
+
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-200 to-cyan-200">
+              AURORA-NAV
+            </h1>
+
+            <p className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto mb-8">
+              Advanced Multi-Sensor Fusion Framework for Autonomous Underwater Vehicle
+              Navigation and Communications
+            </p>
+
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link href="/simulations">
+                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white px-8">
+                  Explore Simulations
+                  <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </Button>
+              </Link>
+              {isAuthenticated ? (
+                <Link href="/orgs">
+                  <Button size="lg" variant="outline" className="border-slate-500 text-white hover:bg-slate-800 px-8">
+                    Go to Dashboard
+                  </Button>
+                </Link>
+              ) : (
+                <Link href="/signup">
+                  <Button size="lg" variant="outline" className="border-slate-500 text-white hover:bg-slate-800 px-8">
+                    Get Started Free
+                  </Button>
+                </Link>
+              )}
+            </div>
+
+            {isAuthenticated && (
+              <p className="mt-6 text-slate-400">
+                Welcome back, <span className="text-blue-300">{user?.first_name || user?.email}</span>!
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {capabilities.map((cap, idx) => (
+              <div key={idx} className="text-center">
+                <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{cap.value}</div>
+                <div className="text-sm font-medium text-slate-900 dark:text-white">{cap.label}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">{cap.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-16 bg-slate-50 dark:bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+              Complete AUV Simulation Platform
+            </h2>
+            <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+              From sensor-level simulations to enterprise project management, AURORA-NAV provides
+              everything you need for underwater vehicle development.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {features.map((feature) => {
+              const isLocked = feature.requiresAuth && !isAuthenticated;
+
+              return (
+                <Card
+                  key={feature.href}
+                  className={`relative overflow-hidden transition-all hover:shadow-lg ${
+                    isLocked ? 'opacity-75' : ''
+                  }`}
+                >
+                  <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${feature.color}`}></div>
+                  <CardHeader>
+                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-white mb-4`}>
+                      {feature.icon}
+                    </div>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      {feature.title}
+                      {isLocked && (
+                        <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                      )}
+                    </CardTitle>
+                    <CardDescription>{feature.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-slate-500">{feature.stats}</span>
+                      {isLocked ? (
+                        <Link href="/login">
+                          <Button variant="ghost" size="sm" className="text-blue-600">
+                            Sign in to access
+                          </Button>
+                        </Link>
+                      ) : (
+                        <Link href={feature.href}>
+                          <Button variant="ghost" size="sm" className="text-blue-600">
+                            Explore
+                            <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                          </Button>
+                        </Link>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Quick Access Section */}
+      <section className="py-16 bg-white dark:bg-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Simulation Categories */}
+            <div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Quick Access</h3>
+              <div className="space-y-3">
+                {[
+                  { label: 'INS Drift Simulation', href: '/simulations/nav/ins', tag: 'Navigation' },
+                  { label: 'DVL Velocity Measurements', href: '/simulations/nav/dvl', tag: 'Navigation' },
+                  { label: 'Extended Kalman Filter', href: '/simulations/nav/ekf', tag: 'Navigation' },
+                  { label: 'Modulation Schemes', href: '/simulations/comms/modulation', tag: 'Comms' },
+                  { label: 'OFDM Transmission', href: '/simulations/comms/ofdm', tag: 'Comms' },
+                  { label: 'Channel Prediction', href: '/simulations/ml/channel-prediction', tag: 'ML' },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors"
+                  >
+                    <span className="text-slate-900 dark:text-white">{item.label}</span>
+                    <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                      {item.tag}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* API & Docs */}
+            <div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Resources</h3>
+              <div className="space-y-4">
+                <a
+                  href="http://localhost:5002/api/v1/docs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block p-4 bg-slate-50 dark:bg-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div className="font-medium text-slate-900 dark:text-white">API Documentation</div>
+                      <div className="text-sm text-slate-500">Swagger/OpenAPI interactive docs</div>
+                    </div>
+                  </div>
+                </a>
+
+                <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 rounded-lg border border-blue-100 dark:border-blue-800">
+                  <h4 className="font-medium text-slate-900 dark:text-white mb-2">System Status</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-slate-600 dark:text-slate-300">Backend API: Running on port 5002</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-slate-600 dark:text-slate-300">Frontend: Running on port 5003</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-slate-600 dark:text-slate-300">Database: PostgreSQL + PostGIS</span>
+                    </div>
+                  </div>
+                </div>
+
+                {!isAuthenticated && (
+                  <div className="p-4 bg-slate-50 dark:bg-slate-700 rounded-lg">
+                    <h4 className="font-medium text-slate-900 dark:text-white mb-2">Get Full Access</h4>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 mb-3">
+                      Sign up to access project management, save simulations, and collaborate with your team.
+                    </p>
+                    <div className="flex gap-2">
+                      <Link href="/signup">
+                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                          Create Account
+                        </Button>
+                      </Link>
+                      <Link href="/login">
+                        <Button size="sm" variant="outline">
+                          Sign In
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-white py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-center">
+            <div className="flex items-center space-x-3 mb-4 md:mb-0">
+              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <span className="font-bold">AURORA-NAV Enterprise</span>
+            </div>
+            <div className="text-sm text-slate-400">
+              Advanced Multi-Sensor Fusion for Autonomous Underwater Vehicles
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

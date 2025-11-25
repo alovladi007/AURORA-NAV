@@ -4,7 +4,7 @@ Allan Variance analysis for IMU characterization.
 Computes Allan variance and Allan deviation to extract noise parameters from IMU data.
 """
 import numpy as np
-from typing import Dict, Tuple
+from typing import Dict, Tuple, Any
 from numpy.typing import NDArray
 
 

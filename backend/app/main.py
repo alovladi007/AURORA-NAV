@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.api import auth, organizations, projects, missions, simulation_runs, simulations, communications, ml_models
+from app.core.audit import AuditMiddleware
+from app.api import auth, organizations, projects, missions, simulation_runs, simulations, communications, ml_models, websocket, audit
 
 # Create FastAPI application
 app = FastAPI(
@@ -22,11 +23,14 @@ app = FastAPI(
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Add audit logging middleware
+app.add_middleware(AuditMiddleware)
 
 
 # Health check endpoint
@@ -66,6 +70,8 @@ app.include_router(simulation_runs.router, prefix=settings.API_V1_PREFIX)
 app.include_router(simulations.router, prefix=settings.API_V1_PREFIX)
 app.include_router(communications.router, prefix=f"{settings.API_V1_PREFIX}/communications", tags=["Communications"])
 app.include_router(ml_models.router, prefix=settings.API_V1_PREFIX)
+app.include_router(websocket.router, prefix=settings.API_V1_PREFIX, tags=["WebSocket"])
+app.include_router(audit.router, prefix=settings.API_V1_PREFIX)
 
 
 # Global exception handler

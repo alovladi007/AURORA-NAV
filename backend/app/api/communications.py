@@ -14,8 +14,10 @@ from typing import Dict, Any, List
 import numpy as np
 
 from app.core.security import get_current_user
+from app.core.permissions import check_org_permission, require_org_engineer
 from app.db.session import get_db
 from app.models.user import User
+from app.models.project import Project
 from app.models.comm_scenario import CommScenario
 from app.schemas.comm_scenario import CommScenarioCreate, CommScenarioResponse, CommScenarioUpdate
 from app.schemas.link_config import LinkConfigCreate, LinkConfigResponse
@@ -331,6 +333,32 @@ def compare_coding_ber(config: Dict[str, Any]):
 # Comm Scenarios CRUD (Organization-scoped)
 # ============================================================================
 
+def _verify_project_access(db: Session, user: User, project_id: int) -> Project:
+    """Verify user has access to project and return project."""
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Project {project_id} not found"
+        )
+    # Check organization permission
+    check_org_permission(db, user, project.organization_id)
+    return project
+
+
+def _verify_scenario_access(db: Session, user: User, scenario_id: int) -> CommScenario:
+    """Verify user has access to scenario via its project/organization."""
+    scenario = db.query(CommScenario).filter(CommScenario.id == scenario_id).first()
+    if not scenario:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Comm scenario {scenario_id} not found"
+        )
+    # Verify access through project
+    _verify_project_access(db, user, scenario.project_id)
+    return scenario
+
+
 @router.post("/scenarios", response_model=CommScenarioResponse, status_code=status.HTTP_201_CREATED)
 def create_comm_scenario(
     scenario: CommScenarioCreate,
@@ -338,7 +366,9 @@ def create_comm_scenario(
     current_user: User = Depends(get_current_user)
 ):
     """Create a new communication scenario."""
-    # TODO: Add org permission check via project
+    # Verify project access and require at least engineer role
+    project = _verify_project_access(db, current_user, scenario.project_id)
+    require_org_engineer(db, current_user, project.organization_id)
 
     new_scenario = CommScenario(
         **scenario.model_dump(),
@@ -358,17 +388,76 @@ def get_comm_scenario(
     current_user: User = Depends(get_current_user)
 ):
     """Get communication scenario by ID."""
-    scenario = db.query(CommScenario).filter(CommScenario.id == scenario_id).first()
-
-    if not scenario:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Comm scenario {scenario_id} not found"
-        )
-
-    # TODO: Add permission check
-
+    # Verify access through project/organization
+    scenario = _verify_scenario_access(db, current_user, scenario_id)
     return scenario
+
+
+@router.put("/scenarios/{scenario_id}", response_model=CommScenarioResponse)
+def update_comm_scenario(
+    scenario_id: int,
+    scenario_update: CommScenarioUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Update a communication scenario."""
+    # Verify access and get scenario
+    scenario = _verify_scenario_access(db, current_user, scenario_id)
+
+    # Require engineer role for updates
+    project = db.query(Project).filter(Project.id == scenario.project_id).first()
+    require_org_engineer(db, current_user, project.organization_id)
+
+    # Update fields
+    update_data = scenario_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(scenario, field, value)
+
+    db.commit()
+    db.refresh(scenario)
+    return scenario
+
+
+@router.delete("/scenarios/{scenario_id}", response_model=Dict[str, str])
+def delete_comm_scenario(
+    scenario_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Delete a communication scenario."""
+    # Verify access and get scenario
+    scenario = _verify_scenario_access(db, current_user, scenario_id)
+
+    # Require engineer role for deletion
+    project = db.query(Project).filter(Project.id == scenario.project_id).first()
+    require_org_engineer(db, current_user, project.organization_id)
+
+    db.delete(scenario)
+    db.commit()
+
+    return {"message": f"Comm scenario {scenario_id} deleted successfully"}
+
+
+@router.get("/scenarios", response_model=List[CommScenarioResponse])
+def list_comm_scenarios(
+    project_id: int,
+    skip: int = 0,
+    limit: int = 20,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """List communication scenarios for a project."""
+    # Verify project access
+    _verify_project_access(db, current_user, project_id)
+
+    scenarios = (
+        db.query(CommScenario)
+        .filter(CommScenario.project_id == project_id)
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+    return scenarios
 
 
 # ============================================================================

@@ -45,7 +45,7 @@ describe('Card Components', () => {
     render(
       <Card>
         <CardHeader>
-          <CardTitle>Navigation Demo</CardTitle>
+          <CardTitle>Navigation Simulation</CardTitle>
           <CardDescription>INS drift simulation</CardDescription>
         </CardHeader>
         <CardContent>
@@ -57,7 +57,7 @@ describe('Card Components', () => {
       </Card>
     )
 
-    expect(screen.getByText('Navigation Demo')).toBeInTheDocument()
+    expect(screen.getByText('Navigation Simulation')).toBeInTheDocument()
     expect(screen.getByText('INS drift simulation')).toBeInTheDocument()
     expect(screen.getByText('Simulate inertial navigation system drift')).toBeInTheDocument()
     expect(screen.getByText('Run Simulation')).toBeInTheDocument()

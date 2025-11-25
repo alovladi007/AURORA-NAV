@@ -2,9 +2,18 @@
 Application configuration using Pydantic Settings.
 Loads configuration from environment variables.
 """
-from typing import List
+from typing import List, Any
 from pydantic import PostgresDsn, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def parse_comma_separated_list(value: Any) -> List[str]:
+    """Parse comma-separated string or list."""
+    if isinstance(value, list):
+        return value
+    if isinstance(value, str):
+        return [item.strip() for item in value.split(",") if item.strip()]
+    return []
 
 
 class Settings(BaseSettings):
@@ -35,16 +44,13 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
-    # CORS
-    CORS_ORIGINS: List[str] = ["http://localhost:3000"]
+    # CORS - stored as comma-separated string, use cors_origins_list property for list
+    CORS_ORIGINS: str = "http://localhost:3000"
 
-    @field_validator("CORS_ORIGINS", mode="before")
-    @classmethod
-    def parse_cors_origins(cls, v: str | List[str]) -> List[str]:
-        """Parse CORS origins from comma-separated string or list."""
-        if isinstance(v, str):
-            return [origin.strip() for origin in v.split(",")]
-        return v
+    @property
+    def cors_origins_list(self) -> List[str]:
+        """Get CORS origins as a list."""
+        return parse_comma_separated_list(self.CORS_ORIGINS)
 
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -56,6 +62,14 @@ class Settings(BaseSettings):
     # File Uploads
     MAX_UPLOAD_SIZE_MB: int = 100
     UPLOAD_DIR: str = "/tmp/aurora-nav-uploads"
+
+    # Storage
+    STORAGE_BACKEND: str = "local"  # Options: local, s3
+    S3_BUCKET: str = ""
+    S3_REGION: str = "us-east-1"
+    S3_ACCESS_KEY: str = ""
+    S3_SECRET_KEY: str = ""
+    S3_ENDPOINT_URL: str = ""  # For MinIO or S3-compatible services
 
     # Logging
     LOG_LEVEL: str = "INFO"

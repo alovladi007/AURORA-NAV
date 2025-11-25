@@ -287,15 +287,24 @@ def detect_sensor_anomaly(
     )
 
 
+class TrainModelRequest(BaseModel):
+    """Request to train an ML model."""
+    num_samples: int = Field(1000, ge=100, le=50000, description="Number of training samples")
+    epochs: int = Field(50, ge=10, le=500, description="Number of training epochs")
+    batch_size: int = Field(32, ge=8, le=256, description="Training batch size")
+    organization_id: Optional[int] = Field(None, description="Organization to associate model with")
+    async_training: bool = Field(True, description="Run training asynchronously via Celery")
+
+
 @router.post("/channel/train")
 def train_channel_predictor(
-    num_samples: int = 1000,
-    epochs: int = 50,
+    request: TrainModelRequest,
     current_user: User = Depends(get_current_user)
 ):
     """
     Train channel predictor on synthetic data.
 
+    If async_training is True, queues a Celery task and returns immediately.
     In production, this would train on real mission data.
     """
     if not ML_AVAILABLE:
@@ -304,23 +313,44 @@ def train_channel_predictor(
             detail="ML models not available"
         )
 
-    # Generate training data
+    training_config = {
+        "num_samples": request.num_samples,
+        "epochs": request.epochs,
+        "batch_size": request.batch_size,
+        "sequence_length": 10,
+        "prediction_horizon": 5,
+    }
+
+    if request.async_training:
+        # Queue async training task
+        from app.workers.tasks import train_ml_model_task
+        task = train_ml_model_task.delay(
+            "channel_predictor",
+            training_config,
+            current_user.id,
+            request.organization_id or 0
+        )
+        return {
+            "status": "training_queued",
+            "task_id": task.id,
+            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
+        }
+
+    # Synchronous training
     X_train, y_train = generate_synthetic_channel_data(
-        num_samples=num_samples,
+        num_samples=request.num_samples,
         sequence_length=10,
         prediction_horizon=5
     )
 
-    # Create and train model
     model = UnderwaterChannelPredictor()
     history = model.train(
         X_train, y_train,
         validation_split=0.2,
-        epochs=epochs,
-        batch_size=32
+        epochs=request.epochs,
+        batch_size=request.batch_size
     )
 
-    # Update global model
     global _channel_predictor
     _channel_predictor = model
 
@@ -334,13 +364,13 @@ def train_channel_predictor(
 
 @router.post("/ins/train")
 def train_ins_corrector(
-    num_samples: int = 500,
-    epochs: int = 50,
+    request: TrainModelRequest,
     current_user: User = Depends(get_current_user)
 ):
     """
     Train INS error corrector on synthetic data.
 
+    If async_training is True, queues a Celery task and returns immediately.
     In production, this would train on real mission data with ground truth.
     """
     if not ML_AVAILABLE:
@@ -349,22 +379,41 @@ def train_ins_corrector(
             detail="ML models not available"
         )
 
-    # Generate training data
+    training_config = {
+        "num_samples": request.num_samples,
+        "epochs": request.epochs,
+        "batch_size": request.batch_size,
+        "sequence_length": 100,
+    }
+
+    if request.async_training:
+        from app.workers.tasks import train_ml_model_task
+        task = train_ml_model_task.delay(
+            "ins_correction",
+            training_config,
+            current_user.id,
+            request.organization_id or 0
+        )
+        return {
+            "status": "training_queued",
+            "task_id": task.id,
+            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
+        }
+
+    # Synchronous training
     training_samples = generate_synthetic_ins_training_data(
-        num_samples=num_samples,
+        num_samples=request.num_samples,
         sequence_length=100
     )
 
-    # Create and train model
     model = INSErrorCorrectionModel()
     history = model.train(
         training_samples,
         validation_split=0.2,
-        epochs=epochs,
-        batch_size=16
+        epochs=request.epochs,
+        batch_size=request.batch_size
     )
 
-    # Update global model
     global _ins_corrector
     _ins_corrector = model
 
@@ -379,13 +428,13 @@ def train_ins_corrector(
 
 @router.post("/anomaly/train")
 def train_anomaly_detector(
-    num_normal: int = 1000,
-    epochs: int = 50,
+    request: TrainModelRequest,
     current_user: User = Depends(get_current_user)
 ):
     """
     Train anomaly detector on synthetic normal sensor data.
 
+    If async_training is True, queues a Celery task and returns immediately.
     In production, this would train on real mission data (normal operations only).
     """
     if not ML_AVAILABLE:
@@ -394,22 +443,40 @@ def train_anomaly_detector(
             detail="ML models not available"
         )
 
-    # Generate training data
+    training_config = {
+        "num_samples": request.num_samples,
+        "epochs": request.epochs,
+        "batch_size": request.batch_size,
+    }
+
+    if request.async_training:
+        from app.workers.tasks import train_ml_model_task
+        task = train_ml_model_task.delay(
+            "anomaly_detector",
+            training_config,
+            current_user.id,
+            request.organization_id or 0
+        )
+        return {
+            "status": "training_queued",
+            "task_id": task.id,
+            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
+        }
+
+    # Synchronous training
     normal_readings, _ = generate_synthetic_sensor_data(
-        num_normal=num_normal,
+        num_normal=request.num_samples,
         num_anomalous=0
     )
 
-    # Create and train model
     model = SensorAnomalyDetector()
     history = model.train(
         normal_readings,
         validation_split=0.2,
-        epochs=epochs,
-        batch_size=32
+        epochs=request.epochs,
+        batch_size=request.batch_size
     )
 
-    # Update global model
     global _anomaly_detector
     _anomaly_detector = model
 
@@ -419,6 +486,39 @@ def train_anomaly_detector(
         "threshold": float(model.threshold),
         "epochs_trained": len(history['loss'])
     }
+
+
+@router.get("/training/{task_id}/status")
+def get_training_status(
+    task_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Get the status of an async training task.
+
+    Returns current status, progress, and results if complete.
+    """
+    from celery.result import AsyncResult
+
+    task_result = AsyncResult(task_id)
+
+    response = {
+        "task_id": task_id,
+        "status": task_result.status,
+    }
+
+    if task_result.status == "PENDING":
+        response["message"] = "Task is waiting to start"
+    elif task_result.status == "TRAINING":
+        if task_result.info and isinstance(task_result.info, dict):
+            response["phase"] = task_result.info.get("phase")
+            response["model_type"] = task_result.info.get("model_type")
+    elif task_result.status == "SUCCESS":
+        response["result"] = task_result.result
+    elif task_result.status == "FAILURE":
+        response["error"] = str(task_result.result) if task_result.result else "Unknown error"
+
+    return response
 
 
 @router.get("/models/status")

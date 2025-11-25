@@ -13,7 +13,7 @@ Enables realistic simulation of environmental effects on navigation and communic
 import numpy as np
 from numpy.typing import NDArray
 from dataclasses import dataclass
-from typing import List, Dict, Any, Optional, Callable
+from typing import List, Dict, Any, Optional, Callable, Tuple
 from enum import Enum
 
 
