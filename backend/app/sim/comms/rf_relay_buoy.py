@@ -350,14 +350,14 @@ class RFRelayBuoy:
             },
             "link_status": {
                 "acoustic": {
-                    "available": self.state.acoustic_link_status.is_available,
-                    "snr_db": self.state.acoustic_link_status.snr_db,
-                    "margin_db": self.state.acoustic_link_status.link_budget_margin_db
+                    "available": bool(self.state.acoustic_link_status.is_available),
+                    "snr_db": float(self.state.acoustic_link_status.snr_db),
+                    "margin_db": float(self.state.acoustic_link_status.link_budget_margin_db)
                 },
                 "rf": {
-                    "available": self.state.rf_link_status.is_available,
-                    "snr_db": self.state.rf_link_status.snr_db,
-                    "margin_db": self.state.rf_link_status.link_budget_margin_db
+                    "available": bool(self.state.rf_link_status.is_available),
+                    "snr_db": float(self.state.rf_link_status.snr_db),
+                    "margin_db": float(self.state.rf_link_status.link_budget_margin_db)
                 }
             },
             "buffer": {
@@ -415,7 +415,7 @@ def end_to_end_latency_breakdown(buoy_config: BuoyConfig) -> Dict[str, Any]:
         },
         "total_latency_ms": float(total_latency_ms),
         "total_latency_s": float(total_latency_ms / 1000.0),
-        "meets_250ms_target": total_latency_ms < 250.0,
+        "meets_250ms_target": bool(total_latency_ms < 250.0),
         "dominant_component": max(
             [
                 ("acoustic_propagation", acoustic_prop_delay_ms),

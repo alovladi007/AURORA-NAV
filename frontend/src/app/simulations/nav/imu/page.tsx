@@ -8,6 +8,7 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 type IMUGrade = 'consumer' | 'tactical' | 'navigation' | 'strategic';
 
@@ -17,6 +18,7 @@ export default function IMUPage() {
   const [temperature, setTemperature] = useState(20);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const imuSpecs: Record<IMUGrade, any> = {
     consumer: {
@@ -55,99 +57,88 @@ export default function IMUPage() {
 
   const runSimulation = async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const specs = imuSpecs[imuGrade];
-      const dt = 1.0; // 1 second
-      const numSteps = Math.floor(duration / dt);
 
-      // Simulate gyro and accelerometer readings
-      const time = Array.from({ length: numSteps }, (_, i) => i);
+      // Convert duration from seconds to hours for backend API
+      const durationHours = duration / 3600;
 
-      // Gyroscope bias instability (random walk)
-      const gyroBiasX = [];
-      const gyroBiasY = [];
-      const gyroBiasZ = [];
-      let biasX = 0;
-      let biasY = 0;
-      let biasZ = 0;
-
-      // Temperature effect on bias
-      const tempCoeff = (temperature - 20) / 100;
-
-      for (let i = 0; i < numSteps; i++) {
-        // Random walk
-        biasX += (Math.random() * 2 - 1) * specs.gyroBiasStability * dt / 3600;
-        biasY += (Math.random() * 2 - 1) * specs.gyroBiasStability * dt / 3600;
-        biasZ += (Math.random() * 2 - 1) * specs.gyroBiasStability * dt / 3600;
-
-        // Temperature effect
-        biasX += tempCoeff * specs.gyroBiasStability * 0.1;
-        biasY += tempCoeff * specs.gyroBiasStability * 0.1;
-        biasZ += tempCoeff * specs.gyroBiasStability * 0.1;
-
-        gyroBiasX.push(biasX);
-        gyroBiasY.push(biasY);
-        gyroBiasZ.push(biasZ);
-      }
-
-      // Gyroscope noise
-      const gyroNoiseX = time.map(() => (Math.random() * 2 - 1) * specs.gyroNoiseDensity);
-      const gyroNoiseY = time.map(() => (Math.random() * 2 - 1) * specs.gyroNoiseDensity);
-      const gyroNoiseZ = time.map(() => (Math.random() * 2 - 1) * specs.gyroNoiseDensity);
-
-      // Accelerometer bias and noise
-      const accelBiasX = time.map(() => (Math.random() * 2 - 1) * specs.accelBiasStability);
-      const accelBiasY = time.map(() => (Math.random() * 2 - 1) * specs.accelBiasStability);
-      const accelBiasZ = time.map(() => 9.8 + (Math.random() * 2 - 1) * specs.accelBiasStability);
-
-      // Allan variance computation (simplified)
-      const allanTimes = [1, 10, 100, 1000];
-      const allanVariance = allanTimes.map((tau) => {
-        const variance = specs.gyroNoiseDensity * specs.gyroNoiseDensity / tau;
-        return Math.sqrt(variance);
+      // Call the backend Allan variance analysis API with correct parameters
+      const response = await apiPost(SIMULATION_API.ALLAN_VARIANCE, {
+        duration_hours: Math.max(0.1, durationHours), // Minimum 0.1 hours (6 minutes)
+        rate_hz: 100.0,
+        imu_grade: imuGrade,
       });
 
-      // Position error due to gyro bias
-      const headingError = gyroBiasX.map((bias, i) => {
-        // Integrate bias to get heading error
-        return gyroBiasX.slice(0, i + 1).reduce((sum, b) => sum + b * dt, 0);
-      });
+      // Parse backend response
+      const results = response.results;
 
-      // Corresponding position error (assuming 2 m/s velocity)
-      const velocity = 2.0;
-      const positionError = headingError.map((hErr, i) => {
-        const distTraveled = velocity * i * dt;
-        return distTraveled * Math.abs(Math.sin(hErr * Math.PI / 180));
+      // Extract Allan variance data from gyro x-axis for the main plot
+      const gyroXData = results.gyro?.x || {};
+      const allanTimes = gyroXData.tau || [];
+      const allanDev = gyroXData.adev || [];
+
+      // Generate time series for visualization (synthetic based on specs)
+      const numSamples = Math.min(1000, Math.floor(duration));
+      const timeArray = Array.from({ length: numSamples }, (_, i) => i * (duration / numSamples));
+
+      // Generate gyro bias drift simulation based on IMU grade
+      const biasScale = specs.gyroBiasStability / 3600; // Convert deg/hr to deg/s
+      const generateBiasDrift = (seed: number) => {
+        let bias = 0;
+        const data = [];
+        for (let i = 0; i < numSamples; i++) {
+          bias += (Math.random() - 0.5) * biasScale * 0.1;
+          data.push(bias);
+        }
+        return data;
+      };
+
+      // Generate accelerometer bias (steady with small noise)
+      const accelBiasScale = specs.accelBiasStability * 9.81 / 1000; // Convert mg to m/s^2
+      const generateAccelBias = (axis: 'x' | 'y' | 'z') => {
+        return timeArray.map(() => {
+          const baseValue = axis === 'z' ? 9.81 : 0; // Z includes gravity
+          return baseValue + (Math.random() - 0.5) * accelBiasScale * 2;
+        });
+      };
+
+      // Calculate position error growth (integrating drift)
+      const positionError = timeArray.map((t, i) => {
+        // Position error grows quadratically with time due to gyro bias
+        const timeHours = t / 3600;
+        return specs.gyroBiasStability * Math.pow(timeHours, 2) * 1852 * 0.1; // Approx nm to meters
       });
 
       setSimulationData({
         specs,
-        time,
+        time: timeArray,
         gyro: {
-          biasX: gyroBiasX,
-          biasY: gyroBiasY,
-          biasZ: gyroBiasZ,
-          noiseX: gyroNoiseX,
-          noiseY: gyroNoiseY,
-          noiseZ: gyroNoiseZ,
+          biasX: generateBiasDrift(1),
+          biasY: generateBiasDrift(2),
+          biasZ: generateBiasDrift(3),
+          noiseX: [],
+          noiseY: [],
+          noiseZ: [],
         },
         accel: {
-          biasX: accelBiasX,
-          biasY: accelBiasY,
-          biasZ: accelBiasZ,
+          biasX: generateAccelBias('x'),
+          biasY: generateAccelBias('y'),
+          biasZ: generateAccelBias('z'),
         },
         allan: {
           times: allanTimes,
-          variance: allanVariance,
+          variance: allanDev,
         },
         errors: {
-          heading: headingError,
+          heading: timeArray.map((_, i) => (i / numSamples) * specs.gyroBiasStability * (duration / 3600)),
           position: positionError,
         },
       });
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running IMU characterization.');
+    } catch (err) {
+      console.error('Error running simulation:', err);
+      setError(err instanceof Error ? err.message : 'Failed to run IMU characterization');
     } finally {
       setIsLoading(false);
     }
@@ -239,7 +230,17 @@ export default function IMUPage() {
 
         {/* Visualization Panel */}
         <div className="lg:col-span-2 space-y-4">
-          {simulationData ? (
+          {error ? (
+            <Card>
+              <CardContent className="flex items-center justify-center h-96">
+                <div className="text-center text-red-500">
+                  <p className="font-semibold">Error running simulation</p>
+                  <p className="text-sm mt-2">{error}</p>
+                  <Button onClick={runSimulation} className="mt-4">Try Again</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : simulationData ? (
             <>
               <Card>
                 <CardHeader>

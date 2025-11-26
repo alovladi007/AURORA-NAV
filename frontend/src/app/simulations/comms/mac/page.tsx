@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function MACProtocolsPage() {
   const [numNodes, setNumNodes] = useState(5);
@@ -19,24 +20,12 @@ export default function MACProtocolsPage() {
   const runComparison = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/communications/mac/compare', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          num_nodes: numNodes,
-          packet_generation_rate_hz: packetRate,
-          simulation_duration_s: duration,
-          protocols: ['pure_aloha', 'slotted_aloha', 'csma_ca', 'tdma'],
-        }),
+      const data = await apiPost(SIMULATION_API.MAC_COMPARE, {
+        num_nodes: numNodes,
+        packet_generation_rate_hz: packetRate,
+        simulation_duration_s: duration,
+        protocols: ['pure_aloha', 'slotted_aloha', 'csma_ca', 'tdma'],
       });
-
-      if (!response.ok) {
-        throw new Error('Simulation failed');
-      }
-
-      const data = await response.json();
       setSimulationData(data);
     } catch (error) {
       console.error('Error running simulation:', error);
@@ -191,7 +180,7 @@ export default function MACProtocolsPage() {
                       data={[
                         {
                           x: Object.keys(simulationData.results).map((p: string) => p.replace('_', ' ')),
-                          y: Object.values(simulationData.results).map((d: any) => d.average_delay_s),
+                          y: Object.values(simulationData.results).map((d: any) => d.average_delay_ms / 1000),
                           type: 'bar',
                           name: 'Delay',
                           marker: { color: '#f59e0b' },

@@ -7,38 +7,29 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function ModulationBERPage() {
-  const [modulationType, setModulationType] = useState('QPSK');
+  const [modulationType, setModulationType] = useState('qpsk');
   const [snrDb, setSnrDb] = useState(10);
   const [numSymbols, setNumSymbols] = useState(1000);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const runSimulation = async () => {
     setIsLoading(true);
+    setError(null);
     try {
-      const response = await fetch('http://localhost:8000/api/communications/modulation/simulate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          modulation_type: modulationType,
-          snr_db: snrDb,
-          num_symbols: numSymbols,
-        }),
+      const data = await apiPost(SIMULATION_API.MODULATION, {
+        modulation_type: modulationType,
+        snr_db: snrDb,
+        num_symbols: numSymbols,
       });
-
-      if (!response.ok) {
-        throw new Error('Simulation failed');
-      }
-
-      const data = await response.json();
       setSimulationData(data);
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running simulation. Make sure the backend is running.');
+    } catch (err) {
+      console.error('Error running simulation:', err);
+      setError(err instanceof Error ? err.message : 'Failed to run modulation simulation');
     } finally {
       setIsLoading(false);
     }
@@ -67,12 +58,12 @@ export default function ModulationBERPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="BPSK">BPSK</SelectItem>
-                  <SelectItem value="QPSK">QPSK</SelectItem>
-                  <SelectItem value="PSK8">8-PSK</SelectItem>
-                  <SelectItem value="QAM16">16-QAM</SelectItem>
-                  <SelectItem value="QAM64">64-QAM</SelectItem>
-                  <SelectItem value="QAM256">256-QAM</SelectItem>
+                  <SelectItem value="bpsk">BPSK</SelectItem>
+                  <SelectItem value="qpsk">QPSK</SelectItem>
+                  <SelectItem value="8psk">8-PSK</SelectItem>
+                  <SelectItem value="16qam">16-QAM</SelectItem>
+                  <SelectItem value="64qam">64-QAM</SelectItem>
+                  <SelectItem value="256qam">256-QAM</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -10,10 +10,10 @@ Provides endpoints for:
 """
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 import numpy as np
 
-from app.core.security import get_current_user
+from app.core.security import get_current_user, get_optional_user
 from app.core.permissions import check_org_permission, require_org_engineer
 from app.db.session import get_db
 from app.models.user import User
@@ -835,7 +835,7 @@ def simulate_relay_buoy(config: Dict[str, Any]):
 @router.post("/modulation/simulate", response_model=Dict[str, Any])
 def simulate_modulation_ber(
     config: Dict[str, Any],
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Simulate modulation with constellation diagram and BER analysis.
@@ -861,7 +861,9 @@ def simulate_modulation_ber(
     mod_info = get_modulation_info(mod_type)
 
     # Generate constellation
-    constellation = get_constellation_points(mod_type)
+    constellation_data = get_constellation_points(mod_type)
+    # Convert to complex array for simulation
+    constellation = constellation_data.i_values + 1j * constellation_data.q_values
 
     # Generate random symbols
     rng = np.random.RandomState(42)
@@ -888,14 +890,14 @@ def simulate_modulation_ber(
     ber = symbol_errors * mod_info['bits_per_symbol'] / (num_symbols * mod_info['bits_per_symbol'])
 
     # Theoretical BER curve
-    ber_curve = simulate_ber_curve(mod_type, snr_range_db=np.linspace(-5, 30, 50))
+    ber_curve = simulate_ber_curve(mod_type, snr_db_values=np.linspace(-5, 30, 50))
 
     # Find error symbols
     error_mask = symbol_indices != rx_symbol_indices
     error_symbols = rx_symbols[error_mask]
 
     # Eye diagram data
-    eye_data = generate_eye_diagram_data(tx_symbols[:200])
+    eye_data = generate_eye_diagram_data(mod_type, snr_db=snr_db, num_symbols=min(100, num_symbols))
 
     return {
         "modulation_type": mod_type.value,
@@ -903,7 +905,7 @@ def simulate_modulation_ber(
         "snr_db": snr_db,
         "num_symbols": num_symbols,
         "ber": float(ber),
-        "theoretical_ber": float(ber_curve['ber'][np.argmin(np.abs(ber_curve['snr_db'] - snr_db))]),
+        "theoretical_ber": float(ber_curve.ber[np.argmin(np.abs(ber_curve.snr_db - snr_db))]),
         "tx_symbols_real": tx_symbols.real.tolist(),
         "tx_symbols_imag": tx_symbols.imag.tolist(),
         "rx_symbols_real": rx_symbols.real.tolist(),
@@ -911,12 +913,12 @@ def simulate_modulation_ber(
         "error_symbols_real": error_symbols.real.tolist() if len(error_symbols) > 0 else [],
         "error_symbols_imag": error_symbols.imag.tolist() if len(error_symbols) > 0 else [],
         "ber_curve": {
-            "snr_db": ber_curve['snr_db'].tolist(),
-            "theoretical_ber": ber_curve['ber'].tolist()
+            "snr_db": ber_curve.snr_db.tolist(),
+            "theoretical_ber": ber_curve.ber.tolist()
         },
         "eye_diagram": {
-            "time": eye_data['time'].tolist(),
-            "amplitude": eye_data['amplitude'].tolist()
+            "time": eye_data['time'],
+            "amplitude": eye_data['signal']
         }
     }
 

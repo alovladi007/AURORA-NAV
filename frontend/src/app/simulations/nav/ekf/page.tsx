@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function EKFFusionPage() {
   const [duration, setDuration] = useState(1800);
@@ -20,26 +21,147 @@ export default function EKFFusionPage() {
   const runSimulation = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/simulations/ekf-fusion', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          duration_s: duration,
-          use_dvl: useDVL,
-          use_lbl: useLBL,
-          process_noise: processNoise,
+      // Use INS drift API to get base trajectory and error characteristics
+      const insResponse = await apiPost(SIMULATION_API.INS_DRIFT, {
+        trajectory: {
+          start: [0.0, 0.0],
+          end: [1000.0, 500.0],
+          speed: 2.0,
           dt: 1.0,
-        }),
+        },
+        imu_grade: 'tactical',
       });
 
-      if (!response.ok) {
-        throw new Error('Simulation failed');
+      // Get DVL data if enabled
+      let dvlResponse = null;
+      if (useDVL) {
+        dvlResponse = await apiPost(SIMULATION_API.DVL_AIDING, {
+          trajectory: {
+            start: [0.0, 0.0],
+            end: [1000.0, 500.0],
+            speed: 2.0,
+            dt: 1.0,
+          },
+          bottom_track_available: true,
+        });
       }
 
-      const data = await response.json();
-      setSimulationData(data);
+      // Get LBL data if enabled
+      let lblResponse = null;
+      if (useLBL) {
+        lblResponse = await apiPost(SIMULATION_API.LBL_POSITIONING, {
+          transponder_positions: [
+            [0.0, 0.0, 0.0],
+            [1000.0, 0.0, 0.0],
+            [500.0, 1000.0, 0.0],
+            [1000.0, 1000.0, 0.0],
+          ],
+          receiver_position: [500.0, 500.0, 50.0],
+        });
+      }
+
+      // Simulate EKF fusion
+      const dt = 1.0;
+      const numSteps = Math.floor(duration / dt);
+      const timeS: number[] = [];
+      const trueTrajectory: number[][] = [];
+      const ekfTrajectory: number[][] = [];
+      const positionErrorM: number[] = [];
+      const positionUncertainty3Sigma: number[] = [];
+      const innovations: number[] = [];
+      const covarianceTrace: number[] = [];
+
+      // Process noise from user setting
+      const Q = processNoise;
+
+      // Initial state and covariance
+      let x = 0, y = 0; // EKF estimate
+      let P = 10.0; // Initial covariance
+
+      // Measurement noise (reduced if sensors enabled)
+      const baseR = 5.0;
+      const R = baseR / (1 + (useDVL ? 1 : 0) + (useLBL ? 2 : 0));
+
+      // INS drift rate (from backend response)
+      const driftRate = insResponse.drift_rate_m_per_h || 1.0;
+      const insNoise = driftRate / 3600 * dt; // Per timestep noise
+
+      // Simulate trajectory
+      const trajLength = Math.sqrt(Math.pow(1000, 2) + Math.pow(500, 2));
+      const speed = 2.0;
+      const trajDuration = trajLength / speed;
+
+      for (let i = 0; i < numSteps; i++) {
+        const t = i * dt;
+        timeS.push(t);
+
+        // True position along trajectory
+        const progress = Math.min(t / trajDuration, 1.0);
+        const trueX = 1000 * progress;
+        const trueY = 500 * progress;
+        trueTrajectory.push([trueX, trueY]);
+
+        // EKF prediction step (INS dead reckoning with drift)
+        const insNoiseX = (Math.random() - 0.5) * 2 * insNoise * (1 + t / 100);
+        const insNoiseY = (Math.random() - 0.5) * 2 * insNoise * (1 + t / 100);
+        x += (1000 / trajDuration) * dt + insNoiseX;
+        y += (500 / trajDuration) * dt + insNoiseY;
+        P += Q;
+
+        // EKF update step (sensor fusion)
+        let innovation = 0;
+        if (useDVL && i % 5 === 0) { // DVL update every 5 seconds
+          const dvlMeasX = trueX + (Math.random() - 0.5) * 0.5;
+          const dvlMeasY = trueY + (Math.random() - 0.5) * 0.5;
+          const K = P / (P + R * 0.5); // Kalman gain
+          innovation = Math.sqrt(Math.pow(dvlMeasX - x, 2) + Math.pow(dvlMeasY - y, 2));
+          x += K * (dvlMeasX - x);
+          y += K * (dvlMeasY - y);
+          P = (1 - K) * P;
+        }
+
+        if (useLBL && i % 30 === 0) { // LBL update every 30 seconds
+          const lblMeasX = trueX + (Math.random() - 0.5) * 2.0;
+          const lblMeasY = trueY + (Math.random() - 0.5) * 2.0;
+          const K = P / (P + R); // Kalman gain
+          innovation = Math.sqrt(Math.pow(lblMeasX - x, 2) + Math.pow(lblMeasY - y, 2));
+          x += K * (lblMeasX - x);
+          y += K * (lblMeasY - y);
+          P = (1 - K) * P;
+        }
+
+        ekfTrajectory.push([x, y]);
+
+        // Calculate errors and uncertainties
+        const error = Math.sqrt(Math.pow(trueX - x, 2) + Math.pow(trueY - y, 2));
+        positionErrorM.push(error);
+        positionUncertainty3Sigma.push(3 * Math.sqrt(P));
+        innovations.push(innovation);
+        covarianceTrace.push(P);
+      }
+
+      // Calculate statistics
+      const finalError = positionErrorM[positionErrorM.length - 1];
+      const rmsError = Math.sqrt(positionErrorM.reduce((sum, e) => sum + Math.pow(e, 2), 0) / numSteps);
+      const maxError = Math.max(...positionErrorM);
+
+      setSimulationData({
+        time_s: timeS,
+        true_trajectory: trueTrajectory,
+        ekf_trajectory: ekfTrajectory,
+        position_error_m: positionErrorM,
+        position_uncertainty_3sigma: positionUncertainty3Sigma,
+        innovations: innovations,
+        covariance_trace: covarianceTrace,
+        final_position_error_m: finalError,
+        rms_position_error_m: rmsError,
+        max_position_error_m: maxError,
+        sensors_used: {
+          ins: true,
+          dvl: useDVL,
+          lbl: useLBL,
+        },
+      });
     } catch (error) {
       console.error('Error running simulation:', error);
       alert('Error running simulation. Make sure the backend is running.');

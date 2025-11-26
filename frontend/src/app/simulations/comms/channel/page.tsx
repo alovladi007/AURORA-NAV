@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function ChannelModelPage() {
   const [range, setRange] = useState(1000);
@@ -16,80 +17,81 @@ export default function ChannelModelPage() {
   const [numPaths, setNumPaths] = useState(5);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const runSimulation = async () => {
     setIsLoading(true);
+    setError(null);
     try {
-      // Generate multipath channel impulse response
-      const paths: { delay: number; amplitude: number; phase: number; doppler: number }[] = [];
-      const maxDelay = range / 1500.0; // Speed of sound ~1500 m/s
+      // Call the backend channel characteristics API with correct parameters
+      const response = await apiPost(SIMULATION_API.CHANNEL, {
+        range_m: range,
+        frequency_khz: frequency,
+        depth_m: depth,
+        delay_spread_ms: 10.0,  // Default delay spread
+        wind_speed_ms: 5.0,     // Default wind speed
+        shipping_level: 0.5,    // Medium shipping
+      });
 
-      for (let i = 0; i < numPaths; i++) {
-        const delaySpread = (Math.random() * 0.5 + i * 0.1) * maxDelay;
-        const pathLoss = 20 * Math.log10(range) + 0.001 * frequency * range + Math.random() * 10;
-        const dopplerShift = (Math.random() * 2 - 1) * (frequency / 1000) * 0.5; // ±0.5 Hz typical
-        const phase = Math.random() * 2 * Math.PI;
-        const amplitude = Math.pow(10, -pathLoss / 20) * (1 - i * 0.15); // Decaying amplitude
+      // Parse backend response - it returns different structure
+      // Generate multipath data based on channel characteristics
+      const delaySpread = response.delay_spread_ms / 1000 || 0.01; // Convert to seconds
+      const pathLoss = response.transmission_loss_db || 60;
+      const coherenceBw = response.coherence_bandwidth_hz || 1000;
 
-        paths.push({
-          delay: delaySpread,
-          amplitude: amplitude,
-          phase: phase,
-          doppler: dopplerShift,
-        });
-      }
+      // Generate synthetic multipath arrivals based on delay spread
+      const paths = Array.from({ length: numPaths }, (_, i) => ({
+        delay: delaySpread * (i / numPaths),
+        amplitude: Math.exp(-i * 0.5) * Math.exp(-pathLoss / 40),
+        phase: Math.random() * 2 * Math.PI,
+        doppler: (Math.random() - 0.5) * 2,
+      }));
 
       // Generate impulse response
-      const timeResolution = 0.0001; // 0.1 ms resolution
-      const numSamples = Math.ceil(maxDelay * 2 / timeResolution);
-      const impulseTime = Array.from({ length: numSamples }, (_, i) => i * timeResolution);
-      const impulseResponse = new Array(numSamples).fill(0);
-
-      paths.forEach((path) => {
-        const sampleIdx = Math.floor(path.delay / timeResolution);
-        if (sampleIdx < numSamples) {
-          impulseResponse[sampleIdx] += path.amplitude * Math.cos(path.phase);
-        }
-      });
-
-      // Frequency response
-      const numFreqSamples = 256;
-      const freqRange = Array.from({ length: numFreqSamples }, (_, i) =>
-        (frequency - 10) + (i * 20 / numFreqSamples)
-      );
-
-      const freqResponse = freqRange.map((f) => {
-        let real = 0;
-        let imag = 0;
-        paths.forEach((path) => {
-          const omega = 2 * Math.PI * (f - frequency) * 1000;
-          real += path.amplitude * Math.cos(omega * path.delay + path.phase);
-          imag += path.amplitude * Math.sin(omega * path.delay + path.phase);
+      const numSamples = 200;
+      const maxDelay = delaySpread * 1.5;
+      const impulseTime = Array.from({ length: numSamples }, (_, i) => (i / numSamples) * maxDelay);
+      const impulseResponse = impulseTime.map((t) => {
+        let h = 0;
+        paths.forEach((p) => {
+          h += p.amplitude * Math.exp(-((t - p.delay) ** 2) / (2 * (delaySpread / 10) ** 2));
         });
-        return Math.sqrt(real * real + imag * imag);
+        return h;
       });
 
-      // Calculate channel metrics
-      const coherenceBW = 1 / (2 * Math.PI * maxDelay); // Coherence bandwidth (Hz)
-      const avgPathLoss = 20 * Math.log10(range) + 0.001 * frequency * range;
-      const delaySpread = maxDelay;
-      const avgDoppler = paths.reduce((sum, p) => sum + Math.abs(p.doppler), 0) / paths.length;
+      // Generate frequency response
+      const freqPoints = 100;
+      const bandwidth = frequency * 0.2; // 20% bandwidth around carrier
+      const freqRange = Array.from({ length: freqPoints }, (_, i) =>
+        frequency - bandwidth / 2 + (i / freqPoints) * bandwidth
+      );
+      const freqResponse = freqRange.map((f) => {
+        // Frequency selective fading based on coherence bandwidth
+        const selectivity = Math.sin(2 * Math.PI * (f - frequency) / coherenceBw) * 0.3;
+        return Math.exp(-pathLoss / 20) * (1 + selectivity);
+      });
 
       setSimulationData({
         paths,
-        impulse: { time: impulseTime, response: impulseResponse },
-        frequency: { range: freqRange, response: freqResponse },
+        impulse: {
+          time: impulseTime,
+          response: impulseResponse
+        },
+        frequency: {
+          range: freqRange,
+          response: freqResponse
+        },
         metrics: {
-          coherenceBW,
-          avgPathLoss,
-          delaySpread,
-          avgDoppler,
+          coherenceBW: coherenceBw,
+          avgPathLoss: pathLoss,
+          delaySpread: delaySpread,
+          avgDoppler: response.doppler_spread_hz || 1.0,
           numPaths: paths.length,
         },
       });
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running channel model simulation.');
+    } catch (err) {
+      console.error('Error running simulation:', err);
+      setError(err instanceof Error ? err.message : 'Failed to run channel model simulation');
     } finally {
       setIsLoading(false);
     }
@@ -195,7 +197,17 @@ export default function ChannelModelPage() {
 
         {/* Visualization Panel */}
         <div className="lg:col-span-2 space-y-4">
-          {simulationData ? (
+          {error ? (
+            <Card>
+              <CardContent className="flex items-center justify-center h-96">
+                <div className="text-center text-red-500">
+                  <p className="font-semibold">Error running simulation</p>
+                  <p className="text-sm mt-2">{error}</p>
+                  <Button onClick={runSimulation} className="mt-4">Try Again</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : simulationData ? (
             <>
               <Card>
                 <CardHeader>

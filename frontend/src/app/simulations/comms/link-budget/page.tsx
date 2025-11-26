@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function LinkBudgetPage() {
   const [linkType, setLinkType] = useState('acoustic');
@@ -21,25 +22,12 @@ export default function LinkBudgetPage() {
   const computeLinkBudget = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/communications/link-budget/compute', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          link_domain: linkType,
-          range_m: linkType === 'acoustic' ? range : range * 1000, // km for RF/optical
-          frequency_khz: linkType === 'acoustic' ? frequency : frequency * 1000, // GHz for RF
-          tx_power_db: transmitPower,
-          bandwidth_hz: 10000,
-        }),
+      const data = await apiPost(SIMULATION_API.LINK_BUDGET(linkType), {
+        range_m: linkType === 'acoustic' ? range : range * 1000, // km for RF/optical
+        frequency_khz: linkType === 'acoustic' ? frequency : frequency * 1000, // GHz for RF
+        tx_power_db: transmitPower,
+        bandwidth_hz: 10000,
       });
-
-      if (!response.ok) {
-        throw new Error('Computation failed');
-      }
-
-      const data = await response.json();
       setLinkBudget(data);
     } catch (error) {
       console.error('Error computing link budget:', error);
@@ -130,7 +118,7 @@ export default function LinkBudgetPage() {
               <div className="pt-4 border-t space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold">Link Status</h3>
-                  {linkBudget.link_margin_db > 0 ? (
+                  {linkBudget.fade_margin_db > 0 ? (
                     <Badge className="bg-green-500">
                       <CheckCircle2 className="mr-1 h-3 w-3" />
                       Viable
@@ -149,8 +137,8 @@ export default function LinkBudgetPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Link Margin:</span>
-                    <span className={`font-medium ${linkBudget.link_margin_db > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {linkBudget.link_margin_db.toFixed(1)} dB
+                    <span className={`font-medium ${linkBudget.fade_margin_db > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      {linkBudget.fade_margin_db.toFixed(1)} dB
                     </span>
                   </div>
                 </div>
@@ -185,7 +173,7 @@ export default function LinkBudgetPage() {
                       <div className="space-y-1">
                         <div className="text-sm text-muted-foreground">Receive Power</div>
                         <div className="text-2xl font-bold text-green-600">
-                          {linkBudget.rx_power_db.toFixed(1)} dB
+                          {linkBudget.rx_signal_power_db.toFixed(1)} dB
                         </div>
                       </div>
                       <div className="space-y-1">

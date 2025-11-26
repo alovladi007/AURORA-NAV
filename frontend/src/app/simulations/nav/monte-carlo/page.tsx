@@ -8,82 +8,84 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function MonteCarloPage() {
-  const [numRuns, setNumRuns] = useState(100);
+  const [numRuns, setNumRuns] = useState(50);
   const [missionDuration, setMissionDuration] = useState(600);
   const [gyroNoise, setGyroNoise] = useState(0.01);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
 
   const runSimulation = async () => {
     setIsLoading(true);
+    setError(null);
+    setProgress(0);
+
     try {
-      // Monte Carlo simulation parameters
-      const dt = 1.0; // 1 second time step
-      const numSteps = Math.floor(missionDuration / dt);
+      // Run multiple INS drift simulations with slight variations
+      const runs: any[] = [];
+      const velocity = 2.0; // m/s
+      const distance = missionDuration * velocity;
 
-      // Run multiple simulations
-      const runs = [];
-      for (let run = 0; run < numRuns; run++) {
-        let posX = 0;
-        let posY = 0;
-        let velX = 2.0; // 2 m/s forward
-        let velY = 0.0;
-        let heading = 0.0;
+      for (let i = 0; i < numRuns; i++) {
+        // Vary noise slightly for each run (Monte Carlo randomization)
+        const noiseVariation = 0.8 + Math.random() * 0.4; // 0.8-1.2x
+        const runGyroNoise = gyroNoise * noiseVariation;
 
-        const trajectory = { x: [0], y: [0] };
+        // Call the working INS drift endpoint
+        const response = await apiPost(SIMULATION_API.INS_DRIFT, {
+          duration_s: missionDuration,
+          dt: 1.0,
+          gyro_noise_rad_s: runGyroNoise,
+          accel_noise_m_s2: 0.001 * noiseVariation,
+        });
 
-        for (let step = 0; step < numSteps; step++) {
-          // Add random noise to heading (gyro drift)
-          const headingNoise = (Math.random() * 2 - 1) * gyroNoise * dt;
-          heading += headingNoise;
+        // Extract final position error from response
+        const posErrors = response.position_error_m;
+        const finalPos = posErrors[posErrors.length - 1];
+        const finalError = response.final_position_error_m;
 
-          // Update velocity based on heading
-          velX = 2.0 * Math.cos(heading);
-          velY = 2.0 * Math.sin(heading);
+        // Create trajectory data from position errors
+        const trajectoryX = posErrors.map((p: number[]) => p[0]);
+        const trajectoryY = posErrors.map((p: number[]) => p[1]);
 
-          // Update position
-          posX += velX * dt;
-          posY += velY * dt;
+        // Calculate drift as percentage of hypothetical distance traveled
+        const driftPercent = (finalError / distance) * 100;
 
-          trajectory.x.push(posX);
-          trajectory.y.push(posY);
-        }
+        runs.push({
+          trajectory: { x: trajectoryX, y: trajectoryY },
+          finalX: finalPos[0],
+          finalY: finalPos[1],
+          finalError: finalError,
+          driftPercent: driftPercent,
+        });
 
-        const finalX = posX;
-        const finalY = posY;
-        const finalError = Math.sqrt(finalX * finalX + finalY * finalY);
-        const distanceTraveled = 2.0 * missionDuration; // Constant velocity
-        const driftPercent = (finalError / distanceTraveled) * 100;
-
-        runs.push({ trajectory, finalX, finalY, finalError, driftPercent });
+        setProgress(Math.round(((i + 1) / numRuns) * 100));
       }
 
-      // Statistics
-      const finalErrors = runs.map((r) => r.finalError);
-      const driftPercents = runs.map((r) => r.driftPercent);
+      // Calculate statistics
+      const finalErrors = runs.map(r => r.finalError);
+      const driftPercents = runs.map(r => r.driftPercent);
 
       const meanError = finalErrors.reduce((a, b) => a + b, 0) / finalErrors.length;
-      const stdError =
-        Math.sqrt(
-          finalErrors.reduce((sum, err) => sum + Math.pow(err - meanError, 2), 0) /
-            finalErrors.length
-        );
-      const maxError = Math.max(...finalErrors);
-      const minError = Math.min(...finalErrors);
-
+      const stdError = Math.sqrt(
+        finalErrors.reduce((sum, e) => sum + Math.pow(e - meanError, 2), 0) / finalErrors.length
+      );
+      const sortedErrors = [...finalErrors].sort((a, b) => a - b);
+      const cep50 = sortedErrors[Math.floor(sortedErrors.length * 0.5)];
+      const cep95 = sortedErrors[Math.floor(sortedErrors.length * 0.95)];
       const meanDrift = driftPercents.reduce((a, b) => a + b, 0) / driftPercents.length;
-      const cep50 = finalErrors.sort((a, b) => a - b)[Math.floor(finalErrors.length * 0.5)];
-      const cep95 = finalErrors.sort((a, b) => a - b)[Math.floor(finalErrors.length * 0.95)];
 
       setSimulationData({
         runs,
         stats: {
           meanError,
           stdError,
-          maxError,
-          minError,
+          maxError: Math.max(...finalErrors),
+          minError: Math.min(...finalErrors),
           meanDrift,
           cep50,
           cep95,
@@ -91,11 +93,12 @@ export default function MonteCarloPage() {
         finalErrors,
         driftPercents,
       });
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running Monte Carlo simulation.');
+    } catch (err) {
+      console.error('Error running simulation:', err);
+      setError(err instanceof Error ? err.message : 'Failed to run Monte Carlo simulation');
     } finally {
       setIsLoading(false);
+      setProgress(0);
     }
   };
 
@@ -124,7 +127,7 @@ export default function MonteCarloPage() {
                 value={numRuns}
                 onChange={(e) => setNumRuns(parseInt(e.target.value))}
                 min={10}
-                max={500}
+                max={200}
               />
             </div>
 
@@ -152,7 +155,7 @@ export default function MonteCarloPage() {
             </div>
 
             <Button onClick={runSimulation} disabled={isLoading} className="w-full">
-              {isLoading ? 'Running...' : 'Run Monte Carlo Simulation'}
+              {isLoading ? `Running... ${progress}%` : 'Run Monte Carlo Simulation'}
             </Button>
 
             {simulationData && (
@@ -187,13 +190,23 @@ export default function MonteCarloPage() {
 
         {/* Visualization Panel */}
         <div className="lg:col-span-2 space-y-4">
-          {simulationData ? (
+          {error ? (
+            <Card>
+              <CardContent className="flex items-center justify-center h-96">
+                <div className="text-center text-red-500">
+                  <p className="font-semibold">Error running simulation</p>
+                  <p className="text-sm mt-2">{error}</p>
+                  <Button onClick={runSimulation} className="mt-4">Try Again</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : simulationData ? (
             <>
               <Card>
                 <CardHeader>
                   <CardTitle>Trajectory Dispersion</CardTitle>
                   <CardDescription>
-                    All {numRuns} simulation runs (first 50 shown for clarity)
+                    All {numRuns} simulation runs showing INS drift
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -210,8 +223,8 @@ export default function MonteCarloPage() {
                     }))}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X (m)' },
-                      yaxis: { title: 'Y (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'X Position Error (m)' },
+                      yaxis: { title: 'Y Position Error (m)', scaleanchor: 'x' },
                       showlegend: false,
                       margin: { l: 60, r: 30, t: 30, b: 50 },
                     }}
@@ -249,13 +262,13 @@ export default function MonteCarloPage() {
                         type: 'scatter',
                         mode: 'markers',
                         marker: { size: 12, color: '#ef4444', symbol: 'x' },
-                        name: 'True Destination',
+                        name: 'True Position',
                       },
                     ]}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X (m)' },
-                      yaxis: { title: 'Y (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'X Error (m)' },
+                      yaxis: { title: 'Y Error (m)', scaleanchor: 'x' },
                       showlegend: true,
                       margin: { l: 60, r: 60, t: 30, b: 50 },
                     }}

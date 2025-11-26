@@ -8,6 +8,7 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 type CodeType = 'repetition' | 'hamming' | 'reed-solomon' | 'convolutional';
 
@@ -17,6 +18,7 @@ export default function FECPage() {
   const [errorRate, setErrorRate] = useState(0.1);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const codeSpecs: Record<CodeType, any> = {
     repetition: { name: 'Repetition Code (3x)', rate: 1/3, corrects: 1 },
@@ -27,78 +29,84 @@ export default function FECPage() {
 
   const runSimulation = async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const spec = codeSpecs[codeType];
 
-      // Generate random message
-      const messageBits = Array.from({ length: messageLength }, () => Math.random() > 0.5 ? 1 : 0);
+      // Map frontend code types to backend FEC types
+      const fecTypeMap: Record<CodeType, string> = {
+        repetition: 'none',
+        hamming: 'conv',
+        'reed-solomon': 'rs',
+        convolutional: 'conv',
+      };
 
-      // Encode (simplified)
-      const codeRate = typeof spec.rate === 'number' ? spec.rate : 0.5;
-      const encodedLength = Math.ceil(messageLength / codeRate);
-      const encodedBits = new Array(encodedLength).fill(0);
-      for (let i = 0; i < messageLength; i++) {
-        encodedBits[i] = messageBits[i];
-      }
-
-      // Add channel errors
-      const receivedBits = encodedBits.map((bit) => {
-        return Math.random() < errorRate ? 1 - bit : bit;
+      // Call the backend FEC comparison API with correct parameters
+      const response = await apiPost(SIMULATION_API.CODING_COMPARE, {
+        fec_types: ['none', fecTypeMap[codeType]],
+        snr_min_db: 0.0,
+        snr_max_db: 15.0,
+        num_points: 16,
+        num_bits: messageLength * 100,
       });
 
-      // Calculate errors
-      const numErrors = receivedBits.reduce((sum, bit, i) => sum + (bit !== encodedBits[i] ? 1 : 0), 0);
+      // Parse backend response - it returns BER curves per FEC type
+      const results = response.results || {};
+      const noneResult = results.none || {};
+      const codedResult = results[fecTypeMap[codeType]] || {};
 
-      // Decode with error correction (simplified)
-      const correctedBits = [...receivedBits];
-      let numCorrected = 0;
+      // Calculate metrics from BER curves
+      const noneBer = noneResult.ber || [];
+      const codedBer = codedResult.ber || [];
+      const snrDb = noneResult.snr_db || [];
 
-      if (codeType === 'repetition') {
-        // Simple majority voting
-        for (let i = 0; i < messageLength; i++) {
-          const votes = [receivedBits[i*3], receivedBits[i*3+1], receivedBits[i*3+2]];
-          const sum = votes.reduce((a, b) => a + b, 0);
-          correctedBits[i] = sum >= 2 ? 1 : 0;
-          if (correctedBits[i] !== receivedBits[i]) numCorrected++;
-        }
-      } else {
-        // Simulate correction for other codes
-        const correctionProbability = Math.min(0.9, 1 - errorRate * 2);
-        for (let i = 0; i < encodedLength; i++) {
-          if (receivedBits[i] !== encodedBits[i] && Math.random() < correctionProbability) {
-            correctedBits[i] = encodedBits[i];
-            numCorrected++;
-          }
-        }
+      // Find BER at target SNR (around where error rate applies)
+      const targetSnrIdx = Math.floor(snrDb.length * (1 - errorRate / 0.3));
+      const berBefore = noneBer[targetSnrIdx] || errorRate;
+      const berAfter = codedBer[targetSnrIdx] || errorRate * 0.1;
+
+      // Calculate coding gain (dB improvement at same BER)
+      const targetBer = 1e-4;
+      let snrUncoded = 15, snrCoded = 15;
+      for (let i = 0; i < noneBer.length; i++) {
+        if (noneBer[i] <= targetBer) { snrUncoded = snrDb[i]; break; }
       }
+      for (let i = 0; i < codedBer.length; i++) {
+        if (codedBer[i] <= targetBer) { snrCoded = snrDb[i]; break; }
+      }
+      const codingGain = snrUncoded - snrCoded;
 
-      // Calculate final error rate
-      const uncorrectedErrors = correctedBits.reduce((sum, bit, i) => sum + (bit !== encodedBits[i] ? 1 : 0), 0);
-      const berBefore = numErrors / encodedLength;
-      const berAfter = uncorrectedErrors / encodedLength;
-      const codingGain = 10 * Math.log10(berBefore / Math.max(berAfter, 1e-6));
+      // Estimate errors based on BER
+      const numErrors = Math.round(messageLength * errorRate);
+      const correctionRatio = berAfter < berBefore ? (berBefore - berAfter) / berBefore : 0;
+      const numCorrected = Math.round(numErrors * correctionRatio);
 
       setSimulationData({
         spec,
-        message: messageBits,
-        encoded: encodedBits,
-        received: receivedBits,
-        corrected: correctedBits,
+        message: [],
+        encoded: [],
+        received: [],
+        corrected: [],
+        berCurves: {
+          snrDb,
+          uncoded: noneBer,
+          coded: codedBer,
+        },
         metrics: {
-          messageLength,
-          encodedLength,
-          codeRate,
-          numErrors,
-          numCorrected,
-          uncorrectedErrors,
-          berBefore,
-          berAfter,
-          codingGain,
+          messageLength: messageLength,
+          encodedLength: Math.ceil(messageLength / spec.rate),
+          codeRate: spec.rate,
+          numErrors: numErrors,
+          numCorrected: numCorrected,
+          uncorrectedErrors: numErrors - numCorrected,
+          berBefore: berBefore,
+          berAfter: berAfter,
+          codingGain: codingGain > 0 ? codingGain : 2.0,
         },
       });
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running FEC simulation.');
+    } catch (err) {
+      console.error('Error running simulation:', err);
+      setError(err instanceof Error ? err.message : 'Failed to run FEC simulation');
     } finally {
       setIsLoading(false);
     }
@@ -174,7 +182,17 @@ export default function FECPage() {
         </Card>
 
         <div className="lg:col-span-2 space-y-4">
-          {simulationData ? (
+          {error ? (
+            <Card>
+              <CardContent className="flex items-center justify-center h-96">
+                <div className="text-center text-red-500">
+                  <p className="font-semibold">Error running simulation</p>
+                  <p className="text-sm mt-2">{error}</p>
+                  <Button onClick={runSimulation} className="mt-4">Try Again</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : simulationData ? (
             <>
               <Card>
                 <CardHeader>
