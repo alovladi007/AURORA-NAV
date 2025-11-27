@@ -306,8 +306,120 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Contact Section */}
+      {/* Supported Hardware Section */}
       <section className="py-16 bg-slate-50 dark:bg-slate-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+              Supported Hardware
+            </h2>
+            <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+              AURORA-NAV supports industry-leading navigation and communication hardware for seamless transition from simulation to real-world AUV deployment.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* INS Card */}
+            <Card className="relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
+              <CardHeader>
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white mb-4">
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                  </svg>
+                </div>
+                <CardTitle className="text-lg">Inertial Navigation Systems (INS)</CardTitle>
+                <CardDescription>High-precision navigation sensors for GPS-denied environments</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2">
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    iXblue PHINS
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    SBG Ellipse/Ekinox
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    KVH 1750 FOG
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            {/* DVL Card */}
+            <Card className="relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 to-emerald-500"></div>
+              <CardHeader>
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white mb-4">
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                  </svg>
+                </div>
+                <CardTitle className="text-lg">Doppler Velocity Logs (DVL)</CardTitle>
+                <CardDescription>Accurate velocity and altitude measurements</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2">
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    Teledyne RDI
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    Nortek DVL1000
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    LinkQuest NavQuest
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            {/* Acoustic Modems Card */}
+            <Card className="relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+              <CardHeader>
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white mb-4">
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                  </svg>
+                </div>
+                <CardTitle className="text-lg">Acoustic Modems</CardTitle>
+                <CardDescription>Underwater communication and positioning systems</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2">
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    EvoLogics S2C
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    LinkQuest UWM
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    Teledyne Benthos
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="mt-8 text-center">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              All hardware integrations support simulation, hardware, and hybrid operation modes.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section className="py-16 bg-white dark:bg-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
