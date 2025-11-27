@@ -8,9 +8,71 @@ from typing import List, Tuple
 from numpy.typing import NDArray
 from dataclasses import dataclass
 
-from app.sim.imu import IMUSimulator, compute_specific_force
+from app.sim.imu import IMUSimulator, IMUConfig, compute_specific_force
 from app.sim.motion import VehicleState
 from app.sim.utils import euler_to_dcm, dcm_to_euler, skew_symmetric
+
+
+class INS:
+    """
+    Simple INS class for API compatibility.
+    Provides expected interface for simulations.py endpoints.
+    """
+
+    def __init__(self, imu_config: IMUConfig = None):
+        """Initialize INS with optional IMU config."""
+        self.position = np.zeros(3)  # [north, east, down]
+        self.velocity = np.zeros(3)  # [vn, ve, vd]
+        self.orientation = np.eye(3)  # DCM (body to NED)
+        self.accel_bias = np.zeros(3)
+        self.gyro_bias = np.zeros(3)
+        self.imu_config = imu_config
+
+        # Store IMU noise parameters if config provided
+        if imu_config:
+            self.gyro_noise = imu_config.gyro_noise_density
+            self.accel_noise = imu_config.accel_noise_density
+        else:
+            self.gyro_noise = 0.01
+            self.accel_noise = 0.001
+
+    def update(self, accel: NDArray[np.float64], gyro: NDArray[np.float64], dt: float):
+        """
+        Update INS state with IMU measurements.
+
+        Args:
+            accel: Accelerometer measurement [ax, ay, az] (m/s^2)
+            gyro: Gyroscope measurement [p, q, r] (rad/s)
+            dt: Time step (seconds)
+        """
+        # Add sensor noise
+        rng = np.random.default_rng()
+        gyro_noisy = gyro + rng.normal(0, self.gyro_noise, 3) * np.sqrt(dt)
+        accel_noisy = accel + rng.normal(0, self.accel_noise, 3) * np.sqrt(dt)
+
+        # Update orientation using small angle approximation
+        skew = skew_symmetric(gyro_noisy * dt)
+        self.orientation = self.orientation @ (np.eye(3) + skew)
+
+        # Re-orthonormalize using SVD
+        u, _, vt = np.linalg.svd(self.orientation)
+        self.orientation = u @ vt
+
+        # Transform accelerometer to NED and add gravity
+        accel_ned = self.orientation @ accel_noisy
+        accel_ned[2] += 9.81  # Add gravity (positive down)
+
+        # Update velocity and position
+        self.velocity += accel_ned * dt
+        self.position += self.velocity * dt
+
+        return self
+
+    def reset(self):
+        """Reset INS state to initial conditions."""
+        self.position = np.zeros(3)
+        self.velocity = np.zeros(3)
+        self.orientation = np.eye(3)
 
 
 @dataclass

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function DVLAidingPage() {
   const [duration, setDuration] = useState(1800);
@@ -18,24 +19,12 @@ export default function DVLAidingPage() {
   const runSimulation = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/simulations/dvl-aiding', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          duration_s: duration,
-          dvl_noise_ms: dvlNoise,
-          altitude_m: altitude,
-          dt: 1.0,
-        }),
+      const data = await apiPost(SIMULATION_API.DVL_AIDING, {
+        duration_s: duration,
+        dvl_noise_ms: dvlNoise,
+        altitude_m: altitude,
+        dt: 1.0,
       });
-
-      if (!response.ok) {
-        throw new Error('Simulation failed');
-      }
-
-      const data = await response.json();
       setSimulationData(data);
     } catch (error) {
       console.error('Error running simulation:', error);

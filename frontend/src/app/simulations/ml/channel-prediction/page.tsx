@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function ChannelPredictionPage() {
   const [range, setRange] = useState(1000);
@@ -36,21 +37,9 @@ export default function ChannelPredictionPage() {
         };
       });
 
-      const response = await fetch('http://localhost:8000/api/v1/ml/channel/predict', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          recent_measurements: recentMeasurements,
-        }),
+      const data = await apiPost(SIMULATION_API.ML_CHANNEL_PREDICT, {
+        recent_measurements: recentMeasurements,
       });
-
-      if (!response.ok) {
-        throw new Error('Prediction failed');
-      }
-
-      const data = await response.json();
 
       // Combine historical + prediction for visualization
       const fullTimeline = {

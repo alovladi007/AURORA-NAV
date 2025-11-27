@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function LBLPositioningPage() {
   const [numTransponders, setNumTransponders] = useState(4);
@@ -18,24 +19,12 @@ export default function LBLPositioningPage() {
   const runSimulation = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/simulations/lbl-positioning', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          num_transponders: numTransponders,
-          range_noise_m: rangeNoise,
-          baseline_length_m: baselineLength,
-          num_positions: 100,
-        }),
+      const data = await apiPost(SIMULATION_API.LBL_POSITIONING, {
+        num_transponders: numTransponders,
+        range_noise_m: rangeNoise,
+        baseline_length_m: baselineLength,
+        num_positions: 100,
       });
-
-      if (!response.ok) {
-        throw new Error('Simulation failed');
-      }
-
-      const data = await response.json();
       setSimulationData(data);
     } catch (error) {
       console.error('Error running simulation:', error);

@@ -1,11 +1,10 @@
 /**
  * Organizations list page.
  * Shows all organizations the user has access to.
- * Requires authentication - redirects to login if not authenticated.
+ * Works without authentication - shows demo content for unauthenticated users.
  */
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { organizationsApi } from '@/lib/api';
@@ -24,15 +23,40 @@ interface Organization {
   simulation_count: number;
 }
 
+// Demo organizations for unauthenticated users
+const DEMO_ORGANIZATIONS: Organization[] = [
+  {
+    id: 1,
+    name: 'AURORA Research Lab',
+    description: 'Primary AUV navigation research and development',
+    billing_tier: 'Enterprise',
+    project_count: 12,
+    member_count: 8,
+    simulation_count: 156,
+  },
+  {
+    id: 2,
+    name: 'Deep Sea Exploration',
+    description: 'Underwater vehicle communications testing',
+    billing_tier: 'Professional',
+    project_count: 5,
+    member_count: 4,
+    simulation_count: 42,
+  },
+  {
+    id: 3,
+    name: 'Academic Partners',
+    description: 'University collaboration projects',
+    billing_tier: 'Free',
+    project_count: 3,
+    member_count: 15,
+    simulation_count: 28,
+  },
+];
+
 export default function OrganizationsPage() {
   const router = useRouter();
-  const { user, isAuthenticated, loading: authLoading } = useAuth();
-
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      router.push('/login');
-    }
-  }, [authLoading, isAuthenticated, router]);
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const { data: organizations = [], isLoading, error } = useQuery({
     queryKey: ['organizations'],
@@ -43,17 +67,9 @@ export default function OrganizationsPage() {
     enabled: isAuthenticated,
   });
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600"></div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return null;
-  }
+  // Use demo data if not authenticated
+  const displayOrgs = isAuthenticated ? organizations : DEMO_ORGANIZATIONS;
+  const showLoading = authLoading || (isAuthenticated && isLoading);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
@@ -86,10 +102,10 @@ export default function OrganizationsPage() {
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           {[
-            { label: 'Organizations', value: organizations.length, icon: '🏢' },
-            { label: 'Total Projects', value: organizations.reduce((sum, o) => sum + (o.project_count || 0), 0), icon: '📁' },
-            { label: 'Team Members', value: organizations.reduce((sum, o) => sum + (o.member_count || 0), 0), icon: '👥' },
-            { label: 'Simulations', value: organizations.reduce((sum, o) => sum + (o.simulation_count || 0), 0), icon: '🔬' },
+            { label: 'Organizations', value: displayOrgs.length, icon: '🏢' },
+            { label: 'Total Projects', value: displayOrgs.reduce((sum, o) => sum + (o.project_count || 0), 0), icon: '📁' },
+            { label: 'Team Members', value: displayOrgs.reduce((sum, o) => sum + (o.member_count || 0), 0), icon: '👥' },
+            { label: 'Simulations', value: displayOrgs.reduce((sum, o) => sum + (o.simulation_count || 0), 0), icon: '🔬' },
           ].map((stat, idx) => (
             <Card key={idx}>
               <CardContent className="p-4">
@@ -106,11 +122,11 @@ export default function OrganizationsPage() {
         </div>
 
         {/* Organizations Grid */}
-        {isLoading ? (
+        {showLoading ? (
           <div className="flex items-center justify-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           </div>
-        ) : error ? (
+        ) : isAuthenticated && error ? (
           <Card className="text-center py-12">
             <CardContent>
               <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -127,9 +143,9 @@ export default function OrganizationsPage() {
               <Button onClick={() => window.location.reload()}>Try Again</Button>
             </CardContent>
           </Card>
-        ) : organizations.length > 0 ? (
+        ) : displayOrgs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {organizations.map((org) => (
+            {displayOrgs.map((org) => (
               <Card
                 key={org.id}
                 className="cursor-pointer hover:shadow-lg transition-shadow"

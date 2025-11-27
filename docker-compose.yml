@@ -103,7 +103,7 @@ services:
         condition: service_healthy
     command: celery -A app.workers.celery_app beat --loglevel=info
 
-  # Next.js frontend
+  # Next.js frontend (production build)
   frontend:
     build:
       context: ./frontend
@@ -112,16 +112,11 @@ services:
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:5002
       NEXT_PUBLIC_WS_URL: ws://localhost:5002
+      NODE_ENV: production
     ports:
       - "5003:3000"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-      - /app/.next
     depends_on:
       - backend
-    # For development, use this command instead of the Dockerfile CMD
-    command: npm run dev
 
 volumes:
   postgres_data:

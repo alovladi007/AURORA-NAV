@@ -14,7 +14,7 @@ from typing import Dict, Any, List, Optional
 import numpy as np
 from pydantic import BaseModel, Field
 
-from app.core.security import get_current_user
+from app.core.security import get_current_user, get_optional_user
 from app.db.session import get_db
 from app.models.user import User
 
@@ -166,7 +166,7 @@ def get_anomaly_detector():
 @router.post("/channel/predict", response_model=ChannelPredictionResponse)
 def predict_channel_state(
     request: ChannelPredictionRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Predict future underwater channel state using LSTM.
@@ -202,7 +202,7 @@ def predict_channel_state(
 @router.post("/ins/correct", response_model=INSCorrectionResponse)
 def correct_ins_errors(
     request: INSCorrectionRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Apply ML-based correction to INS estimates.
@@ -245,7 +245,7 @@ def correct_ins_errors(
 @router.post("/anomaly/detect", response_model=AnomalyDetectionResponse)
 def detect_sensor_anomaly(
     request: SensorReadingRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Detect anomalous sensor readings using autoencoder.

@@ -362,6 +362,47 @@ def run_monte_carlo_dvl_aiding(config: MonteCarloConfig,
     return engine.run_batch(simulation_function, base_simulation_config)
 
 
+def _compute_safe_histograms(final_errors: np.ndarray, drift_percentages: np.ndarray) -> Dict[str, Any]:
+    """
+    Compute histograms safely, handling NaN values.
+
+    Args:
+        final_errors: Array of final position errors
+        drift_percentages: Array of drift percentages
+
+    Returns:
+        Dictionary with histogram data
+    """
+    # Filter out NaN values for final errors
+    errors_flat = final_errors[:, 0:2].flatten()
+    valid_errors = errors_flat[~np.isnan(errors_flat)]
+
+    # Filter out NaN values for drift
+    valid_drift = drift_percentages[~np.isnan(drift_percentages)]
+
+    result = {}
+
+    # Compute error histogram if we have valid data
+    if len(valid_errors) > 0:
+        bins, edges = np.histogram(valid_errors, bins=20)
+        result['final_errors_bins'] = bins.tolist()
+        result['final_errors_edges'] = edges.tolist()
+    else:
+        result['final_errors_bins'] = []
+        result['final_errors_edges'] = []
+
+    # Compute drift histogram if we have valid data
+    if len(valid_drift) > 0:
+        bins, edges = np.histogram(valid_drift, bins=20)
+        result['drift_bins'] = bins.tolist()
+        result['drift_edges'] = edges.tolist()
+    else:
+        result['drift_bins'] = []
+        result['drift_edges'] = []
+
+    return result
+
+
 def generate_monte_carlo_report(results: MonteCarloResults) -> Dict[str, Any]:
     """
     Generate comprehensive Monte Carlo report.
@@ -388,12 +429,7 @@ def generate_monte_carlo_report(results: MonteCarloResults) -> Dict[str, Any]:
             'final_errors': results.final_errors.tolist(),
             'drift_percentages': results.drift_percentages.tolist(),
         },
-        'histograms': {
-            'final_errors_bins': np.histogram(results.final_errors[:, 0:2].flatten(), bins=20)[0].tolist(),
-            'final_errors_edges': np.histogram(results.final_errors[:, 0:2].flatten(), bins=20)[1].tolist(),
-            'drift_bins': np.histogram(results.drift_percentages, bins=20)[0].tolist(),
-            'drift_edges': np.histogram(results.drift_percentages, bins=20)[1].tolist(),
-        }
+        'histograms': _compute_safe_histograms(results.final_errors, results.drift_percentages)
     }
 
     return report

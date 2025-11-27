@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function INSCorrectionPage() {
   const [missionDuration, setMissionDuration] = useState(1800);
@@ -49,27 +50,15 @@ export default function INSCorrectionPage() {
         1.57 + driftFactor * 0.02,
       ];
 
-      const response = await fetch('http://localhost:8000/api/v1/ml/ins/correct', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          gyro_readings: gyroReadings,
-          accel_readings: accelReadings,
-          current_position: currentPosition,
-          current_velocity: currentVelocity,
-          current_attitude: currentAttitude,
-          depth: depth,
-          mission_duration: missionDuration,
-        }),
+      const data = await apiPost(SIMULATION_API.ML_INS_CORRECT, {
+        gyro_readings: gyroReadings,
+        accel_readings: accelReadings,
+        current_position: currentPosition,
+        current_velocity: currentVelocity,
+        current_attitude: currentAttitude,
+        depth: depth,
+        mission_duration: missionDuration,
       });
-
-      if (!response.ok) {
-        throw new Error('Correction failed');
-      }
-
-      const data = await response.json();
 
       // Add INS estimates for comparison
       const fullData = {

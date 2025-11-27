@@ -59,7 +59,6 @@ export default function HomePage() {
       href: '/orgs',
       color: 'from-orange-500 to-red-500',
       stats: 'Full management suite',
-      requiresAuth: true,
     },
   ];
 

@@ -34,10 +34,17 @@ class AcousticLinkParams:
     rx_gain_db: float = 0.0  # Receive beam gain
     range_m: float = 1000.0
     frequency_khz: float = 25.0
+    frequency_hz: float = None  # Alias for API compatibility (will be converted to kHz)
     bandwidth_hz: float = 5000.0
     wind_speed_ms: float = 5.0
     shipping_level: float = 0.5
     processing_gain_db: float = 0.0  # From coding, spreading, etc.
+    depth_m: float = 50.0  # Water depth for API compatibility
+
+    def __post_init__(self):
+        """Handle parameter aliases."""
+        if self.frequency_hz is not None:
+            self.frequency_khz = self.frequency_hz / 1000.0
 
 
 @dataclass
@@ -353,6 +360,6 @@ def link_budget_to_dict(result: LinkBudgetResult) -> Dict[str, Any]:
         "required_snr_db": float(result.required_snr_db),
         "fade_margin_db": float(result.fade_margin_db),
         "additional_losses_db": float(result.additional_losses_db) if result.additional_losses_db else None,
-        "link_viable": result.fade_margin_db > 0,
+        "link_viable": bool(result.fade_margin_db > 0),
         "notes": result.notes
     }

@@ -41,13 +41,13 @@ export default function FECPage() {
         convolutional: 'conv',
       };
 
-      // Call the backend FEC comparison API with correct parameters
+      // Call the backend FEC comparison API with optimized parameters for faster response
       const response = await apiPost(SIMULATION_API.CODING_COMPARE, {
         fec_types: ['none', fecTypeMap[codeType]],
         snr_min_db: 0.0,
         snr_max_db: 15.0,
-        num_points: 16,
-        num_bits: messageLength * 100,
+        num_points: 8,  // Reduced for faster response
+        num_bits: 1000,  // Fixed small value for quick simulation
       });
 
       // Parse backend response - it returns BER curves per FEC type

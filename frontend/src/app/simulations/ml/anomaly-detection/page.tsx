@@ -8,6 +8,7 @@ import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 type AnomalyType = 'normal' | 'gyro_failure' | 'dvl_failure' | 'pressure_spike' | 'acoustic_outlier';
 
@@ -49,29 +50,17 @@ export default function AnomalyDetectionPage() {
           break;
       }
 
-      const response = await fetch('http://localhost:8000/api/v1/ml/anomaly/detect', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          timestamp: Date.now() / 1000,
-          gyro: gyro,
-          accel: accel,
-          dvl_velocity: dvlVelocity,
-          dvl_altitude: dvlAltitude,
-          dvl_bottom_lock: dvlBottomLock,
-          depth: -depth,
-          pressure: pressure,
-          acoustic_ranges: acousticRanges,
-        }),
+      const data = await apiPost(SIMULATION_API.ML_ANOMALY_DETECT, {
+        timestamp: Date.now() / 1000,
+        gyro: gyro,
+        accel: accel,
+        dvl_velocity: dvlVelocity,
+        dvl_altitude: dvlAltitude,
+        dvl_bottom_lock: dvlBottomLock,
+        depth: -depth,
+        pressure: pressure,
+        acoustic_ranges: acousticRanges,
       });
-
-      if (!response.ok) {
-        throw new Error('Detection failed');
-      }
-
-      const data = await response.json();
 
       // Add to history
       const newEntry = {

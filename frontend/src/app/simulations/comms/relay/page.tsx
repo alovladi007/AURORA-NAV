@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function RelayPage() {
   const [numAUVs, setNumAUVs] = useState(3);
@@ -14,77 +15,49 @@ export default function RelayPage() {
   const [buoySpacing, setBuoySpacing] = useState(500);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const runSimulation = () => {
+  const runSimulation = async () => {
     setIsLoading(true);
+    setError(null);
     try {
-      // Generate AUV positions underwater
-      const auvs = Array.from({ length: numAUVs }, (_, i) => ({
-        id: i + 1,
-        x: (i + 1) * 200 + Math.random() * 100,
-        y: 100 + Math.random() * 200,
-        z: -auvDepth - Math.random() * 20,
-      }));
-
-      // Generate relay buoy positions on surface
-      const numBuoys = Math.ceil(numAUVs / 2) + 1;
-      const buoys = Array.from({ length: numBuoys }, (_, i) => ({
-        id: i + 1,
-        x: i * buoySpacing,
-        y: 150,
-        z: 0,
-      }));
-
-      // Base station (shore/ship)
-      const baseStation = { x: -200, y: 150, z: 0 };
-
-      // Calculate connectivity
-      const acousticRange = 1000; // meters
-      const rfRange = 5000; // meters for surface RF
-
-      const auvToBuoyLinks = auvs.flatMap((auv) =>
-        buoys
-          .filter((buoy) => {
-            const dist = Math.sqrt(
-              Math.pow(auv.x - buoy.x, 2) +
-              Math.pow(auv.y - buoy.y, 2) +
-              Math.pow(auv.z - buoy.z, 2)
-            );
-            return dist <= acousticRange;
-          })
-          .map((buoy) => ({ auv: auv.id, buoy: buoy.id }))
-      );
-
-      const buoyToBaseLinks = buoys.map((buoy) => ({
-        buoy: buoy.id,
-        distance: Math.sqrt(
-          Math.pow(buoy.x - baseStation.x, 2) + Math.pow(buoy.y - baseStation.y, 2)
-        ),
-      }));
-
-      // Network metrics
-      const connectedAUVs = new Set(auvToBuoyLinks.map((l) => l.auv)).size;
-      const latencyMs = 100 + numBuoys * 50; // Acoustic + processing + RF
-      const throughputKbps = 1000 / (1 + numBuoys * 0.5); // Shared bandwidth
+      // Call the backend relay buoy simulation API
+      const response = await apiPost(SIMULATION_API.RELAY_BUOY, {
+        num_auvs: numAUVs,
+        auv_depth: auvDepth,
+        buoy_spacing: buoySpacing,
+        acoustic_range: 1000,
+        rf_range: 5000,
+      });
 
       setSimulationData({
-        auvs,
-        buoys,
-        baseStation,
-        auvToBuoyLinks,
-        buoyToBaseLinks,
+        auvs: response.auvs.map((a: any) => ({
+          id: a.id,
+          x: a.x,
+          y: a.y,
+          z: a.z,
+        })),
+        buoys: response.buoys.map((b: any) => ({
+          id: b.id,
+          x: b.x,
+          y: b.y,
+          z: b.z,
+        })),
+        baseStation: response.base_station,
+        auvToBuoyLinks: response.auv_to_buoy_links,
+        buoyToBaseLinks: response.buoy_to_base_links,
         metrics: {
-          totalAUVs: numAUVs,
-          connectedAUVs,
-          numBuoys,
-          latencyMs,
-          throughputKbps,
-          coverage: (connectedAUVs / numAUVs) * 100,
+          totalAUVs: response.metrics.total_auvs,
+          connectedAUVs: response.metrics.connected_auvs,
+          numBuoys: response.metrics.num_buoys,
+          latencyMs: response.metrics.latency_ms,
+          throughputKbps: response.metrics.throughput_kbps,
+          coverage: response.metrics.coverage,
         },
       });
-    } catch (error) {
-      console.error('Error:', error);
-      alert('Simulation error');
+    } catch (err) {
+      console.error('Error:', err);
+      setError(err instanceof Error ? err.message : 'Failed to run relay simulation');
     } finally {
       setIsLoading(false);
     }
@@ -176,7 +149,17 @@ export default function RelayPage() {
         </Card>
 
         <div className="lg:col-span-2 space-y-4">
-          {simulationData ? (
+          {error ? (
+            <Card>
+              <CardContent className="flex items-center justify-center h-96">
+                <div className="text-center text-red-500">
+                  <p className="font-semibold">Error running simulation</p>
+                  <p className="text-sm mt-2">{error}</p>
+                  <Button onClick={runSimulation} className="mt-4">Try Again</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : simulationData ? (
             <>
               <Card>
                 <CardHeader>

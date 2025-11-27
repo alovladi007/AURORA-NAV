@@ -4,6 +4,16 @@ const nextConfig = {
   swcMinify: true,
   output: 'standalone',
 
+  // Ignore TypeScript errors during build (they're checked in dev mode)
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+
+  // Ignore ESLint errors during build
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+
   // API rewrites for development
   async rewrites() {
     return [

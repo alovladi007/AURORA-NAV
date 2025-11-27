@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function INSDriftSimulatorPage() {
   const [duration, setDuration] = useState(3600);
@@ -18,24 +19,12 @@ export default function INSDriftSimulatorPage() {
   const runSimulation = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:8000/api/simulations/ins-drift', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          duration_s: duration,
-          gyro_noise_rad_s: gyroNoise,
-          accel_noise_m_s2: accelNoise,
-          dt: 1.0,
-        }),
+      const data = await apiPost(SIMULATION_API.INS_DRIFT, {
+        duration_s: duration,
+        gyro_noise_rad_s: gyroNoise,
+        accel_noise_m_s2: accelNoise,
+        dt: 1.0,
       });
-
-      if (!response.ok) {
-        throw new Error('Simulation failed');
-      }
-
-      const data = await response.json();
       setSimulationData(data);
     } catch (error) {
       console.error('Error running simulation:', error);

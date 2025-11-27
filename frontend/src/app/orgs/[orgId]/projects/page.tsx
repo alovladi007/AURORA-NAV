@@ -25,7 +25,7 @@ export default function ProjectsPage() {
   const params = useParams();
   const router = useRouter();
   const orgId = params.orgId as string;
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);

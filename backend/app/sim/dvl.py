@@ -22,6 +22,7 @@ class DVLConfig:
 
     # Accuracy
     velocity_noise_std: float = 0.01  # m/s (standard deviation)
+    velocity_noise_std_ms: float = None  # Alias for API compatibility
     velocity_scale_error: float = 0.002  # fractional (0.2%)
 
     # Beam geometry (Janus configuration)
@@ -33,6 +34,11 @@ class DVLConfig:
 
     # Dropouts
     dropout_probability: float = 0.01  # 1% chance of measurement failure
+
+    def __post_init__(self):
+        """Handle parameter aliases."""
+        if self.velocity_noise_std_ms is not None:
+            self.velocity_noise_std = self.velocity_noise_std_ms
 
     @classmethod
     def standard(cls) -> 'DVLConfig':
@@ -268,6 +274,47 @@ def simulate_dvl_aided_trajectory(true_states: list,
         aided_states.append(aided_state)
 
     return aided_states, dvl_measurements
+
+
+@dataclass
+class DVLMeasurement:
+    """DVL measurement result for API compatibility."""
+    velocity: NDArray[np.float64]
+    bottom_lock: bool
+
+
+class DVL:
+    """
+    Simple DVL class for API compatibility.
+    Wrapper around DVLSimulator.
+    """
+
+    def __init__(self, config: DVLConfig):
+        """Initialize DVL with config."""
+        self.config = config
+        self.simulator = DVLSimulator(config)
+
+    def measure(self,
+                velocity: NDArray[np.float64],
+                altitude: float,
+                orientation: NDArray[np.float64] = None) -> DVLMeasurement:
+        """
+        Measure velocity.
+
+        Args:
+            velocity: True velocity [vx, vy, vz]
+            altitude: Altitude above seafloor
+            orientation: DCM (unused, for compatibility)
+
+        Returns:
+            DVLMeasurement with velocity and bottom_lock status
+        """
+        vel_meas, valid = self.simulator.measure(velocity, altitude)
+
+        if vel_meas is None:
+            vel_meas = velocity.copy()  # Return input if invalid
+
+        return DVLMeasurement(velocity=vel_meas, bottom_lock=valid)
 
 
 def compute_dvl_aiding_improvement(ins_states: list,

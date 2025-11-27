@@ -14,17 +14,23 @@ export default function OrganizationDashboard() {
   const router = useRouter();
   const params = useParams();
   const orgId = parseInt(params.orgId as string);
-  const { user, loading: authLoading, logout } = useAuth();
+  const { user, isLoading: authLoading, logout } = useAuth();
 
   const { data: organization, isLoading: orgLoading } = useQuery({
     queryKey: ['organization', orgId],
-    queryFn: () => organizationsApi.get(orgId),
+    queryFn: async () => {
+      const response = await organizationsApi.get(orgId);
+      return response.data;
+    },
     enabled: !!user && !isNaN(orgId),
   });
 
   const { data: projects, isLoading: projectsLoading } = useQuery({
     queryKey: ['projects', orgId],
-    queryFn: () => projectsApi.list(orgId),
+    queryFn: async () => {
+      const response = await projectsApi.list(orgId);
+      return response.data;
+    },
     enabled: !!user && !isNaN(orgId),
   });
 
@@ -61,7 +67,7 @@ export default function OrganizationDashboard() {
             </div>
             <div className="flex items-center space-x-4">
               <span className="text-sm text-gray-700">
-                {user?.full_name}
+                {user?.first_name} {user?.last_name}
               </span>
               <button
                 onClick={logout}

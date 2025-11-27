@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
 export default function SpectrumPage() {
   const [centerFreq, setCenterFreq] = useState(25);
@@ -14,94 +15,49 @@ export default function SpectrumPage() {
   const [numUsers, setNumUsers] = useState(3);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const runSimulation = () => {
+  const runSimulation = async () => {
     setIsLoading(true);
+    setError(null);
     try {
-      // Generate frequency spectrum
-      const freqMin = 5;
-      const freqMax = 50;
-      const numBins = 512;
-      const freqAxis = Array.from({ length: numBins }, (_, i) =>
-        freqMin + ((i / numBins) * (freqMax - freqMin))
-      );
-
-      // Background noise
-      const noisePower = -80; // dBm/Hz
-      const noise = freqAxis.map(() => noisePower + Math.random() * 5);
-
-      // Interfering users
-      const users = Array.from({ length: numUsers }, (_, i) => {
-        const userFreq = centerFreq + (i - Math.floor(numUsers / 2)) * (bandwidth / numUsers) * 1.2;
-        const userBW = bandwidth / numUsers;
-        const userPower = -30 - Math.random() * 20; // -30 to -50 dBm
-
-        return {
-          id: i + 1,
-          frequency: userFreq,
-          bandwidth: userBW,
-          power: userPower,
-        };
+      // Call the backend spectrum sensing API
+      const response = await apiPost(SIMULATION_API.SPECTRUM_SENSE, {
+        center_frequency: centerFreq,
+        bandwidth: bandwidth,
+        num_users: numUsers,
+        noise_floor: -80,
+        detection_threshold: -60,
       });
-
-      // Generate spectrum with users
-      const spectrum = freqAxis.map((f) => {
-        let power = noise[freqAxis.indexOf(f)];
-        users.forEach((user) => {
-          if (Math.abs(f - user.frequency) < user.bandwidth / 2) {
-            const attenuation = Math.pow((f - user.frequency) / (user.bandwidth / 2), 2);
-            power = 10 * Math.log10(
-              Math.pow(10, power / 10) + Math.pow(10, (user.power - attenuation * 20) / 10)
-            );
-          }
-        });
-        return power;
-      });
-
-      // Find available channels
-      const channelBW = 1; // 1 kHz channels
-      const availableChannels: any[] = [];
-      const threshold = -60; // dBm
-
-      for (let f = freqMin; f < freqMax - channelBW; f += channelBW / 2) {
-        const channelSpectrum = spectrum.filter(
-          (_, idx) => freqAxis[idx] >= f && freqAxis[idx] < f + channelBW
-        );
-        const avgPower = channelSpectrum.reduce((a, b) => a + b, 0) / channelSpectrum.length;
-
-        if (avgPower < threshold) {
-          availableChannels.push({
-            frequency: f + channelBW / 2,
-            bandwidth: channelBW,
-            power: avgPower,
-          });
-        }
-      }
-
-      // Metrics
-      const occupancy = (users.reduce((sum, u) => sum + u.bandwidth, 0) / bandwidth) * 100;
-      const interference = users.length > 1 ? 'High' : 'Low';
-      const qualityChannels = availableChannels.filter((c) => c.power < -70).length;
 
       setSimulationData({
-        freqAxis,
-        noise,
-        spectrum,
-        users,
-        availableChannels: availableChannels.slice(0, 10), // Show top 10
+        freqAxis: response.frequency_axis,
+        noise: response.noise_floor_spectrum,
+        spectrum: response.power_spectrum,
+        users: response.detected_users.map((u: any, i: number) => ({
+          id: i + 1,
+          frequency: u.frequency,
+          bandwidth: u.bandwidth,
+          power: u.power,
+        })),
+        availableChannels: response.available_channels.slice(0, 10).map((c: any) => ({
+          frequency: c.frequency,
+          bandwidth: c.bandwidth,
+          power: c.power,
+        })),
         metrics: {
           centerFreq,
           bandwidth,
           numUsers,
-          occupancy,
-          interference,
-          availableChannels: availableChannels.length,
-          qualityChannels,
+          occupancy: response.metrics.occupancy,
+          interference: response.metrics.interference_level,
+          availableChannels: response.metrics.available_channels_count,
+          qualityChannels: response.metrics.quality_channels_count,
         },
       });
-    } catch (error) {
-      console.error('Error:', error);
-      alert('Simulation error');
+    } catch (err) {
+      console.error('Error:', err);
+      setError(err instanceof Error ? err.message : 'Failed to run spectrum sensing');
     } finally {
       setIsLoading(false);
     }
@@ -191,7 +147,17 @@ export default function SpectrumPage() {
         </Card>
 
         <div className="lg:col-span-2 space-y-4">
-          {simulationData ? (
+          {error ? (
+            <Card>
+              <CardContent className="flex items-center justify-center h-96">
+                <div className="text-center text-red-500">
+                  <p className="font-semibold">Error running simulation</p>
+                  <p className="text-sm mt-2">{error}</p>
+                  <Button onClick={runSimulation} className="mt-4">Try Again</Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : simulationData ? (
             <>
               <Card>
                 <CardHeader>

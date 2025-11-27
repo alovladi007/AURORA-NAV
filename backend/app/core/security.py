@@ -165,3 +165,47 @@ def get_current_active_superadmin(
             detail="Not enough permissions",
         )
     return current_user
+
+
+# Optional security scheme for public endpoints
+optional_security = HTTPBearer(auto_error=False)
+
+
+def get_optional_user(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(optional_security),
+    db: Session = Depends(get_db),
+) -> Optional[User]:
+    """
+    Optional dependency to get the current user if authenticated.
+    Returns None if no valid token is provided (allows public access).
+
+    Args:
+        credentials: Optional HTTP Bearer credentials
+        db: Database session
+
+    Returns:
+        User object if authenticated, None otherwise
+    """
+    if credentials is None:
+        return None
+
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+
+        # Verify token type
+        if payload.get("type") != "access":
+            return None
+
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            return None
+
+        # Load user from database
+        user = db.query(User).filter(User.id == int(user_id)).first()
+        if user is None or not user.is_active:
+            return None
+
+        return user
+    except JWTError:
+        return None

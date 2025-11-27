@@ -9,7 +9,24 @@ from typing import List, Tuple, Optional
 from numpy.typing import NDArray
 from dataclasses import dataclass
 
-from app.sim.utils import compute_range, compute_gdop
+from app.sim.utils import compute_range, compute_gdop as _compute_gdop
+
+
+# Re-export compute_gdop for API compatibility
+def compute_gdop(transponder_positions: List[NDArray[np.float64]],
+                  vehicle_position: NDArray[np.float64]) -> float:
+    """
+    Compute GDOP at a position given transponder positions.
+
+    Args:
+        transponder_positions: List of transponder positions
+        vehicle_position: Vehicle position
+
+    Returns:
+        GDOP value
+    """
+    transponder_array = np.array(transponder_positions)
+    return _compute_gdop(vehicle_position, transponder_array)
 
 
 @dataclass
@@ -239,7 +256,7 @@ class LBLSimulator:
                 return None, np.inf
 
         # Compute GDOP
-        gdop = compute_gdop(x_est, transponder_positions)
+        gdop = _compute_gdop(x_est, transponder_positions)
 
         return x_est, gdop
 
@@ -340,10 +357,128 @@ def compute_gdop_heatmap(lbl_config: LBLConfig,
     for i in range(resolution):
         for j in range(resolution):
             pos = np.array([north_grid[i, j], east_grid[i, j], depth])
-            gdop = compute_gdop(pos, transponder_positions)
+            gdop = _compute_gdop(pos, transponder_positions)
             gdop_grid[i, j] = gdop
 
     return north_grid, east_grid, gdop_grid
+
+
+@dataclass
+class SimpleLBLConfig:
+    """
+    Simplified LBL config for API compatibility.
+    """
+    num_transponders: int = 4
+    range_noise_std_m: float = 0.5
+
+
+# Alias for API compatibility
+LBLConfigSimple = SimpleLBLConfig
+
+
+class LBLArray:
+    """
+    Simple LBL array class for API compatibility.
+    Wrapper around LBLSimulator.
+    """
+
+    def __init__(self, config: 'LBLConfig', transponder_positions: List[NDArray[np.float64]]):
+        """
+        Initialize LBL array.
+
+        Args:
+            config: LBL configuration (used for num_transponders, range_noise_std_m)
+            transponder_positions: List of transponder positions
+        """
+        self.transponder_positions = transponder_positions
+
+        # Create proper LBLConfig with TransponderConfig objects
+        transponders = []
+        range_noise = getattr(config, 'range_noise_std_m', 0.1)
+        for i, pos in enumerate(transponder_positions):
+            transponders.append(TransponderConfig(
+                id=i+1,
+                position=pos,
+                range_noise_std=range_noise
+            ))
+
+        self.config = LBLConfig(transponders=transponders)
+        self.simulator = LBLSimulator(self.config)
+
+    def measure_ranges(self, vehicle_position: NDArray[np.float64]) -> dict:
+        """
+        Measure ranges to all transponders.
+
+        Returns:
+            Dictionary with 'ranges' list
+        """
+        measurements = self.simulator.measure_ranges(vehicle_position)
+        # Extract just the range values for valid measurements
+        ranges = [r for _, r, valid in measurements if valid]
+        return {'ranges': ranges}
+
+
+def compute_lbl_position(transponder_positions: List[NDArray[np.float64]],
+                          ranges: List[float],
+                          initial_guess: NDArray[np.float64] = None) -> NDArray[np.float64]:
+    """
+    Compute position from range measurements.
+
+    Args:
+        transponder_positions: List of transponder positions
+        ranges: List of range measurements
+        initial_guess: Initial position guess
+
+    Returns:
+        Estimated position [x, y, z]
+    """
+    if len(ranges) < 3 or len(transponder_positions) < 3:
+        return initial_guess if initial_guess is not None else np.zeros(3)
+
+    # Simple least-squares position solution
+    n = min(len(transponder_positions), len(ranges))
+    transponder_positions = [np.array(tp) if not isinstance(tp, np.ndarray) else tp
+                              for tp in transponder_positions[:n]]
+    measured_ranges = np.array(ranges[:n])
+
+    # Initial guess
+    if initial_guess is None:
+        x_est = np.mean(transponder_positions, axis=0)
+    else:
+        x_est = initial_guess.copy()
+
+    # Gauss-Newton iteration
+    for iteration in range(20):
+        # Predicted ranges
+        predicted_ranges = np.array([
+            compute_range(x_est, tp) for tp in transponder_positions
+        ])
+
+        # Residuals
+        residuals = measured_ranges - predicted_ranges
+
+        # Check convergence
+        if np.linalg.norm(residuals) < 1e-6:
+            break
+
+        # Jacobian
+        H = np.zeros((n, 3))
+        for i, tp in enumerate(transponder_positions):
+            delta = x_est - tp
+            range_val = predicted_ranges[i]
+            if range_val > 1e-6:
+                H[i, :] = delta / range_val
+
+        # Least squares update
+        try:
+            HTH = H.T @ H
+            HTH_inv = np.linalg.inv(HTH)
+            dx = HTH_inv @ H.T @ residuals
+            x_est = x_est + dx
+        except np.linalg.LinAlgError:
+            break
+
+    return x_est
 
 
 def analyze_lbl_geometry(lbl_config: LBLConfig,
@@ -371,7 +506,7 @@ def analyze_lbl_geometry(lbl_config: LBLConfig,
     for n in north_vals:
         for e in east_vals:
             pos = np.array([n, e, depth])
-            gdop = compute_gdop(pos, transponder_positions)
+            gdop = _compute_gdop(pos, transponder_positions)
             if np.isfinite(gdop):
                 gdop_values.append(gdop)
 

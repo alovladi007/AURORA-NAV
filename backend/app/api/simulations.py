@@ -4,11 +4,11 @@ Run navigation simulations and retrieve results.
 """
 from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 from fastapi.responses import Response
 
-from app.core.security import get_current_user
+from app.core.security import get_current_user, get_optional_user
 from app.core.permissions import check_org_permission
 from app.db.session import get_db
 from app.models.user import User
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/simulations", tags=["Simulations"])
 def run_ins_drift_simulation(
     config: Dict[str, Any] = Body(...),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
     """
     Run INS drift demonstration.
@@ -62,7 +62,7 @@ def run_ins_drift_simulation(
 def run_dvl_aiding_simulation(
     config: Dict[str, Any] = Body(...),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
     """
     Run DVL aiding demonstration.
@@ -93,7 +93,7 @@ def run_dvl_aiding_simulation(
 def run_lbl_positioning_simulation(
     config: Dict[str, Any] = Body(...),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
     """
     Run LBL positioning demonstration.
@@ -122,7 +122,7 @@ def run_lbl_positioning_simulation(
 def run_full_fusion_simulation(
     config: Dict[str, Any] = Body(...),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
     """
     Run full sensor fusion demonstration (placeholder).
@@ -142,7 +142,7 @@ def run_full_fusion_simulation(
 
 @router.get("/demos/available", response_model=Dict[str, Any])
 def list_available_demos(
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
     """
     List all available simulation demos.
@@ -199,7 +199,7 @@ def list_available_demos(
 def run_monte_carlo_simulation(
     config: Dict[str, Any] = Body(...),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
     """
     Run Monte Carlo simulation analysis.
@@ -231,8 +231,16 @@ def run_monte_carlo_simulation(
             seed_base=config.get('seed', 42)
         )
 
-        # Base simulation config
-        base_config = config.get('trajectory', {})
+        # Base simulation config - keep trajectory nested as expected by runner
+        base_config = {
+            'trajectory': config.get('trajectory', {
+                'start': [0.0, 0.0],
+                'end': [1000.0, 0.0],
+                'speed': 2.0,
+                'dt': 0.1
+            }),
+            'imu_grade': config.get('imu_grade', 'tactical')
+        }
 
         # Run Monte Carlo
         sim_type = config.get('simulation_type', 'ins_drift')
@@ -269,7 +277,7 @@ def run_monte_carlo_simulation(
 def analyze_allan_variance(
     config: Dict[str, Any] = Body(...),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
     """
     Perform Allan variance analysis on IMU data.
@@ -336,7 +344,7 @@ def export_simulation_results(
     format: str,
     data: Dict[str, Any] = Body(...),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ) -> Response:
     """
     Export simulation results in various formats.
@@ -404,7 +412,7 @@ from app.sim.ocean_environment import (
 @router.post("/multi-auv/simulate", response_model=Dict[str, Any])
 def simulate_multi_auv(
     config: Dict[str, Any],
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Simulate multi-AUV cooperative mission.
@@ -438,7 +446,7 @@ def simulate_multi_auv(
 @router.post("/mission-planning/generate", response_model=Dict[str, Any])
 def generate_mission(
     config: Dict[str, Any],
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Generate mission plan with waypoints, GDOP map, and coverage analysis.
@@ -483,7 +491,7 @@ def generate_mission(
 @router.post("/environment/report", response_model=Dict[str, Any])
 def get_environment_report(
     config: Dict[str, Any],
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Get environmental conditions report.
@@ -511,7 +519,7 @@ def get_environment_report(
 @router.post("/ins-drift", response_model=Dict[str, Any])
 def simulate_ins_drift(
     config: Dict[str, Any],
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Simulate INS drift without aiding.
@@ -532,8 +540,8 @@ def simulate_ins_drift(
     imu_config = IMUConfig(
         gyro_noise_density=config.get("gyro_noise_rad_s", 0.01),
         accel_noise_density=config.get("accel_noise_m_s2", 0.001),
-        gyro_bias_stability=0.001,
-        accel_bias_stability=0.0001
+        gyro_bias_instability=0.001,
+        accel_bias_instability=0.0001
     )
 
     # Initialize INS
@@ -580,7 +588,7 @@ def simulate_ins_drift(
 @router.post("/dvl-aiding", response_model=Dict[str, Any])
 def simulate_dvl_aiding(
     config: Dict[str, Any],
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Compare INS-only vs DVL-aided navigation.
@@ -602,8 +610,8 @@ def simulate_dvl_aiding(
     imu_config = IMUConfig(
         gyro_noise_density=0.01,
         accel_noise_density=0.001,
-        gyro_bias_stability=0.001,
-        accel_bias_stability=0.0001
+        gyro_bias_instability=0.001,
+        accel_bias_instability=0.0001
     )
 
     # DVL config
@@ -672,7 +680,7 @@ def simulate_dvl_aiding(
 @router.post("/lbl-positioning", response_model=Dict[str, Any])
 def simulate_lbl_positioning(
     config: Dict[str, Any],
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
     Simulate LBL positioning with GDOP analysis.
@@ -683,7 +691,7 @@ def simulate_lbl_positioning(
     - baseline_length_m: Baseline length
     - num_positions: Number of test positions
     """
-    from app.sim.lbl import LBLArray, LBLConfig, compute_lbl_position, compute_gdop
+    from app.sim.lbl import LBLArray, SimpleLBLConfig as LBLConfig, compute_lbl_position, compute_gdop
 
     num_transponders = config.get("num_transponders", 4)
     range_noise = config.get("range_noise_m", 0.5)

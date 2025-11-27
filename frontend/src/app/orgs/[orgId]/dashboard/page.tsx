@@ -38,11 +38,36 @@ interface SimulationStats {
   timestamps: string[];
 }
 
+// Demo organizations for unauthenticated access
+const DEMO_ORGS: { [key: string]: Organization } = {
+  '1': { id: 1, name: 'AURORA Research Lab', description: 'Primary AUV navigation research and development', billing_tier: 'Enterprise' },
+  '2': { id: 2, name: 'Deep Sea Exploration', description: 'Underwater vehicle communications testing', billing_tier: 'Professional' },
+  '3': { id: 3, name: 'Academic Partners', description: 'University collaboration projects', billing_tier: 'Free' },
+};
+
+// Demo stats for unauthenticated access
+const DEMO_STATS: DashboardStats = {
+  total_projects: 12,
+  total_missions: 45,
+  total_simulations: 156,
+  active_members: 8,
+  recent_activity: [
+    { id: 1, type: 'simulation', description: 'EKF Navigation simulation completed', timestamp: new Date().toISOString(), user_name: 'Demo User' },
+    { id: 2, type: 'project', description: 'New project "Deep Water Test" created', timestamp: new Date(Date.now() - 86400000).toISOString(), user_name: 'Demo User' },
+    { id: 3, type: 'mission', description: 'Mission planning for North Atlantic survey', timestamp: new Date(Date.now() - 172800000).toISOString(), user_name: 'Demo User' },
+  ],
+  simulation_stats: {
+    by_type: { 'Navigation': 65, 'Communications': 48, 'ML': 28, 'Monte Carlo': 15 },
+    recent_runs: [12, 18, 15, 22, 19, 25, 21],
+    timestamps: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  },
+};
+
 export default function OrganizationDashboard() {
   const params = useParams();
   const router = useRouter();
   const orgId = params.orgId as string;
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const [organization, setOrganization] = useState<Organization | null>(null);
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -50,14 +75,18 @@ export default function OrganizationDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // For unauthenticated users, use demo data
     if (!authLoading && !isAuthenticated) {
-      router.push('/login');
+      const demoOrg = DEMO_ORGS[orgId] || DEMO_ORGS['1'];
+      setOrganization(demoOrg);
+      setStats(DEMO_STATS);
+      setIsLoading(false);
       return;
     }
     if (isAuthenticated) {
       fetchData();
     }
-  }, [orgId, isAuthenticated, authLoading, router]);
+  }, [orgId, isAuthenticated, authLoading]);
 
   const fetchData = async () => {
     try {
@@ -197,12 +226,12 @@ export default function OrganizationDashboard() {
               <CardDescription>Number of simulations run over time</CardDescription>
             </CardHeader>
             <CardContent>
-              {stats?.simulation_stats?.timestamps?.length > 0 ? (
+              {(stats?.simulation_stats?.timestamps?.length ?? 0) > 0 ? (
                 <Plot
                   data={[
                     {
-                      x: stats.simulation_stats.timestamps,
-                      y: stats.simulation_stats.recent_runs,
+                      x: stats?.simulation_stats?.timestamps ?? [],
+                      y: stats?.simulation_stats?.recent_runs ?? [],
                       type: 'scatter',
                       mode: 'lines+markers',
                       fill: 'tozeroy',
@@ -239,12 +268,12 @@ export default function OrganizationDashboard() {
               <CardDescription>Distribution by simulation category</CardDescription>
             </CardHeader>
             <CardContent>
-              {stats?.simulation_stats?.by_type && Object.keys(stats.simulation_stats.by_type).length > 0 ? (
+              {stats?.simulation_stats?.by_type && Object.keys(stats?.simulation_stats?.by_type ?? {}).length > 0 ? (
                 <Plot
                   data={[
                     {
-                      values: Object.values(stats.simulation_stats.by_type),
-                      labels: Object.keys(stats.simulation_stats.by_type),
+                      values: Object.values(stats?.simulation_stats?.by_type ?? {}),
+                      labels: Object.keys(stats?.simulation_stats?.by_type ?? {}),
                       type: 'pie',
                       hole: 0.4,
                       marker: {
