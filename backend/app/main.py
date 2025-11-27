@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.audit import AuditMiddleware
-from app.api import auth, organizations, projects, missions, simulation_runs, simulations, communications, ml_models, websocket, audit, presets
+from app.api import auth, organizations, projects, missions, simulation_runs, simulations, communications, ml_models, websocket, audit, presets, hardware
 
 # Create FastAPI application
 app = FastAPI(
@@ -73,6 +73,7 @@ app.include_router(ml_models.router, prefix=settings.API_V1_PREFIX)
 app.include_router(websocket.router, prefix=settings.API_V1_PREFIX, tags=["WebSocket"])
 app.include_router(audit.router, prefix=settings.API_V1_PREFIX)
 app.include_router(presets.router, prefix=settings.API_V1_PREFIX, tags=["System Presets"])
+app.include_router(hardware.router, prefix=settings.API_V1_PREFIX, tags=["Hardware Sensors"])
 
 
 # Global exception handler
