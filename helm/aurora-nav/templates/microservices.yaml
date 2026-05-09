@@ -1,0 +1,102 @@
+{{- range $name, $service := .Values.microservices }}
+{{- if $service.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $service.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: {{ $service.name }}
+    service: {{ $name }}
+    version: {{ $service.image.tag }}
+spec:
+  replicas: {{ $service.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ $service.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $service.name }}
+        service: {{ $name }}
+        version: {{ $service.image.tag }}
+      annotations:
+        sidecar.istio.io/inject: "true"
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ $service.service.port }}"
+    spec:
+      serviceAccountName: {{ $service.name }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+      - name: {{ $name }}
+        image: "{{ $service.image.repository }}:{{ $service.image.tag }}"
+        imagePullPolicy: {{ $.Values.global.imagePullPolicy }}
+        ports:
+        - name: http
+          containerPort: {{ $service.service.port }}
+          protocol: TCP
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: {{ $service.name }}-secrets
+              key: database-url
+        - name: REDIS_URL
+          value: "redis://redis:6379/{{ add 1 (int (index (keys $.Values.microservices | sortAlpha) $name)) }}"
+        {{- if or (eq $name "simulation") (eq $name "analytics") }}
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "kafka:9092"
+        {{- end }}
+        {{- if eq $name "navigation" }}
+        - name: TIMESCALE_URL
+          valueFrom:
+            secretKeyRef:
+              name: aurora-secrets
+              key: timescale-url
+        {{- end }}
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        resources:
+          {{- toYaml $service.resources | nindent 10 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $service.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: {{ $service.name }}
+    service: {{ $name }}
+spec:
+  type: ClusterIP
+  ports:
+  - port: {{ $service.service.port }}
+    targetPort: http
+    protocol: TCP
+    name: http
+  selector:
+    app: {{ $service.name }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $service.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: {{ $service.name }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,214 @@
+{{- if .Values.mlops.triton.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: triton-inference-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: triton-inference-server
+spec:
+  replicas: {{ .Values.mlops.triton.replicaCount }}
+  selector:
+    matchLabels:
+      app: triton-inference-server
+  template:
+    metadata:
+      labels:
+        app: triton-inference-server
+      annotations:
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+      - name: triton
+        image: "{{ .Values.mlops.triton.image.repository }}:{{ .Values.mlops.triton.image.tag }}"
+        command:
+          - tritonserver
+          - --model-repository={{ .Values.mlops.triton.modelRepository }}
+          - --strict-model-config=false
+          - --log-verbose=1
+        ports:
+        - containerPort: {{ .Values.mlops.triton.service.httpPort }}
+          name: http
+        - containerPort: {{ .Values.mlops.triton.service.grpcPort }}
+          name: grpc
+        - containerPort: {{ .Values.mlops.triton.service.metricsPort }}
+          name: metrics
+        env:
+        - name: LD_PRELOAD
+          value: /usr/local/lib/libtcmalloc.so.4
+        volumeMounts:
+        - name: model-repository
+          mountPath: {{ .Values.mlops.triton.modelRepository }}
+        - name: shm
+          mountPath: /dev/shm
+        livenessProbe:
+          httpGet:
+            path: /v2/health/live
+            port: http
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /v2/health/ready
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 5
+        resources:
+          {{- toYaml .Values.mlops.triton.resources | nindent 10 }}
+      volumes:
+      - name: model-repository
+        persistentVolumeClaim:
+          claimName: triton-models
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 2Gi
+      nodeSelector:
+        nvidia.com/gpu: "true"
+      tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: NoSchedule
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: triton-inference-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: triton-inference-server
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "{{ .Values.mlops.triton.service.metricsPort }}"
+spec:
+  type: ClusterIP
+  ports:
+  - port: {{ .Values.mlops.triton.service.httpPort }}
+    targetPort: http
+    name: http
+  - port: {{ .Values.mlops.triton.service.grpcPort }}
+    targetPort: grpc
+    name: grpc
+  - port: {{ .Values.mlops.triton.service.metricsPort }}
+    targetPort: metrics
+    name: metrics
+  selector:
+    app: triton-inference-server
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: triton-models
+  namespace: {{ .Release.Namespace }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: {{ .Values.global.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.mlops.triton.persistence.size }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: triton-model-configs
+  namespace: {{ .Release.Namespace }}
+data:
+  # Channel Prediction Model Config
+  channel_prediction_config.pbtxt: |
+    name: "channel_prediction"
+    platform: "tensorflow_savedmodel"
+    max_batch_size: 32
+    input [
+      {
+        name: "input_features"
+        data_type: TYPE_FP32
+        dims: [ 10, 128 ]
+      }
+    ]
+    output [
+      {
+        name: "channel_state"
+        data_type: TYPE_FP32
+        dims: [ 64 ]
+      }
+    ]
+    instance_group [
+      {
+        count: 1
+        kind: KIND_GPU
+        gpus: [ 0 ]
+      }
+    ]
+    dynamic_batching {
+      preferred_batch_size: [ 8, 16, 32 ]
+      max_queue_delay_microseconds: 5000
+    }
+
+  # INS Correction Model Config
+  ins_correction_config.pbtxt: |
+    name: "ins_correction"
+    platform: "tensorflow_savedmodel"
+    max_batch_size: 64
+    input [
+      {
+        name: "imu_sequence"
+        data_type: TYPE_FP32
+        dims: [ 100, 6 ]
+      }
+    ]
+    output [
+      {
+        name: "drift_correction"
+        data_type: TYPE_FP32
+        dims: [ 3 ]
+      }
+    ]
+    instance_group [
+      {
+        count: 2
+        kind: KIND_GPU
+        gpus: [ 0 ]
+      }
+    ]
+    dynamic_batching {
+      preferred_batch_size: [ 16, 32, 64 ]
+      max_queue_delay_microseconds: 3000
+    }
+
+  # Anomaly Detection Model Config
+  anomaly_detection_config.pbtxt: |
+    name: "anomaly_detection"
+    platform: "tensorflow_savedmodel"
+    max_batch_size: 128
+    input [
+      {
+        name: "sensor_data"
+        data_type: TYPE_FP32
+        dims: [ 50, 8 ]
+      }
+    ]
+    output [
+      {
+        name: "anomaly_score"
+        data_type: TYPE_FP32
+        dims: [ 1 ]
+      },
+      {
+        name: "is_anomaly"
+        data_type: TYPE_BOOL
+        dims: [ 1 ]
+      }
+    ]
+    instance_group [
+      {
+        count: 1
+        kind: KIND_GPU
+        gpus: [ 0 ]
+      }
+    ]
+    dynamic_batching {
+      preferred_batch_size: [ 32, 64, 128 ]
+      max_queue_delay_microseconds: 2000
+    }
+{{- end }}

@@ -131,6 +131,52 @@ docker-compose -f docker-compose.kong.yml up -d
 
 **→ See [integration/README.md](integration/README.md) for integration details**
 
+### Option 4: Kubernetes Deployment with MLOps (ADVANCED! 🚀)
+
+**Deploy to Kubernetes with full enterprise features:**
+
+```bash
+# One command deploys to local K8s cluster
+./k8s-deploy.sh
+```
+
+**This deploys:**
+- ✅ All services from Option 3 (integrated stack)
+- ✅ Istio service mesh (mTLS, circuit breaking, tracing)
+- ✅ Horizontal Pod Autoscaling (3-20 replicas)
+- ✅ Prometheus + Grafana monitoring
+- ✅ NVIDIA Triton ML inference server
+- ✅ Feast feature store
+- ✅ Distributed tracing with Jaeger
+- ✅ Production-ready observability
+
+**Optional: Add Kubeflow MLOps:**
+
+```bash
+# Deploy full ML training platform
+./scripts/deploy-kubeflow.sh
+
+# Migrate data to microservices
+./scripts/migrate-data.sh
+```
+
+**Features:**
+- 🎯 **Auto-scaling** - Pods scale based on CPU/memory
+- 🔒 **mTLS** - Encrypted service-to-service communication
+- 📊 **Full Observability** - Metrics, logs, traces
+- 🤖 **ML Training** - Kubeflow pipelines for model training
+- 🚀 **ML Inference** - NVIDIA Triton for real-time predictions
+- 💾 **Feature Store** - Feast for feature management
+
+**Access points (after port-forward):**
+- Frontend: `http://localhost:3000`
+- Backend API: `http://localhost:8000/docs`
+- Grafana: `http://localhost:3001` (monitoring)
+- Kiali: `http://localhost:20001` (service mesh)
+- Kubeflow: `http://localhost:8080` (ML platform)
+
+**→ See [K8S_DEPLOYMENT.md](K8S_DEPLOYMENT.md) for complete K8s guide**
+
 ---
 
 ## 🏗️ Architecture
@@ -356,6 +402,8 @@ kubectl apply -f k8s/deployment.yaml
 
 ### Main Guides
 - **[DEEP_PLATFORM_ANALYSIS.md](DEEP_PLATFORM_ANALYSIS.md)** - Comprehensive audit (READ THIS FIRST!)
+- **[K8S_DEPLOYMENT.md](K8S_DEPLOYMENT.md)** - ⭐ Kubernetes deployment guide (NEW!)
+- **[integration/README.md](integration/README.md)** - Integration layer explained
 - **[REALITY_CHECK.md](REALITY_CHECK.md)** - MVP vs enterprise reality
 - **[PLATFORM_ANALYSIS.md](PLATFORM_ANALYSIS.md)** - Production readiness
 - **[IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)** - All 15 sessions detailed

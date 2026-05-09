@@ -1,0 +1,163 @@
+{{- if .Values.mlops.feast.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feast-feature-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: feast-feature-server
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: feast-feature-server
+  template:
+    metadata:
+      labels:
+        app: feast-feature-server
+      annotations:
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+      - name: feature-server
+        image: "{{ .Values.mlops.feast.image.repository }}:{{ .Values.mlops.feast.image.tag }}"
+        ports:
+        - containerPort: {{ .Values.mlops.feast.service.port }}
+          name: http
+        env:
+        - name: FEAST_ONLINE_STORE_URL
+          value: "redis://redis:6379"
+        - name: FEAST_OFFLINE_STORE_URL
+          valueFrom:
+            secretKeyRef:
+              name: aurora-secrets
+              key: database-url
+        volumeMounts:
+        - name: feast-config
+          mountPath: /feast
+        - name: feature-repo
+          mountPath: /feature-repo
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 5
+      volumes:
+      - name: feast-config
+        configMap:
+          name: feast-config
+      - name: feature-repo
+        persistentVolumeClaim:
+          claimName: feast-feature-repo
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: feast-feature-server
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: feast-feature-server
+spec:
+  type: ClusterIP
+  ports:
+  - port: {{ .Values.mlops.feast.service.port }}
+    targetPort: http
+    name: http
+  selector:
+    app: feast-feature-server
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: feast-feature-repo
+  namespace: {{ .Release.Namespace }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: {{ .Values.global.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.mlops.feast.persistence.size }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: feast-config
+  namespace: {{ .Release.Namespace }}
+data:
+  feature_store.yaml: |
+    project: aurora-nav
+    registry: /feature-repo/registry.db
+    provider: local
+    online_store:
+      type: redis
+      connection_string: redis://redis:6379
+    offline_store:
+      type: file
+    entity_key_serialization_version: 2
+  features.py: |
+    from feast import Entity, Feature, FeatureView, Field
+    from feast.types import Float32, Int64
+    from datetime import timedelta
+
+    # Mission entity
+    mission = Entity(
+        name="mission",
+        join_keys=["mission_id"],
+        description="AUV mission entity"
+    )
+
+    # Navigation features
+    from feast import FileSource
+
+    navigation_source = FileSource(
+        path="/feature-repo/data/navigation.parquet",
+        timestamp_field="timestamp"
+    )
+
+    navigation_features = FeatureView(
+        name="navigation_features",
+        entities=[mission],
+        schema=[
+            Field(name="position_x", dtype=Float32),
+            Field(name="position_y", dtype=Float32),
+            Field(name="position_z", dtype=Float32),
+            Field(name="velocity_x", dtype=Float32),
+            Field(name="velocity_y", dtype=Float32),
+            Field(name="velocity_z", dtype=Float32),
+            Field(name="drift_estimate", dtype=Float32),
+        ],
+        online=True,
+        source=navigation_source,
+        ttl=timedelta(hours=24),
+    )
+
+    # Sensor features
+    sensor_source = FileSource(
+        path="/feature-repo/data/sensors.parquet",
+        timestamp_field="timestamp"
+    )
+
+    sensor_features = FeatureView(
+        name="sensor_features",
+        entities=[mission],
+        schema=[
+            Field(name="imu_accel_x", dtype=Float32),
+            Field(name="imu_accel_y", dtype=Float32),
+            Field(name="imu_accel_z", dtype=Float32),
+            Field(name="dvl_velocity_x", dtype=Float32),
+            Field(name="dvl_velocity_y", dtype=Float32),
+            Field(name="dvl_altitude", dtype=Float32),
+        ],
+        online=True,
+        source=sensor_source,
+        ttl=timedelta(hours=1),
+    )
+{{- end }}

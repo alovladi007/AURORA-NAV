@@ -1,0 +1,127 @@
+🌊 AURORA-NAV has been deployed to Kubernetes!
+
+Your release is named {{ .Release.Name }}.
+
+To learn more about the release, try:
+
+  $ helm status {{ .Release.Name }}
+  $ helm get all {{ .Release.Name }}
+
+{{- if .Values.ingress.enabled }}
+
+1. Access the application:
+
+   {{- range .Values.ingress.hosts }}
+   - Frontend: https://{{ .host }}
+   - API Docs: https://{{ .host }}/api/docs
+   {{- end }}
+
+{{- else }}
+
+1. Get the application URL by running:
+
+   {{- if contains "LoadBalancer" .Values.frontend.service.type }}
+   export FRONTEND_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ .Values.frontend.name }} --template "{{ "{{ range (index .status.loadBalancer.ingress 0) }}{{ . }}{{ end }}" }}")
+   echo "Frontend: http://$FRONTEND_IP:{{ .Values.frontend.service.port }}"
+   {{- else if contains "NodePort" .Values.frontend.service.type }}
+   export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ .Values.frontend.name }})
+   export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+   echo "Frontend: http://$NODE_IP:$NODE_PORT"
+   {{- else }}
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ .Values.frontend.name }} 3000:{{ .Values.frontend.service.port }} &
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ .Values.backend.name }} 8000:{{ .Values.backend.service.port }} &
+   echo "Frontend: http://localhost:3000"
+   echo "Backend API: http://localhost:8000/docs"
+   {{- end }}
+{{- end }}
+
+2. Check deployment status:
+
+   kubectl get pods -n {{ .Release.Namespace }}
+   kubectl get svc -n {{ .Release.Namespace }}
+
+3. View logs:
+
+   # Backend logs
+   kubectl logs -n {{ .Release.Namespace }} -l app={{ .Values.backend.name }} -f
+
+   # Microservice logs
+   kubectl logs -n {{ .Release.Namespace }} -l service=auth -f
+   kubectl logs -n {{ .Release.Namespace }} -l service=navigation -f
+
+{{- if .Values.istio.enabled }}
+
+4. Istio Service Mesh:
+
+   # View service mesh topology
+   kubectl get vs,dr,gw -n {{ .Release.Namespace }}
+
+   # Access Kiali (service mesh visualization)
+   kubectl port-forward -n istio-system svc/kiali 20001:20001
+
+   # Access Jaeger (distributed tracing)
+   kubectl port-forward -n istio-system svc/jaeger-query 16686:16686
+
+{{- end }}
+
+{{- if .Values.monitoring.prometheus.enabled }}
+
+5. Monitoring:
+
+   # Access Prometheus
+   kubectl port-forward -n {{ .Release.Namespace }} svc/prometheus 9090:9090
+
+   {{- if .Values.monitoring.grafana.enabled }}
+   # Access Grafana
+   kubectl port-forward -n {{ .Release.Namespace }} svc/grafana 3001:3000
+   echo "Grafana login: admin / {{ .Values.monitoring.grafana.adminPassword }}"
+   {{- end }}
+
+{{- end }}
+
+{{- if .Values.mlops.triton.enabled }}
+
+6. ML Inference Server:
+
+   # Check Triton status
+   kubectl get pods -n {{ .Release.Namespace }} -l app=triton-inference-server
+
+   # Access Triton HTTP API
+   kubectl port-forward -n {{ .Release.Namespace }} svc/triton-inference-server 8000:8000
+
+   # Test inference
+   curl http://localhost:8000/v2/health/ready
+
+{{- end }}
+
+{{- if .Values.mlops.feast.enabled }}
+
+7. Feature Store:
+
+   # Access Feast Feature Server
+   kubectl port-forward -n {{ .Release.Namespace }} svc/feast-feature-server 6566:6566
+
+   # Get online features
+   curl http://localhost:6566/get-online-features
+
+{{- end }}
+
+8. Useful commands:
+
+   # Scale backend
+   kubectl scale deployment {{ .Values.backend.name }} --replicas=5 -n {{ .Release.Namespace }}
+
+   # Restart a service
+   kubectl rollout restart deployment/{{ .Values.backend.name }} -n {{ .Release.Namespace }}
+
+   # View HPA status
+   kubectl get hpa -n {{ .Release.Namespace }}
+
+   # Exec into a pod
+   kubectl exec -it -n {{ .Release.Namespace }} $(kubectl get pod -n {{ .Release.Namespace }} -l app={{ .Values.backend.name }} -o jsonpath="{.items[0].metadata.name}") -- /bin/bash
+
+📚 Documentation: https://github.com/aurora-nav/aurora-nav
+🐛 Issues: https://github.com/aurora-nav/aurora-nav/issues
+💬 Support: team@aurora-nav.io
+
+Happy navigating! 🚢

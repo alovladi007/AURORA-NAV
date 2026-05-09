@@ -1,0 +1,97 @@
+{{- if .Values.backend.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.backend.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Values.backend.name }}
+    version: {{ .Values.backend.image.tag }}
+    app.kubernetes.io/name: {{ .Values.backend.name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.backend.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.backend.name }}
+        version: {{ .Values.backend.image.tag }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: {{ .Values.backend.name }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+      - name: backend
+        image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+        imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8000
+          protocol: TCP
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: aurora-secrets
+              key: database-url
+        - name: REDIS_URL
+          value: {{ .Values.backend.env.REDIS_URL }}
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: {{ .Values.backend.env.KAFKA_BOOTSTRAP_SERVERS }}
+        - name: TIMESCALE_URL
+          valueFrom:
+            secretKeyRef:
+              name: aurora-secrets
+              key: timescale-url
+        - name: AUTH_SERVICE_URL
+          value: "http://{{ .Values.microservices.auth.name }}:{{ .Values.microservices.auth.service.port }}"
+        - name: NAVIGATION_SERVICE_URL
+          value: "http://{{ .Values.microservices.navigation.name }}:{{ .Values.microservices.navigation.service.port }}"
+        - name: SIMULATION_SERVICE_URL
+          value: "http://{{ .Values.microservices.simulation.name }}:{{ .Values.microservices.simulation.service.port }}"
+        - name: ANALYTICS_SERVICE_URL
+          value: "http://{{ .Values.microservices.analytics.name }}:{{ .Values.microservices.analytics.service.port }}"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        resources:
+          {{- toYaml .Values.backend.resources | nindent 10 }}
+        volumeMounts:
+        - name: config
+          mountPath: /app/config
+          readOnly: true
+        - name: integration
+          mountPath: /app/integration
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: {{ .Values.backend.name }}-config
+      - name: integration
+        configMap:
+          name: integration-layer
+{{- end }}

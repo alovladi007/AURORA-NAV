@@ -1,0 +1,159 @@
+{{- if .Values.timescaledb.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: timescaledb
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: timescaledb
+spec:
+  serviceName: timescaledb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: timescaledb
+  template:
+    metadata:
+      labels:
+        app: timescaledb
+    spec:
+      containers:
+      - name: timescaledb
+        image: "{{ .Values.timescaledb.image.repository }}:{{ .Values.timescaledb.image.tag }}"
+        ports:
+        - containerPort: {{ .Values.timescaledb.service.port }}
+          name: postgres
+        env:
+        - name: POSTGRES_USER
+          value: {{ .Values.timescaledb.auth.username }}
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: timescaledb-secrets
+              key: password
+        - name: POSTGRES_DB
+          value: {{ .Values.timescaledb.auth.database }}
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+        - name: init-scripts
+          mountPath: /docker-entrypoint-initdb.d
+        resources:
+          {{- toYaml .Values.timescaledb.resources | nindent 10 }}
+      volumes:
+      - name: init-scripts
+        configMap:
+          name: timescaledb-init
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: {{ .Values.global.storageClass }}
+      resources:
+        requests:
+          storage: {{ .Values.timescaledb.persistence.size }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: timescaledb
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: timescaledb
+spec:
+  type: ClusterIP
+  ports:
+  - port: {{ .Values.timescaledb.service.port }}
+    targetPort: postgres
+    protocol: TCP
+    name: postgres
+  selector:
+    app: timescaledb
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: timescaledb-init
+  namespace: {{ .Release.Namespace }}
+data:
+  01_create_hypertables.sql: |
+    -- Enable TimescaleDB extension
+    CREATE EXTENSION IF NOT EXISTS timescaledb;
+
+    -- IMU data hypertable
+    CREATE TABLE IF NOT EXISTS imu_data (
+        time TIMESTAMPTZ NOT NULL,
+        mission_id INTEGER NOT NULL,
+        acceleration_x DOUBLE PRECISION,
+        acceleration_y DOUBLE PRECISION,
+        acceleration_z DOUBLE PRECISION,
+        angular_velocity_x DOUBLE PRECISION,
+        angular_velocity_y DOUBLE PRECISION,
+        angular_velocity_z DOUBLE PRECISION
+    );
+
+    SELECT create_hypertable('imu_data', 'time', if_not_exists => TRUE);
+    SELECT add_compression_policy('imu_data', INTERVAL '7 days', if_not_exists => TRUE);
+
+    -- DVL data hypertable
+    CREATE TABLE IF NOT EXISTS dvl_data (
+        time TIMESTAMPTZ NOT NULL,
+        mission_id INTEGER NOT NULL,
+        velocity_x DOUBLE PRECISION,
+        velocity_y DOUBLE PRECISION,
+        velocity_z DOUBLE PRECISION,
+        altitude DOUBLE PRECISION,
+        valid BOOLEAN
+    );
+
+    SELECT create_hypertable('dvl_data', 'time', if_not_exists => TRUE);
+    SELECT add_compression_policy('dvl_data', INTERVAL '7 days', if_not_exists => TRUE);
+
+    -- Navigation solutions hypertable
+    CREATE TABLE IF NOT EXISTS navigation_solutions (
+        time TIMESTAMPTZ NOT NULL,
+        mission_id INTEGER NOT NULL,
+        position_x DOUBLE PRECISION,
+        position_y DOUBLE PRECISION,
+        position_z DOUBLE PRECISION,
+        velocity_x DOUBLE PRECISION,
+        velocity_y DOUBLE PRECISION,
+        velocity_z DOUBLE PRECISION,
+        orientation_roll DOUBLE PRECISION,
+        orientation_pitch DOUBLE PRECISION,
+        orientation_yaw DOUBLE PRECISION,
+        algorithm VARCHAR(50)
+    );
+
+    SELECT create_hypertable('navigation_solutions', 'time', if_not_exists => TRUE);
+    SELECT add_compression_policy('navigation_solutions', INTERVAL '30 days', if_not_exists => TRUE);
+
+    -- Create continuous aggregates for analytics
+    CREATE MATERIALIZED VIEW IF NOT EXISTS navigation_hourly
+    WITH (timescaledb.continuous) AS
+    SELECT
+        time_bucket('1 hour', time) AS bucket,
+        mission_id,
+        algorithm,
+        COUNT(*) as num_solutions,
+        AVG(position_x) as avg_position_x,
+        AVG(position_y) as avg_position_y,
+        AVG(position_z) as avg_position_z
+    FROM navigation_solutions
+    GROUP BY bucket, mission_id, algorithm;
+
+    SELECT add_continuous_aggregate_policy('navigation_hourly',
+        start_offset => INTERVAL '3 hours',
+        end_offset => INTERVAL '1 hour',
+        schedule_interval => INTERVAL '1 hour',
+        if_not_exists => TRUE);
+
+    -- Create indexes
+    CREATE INDEX IF NOT EXISTS idx_imu_mission_time ON imu_data (mission_id, time DESC);
+    CREATE INDEX IF NOT EXISTS idx_dvl_mission_time ON dvl_data (mission_id, time DESC);
+    CREATE INDEX IF NOT EXISTS idx_nav_mission_time ON navigation_solutions (mission_id, time DESC);
+    CREATE INDEX IF NOT EXISTS idx_nav_algorithm ON navigation_solutions (algorithm, time DESC);
+{{- end }}

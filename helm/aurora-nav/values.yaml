@@ -1,0 +1,331 @@
+# AURORA-NAV Helm Chart Values
+# Default configuration for Kubernetes deployment
+
+# Global settings
+global:
+  environment: production
+  domain: aurora-nav.local
+  imagePullPolicy: IfNotPresent
+  storageClass: standard
+
+# Backend service
+backend:
+  enabled: true
+  name: backend-integrated
+  replicaCount: 3
+  image:
+    repository: aurora-nav/backend
+    tag: "1.0.0"
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "2000m"
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+  env:
+    DATABASE_URL: "postgresql://aurora:aurora123@postgres:5432/aurora_nav"
+    REDIS_URL: "redis://redis:6379/0"
+    KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+    TIMESCALE_URL: "postgresql://aurora:aurora123@timescaledb:5432/sensor_data"
+
+# Frontend service
+frontend:
+  enabled: true
+  name: frontend
+  replicaCount: 2
+  image:
+    repository: aurora-nav/frontend
+    tag: "1.0.0"
+  service:
+    type: ClusterIP
+    port: 3000
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+# Microservices
+microservices:
+  # Auth Service
+  auth:
+    enabled: true
+    name: auth-service
+    replicaCount: 2
+    image:
+      repository: aurora-nav/auth-service
+      tag: "1.0.0"
+    service:
+      port: 8001
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "250m"
+      limits:
+        memory: "1Gi"
+        cpu: "1000m"
+    database:
+      name: auth_db
+
+  # Navigation Service
+  navigation:
+    enabled: true
+    name: navigation-service
+    replicaCount: 3
+    image:
+      repository: aurora-nav/navigation-service
+      tag: "1.0.0"
+    service:
+      port: 8002
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "2Gi"
+        cpu: "2000m"
+    database:
+      name: navigation_db
+
+  # Simulation Service
+  simulation:
+    enabled: true
+    name: simulation-service
+    replicaCount: 2
+    image:
+      repository: aurora-nav/simulation-service
+      tag: "1.0.0"
+    service:
+      port: 8003
+    resources:
+      requests:
+        memory: "1Gi"
+        cpu: "1000m"
+      limits:
+        memory: "4Gi"
+        cpu: "4000m"
+    database:
+      name: simulation_db
+
+  # Analytics Service
+  analytics:
+    enabled: true
+    name: analytics-service
+    replicaCount: 2
+    image:
+      repository: aurora-nav/analytics-service
+      tag: "1.0.0"
+    service:
+      port: 8004
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "2Gi"
+        cpu: "2000m"
+    database:
+      name: analytics_db
+
+# PostgreSQL (main database)
+postgresql:
+  enabled: true
+  auth:
+    username: aurora
+    password: aurora123
+    database: aurora_nav
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+
+# Redis
+redis:
+  enabled: true
+  auth:
+    enabled: false
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+  replica:
+    replicaCount: 2
+    persistence:
+      enabled: true
+      size: 8Gi
+
+# Kafka
+kafka:
+  enabled: true
+  replicaCount: 3
+  persistence:
+    enabled: true
+    size: 20Gi
+  zookeeper:
+    enabled: true
+    persistence:
+      enabled: true
+      size: 8Gi
+
+# TimescaleDB
+timescaledb:
+  enabled: true
+  image:
+    repository: timescale/timescaledb
+    tag: latest-pg15
+  service:
+    port: 5432
+  persistence:
+    enabled: true
+    size: 50Gi
+  auth:
+    username: aurora
+    password: aurora123
+    database: sensor_data
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "1000m"
+    limits:
+      memory: "4Gi"
+      cpu: "4000m"
+
+# Istio service mesh
+istio:
+  enabled: true
+  gateway:
+    enabled: true
+    name: aurora-gateway
+  mtls:
+    mode: STRICT
+  telemetry:
+    enabled: true
+    jaeger: true
+    prometheus: true
+    grafana: true
+
+# Kong API Gateway
+kong:
+  enabled: true
+  replicaCount: 2
+  service:
+    type: LoadBalancer
+    port: 80
+    httpsPort: 443
+  admin:
+    enabled: true
+    servicePort: 8001
+  env:
+    database: postgres
+    plugins: "bundled,rate-limiting,jwt,cors"
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+
+# MLOps Platform
+mlops:
+  # Kubeflow
+  kubeflow:
+    enabled: false  # Requires manual installation
+    version: "1.7.0"
+
+  # Feast Feature Store
+  feast:
+    enabled: true
+    image:
+      repository: feastdev/feature-server
+      tag: "0.32.0"
+    service:
+      port: 6566
+    persistence:
+      enabled: true
+      size: 10Gi
+
+  # NVIDIA Triton Inference Server
+  triton:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: nvcr.io/nvidia/tritonserver
+      tag: "23.05-py3"
+    service:
+      httpPort: 8000
+      grpcPort: 8001
+      metricsPort: 8002
+    resources:
+      requests:
+        memory: "2Gi"
+        cpu: "2000m"
+        nvidia.com/gpu: 1
+      limits:
+        memory: "8Gi"
+        cpu: "8000m"
+        nvidia.com/gpu: 1
+    modelRepository: /models
+    persistence:
+      enabled: true
+      size: 100Gi
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: istio
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: aurora-nav.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+        - path: /api
+          pathType: Prefix
+          service: backend-integrated
+  tls:
+    - secretName: aurora-nav-tls
+      hosts:
+        - aurora-nav.local
+
+# Monitoring
+monitoring:
+  prometheus:
+    enabled: true
+    retention: 30d
+    storage: 50Gi
+  grafana:
+    enabled: true
+    adminPassword: admin123
+  loki:
+    enabled: true
+    retention: 30d
+    storage: 50Gi
+
+# Security
+security:
+  networkPolicies:
+    enabled: true
+  podSecurityPolicy:
+    enabled: true
+  secrets:
+    encryptionAtRest: true
