@@ -1,0 +1,34 @@
+apiVersion: telemetry.istio.io/v1alpha1
+kind: Telemetry
+metadata:
+  name: aurora-tracing
+  namespace: aurora-nav
+spec:
+  tracing:
+    - providers:
+        - name: jaeger
+      randomSamplingPercentage: 100.0  # 100% sampling for development (10-20% for production)
+      customTags:
+        service.name:
+          literal:
+            value: "aurora-nav"
+        environment:
+          literal:
+            value: "production"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: istio-tracing
+  namespace: istio-system
+data:
+  mesh: |-
+    defaultConfig:
+      tracing:
+        zipkin:
+          address: jaeger-collector.istio-system:9411
+        sampling: 100.0  # Percentage of requests to trace
+        custom_tags:
+          request_id:
+            header:
+              name: x-request-id

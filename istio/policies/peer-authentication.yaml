@@ -1,0 +1,56 @@
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default-mtls
+  namespace: aurora-nav
+spec:
+  mtls:
+    mode: STRICT  # Require mTLS for all service-to-service communication
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: auth-service-mtls
+  namespace: aurora-nav
+spec:
+  selector:
+    matchLabels:
+      app: auth-service
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: navigation-service-mtls
+  namespace: aurora-nav
+spec:
+  selector:
+    matchLabels:
+      app: navigation-service
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: simulation-service-mtls
+  namespace: aurora-nav
+spec:
+  selector:
+    matchLabels:
+      app: simulation-service
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: analytics-service-mtls
+  namespace: aurora-nav
+spec:
+  selector:
+    matchLabels:
+      app: analytics-service
+  mtls:
+    mode: STRICT

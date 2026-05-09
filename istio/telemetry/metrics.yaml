@@ -1,0 +1,124 @@
+apiVersion: telemetry.istio.io/v1alpha1
+kind: Telemetry
+metadata:
+  name: aurora-metrics
+  namespace: aurora-nav
+spec:
+  metrics:
+    - providers:
+        - name: prometheus
+      dimensions:
+        # Custom dimensions for metrics
+        service_name:
+          value: destination.service.name
+        service_version:
+          value: destination.labels["version"] | "unknown"
+        response_code:
+          value: response.code | 0
+        request_protocol:
+          value: request.protocol | "unknown"
+      overrides:
+        # Request duration histogram
+        - match:
+            metric: REQUEST_DURATION
+          tagOverrides:
+            response_code:
+              value: response.code | "unknown"
+        # Request count
+        - match:
+            metric: REQUEST_COUNT
+          tagOverrides:
+            request_protocol:
+              value: request.protocol | "unknown"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: istio-system
+spec:
+  selector:
+    app: prometheus
+  ports:
+    - port: 9090
+      targetPort: 9090
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: istio-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      containers:
+        - name: prometheus
+          image: prom/prometheus:latest
+          ports:
+            - containerPort: 9090
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+          args:
+            - "--config.file=/etc/prometheus/prometheus.yml"
+            - "--storage.tsdb.path=/prometheus"
+            - "--storage.tsdb.retention.time=7d"
+      volumes:
+        - name: config
+          configMap:
+            name: prometheus-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: istio-system
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    scrape_configs:
+      # Istio mesh metrics
+      - job_name: 'istio-mesh'
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - aurora-nav
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
+            action: keep
+            regex: .*-envoy-prom;http-envoy-prom
+
+      # Istio telemetry
+      - job_name: 'istio-telemetry'
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - istio-system
+
+      # Application metrics
+      - job_name: 'aurora-services'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - aurora-nav
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)

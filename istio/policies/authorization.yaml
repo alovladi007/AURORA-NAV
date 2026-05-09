@@ -1,0 +1,66 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-ingress-gateway
+  namespace: aurora-nav
+spec:
+  selector:
+    matchLabels:
+      app: auth-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account"]
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: auth-to-navigation
+  namespace: aurora-nav
+spec:
+  selector:
+    matchLabels:
+      app: navigation-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            namespaces: ["aurora-nav"]
+            principals: ["cluster.local/ns/aurora-nav/sa/auth-service"]
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-inter-service
+  namespace: aurora-nav
+spec:
+  action: ALLOW
+  rules:
+    # Allow all services in aurora-nav namespace to communicate
+    - from:
+        - source:
+            namespaces: ["aurora-nav"]
+    # Allow Prometheus scraping
+    - to:
+        - operation:
+            paths: ["/metrics"]
+      from:
+        - source:
+            namespaces: ["istio-system"]
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-external-direct-access
+  namespace: aurora-nav
+spec:
+  action: DENY
+  rules:
+    # Deny direct access to services bypassing gateway
+    - from:
+        - source:
+            notNamespaces: ["aurora-nav", "istio-system"]
+      to:
+        - operation:
+            notPaths: ["/health", "/metrics"]

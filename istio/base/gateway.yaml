@@ -1,0 +1,114 @@
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: aurora-gateway
+  namespace: aurora-nav
+spec:
+  selector:
+    istio: ingressgateway  # Use Istio ingress gateway
+  servers:
+    # HTTP (redirect to HTTPS)
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*.aurora-nav.com"
+        - "*.aurora-nav.local"
+      tls:
+        httpsRedirect: true
+
+    # HTTPS
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts:
+        - "*.aurora-nav.com"
+        - "*.aurora-nav.local"
+      tls:
+        mode: SIMPLE
+        credentialName: aurora-tls-cert  # TLS certificate secret
+
+    # Internal services (mTLS)
+    - port:
+        number: 15443
+        name: tls
+        protocol: TLS
+      hosts:
+        - "*.aurora-nav.svc.cluster.local"
+      tls:
+        mode: MUTUAL
+        credentialName: aurora-mtls-cert
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: aurora-nav-routes
+  namespace: aurora-nav
+spec:
+  hosts:
+    - "api.aurora-nav.com"
+    - "api.aurora-nav.local"
+  gateways:
+    - aurora-gateway
+  http:
+    # Auth Service routes
+    - match:
+        - uri:
+            prefix: "/api/v1/auth"
+        - uri:
+            prefix: "/api/v1/users"
+        - uri:
+            prefix: "/api/v1/organizations"
+      route:
+        - destination:
+            host: auth-service.aurora-nav.svc.cluster.local
+            port:
+              number: 8001
+      timeout: 30s
+      retries:
+        attempts: 3
+        perTryTimeout: 10s
+
+    # Navigation Service routes
+    - match:
+        - uri:
+            prefix: "/api/v1/navigation"
+      route:
+        - destination:
+            host: navigation-service.aurora-nav.svc.cluster.local
+            port:
+              number: 8002
+      timeout: 60s
+      retries:
+        attempts: 2
+        perTryTimeout: 20s
+
+    # Simulation Service routes
+    - match:
+        - uri:
+            prefix: "/api/v1/missions"
+        - uri:
+            prefix: "/api/v1/simulations"
+      route:
+        - destination:
+            host: simulation-service.aurora-nav.svc.cluster.local
+            port:
+              number: 8003
+      timeout: 120s  # Longer timeout for simulations
+
+    # Analytics Service routes
+    - match:
+        - uri:
+            prefix: "/api/v1/metrics"
+        - uri:
+            prefix: "/api/v1/dashboard"
+        - uri:
+            prefix: "/api/v1/reports"
+      route:
+        - destination:
+            host: analytics-service.aurora-nav.svc.cluster.local
+            port:
+              number: 8004
+      timeout: 30s
