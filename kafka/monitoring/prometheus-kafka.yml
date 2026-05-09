@@ -1,0 +1,30 @@
+# Prometheus configuration for Kafka monitoring
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Kafka broker metrics (JMX)
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['localhost:9101']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'kafka-broker'
+
+  # Zookeeper metrics
+  - job_name: 'zookeeper'
+    static_configs:
+      - targets: ['localhost:7070']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'zookeeper'
+
+  # Schema Registry metrics
+  - job_name: 'schema-registry'
+    static_configs:
+      - targets: ['localhost:8081']
+    metrics_path: '/metrics'
