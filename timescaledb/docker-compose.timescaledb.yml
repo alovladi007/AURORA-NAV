@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    container_name: aurora-timescaledb
+    environment:
+      POSTGRES_USER: aurora
+      POSTGRES_PASSWORD: aurora123
+      POSTGRES_DB: sensor_data
+    ports:
+      - "5438:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    command: postgres -c shared_preload_libraries=timescaledb -c max_connections=200
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aurora"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Grafana for TimescaleDB visualization
+  grafana-timescale:
+    image: grafana/grafana:latest
+    container_name: aurora-grafana-timescale
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_INSTALL_PLUGINS: grafana-clock-panel
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - timescaledb
+
+volumes:
+  timescale_data:
+  grafana_data:
