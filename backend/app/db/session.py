@@ -8,9 +8,13 @@ from typing import Generator
 
 from app.core.config import settings
 
-# Create SQLAlchemy engine
+# Create SQLAlchemy engine with connection pooling
 engine = create_engine(
     settings.database_url_sync,
+    pool_size=getattr(settings, 'DATABASE_POOL_SIZE', 20),  # Base pool size
+    max_overflow=getattr(settings, 'DATABASE_MAX_OVERFLOW', 40),  # Additional connections
+    pool_timeout=getattr(settings, 'DATABASE_POOL_TIMEOUT', 30),  # Connection timeout
+    pool_recycle=getattr(settings, 'DATABASE_POOL_RECYCLE', 3600),  # Recycle hourly
     pool_pre_ping=True,  # Verify connections before using them
     echo=settings.DEBUG,  # Log SQL statements in debug mode
 )
