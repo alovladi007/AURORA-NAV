@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: aurora-backend
+  namespace: aurora-nav
+  labels:
+    app: aurora-backend
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: http
+  selector:
+    app: aurora-backend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aurora-frontend
+  namespace: aurora-nav
+  labels:
+    app: aurora-frontend
+spec:
+  type: ClusterIP
+  ports:
+  - port: 3000
+    targetPort: 3000
+    protocol: TCP
+    name: http
+  selector:
+    app: aurora-frontend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aurora-postgres
+  namespace: aurora-nav
+  labels:
+    app: aurora-postgres
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5432
+    targetPort: 5432
+    protocol: TCP
+    name: postgres
+  selector:
+    app: aurora-postgres
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aurora-redis
+  namespace: aurora-nav
+  labels:
+    app: aurora-redis
+spec:
+  type: ClusterIP
+  ports:
+  - port: 6379
+    targetPort: 6379
+    protocol: TCP
+    name: redis
+  selector:
+    app: aurora-redis

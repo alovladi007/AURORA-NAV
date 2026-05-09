@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aurora-nav
+  labels:
+    name: aurora-nav
+    environment: production

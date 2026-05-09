@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aurora-ingress
+  namespace: aurora-nav
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/rate-limit: "60"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - aurora-nav.example.com
+    - api.aurora-nav.example.com
+    secretName: aurora-tls
+  rules:
+  - host: aurora-nav.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: aurora-frontend
+            port:
+              number: 3000
+  - host: api.aurora-nav.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: aurora-backend
+            port:
+              number: 8000

@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aurora-config
+  namespace: aurora-nav
+data:
+  # Application settings
+  PROJECT_NAME: "AURORA-NAV Enterprise"
+  API_V1_PREFIX: "/api/v1"
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+
+  # CORS settings
+  CORS_ORIGINS: "https://aurora-nav.example.com"
+
+  # Pagination
+  DEFAULT_PAGE_SIZE: "20"
+  MAX_PAGE_SIZE: "100"
+
+  # Rate limiting
+  RATE_LIMIT_ENABLED: "true"
+  RATE_LIMIT_PER_MINUTE: "60"
+  RATE_LIMIT_BURST: "10"
+
+  # Database connection pool
+  DATABASE_POOL_SIZE: "20"
+  DATABASE_MAX_OVERFLOW: "40"
+  DATABASE_POOL_TIMEOUT: "30"
+  DATABASE_POOL_RECYCLE: "3600"
+
+  # ML Models
+  ML_MODELS_DIR: "/app/models"
+  ML_MODELS_ENABLED: "false"
