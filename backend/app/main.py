@@ -2,13 +2,29 @@
 Main FastAPI application.
 Initializes the application, configures middleware, and includes routers.
 """
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
 from app.core.config import settings
 from app.core.audit import AuditMiddleware
+from app.core.logging import setup_logging, get_logger
 from app.api import auth, organizations, projects, missions, simulation_runs, simulations, communications, ml_models, websocket, audit, presets, hardware
+
+# Initialize logging
+setup_logging()
+logger = get_logger(__name__)
+
+# Initialize rate limiter
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=[f"{settings.RATE_LIMIT_PER_MINUTE}/minute"] if settings.RATE_LIMIT_ENABLED else [],
+    storage_uri=settings.REDIS_URL if settings.RATE_LIMIT_ENABLED else None,
+    enabled=settings.RATE_LIMIT_ENABLED,
+)
 
 # Create FastAPI application
 app = FastAPI(
@@ -19,6 +35,10 @@ app = FastAPI(
     redoc_url=f"{settings.API_V1_PREFIX}/redoc",
     openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
 )
+
+# Attach rate limiter to app
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Configure CORS
 app.add_middleware(
@@ -32,19 +52,68 @@ app.add_middleware(
 # Add audit logging middleware
 app.add_middleware(AuditMiddleware)
 
+logger.info(f"Application starting: {settings.PROJECT_NAME} v0.1.0 ({settings.ENVIRONMENT})")
+
 
 # Health check endpoint
 @app.get("/health", tags=["Health"])
-def health_check() -> dict[str, str]:
+async def health_check() -> dict:
     """
-    Health check endpoint.
-    Returns the application status.
+    Comprehensive health check endpoint.
+    Checks database, Redis, and Celery connectivity.
     """
-    return {
+    from sqlalchemy import text
+    from app.db.session import SessionLocal
+    import redis
+
+    health_status = {
         "status": "healthy",
         "environment": settings.ENVIRONMENT,
         "version": "0.1.0",
+        "checks": {
+            "database": "unknown",
+            "redis": "unknown",
+            "celery": "unknown"
+        }
     }
+
+    # Check database
+    try:
+        db = SessionLocal()
+        db.execute(text("SELECT 1"))
+        db.close()
+        health_status["checks"]["database"] = "healthy"
+    except Exception as e:
+        logger.error(f"Database health check failed: {e}")
+        health_status["checks"]["database"] = f"unhealthy: {str(e)}"
+        health_status["status"] = "degraded"
+
+    # Check Redis
+    try:
+        redis_client = redis.from_url(settings.REDIS_URL, socket_connect_timeout=2)
+        redis_client.ping()
+        health_status["checks"]["redis"] = "healthy"
+    except Exception as e:
+        logger.error(f"Redis health check failed: {e}")
+        health_status["checks"]["redis"] = f"unhealthy: {str(e)}"
+        health_status["status"] = "degraded"
+
+    # Check Celery (optional - just ping Redis for broker)
+    try:
+        from celery import Celery
+        celery_app = Celery(broker=settings.REDIS_URL)
+        inspect = celery_app.control.inspect(timeout=2)
+        active = inspect.active()
+        if active:
+            health_status["checks"]["celery"] = "healthy"
+        else:
+            health_status["checks"]["celery"] = "no workers"
+            health_status["status"] = "degraded"
+    except Exception as e:
+        logger.warning(f"Celery health check failed: {e}")
+        health_status["checks"]["celery"] = f"unavailable: {str(e)}"
+
+    return health_status
 
 
 # Root endpoint
@@ -78,10 +147,12 @@ app.include_router(hardware.router, prefix=settings.API_V1_PREFIX, tags=["Hardwa
 
 # Global exception handler
 @app.exception_handler(Exception)
-async def global_exception_handler(request, exc):
+async def global_exception_handler(request: Request, exc: Exception):
     """
     Global exception handler for uncaught exceptions.
     """
+    logger.error(f"Unhandled exception: {type(exc).__name__}: {str(exc)}", exc_info=exc)
+
     if settings.DEBUG:
         # In debug mode, return detailed error info
         return JSONResponse(

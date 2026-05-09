@@ -1,0 +1,76 @@
+# Alertmanager Configuration
+global:
+  resolve_timeout: 5m
+  # SMTP configuration for email alerts
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'alerts@aurora-nav.example.com'
+  smtp_auth_username: 'alerts@aurora-nav.example.com'
+  smtp_auth_password: 'your-app-password-here'
+  smtp_require_tls: true
+
+# Templates for alert notifications
+templates:
+  - '/etc/alertmanager/*.tmpl'
+
+# Route tree for alert routing
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 12h
+  receiver: 'default'
+
+  routes:
+    # Critical alerts go to PagerDuty/Phone
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      continue: true
+
+    # Warning alerts go to email
+    - match:
+        severity: warning
+      receiver: 'warning-alerts'
+
+# Alert receivers
+receivers:
+  # Default receiver (email)
+  - name: 'default'
+    email_configs:
+      - to: 'team@aurora-nav.example.com'
+        headers:
+          Subject: '[AURORA-NAV] {{ .GroupLabels.alertname }}'
+
+  # Critical alerts
+  - name: 'critical-alerts'
+    email_configs:
+      - to: 'oncall@aurora-nav.example.com'
+        headers:
+          Subject: '[CRITICAL] AURORA-NAV Alert'
+    # Add PagerDuty, Slack, or other integrations here
+    # pagerduty_configs:
+    #   - service_key: 'your-pagerduty-key'
+
+  # Warning alerts
+  - name: 'warning-alerts'
+    email_configs:
+      - to: 'team@aurora-nav.example.com'
+        headers:
+          Subject: '[WARNING] AURORA-NAV Alert'
+
+# Inhibition rules to suppress redundant alerts
+inhibit_rules:
+  # Suppress all alerts if service is down
+  - source_match:
+      severity: 'critical'
+      alertname: 'BackendDown'
+    target_match:
+      service: 'backend'
+    equal: ['instance']
+
+  # Suppress connection pool alerts if database is down
+  - source_match:
+      alertname: 'DatabaseDown'
+    target_match:
+      alertname: 'DatabaseConnectionPoolHigh'
+    equal: ['instance']
