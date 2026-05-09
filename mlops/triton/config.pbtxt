@@ -1,0 +1,27 @@
+name: "ins_error_corrector"
+platform: "tensorflow_savedmodel"
+max_batch_size: 32
+input [
+  {
+    name: "imu_sequence"
+    data_type: TYPE_FP32
+    dims: [ 10, 6 ]
+  }
+]
+output [
+  {
+    name: "position_correction"
+    data_type: TYPE_FP32
+    dims: [ 3 ]
+  }
+]
+instance_group [
+  {
+    count: 2
+    kind: KIND_GPU
+  }
+]
+dynamic_batching {
+  preferred_batch_size: [ 8, 16, 32 ]
+  max_queue_delay_microseconds: 100
+}

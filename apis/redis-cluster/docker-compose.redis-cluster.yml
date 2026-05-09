@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  redis-node-1:
+    image: redis:7-alpine
+    command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --port 7001
+    ports:
+      - "7001:7001"
+
+  redis-node-2:
+    image: redis:7-alpine
+    command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --port 7002
+    ports:
+      - "7002:7002"
+
+  redis-node-3:
+    image: redis:7-alpine
+    command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --port 7003
+    ports:
+      - "7003:7003"
+
+  redis-node-4:
+    image: redis:7-alpine
+    command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --port 7004
+    ports:
+      - "7004:7004"
+
+  redis-node-5:
+    image: redis:7-alpine
+    command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --port 7005
+    ports:
+      - "7005:7005"
+
+  redis-node-6:
+    image: redis:7-alpine
+    command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --port 7006
+    ports:
+      - "7006:7006"
+
+  redis-cluster-init:
+    image: redis:7-alpine
+    depends_on:
+      - redis-node-1
+      - redis-node-2
+      - redis-node-3
+    command: >
+      redis-cli --cluster create
+      redis-node-1:7001 redis-node-2:7002 redis-node-3:7003
+      redis-node-4:7004 redis-node-5:7005 redis-node-6:7006
+      --cluster-replicas 1 --cluster-yes

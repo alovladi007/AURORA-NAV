@@ -1,0 +1,45 @@
+# Kubeflow ML Pipeline for Navigation Models
+apiVersion: kubeflow.org/v1
+kind: Notebook
+metadata:
+  name: aurora-ml-training
+  namespace: aurora-nav
+spec:
+  template:
+    spec:
+      containers:
+      - name: notebook
+        image: jupyter/tensorflow-notebook:latest
+        resources:
+          requests:
+            cpu: "2"
+            memory: "4Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+---
+apiVersion: kubeflow.org/v1alpha2
+kind: MPIJob
+metadata:
+  name: ins-error-training
+spec:
+  slotsPerWorker: 1
+  cleanPodPolicy: Running
+  mpiReplicaSpecs:
+    Launcher:
+      replicas: 1
+      template:
+        spec:
+          containers:
+          - image: aurora-ml-trainer:latest
+            name: mpi-launcher
+            command:
+            - python
+            - train_ins_model.py
+    Worker:
+      replicas: 4
+      template:
+        spec:
+          containers:
+          - image: aurora-ml-trainer:latest
+            name: mpi-worker

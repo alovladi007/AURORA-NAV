@@ -1,0 +1,9 @@
+# Feast Feature Store Configuration
+project: aurora_nav
+registry: s3://feast-registry/registry.db
+provider: local
+online_store:
+  type: redis
+  connection_string: "redis:6379"
+offline_store:
+  type: file
