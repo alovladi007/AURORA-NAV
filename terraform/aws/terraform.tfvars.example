@@ -1,0 +1,53 @@
+# Example Terraform variables
+# Copy to terraform.tfvars and customize
+
+aws_region  = "us-east-1"
+environment = "production"
+
+# VPC Configuration
+vpc_cidr = "10.0.0.0/16"
+
+# EKS Configuration
+kubernetes_version = "1.28"
+
+node_groups = {
+  general = {
+    desired_size   = 5
+    min_size       = 3
+    max_size       = 20
+    instance_types = ["t3.xlarge"]
+    capacity_type  = "ON_DEMAND"
+  }
+  compute = {
+    desired_size   = 3
+    min_size       = 2
+    max_size       = 10
+    instance_types = ["c5.4xlarge"]
+    capacity_type  = "SPOT"  # Cost optimization
+  }
+  gpu = {
+    desired_size   = 2
+    min_size       = 0
+    max_size       = 5
+    instance_types = ["g4dn.2xlarge"]  # For ML inference
+    capacity_type  = "ON_DEMAND"
+  }
+}
+
+# Database Configuration
+db_instance_class     = "db.r6g.2xlarge"
+db_allocated_storage  = 500
+db_username           = "aurora"
+
+# Redis Configuration
+redis_node_type = "cache.r6g.large"
+
+# DNS Configuration (optional)
+domain_name = "aurora-nav.company.com"
+
+# Additional Tags
+tags = {
+  Project     = "AURORA-NAV"
+  Owner       = "DevOps Team"
+  CostCenter  = "Engineering"
+}
