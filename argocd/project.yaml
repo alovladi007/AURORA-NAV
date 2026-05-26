@@ -1,0 +1,109 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: aurora-nav
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: AURORA-NAV Advanced Underwater Navigation Platform
+
+  # Source repositories the applications may pull from
+  sourceRepos:
+    - 'https://github.com/alovladi007/AURORA-NAV.git'
+    - 'https://charts.bitnami.com/bitnami'  # For PostgreSQL, Redis, Kafka
+    - 'https://github.com/kubeflow/manifests.git'
+    - 'ghcr.io/alovladi007/*'  # Container registry
+
+  # Destination clusters and namespaces
+  destinations:
+    - namespace: 'aurora-nav-*'
+      server: '*'
+    - namespace: kubeflow
+      server: '*'
+    - namespace: istio-system
+      server: '*'
+    - namespace: monitoring
+      server: '*'
+
+  # Cluster resource whitelist (what can be deployed)
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+    - group: 'rbac.authorization.k8s.io'
+      kind: ClusterRole
+    - group: 'rbac.authorization.k8s.io'
+      kind: ClusterRoleBinding
+    - group: 'apiextensions.k8s.io'
+      kind: CustomResourceDefinition
+    - group: 'networking.istio.io'
+      kind: Gateway
+    - group: 'networking.istio.io'
+      kind: VirtualService
+
+  # Namespace resource whitelist
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
+
+  # Deny list (resources that cannot be deployed)
+  namespaceResourceBlacklist: []
+
+  # Roles for RBAC within the project
+  roles:
+    # Production admin role
+    - name: prod-admin
+      description: Full access to production environment
+      policies:
+        - p, proj:aurora-nav:prod-admin, applications, *, aurora-nav-prod/*, allow
+      groups:
+        - aurora-nav-prod-admins
+
+    # Staging admin role
+    - name: staging-admin
+      description: Full access to staging environment
+      policies:
+        - p, proj:aurora-nav:staging-admin, applications, *, aurora-nav-staging/*, allow
+      groups:
+        - aurora-nav-staging-admins
+
+    # Developer role (read-only)
+    - name: developer
+      description: Read-only access to all environments
+      policies:
+        - p, proj:aurora-nav:developer, applications, get, */*, allow
+        - p, proj:aurora-nav:developer, applications, sync, aurora-nav-dev/*, allow
+      groups:
+        - aurora-nav-developers
+
+  # Sync windows (when sync is allowed)
+  syncWindows:
+    # Production: only during maintenance windows
+    - kind: allow
+      schedule: '0 2 * * 0'  # Sundays at 2 AM
+      duration: 4h
+      applications:
+        - aurora-nav-production
+      manualSync: true  # Allow manual sync outside window
+
+    # Staging: allow anytime
+    - kind: allow
+      schedule: '* * * * *'
+      duration: 24h
+      applications:
+        - aurora-nav-staging
+
+    # Development: allow anytime
+    - kind: allow
+      schedule: '* * * * *'
+      duration: 24h
+      applications:
+        - aurora-nav-development
+
+  # Signature verification
+  signatureKeys:
+    - keyID: ''  # Add GPG key ID for commit signature verification
+
+  # Orphaned resources monitoring
+  orphanedResources:
+    warn: true

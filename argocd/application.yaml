@@ -1,0 +1,140 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aurora-nav-production
+  namespace: argocd
+  # Finalizer to ensure proper cleanup
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  # Project the application belongs to
+  project: default
+
+  # Source repository
+  source:
+    repoURL: https://github.com/alovladi007/AURORA-NAV.git
+    targetRevision: main
+    path: helm/aurora-nav
+    helm:
+      # Helm values for production
+      valueFiles:
+        - values-production.yaml
+      parameters:
+        - name: global.environment
+          value: production
+        - name: global.domain
+          value: aurora-nav.company.com
+        - name: backend.replicaCount
+          value: "5"
+        - name: istio.enabled
+          value: "true"
+        - name: monitoring.enabled
+          value: "true"
+
+  # Destination cluster and namespace
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: aurora-nav-prod
+
+  # Sync policy
+  syncPolicy:
+    automated:
+      prune: true      # Remove resources that are no longer in git
+      selfHeal: true   # Auto-sync when cluster state deviates
+      allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+      - PrunePropagationPolicy=foreground
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+
+  # Health check and sync timeout
+  revisionHistoryLimit: 10
+
+  # Ignore differences in certain fields
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas  # Ignore replicas if using HPA
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aurora-nav-staging
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/alovladi007/AURORA-NAV.git
+    targetRevision: develop
+    path: helm/aurora-nav
+    helm:
+      valueFiles:
+        - values-staging.yaml
+      parameters:
+        - name: global.environment
+          value: staging
+        - name: global.domain
+          value: staging.aurora-nav.company.com
+        - name: backend.replicaCount
+          value: "2"
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: aurora-nav-staging
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aurora-nav-development
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/alovladi007/AURORA-NAV.git
+    targetRevision: develop
+    path: helm/aurora-nav
+    helm:
+      valueFiles:
+        - values-dev.yaml
+      parameters:
+        - name: global.environment
+          value: development
+        - name: backend.replicaCount
+          value: "1"
+        - name: istio.enabled
+          value: "false"
+        - name: mlops.triton.enabled
+          value: "false"
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: aurora-nav-dev
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

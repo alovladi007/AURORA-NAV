@@ -1,0 +1,137 @@
+# Staging Environment Values
+# Production-like with cost optimization
+
+global:
+  environment: staging
+  domain: staging.aurora-nav.company.com
+  imagePullPolicy: IfNotPresent
+
+# Backend
+backend:
+  replicaCount: 2
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+
+# Frontend
+frontend:
+  replicaCount: 2
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 4
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+# Microservices
+microservices:
+  auth:
+    replicaCount: 2
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "250m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"
+  navigation:
+    replicaCount: 2
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "1Gi"
+        cpu: "1000m"
+  simulation:
+    replicaCount: 2
+    resources:
+      requests:
+        memory: "1Gi"
+        cpu: "1000m"
+      limits:
+        memory: "2Gi"
+        cpu: "2000m"
+  analytics:
+    replicaCount: 2
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "1Gi"
+        cpu: "1000m"
+
+# Databases
+postgresql:
+  enabled: true
+  primary:
+    persistence:
+      size: 10Gi
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+
+redis:
+  enabled: true
+  master:
+    persistence:
+      size: 4Gi
+  replica:
+    replicaCount: 1
+
+kafka:
+  enabled: true
+  replicaCount: 3
+  persistence:
+    size: 20Gi
+
+timescaledb:
+  enabled: true
+  persistence:
+    size: 20Gi
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "1000m"
+
+# Enable Istio
+istio:
+  enabled: true
+  mtls:
+    mode: PERMISSIVE  # Allow both mTLS and plain text
+  telemetry:
+    enabled: true
+
+# MLOps - limited
+mlops:
+  feast:
+    enabled: true
+  triton:
+    enabled: false  # Expensive, disable in staging
+
+# Monitoring
+monitoring:
+  prometheus:
+    enabled: true
+    retention: 7d
+    storage: 20Gi
+  grafana:
+    enabled: true
+  loki:
+    enabled: false  # Optional in staging

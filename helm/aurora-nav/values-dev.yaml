@@ -1,0 +1,110 @@
+# Development Environment Values
+# Minimal resources for local development
+
+global:
+  environment: development
+  domain: dev.aurora-nav.local
+  imagePullPolicy: IfNotPresent
+
+# Backend
+backend:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+# Frontend
+frontend:
+  replicaCount: 1
+  autoscaling:
+    enabled: false
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "250m"
+
+# Microservices
+microservices:
+  auth:
+    replicaCount: 1
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "100m"
+  navigation:
+    replicaCount: 1
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "200m"
+  simulation:
+    replicaCount: 1
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+  analytics:
+    replicaCount: 1
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "200m"
+
+# Databases - use minimal resources
+postgresql:
+  enabled: true
+  primary:
+    persistence:
+      size: 1Gi
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "100m"
+
+redis:
+  enabled: true
+  master:
+    persistence:
+      size: 1Gi
+  replica:
+    replicaCount: 0  # No replicas in dev
+
+kafka:
+  enabled: true
+  replicaCount: 1
+  persistence:
+    size: 5Gi
+
+timescaledb:
+  enabled: true
+  persistence:
+    size: 2Gi
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+
+# Disable expensive features
+istio:
+  enabled: false
+
+mlops:
+  feast:
+    enabled: false
+  triton:
+    enabled: false
+
+monitoring:
+  prometheus:
+    enabled: false
+  grafana:
+    enabled: false

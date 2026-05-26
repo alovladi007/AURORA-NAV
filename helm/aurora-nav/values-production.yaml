@@ -1,0 +1,257 @@
+# Production Environment Values
+# Full features, high availability, security hardened
+
+global:
+  environment: production
+  domain: aurora-nav.company.com
+  imagePullPolicy: IfNotPresent
+  storageClass: fast-ssd  # Use fast storage in production
+
+# Backend
+backend:
+  replicaCount: 5
+  autoscaling:
+    enabled: true
+    minReplicas: 5
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 60
+    targetMemoryUtilizationPercentage: 75
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "1000m"
+    limits:
+      memory: "2Gi"
+      cpu: "2000m"
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 3
+
+# Frontend
+frontend:
+  replicaCount: 3
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 60
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 2
+
+# Microservices
+microservices:
+  auth:
+    replicaCount: 3
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "1Gi"
+        cpu: "1000m"
+  navigation:
+    replicaCount: 5
+    resources:
+      requests:
+        memory: "1Gi"
+        cpu: "1000m"
+      limits:
+        memory: "2Gi"
+        cpu: "2000m"
+  simulation:
+    replicaCount: 3
+    resources:
+      requests:
+        memory: "2Gi"
+        cpu: "2000m"
+      limits:
+        memory: "4Gi"
+        cpu: "4000m"
+  analytics:
+    replicaCount: 3
+    resources:
+      requests:
+        memory: "1Gi"
+        cpu: "1000m"
+      limits:
+        memory: "2Gi"
+        cpu: "2000m"
+
+# Databases - production grade
+postgresql:
+  enabled: true
+  auth:
+    existingSecret: aurora-db-credentials  # Use external secret
+  primary:
+    persistence:
+      size: 100Gi
+      storageClass: fast-ssd
+    resources:
+      requests:
+        memory: "2Gi"
+        cpu: "2000m"
+      limits:
+        memory: "4Gi"
+        cpu: "4000m"
+  backup:
+    enabled: true
+    schedule: "0 2 * * *"  # Daily at 2 AM
+    retention: 30
+
+redis:
+  enabled: true
+  architecture: replication
+  auth:
+    existingSecret: redis-credentials
+  master:
+    persistence:
+      size: 20Gi
+      storageClass: fast-ssd
+  replica:
+    replicaCount: 3
+    persistence:
+      size: 20Gi
+      storageClass: fast-ssd
+
+kafka:
+  enabled: true
+  replicaCount: 3
+  persistence:
+    size: 100Gi
+    storageClass: fast-ssd
+  zookeeper:
+    replicaCount: 3
+    persistence:
+      size: 20Gi
+  resources:
+    requests:
+      memory: "4Gi"
+      cpu: "2000m"
+    limits:
+      memory: "8Gi"
+      cpu: "4000m"
+
+timescaledb:
+  enabled: true
+  persistence:
+    size: 200Gi
+    storageClass: fast-ssd
+  resources:
+    requests:
+      memory: "4Gi"
+      cpu: "4000m"
+    limits:
+      memory: "8Gi"
+      cpu: "8000m"
+  backup:
+    enabled: true
+    schedule: "0 */6 * * *"  # Every 6 hours
+    retention: 30
+
+# Istio - strict security
+istio:
+  enabled: true
+  gateway:
+    enabled: true
+  mtls:
+    mode: STRICT  # Only encrypted traffic
+  telemetry:
+    enabled: true
+    jaeger: true
+    prometheus: true
+    grafana: true
+
+# Kong API Gateway
+kong:
+  enabled: true
+  replicaCount: 3
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "2000m"
+
+# MLOps Platform - full features
+mlops:
+  kubeflow:
+    enabled: true
+  feast:
+    enabled: true
+    replicaCount: 2
+  triton:
+    enabled: true
+    replicaCount: 3
+    resources:
+      requests:
+        memory: "4Gi"
+        cpu: "4000m"
+        nvidia.com/gpu: 1
+      limits:
+        memory: "16Gi"
+        cpu: "16000m"
+        nvidia.com/gpu: 2
+
+# Ingress
+ingress:
+  enabled: true
+  className: istio
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+  tls:
+    enabled: true
+    secretName: aurora-nav-tls
+
+# Monitoring - full stack
+monitoring:
+  prometheus:
+    enabled: true
+    retention: 90d
+    storage: 500Gi
+    resources:
+      requests:
+        memory: "4Gi"
+        cpu: "2000m"
+  grafana:
+    enabled: true
+    adminPassword: ""  # Use external secret
+    persistence:
+      enabled: true
+      size: 10Gi
+  loki:
+    enabled: true
+    retention: 30d
+    storage: 200Gi
+  jaeger:
+    enabled: true
+    retention: 7d
+    storage: 50Gi
+
+# Security
+security:
+  networkPolicies:
+    enabled: true
+  podSecurityPolicy:
+    enabled: true
+  secrets:
+    encryptionAtRest: true
+    externalSecretsOperator: true  # Use External Secrets Operator
+
+# Backup and DR
+backup:
+  velero:
+    enabled: true
+    schedule: "0 1 * * *"  # Daily at 1 AM
+    retention: 30
+  locations:
+    - s3://aurora-nav-backups/production
