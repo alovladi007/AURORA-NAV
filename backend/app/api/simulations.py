@@ -16,6 +16,9 @@ from app.sim.runner import run_simulation
 from app.sim.monte_carlo import MonteCarloConfig, run_monte_carlo_ins_drift, run_monte_carlo_dvl_aiding, generate_monte_carlo_report
 from app.sim.allan_variance import generate_imu_sample_data, characterize_imu_from_data
 from app.sim.export import export_to_csv, export_to_json, export_to_matlab
+from app.sim.tan import simulate_tan_navigation, TANConfig
+from app.sim.usbl import simulate_usbl_positioning
+from app.sim.imu import simulate_imu_measurements
 import numpy as np
 
 router = APIRouter(prefix="/simulations", tags=["Simulations"])
@@ -779,4 +782,112 @@ def simulate_lbl_positioning(
         "gdop_grid": gdop_grid.tolist(),
         "gdop_x": x_range.tolist(),
         "gdop_y": y_range.tolist()
+    }
+
+
+@router.post("/run/tan", response_model=Dict[str, Any])
+def run_tan_simulation(
+    config: Dict[str, Any] = Body(...),
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> Dict[str, Any]:
+    """
+    Run Terrain-Aided Navigation (TAN) simulation.
+
+    Uses bathymetric map correlation for position estimation.
+    """
+    from app.sim.tan import TANConfig, simulate_tan_navigation
+
+    # Parse config
+    duration = config.get("duration", 3600)
+    initial_position = config.get("initial_position", [0.0, 0.0, -100.0])
+    velocity = config.get("velocity", [1.0, 0.0, 0.0])
+
+    tan_config = TANConfig(
+        grid_resolution=config.get("grid_resolution", 10.0),
+        search_radius=config.get("search_radius", 500.0),
+        measurement_noise=config.get("measurement_noise", 1.0),
+    )
+
+    # Run simulation
+    results = simulate_tan_navigation(
+        config=tan_config,
+        duration=duration,
+        initial_position=np.array(initial_position),
+        velocity=np.array(velocity),
+    )
+
+    return {
+        "simulation_type": "tan_correlation",
+        "duration_s": duration,
+        **results
+    }
+
+
+@router.post("/run/usbl", response_model=Dict[str, Any])
+def run_usbl_simulation(
+    config: Dict[str, Any] = Body(...),
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> Dict[str, Any]:
+    """
+    Run Ultra-Short Baseline (USBL) positioning simulation.
+
+    Simulates acoustic positioning with range and bearing measurements.
+    """
+    from app.sim.usbl import simulate_usbl_positioning
+
+    # Parse config
+    num_fixes = config.get("num_fixes", 100)
+    baseline_length = config.get("baseline_length", 0.5)
+    range_noise = config.get("range_noise", 0.1)
+    bearing_noise_deg = config.get("bearing_noise_deg", 1.0)
+
+    # Run simulation
+    results = simulate_usbl_positioning(
+        num_fixes=num_fixes,
+        baseline_length=baseline_length,
+        range_noise=range_noise,
+        bearing_noise_deg=bearing_noise_deg,
+    )
+
+    return {
+        "simulation_type": "usbl_positioning",
+        "num_fixes": num_fixes,
+        **results
+    }
+
+
+@router.post("/run/imu-characterization", response_model=Dict[str, Any])
+def run_imu_characterization(
+    config: Dict[str, Any] = Body(...),
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> Dict[str, Any]:
+    """
+    Run IMU characterization simulation.
+
+    Generates IMU measurements and characterizes noise properties.
+    """
+    from app.sim.imu import simulate_imu_measurements
+
+    # Parse config
+    duration = config.get("duration", 3600)
+    sample_rate = config.get("sample_rate", 100)
+    accel_noise = config.get("accel_noise", 0.01)
+    gyro_noise = config.get("gyro_noise", 0.001)
+
+    # Run simulation
+    results = simulate_imu_measurements(
+        duration=duration,
+        sample_rate=sample_rate,
+        accel_noise=accel_noise,
+        gyro_noise=gyro_noise,
+    )
+
+    return {
+        "simulation_type": "imu_characterization",
+        "duration_s": duration,
+        "sample_rate_hz": sample_rate,
+        **results
     }

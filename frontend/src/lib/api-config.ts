@@ -54,25 +54,25 @@ export const SIMULATION_API = {
   INS_DRIFT: `${API_BASE_URL}/api/v1/simulations/run/ins-drift`,
   DVL_AIDING: `${API_BASE_URL}/api/v1/simulations/run/dvl-aiding`,
   LBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/lbl-positioning`,
-  EKF_FUSION: `${API_BASE_URL}/api/v1/simulations/run/ekf-fusion`,
-  TAN_CORRELATION: `${API_BASE_URL}/api/v1/simulations/run/tan`,
-  USBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/usbl`,
+  EKF_FUSION: `${API_BASE_URL}/api/v1/simulations/run/full-fusion`, // Backend route is 'full-fusion' not 'ekf-fusion'
+  TAN_CORRELATION: `${API_BASE_URL}/api/v1/simulations/run/tan`, // TODO: Backend route needs to be added
+  USBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/usbl`, // TODO: Backend route needs to be added
   MONTE_CARLO: `${API_BASE_URL}/api/v1/simulations/run/monte-carlo`,
-  ALLAN_VARIANCE: `${API_BASE_URL}/api/v1/simulations/run/allan-variance`,
-  IMU_CHARACTERIZATION: `${API_BASE_URL}/api/v1/simulations/run/imu-characterization`,
+  ALLAN_VARIANCE: `${API_BASE_URL}/api/v1/simulations/analyze/allan-variance`, // Backend route is under /analyze not /run
+  IMU_CHARACTERIZATION: `${API_BASE_URL}/api/v1/simulations/run/imu-characterization`, // TODO: Backend route needs to be added
 
   // Communications simulations
-  MODULATION: `${API_BASE_URL}/api/v1/communications/modulation`,
-  OFDM: `${API_BASE_URL}/api/v1/communications/ofdm`,
-  MAC: `${API_BASE_URL}/api/v1/communications/mac`,
-  LINK_BUDGET: `${API_BASE_URL}/api/v1/communications/link-budget`,
-  CHANNEL: `${API_BASE_URL}/api/v1/communications/channel`,
-  FEC: `${API_BASE_URL}/api/v1/communications/fec`,
-  SPECTRUM: `${API_BASE_URL}/api/v1/communications/spectrum-sensing`,
-  RELAY: `${API_BASE_URL}/api/v1/communications/relay-buoy`,
-  LPI: `${API_BASE_URL}/api/v1/communications/lpi-waveforms`,
-  DOPPLER: `${API_BASE_URL}/api/v1/communications/doppler`,
-  ROUTING: `${API_BASE_URL}/api/v1/communications/routing`,
+  MODULATION: `${API_BASE_URL}/api/v1/communications/modulation/simulate`, // Backend has /simulate suffix
+  OFDM: `${API_BASE_URL}/api/v1/communications/ofdm/simulate`, // Backend has /simulate suffix
+  MAC: `${API_BASE_URL}/api/v1/communications/mac/simulate`, // Backend has /simulate suffix
+  LINK_BUDGET: `${API_BASE_URL}/api/v1/communications/link-budget/acoustic`, // Backend requires domain parameter
+  CHANNEL: `${API_BASE_URL}/api/v1/communications/channel/underwater/characteristics`, // Full backend path
+  FEC: `${API_BASE_URL}/api/v1/communications/coding/compare-ber`, // Backend route is /coding/compare-ber
+  SPECTRUM: `${API_BASE_URL}/api/v1/communications/spectrum/sense`, // Backend route is /spectrum/sense
+  RELAY: `${API_BASE_URL}/api/v1/communications/relay-buoy/simulate`, // Backend has /simulate suffix
+  LPI: `${API_BASE_URL}/api/v1/communications/lpi-waveforms`, // TODO: Backend route needs to be added
+  DOPPLER: `${API_BASE_URL}/api/v1/communications/doppler`, // TODO: Backend route needs to be added
+  ROUTING: `${API_BASE_URL}/api/v1/communications/routing`, // TODO: Backend route needs to be added
 
   // ML simulations
   ML_CHANNEL_PREDICTION: `${API_BASE_URL}/api/v1/ml/channel/predict`,

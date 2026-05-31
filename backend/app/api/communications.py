@@ -957,3 +957,76 @@ def list_phase5_demos():
         "demos": demos,
         "count": len(demos)
     }
+
+
+@router.post("/lpi-waveforms", response_model=Dict[str, Any])
+def simulate_lpi_waveforms(
+    config: Dict[str, Any],
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> Dict[str, Any]:
+    """
+    Simulate Low Probability of Intercept (LPI) waveforms.
+
+    Analyzes DSSS, FHSS, and chirp spread spectrum waveforms.
+    """
+    from app.sim.comms.lpi_waveforms import generate_dsss_signal, generate_fhss_signal
+
+    waveform_type = config.get("waveform_type", "dsss")
+    duration = config.get("duration", 1.0)
+    sample_rate = config.get("sample_rate", 100000)
+
+    if waveform_type == "dsss":
+        results = generate_dsss_signal(
+            duration=duration,
+            sample_rate=sample_rate,
+            spreading_factor=config.get("spreading_factor", 10),
+        )
+    elif waveform_type == "fhss":
+        results = generate_fhss_signal(
+            duration=duration,
+            sample_rate=sample_rate,
+            num_hops=config.get("num_hops", 10),
+        )
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown waveform type: {waveform_type}"
+        )
+
+    return {
+        "waveform_type": waveform_type,
+        "duration_s": duration,
+        **results
+    }
+
+
+@router.post("/routing", response_model=Dict[str, Any])
+def simulate_network_routing(
+    config: Dict[str, Any],
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> Dict[str, Any]:
+    """
+    Simulate underwater acoustic network routing protocols.
+
+    Compares flooding, geographic routing, and depth-based routing.
+    """
+    from app.sim.comms.network_routing import simulate_routing_protocol
+
+    num_nodes = config.get("num_nodes", 10)
+    network_size = config.get("network_size", 1000)
+    protocol = config.get("protocol", "geographic")
+
+    results = simulate_routing_protocol(
+        num_nodes=num_nodes,
+        network_size=network_size,
+        protocol=protocol,
+    )
+
+    return {
+        "protocol": protocol,
+        "num_nodes": num_nodes,
+        "network_size_m": network_size,
+        **results
+    }
