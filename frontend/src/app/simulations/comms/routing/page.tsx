@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { apiPost, SIMULATION_API, handleAPIError } from '@/lib/api-config';
 
 type RoutingProtocol = 'flooding' | 'dijkstra' | 'vbf' | 'dbr';
 
@@ -22,89 +23,41 @@ export default function RoutingPage() {
     dbr: { name: 'Depth-Based Routing', type: 'Geographic' },
   };
 
-  const runSimulation = () => {
+  const runSimulation = async () => {
     setIsLoading(true);
     try {
-      // Generate network topology
-      const nodes = [
-        { id: 1, name: 'AUV-1 (Source)', x: 0, y: 0, z: -50, role: 'source' },
-        { id: 2, name: 'AUV-2', x: 300, y: 100, z: -45, role: 'relay' },
-        { id: 3, name: 'AUV-3', x: 600, y: -50, z: -60, role: 'relay' },
-        { id: 4, name: 'AUV-4', x: 200, y: 300, z: -40, role: 'relay' },
-        { id: 5, name: 'AUV-5', x: 500, y: 250, z: -55, role: 'relay' },
-        { id: 6, name: 'Gateway (Dest)', x: 800, y: 150, z: -30, role: 'destination' },
-      ];
+      const config = {
+        protocol: protocol,
+        num_nodes: 6,
+        network_size: 1000,
+        acoustic_range: 400,
+      };
 
-      // Calculate all links (within acoustic range)
-      const acousticRange = 400;
-      const links: any[] = [];
-      nodes.forEach((n1) => {
-        nodes.forEach((n2) => {
-          if (n1.id < n2.id) {
-            const dist = Math.sqrt(
-              Math.pow(n1.x - n2.x, 2) +
-              Math.pow(n1.y - n2.y, 2) +
-              Math.pow(n1.z - n2.z, 2)
-            );
-            if (dist <= acousticRange) {
-              links.push({ from: n1.id, to: n2.id, distance: dist });
-            }
-          }
-        });
-      });
+      const response = await apiPost(SIMULATION_API.ROUTING, config);
 
-      // Route calculation based on protocol
-      let route: number[], hopCount, totalDistance, packetsTransmitted;
-
-      if (protocol === 'flooding') {
-        route = [1, 2, 3, 4, 5, 6]; // Floods everywhere
-        packetsTransmitted = nodes.length * 3; // Broadcast storm
-        hopCount = 5;
-        totalDistance = 2500;
-      } else if (protocol === 'dijkstra') {
-        route = [1, 2, 5, 6]; // Shortest path
-        hopCount = 3;
-        packetsTransmitted = 3;
-        totalDistance = links
-          .filter((l) =>
-            (l.from === 1 && l.to === 2) ||
-            (l.from === 2 && l.to === 5) ||
-            (l.from === 5 && l.to === 6)
-          )
-          .reduce((sum, l) => sum + l.distance, 0);
-      } else if (protocol === 'vbf') {
-        route = [1, 2, 3, 6]; // Vector towards destination
-        hopCount = 3;
-        packetsTransmitted = 4;
-        totalDistance = 900;
-      } else {
-        // DBR - depth-based
-        route = [1, 4, 5, 6]; // Prefer shallower nodes
-        hopCount = 3;
-        packetsTransmitted = 3;
-        totalDistance = 950;
-      }
-
-      const latencyMs = hopCount * 200; // 200ms per hop
-      const energyMj = packetsTransmitted * 50; // 50mJ per transmission
+      // Parse backend response
+      const nodes = response.nodes || [];
+      const links = response.links || [];
+      const route = response.route || [];
+      const metrics = response.metrics || {
+        protocol: protocols[protocol].name,
+        hopCount: 0,
+        totalDistance: 0,
+        packetsTransmitted: 0,
+        latencyMs: 0,
+        energyMj: 0,
+        efficiency: 0,
+      };
 
       setSimulationData({
         nodes,
         links,
         route,
-        metrics: {
-          protocol: protocols[protocol].name,
-          hopCount,
-          totalDistance: totalDistance.toFixed(0),
-          packetsTransmitted,
-          latencyMs,
-          energyMj,
-          efficiency: (1 / packetsTransmitted) * 100,
-        },
+        metrics,
       });
     } catch (error) {
       console.error('Error:', error);
-      alert('Simulation error');
+      alert(`Simulation error: ${handleAPIError(error)}`);
     } finally {
       setIsLoading(false);
     }

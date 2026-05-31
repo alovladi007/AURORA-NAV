@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { apiPost, SIMULATION_API, handleAPIError } from '@/lib/api-config';
 
 export default function TANPage() {
   const [terrainResolution, setTerrainResolution] = useState(10);
@@ -19,63 +20,38 @@ export default function TANPage() {
   const runSimulation = async () => {
     setIsLoading(true);
     try {
-      // Generate synthetic terrain data
-      const gridSize = 50;
-      const terrainX = Array.from({ length: gridSize }, (_, i) => i * terrainResolution);
-      const terrainY = Array.from({ length: gridSize }, (_, i) => i * terrainResolution);
-      const terrainZ = terrainX.map((x) =>
-        terrainY.map((y) => {
-          // Generate realistic underwater terrain
-          const baseDepth = -50;
-          const ridge = 20 * Math.sin(x / 50) * Math.cos(y / 50);
-          const roughness = 5 * Math.sin(x / 10) * Math.cos(y / 15);
-          return baseDepth + ridge + roughness;
-        })
-      );
+      const config = {
+        grid_resolution: terrainResolution,
+        measurement_noise: altimeterNoise,
+        duration: missionDuration,
+        search_radius: 500,
+      };
 
-      // Generate vehicle trajectory
-      const numSteps = Math.floor(missionDuration / 10);
-      const trajectoryX = Array.from({ length: numSteps }, (_, i) => 100 + i * 5);
-      const trajectoryY = Array.from({ length: numSteps }, (_, i) => 100 + 50 * Math.sin(i / 10));
-      const trajectoryZ = trajectoryX.map((x, i) => {
-        const y = trajectoryY[i];
-        const terrainIdx = Math.floor(x / terrainResolution);
-        const terrainIdy = Math.floor(y / terrainResolution);
-        if (terrainIdx < gridSize && terrainIdy < gridSize) {
-          return terrainZ[terrainIdx][terrainIdy] - 10; // 10m above terrain
-        }
-        return -40;
-      });
+      const response = await apiPost(SIMULATION_API.TAN_CORRELATION, config);
 
-      // INS drift simulation
-      const insX = trajectoryX.map((x, i) => x + i * 0.5 + Math.random() * 2);
-      const insY = trajectoryY.map((y, i) => y + i * 0.3 + Math.random() * 2);
-
-      // TAN correction
-      const tanX = trajectoryX.map((x, i) => x + Math.random() * altimeterNoise);
-      const tanY = trajectoryY.map((y, i) => y + Math.random() * altimeterNoise);
-
-      // Calculate errors
-      const insError = insX.map((x, i) =>
-        Math.sqrt(Math.pow(x - trajectoryX[i], 2) + Math.pow(insY[i] - trajectoryY[i], 2))
-      );
-      const tanError = tanX.map((x, i) =>
-        Math.sqrt(Math.pow(x - trajectoryX[i], 2) + Math.pow(tanY[i] - trajectoryY[i], 2))
-      );
+      // Parse backend response
+      const terrain = response.terrain || { x: [], y: [], z: [] };
+      const trajectory = response.trajectory || { x: [], y: [], z: [] };
+      const ins = response.ins_estimate || { x: [], y: [] };
+      const tan = response.tan_estimate || { x: [], y: [] };
+      const errors = response.errors || { ins: [], tan: [] };
+      const finalINSError = errors.ins[errors.ins.length - 1] || 0;
+      const finalTANError = errors.tan[errors.tan.length - 1] || 0;
+      const improvement = finalTANError > 0 ? finalINSError / finalTANError : 1;
 
       setSimulationData({
-        terrain: { x: terrainX, y: terrainY, z: terrainZ },
-        trajectory: { x: trajectoryX, y: trajectoryY, z: trajectoryZ },
-        ins: { x: insX, y: insY },
-        tan: { x: tanX, y: tanY },
-        errors: { ins: insError, tan: tanError },
-        finalINSError: insError[insError.length - 1],
-        finalTANError: tanError[tanError.length - 1],
-        improvement: insError[insError.length - 1] / tanError[tanError.length - 1],
+        terrain,
+        trajectory,
+        ins,
+        tan,
+        errors,
+        finalINSError,
+        finalTANError,
+        improvement,
       });
     } catch (error) {
       console.error('Error running simulation:', error);
-      alert('Error running TAN simulation.');
+      alert(`Error running TAN simulation: ${handleAPIError(error)}`);
     } finally {
       setIsLoading(false);
     }

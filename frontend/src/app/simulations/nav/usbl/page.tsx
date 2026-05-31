@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { apiPost, SIMULATION_API, handleAPIError } from '@/lib/api-config';
 
 export default function USBLPage() {
   const [numMeasurements, setNumMeasurements] = useState(100);
@@ -19,102 +20,46 @@ export default function USBLPage() {
   const runSimulation = async () => {
     setIsLoading(true);
     try {
-      // USBL transceiver position (on surface vessel)
-      const transceiverPos = [0, 0, 0];
+      const config = {
+        num_fixes: numMeasurements,
+        range_noise: rangeNoise,
+        angle_noise: angleNoise,
+        baseline_length: 0.5,
+      };
 
-      // True AUV trajectory (circular pattern)
-      const time = Array.from({ length: numMeasurements }, (_, i) => i);
-      const radius = 100;
-      const trueX = time.map((t) => radius * Math.cos((t * 2 * Math.PI) / numMeasurements));
-      const trueY = time.map((t) => radius * Math.sin((t * 2 * Math.PI) / numMeasurements));
-      const trueZ = time.map(() => -50);
+      const response = await apiPost(SIMULATION_API.USBL_POSITIONING, config);
 
-      // USBL measurements
-      const measurements = trueX.map((x, i) => {
-        const y = trueY[i];
-        const z = trueZ[i];
+      // Parse backend response
+      const transceiverPos = response.transceiver || [0, 0, 0];
+      const truePos = response.true_position || { x: [], y: [], z: [] };
+      const measured = response.measured_position || { x: [], y: [], z: [] };
+      const errors = response.errors || [];
+      const ranges = response.ranges || { true: [], measured: [] };
+      const angles = response.angles || {
+        azimuthTrue: [],
+        azimuthMeasured: [],
+        elevationTrue: [],
+        elevationMeasured: [],
+      };
 
-        // True range
-        const trueRange = Math.sqrt(
-          Math.pow(x - transceiverPos[0], 2) +
-          Math.pow(y - transceiverPos[1], 2) +
-          Math.pow(z - transceiverPos[2], 2)
-        );
-
-        // True angles (azimuth and elevation)
-        const trueAzimuth = Math.atan2(y - transceiverPos[1], x - transceiverPos[0]) * (180 / Math.PI);
-        const horizontalDist = Math.sqrt(
-          Math.pow(x - transceiverPos[0], 2) + Math.pow(y - transceiverPos[1], 2)
-        );
-        const trueElevation = Math.atan2(z - transceiverPos[2], horizontalDist) * (180 / Math.PI);
-
-        // Add noise
-        const measuredRange = trueRange + (Math.random() * 2 - 1) * rangeNoise;
-        const measuredAzimuth = trueAzimuth + (Math.random() * 2 - 1) * angleNoise;
-        const measuredElevation = trueElevation + (Math.random() * 2 - 1) * angleNoise;
-
-        // Convert back to Cartesian
-        const azimuthRad = (measuredAzimuth * Math.PI) / 180;
-        const elevationRad = (measuredElevation * Math.PI) / 180;
-
-        const measuredX =
-          transceiverPos[0] + measuredRange * Math.cos(elevationRad) * Math.cos(azimuthRad);
-        const measuredY =
-          transceiverPos[1] + measuredRange * Math.cos(elevationRad) * Math.sin(azimuthRad);
-        const measuredZ = transceiverPos[2] + measuredRange * Math.sin(elevationRad);
-
-        // Calculate error
-        const error = Math.sqrt(
-          Math.pow(measuredX - x, 2) + Math.pow(measuredY - y, 2) + Math.pow(measuredZ - z, 2)
-        );
-
-        return {
-          trueRange,
-          measuredRange,
-          trueAzimuth,
-          measuredAzimuth,
-          trueElevation,
-          measuredElevation,
-          measuredX,
-          measuredY,
-          measuredZ,
-          error,
-        };
-      });
-
-      const avgError =
-        measurements.reduce((sum, m) => sum + m.error, 0) / measurements.length;
-      const maxError = Math.max(...measurements.map((m) => m.error));
-      const rmsError = Math.sqrt(
-        measurements.reduce((sum, m) => sum + m.error * m.error, 0) / measurements.length
-      );
+      const avgError = errors.length > 0 ? errors.reduce((sum: number, e: number) => sum + e, 0) / errors.length : 0;
+      const maxError = errors.length > 0 ? Math.max(...errors) : 0;
+      const rmsError = errors.length > 0 ? Math.sqrt(errors.reduce((sum: number, e: number) => sum + e * e, 0) / errors.length) : 0;
 
       setSimulationData({
         transceiver: transceiverPos,
-        true: { x: trueX, y: trueY, z: trueZ },
-        measured: {
-          x: measurements.map((m) => m.measuredX),
-          y: measurements.map((m) => m.measuredY),
-          z: measurements.map((m) => m.measuredZ),
-        },
-        errors: measurements.map((m) => m.error),
-        ranges: {
-          true: measurements.map((m) => m.trueRange),
-          measured: measurements.map((m) => m.measuredRange),
-        },
-        angles: {
-          azimuthTrue: measurements.map((m) => m.trueAzimuth),
-          azimuthMeasured: measurements.map((m) => m.measuredAzimuth),
-          elevationTrue: measurements.map((m) => m.trueElevation),
-          elevationMeasured: measurements.map((m) => m.measuredElevation),
-        },
+        true: truePos,
+        measured,
+        errors,
+        ranges,
+        angles,
         avgError,
         maxError,
         rmsError,
       });
     } catch (error) {
       console.error('Error running simulation:', error);
-      alert('Error running USBL simulation.');
+      alert(`Error running USBL simulation: ${handleAPIError(error)}`);
     } finally {
       setIsLoading(false);
     }

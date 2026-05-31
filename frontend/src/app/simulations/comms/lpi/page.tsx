@@ -8,6 +8,7 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { apiPost, SIMULATION_API, handleAPIError } from '@/lib/api-config';
 
 type WaveformType = 'dsss' | 'fhss' | 'chirp';
 
@@ -24,90 +25,42 @@ export default function LPIPage() {
     chirp: { name: 'Linear Frequency Modulation Chirp', bandwidth: spreadingFactor * 100 },
   };
 
-  const runSimulation = () => {
+  const runSimulation = async () => {
     setIsLoading(true);
     try {
-      const sampleRate = 10000;
-      const numSamples = duration * sampleRate;
+      const config = {
+        waveform_type: waveformType,
+        spreading_factor: spreadingFactor,
+        duration: duration,
+        sample_rate: 10000,
+      };
+
+      const response = await apiPost(SIMULATION_API.LPI, config);
+
+      // Parse backend response
+      const sampleRate = response.sample_rate || 10000;
+      const signal = response.signal || [];
+      const spectrum = response.spectrum || [];
+      const lpiMetrics = response.metrics || {
+        processingGain: 0,
+        detectionProbability: 0,
+        powerSpectralDensity: 0,
+      };
+
+      const numSamples = signal.length;
       const time = Array.from({ length: numSamples }, (_, i) => i / sampleRate);
-
-      let signal, spectrum, lpiMetrics;
-
-      if (waveformType === 'dsss') {
-        // DSSS: multiply data by high-rate PN sequence
-        const chipRate = spreadingFactor * 1000;
-        signal = time.map((t) => {
-          const data = Math.sin(2 * Math.PI * 100 * t);
-          const pn = Math.sign(Math.sin(2 * Math.PI * chipRate * t + Math.random() * 100));
-          return data * pn * 0.5;
-        });
-
-        spectrum = Array.from({ length: 512 }, (_, i) => {
-          const f = (i / 512) * sampleRate;
-          return Math.exp(-Math.pow((f - chipRate) / (chipRate / 2), 2)) / spreadingFactor;
-        });
-
-        lpiMetrics = {
-          processingGain: 10 * Math.log10(spreadingFactor),
-          detectionProbability: 1 / spreadingFactor,
-          powerSpectralDensity: -10 * Math.log10(spreadingFactor),
-        };
-
-      } else if (waveformType === 'fhss') {
-        // FHSS: frequency hops
-        const hopDuration = duration / spreadingFactor;
-        const freqs = Array.from({ length: spreadingFactor }, () => 500 + Math.random() * 4000);
-
-        signal = time.map((t) => {
-          const hopIdx = Math.floor(t / hopDuration) % spreadingFactor;
-          return Math.sin(2 * Math.PI * freqs[hopIdx] * t);
-        });
-
-        spectrum = Array.from({ length: 512 }, (_, i) => {
-          const f = (i / 512) * sampleRate;
-          return freqs.reduce((sum, freq) => sum + Math.exp(-Math.pow((f - freq) / 200, 2)), 0) / spreadingFactor;
-        });
-
-        lpiMetrics = {
-          processingGain: 10 * Math.log10(spreadingFactor),
-          detectionProbability: 1 / (spreadingFactor * spreadingFactor),
-          powerSpectralDensity: -10 * Math.log10(spreadingFactor),
-        };
-
-      } else {
-        // Chirp: linear FM
-        const bandwidth = spreadingFactor * 100;
-        const f0 = 1000;
-        const k = bandwidth / duration;
-
-        signal = time.map((t) => Math.sin(2 * Math.PI * (f0 * t + 0.5 * k * t * t)));
-
-        spectrum = Array.from({ length: 512 }, (_, i) => {
-          const f = (i / 512) * sampleRate;
-          if (f >= f0 && f <= f0 + bandwidth) {
-            return 1 / Math.sqrt(bandwidth);
-          }
-          return 0;
-        });
-
-        lpiMetrics = {
-          processingGain: 10 * Math.log10(duration * bandwidth),
-          detectionProbability: 1 / (duration * bandwidth),
-          powerSpectralDensity: -10 * Math.log10(duration * bandwidth),
-        };
-      }
 
       setSimulationData({
         time: time.slice(0, Math.min(2000, numSamples)),
         signal: signal.slice(0, Math.min(2000, numSamples)),
-        freqAxis: Array.from({ length: 512 }, (_, i) => (i / 512) * sampleRate),
+        freqAxis: response.freq_axis || Array.from({ length: spectrum.length }, (_, i) => (i / spectrum.length) * sampleRate),
         spectrum,
         lpiMetrics,
         spec: waveformSpecs[waveformType],
       });
     } catch (error) {
       console.error('Error:', error);
-      alert('Simulation error');
+      alert(`Simulation error: ${handleAPIError(error)}`);
     } finally {
       setIsLoading(false);
     }
