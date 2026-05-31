@@ -4,10 +4,11 @@ Initializes the application, configures middleware, and includes routers.
 """
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+from prometheus_client import Counter, Histogram, Gauge, generate_latest, CONTENT_TYPE_LATEST
 
 from app.core.config import settings
 from app.core.audit import AuditMiddleware
@@ -17,6 +18,26 @@ from app.api import auth, organizations, projects, missions, simulation_runs, si
 # Initialize logging
 setup_logging()
 logger = get_logger(__name__)
+
+# Initialize Prometheus metrics
+REQUEST_COUNT = Counter(
+    'http_requests_total',
+    'Total HTTP requests',
+    ['method', 'endpoint', 'status']
+)
+REQUEST_LATENCY = Histogram(
+    'http_request_duration_seconds',
+    'HTTP request latency',
+    ['method', 'endpoint']
+)
+ACTIVE_SIMULATIONS = Gauge(
+    'active_simulations',
+    'Number of currently active simulations'
+)
+DB_CONNECTIONS = Gauge(
+    'database_connections_total',
+    'Total database connections'
+)
 
 # Initialize rate limiter
 limiter = Limiter(
@@ -114,6 +135,16 @@ async def health_check() -> dict:
         health_status["checks"]["celery"] = f"unavailable: {str(e)}"
 
     return health_status
+
+
+# Prometheus metrics endpoint
+@app.get("/metrics", tags=["Monitoring"])
+async def metrics() -> Response:
+    """
+    Prometheus metrics endpoint.
+    Exposes application metrics in Prometheus format.
+    """
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 # Root endpoint
