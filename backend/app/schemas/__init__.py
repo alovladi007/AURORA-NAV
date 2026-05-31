@@ -51,6 +51,11 @@ from app.schemas.common import (
     MessageResponse,
     ErrorResponse,
 )
+from app.schemas.dashboard import (
+    DashboardStats,
+    ActivityItem,
+    SimulationStats,
+)
 
 __all__ = [
     # Auth
@@ -95,4 +100,8 @@ __all__ = [
     "PaginatedResponse",
     "MessageResponse",
     "ErrorResponse",
+    # Dashboard
+    "DashboardStats",
+    "ActivityItem",
+    "SimulationStats",
 ]

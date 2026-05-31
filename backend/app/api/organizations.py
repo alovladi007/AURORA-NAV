@@ -26,6 +26,11 @@ from app.schemas.membership import (
     MembershipUpdate,
 )
 from app.schemas.common import PaginatedResponse, MessageResponse
+from app.schemas.dashboard import DashboardStats, ActivityItem, SimulationStats
+from app.models.mission import Mission
+from app.models.simulation_run import SimulationRun
+from app.models.audit_log import AuditLog, AuditAction
+from datetime import datetime, timedelta
 
 router = APIRouter(prefix="/organizations", tags=["Organizations"])
 
@@ -140,6 +145,188 @@ def get_organization(
         **org.__dict__,
         project_count=project_count or 0,
         member_count=member_count or 0,
+    )
+
+
+@router.get("/{org_id}/dashboard", response_model=DashboardStats)
+def get_organization_dashboard(
+    org_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> DashboardStats:
+    """
+    Get dashboard statistics for an organization.
+
+    Returns aggregated metrics including project count, mission count, simulation runs,
+    active members, recent activity, and simulation statistics.
+    """
+    # Check permission
+    check_org_permission(db, current_user, org_id)
+
+    # Verify organization exists
+    org = db.query(Organization).filter(Organization.id == org_id).first()
+    if not org:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Organization not found",
+        )
+
+    # Count total projects
+    total_projects = (
+        db.query(func.count(Project.id))
+        .filter(Project.organization_id == org_id)
+        .scalar() or 0
+    )
+
+    # Count total missions (via projects)
+    total_missions = (
+        db.query(func.count(Mission.id))
+        .join(Project)
+        .filter(Project.organization_id == org_id)
+        .scalar() or 0
+    )
+
+    # Count total simulation runs (via missions -> projects)
+    total_simulations = (
+        db.query(func.count(SimulationRun.id))
+        .join(Mission)
+        .join(Project)
+        .filter(Project.organization_id == org_id)
+        .scalar() or 0
+    )
+
+    # Count active members
+    active_members = (
+        db.query(func.count(Membership.id))
+        .filter(Membership.organization_id == org_id)
+        .scalar() or 0
+    )
+
+    # Get recent activity from audit logs
+    recent_logs = (
+        db.query(AuditLog)
+        .filter(AuditLog.organization_id == org_id)
+        .order_by(AuditLog.timestamp.desc())
+        .limit(20)
+        .all()
+    )
+
+    recent_activity = []
+    for log in recent_logs:
+        # Map audit action to activity type
+        activity_type = "other"
+        description = ""
+
+        if log.action in [AuditAction.SIMULATION_START, AuditAction.SIMULATION_COMPLETE]:
+            activity_type = "simulation"
+            description = f"{'Completed' if log.action == AuditAction.SIMULATION_COMPLETE else 'Started'} simulation"
+            if log.resource_type:
+                description += f" ({log.resource_type})"
+        elif log.action == AuditAction.CREATE:
+            if log.resource_type == "project":
+                activity_type = "project"
+                description = f"Created new project"
+            elif log.resource_type == "mission":
+                activity_type = "mission"
+                description = f"Created new mission"
+            else:
+                description = f"Created {log.resource_type or 'resource'}"
+        elif log.action == AuditAction.UPDATE:
+            description = f"Updated {log.resource_type or 'resource'}"
+        elif log.action == AuditAction.DELETE:
+            description = f"Deleted {log.resource_type or 'resource'}"
+        else:
+            description = f"{log.action.value} action"
+
+        # Get user name
+        user_name = "Unknown User"
+        if log.user:
+            user_name = log.user.full_name or log.user.email
+
+        recent_activity.append(
+            ActivityItem(
+                id=log.id,
+                type=activity_type,
+                description=description,
+                timestamp=log.timestamp,
+                user_name=user_name,
+            )
+        )
+
+    # Get simulation statistics
+    # Group simulations by type from the last 30 days
+    thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+
+    simulation_runs = (
+        db.query(SimulationRun)
+        .join(Mission)
+        .join(Project)
+        .filter(Project.organization_id == org_id)
+        .filter(SimulationRun.created_at >= thirty_days_ago)
+        .all()
+    )
+
+    # Count by type (extracted from parameters or summary_metrics)
+    by_type: Dict[str, int] = {}
+    for run in simulation_runs:
+        sim_type = "Unknown"
+        if run.parameters and isinstance(run.parameters, dict):
+            sim_type = run.parameters.get("simulation_type", "Unknown")
+        elif run.summary_metrics and isinstance(run.summary_metrics, dict):
+            sim_type = run.summary_metrics.get("simulation_type", "Unknown")
+
+        # Categorize into broad types
+        if any(x in sim_type.lower() for x in ["ins", "dvl", "ekf", "lbl", "usbl", "tan"]):
+            category = "Navigation"
+        elif any(x in sim_type.lower() for x in ["ofdm", "modulation", "mac", "channel", "link"]):
+            category = "Communications"
+        elif any(x in sim_type.lower() for x in ["ml", "neural", "lstm"]):
+            category = "ML"
+        elif "monte" in sim_type.lower():
+            category = "Monte Carlo"
+        else:
+            category = "Other"
+
+        by_type[category] = by_type.get(category, 0) + 1
+
+    # Count runs per day for the last 7 days
+    seven_days_ago = datetime.utcnow() - timedelta(days=7)
+    recent_sims = (
+        db.query(SimulationRun)
+        .join(Mission)
+        .join(Project)
+        .filter(Project.organization_id == org_id)
+        .filter(SimulationRun.created_at >= seven_days_ago)
+        .all()
+    )
+
+    # Group by day
+    daily_counts: Dict[str, int] = {}
+    for i in range(7):
+        day = (datetime.utcnow() - timedelta(days=6-i)).strftime("%a")
+        daily_counts[day] = 0
+
+    for run in recent_sims:
+        day_label = run.created_at.strftime("%a")
+        if day_label in daily_counts:
+            daily_counts[day_label] += 1
+
+    timestamps = list(daily_counts.keys())
+    recent_runs = list(daily_counts.values())
+
+    simulation_stats = SimulationStats(
+        by_type=by_type,
+        recent_runs=recent_runs,
+        timestamps=timestamps,
+    )
+
+    return DashboardStats(
+        total_projects=total_projects,
+        total_missions=total_missions,
+        total_simulations=total_simulations,
+        active_members=active_members,
+        recent_activity=recent_activity,
+        simulation_stats=simulation_stats,
     )
 
 
