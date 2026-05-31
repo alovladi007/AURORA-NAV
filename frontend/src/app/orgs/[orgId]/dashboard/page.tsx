@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
+import { apiGet } from '@/lib/api-config';
 import Plot from '@/components/PlotlyChart';
 
 interface Organization {
@@ -90,25 +91,16 @@ export default function OrganizationDashboard() {
 
   const fetchData = async () => {
     try {
-      const token = localStorage.getItem('access_token');
-      const headers = { 'Authorization': `Bearer ${token}` };
-
-      const [orgResponse, dashboardResponse] = await Promise.all([
-        fetch(`http://localhost:5002/api/v1/organizations/${orgId}`, { headers }),
-        fetch(`http://localhost:5002/api/v1/organizations/${orgId}/dashboard`, { headers }),
-      ]);
-
-      if (!orgResponse.ok) {
-        throw new Error('Failed to fetch organization');
-      }
-
-      const orgData = await orgResponse.json();
+      const orgData = await apiGet<Organization>(`/api/v1/organizations/${orgId}`);
       setOrganization(orgData);
 
-      if (dashboardResponse.ok) {
-        const dashboardData = await dashboardResponse.json();
+      // Try to fetch dashboard stats, but don't fail if endpoint doesn't exist yet
+      try {
+        const dashboardData = await apiGet<DashboardStats>(`/api/v1/organizations/${orgId}/dashboard`);
         setStats(dashboardData);
-      } else {
+      } catch (dashErr) {
+        // Endpoint not implemented yet, use empty stats
+        console.warn('Dashboard endpoint not available:', dashErr);
         setStats({
           total_projects: 0,
           total_missions: 0,

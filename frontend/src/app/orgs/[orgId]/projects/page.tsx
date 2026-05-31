@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Search, FolderGit2, Calendar, Users, Trash2, Edit } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
+import { apiGet, apiDelete } from '@/lib/api-config';
 
 interface Project {
   id: number;
@@ -58,18 +59,7 @@ export default function ProjectsPage() {
 
   const fetchProjects = async () => {
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch(`http://localhost:5002/api/v1/organizations/${orgId}/projects`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch projects');
-      }
-
-      const data = await response.json();
+      const data = await apiGet<Project[]>(`/api/v1/organizations/${orgId}/projects`);
       setProjects(data);
       setFilteredProjects(data);
     } catch (err) {
@@ -86,17 +76,7 @@ export default function ProjectsPage() {
     }
 
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch(`http://localhost:5002/api/v1/projects/${projectId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to delete project');
-      }
+      await apiDelete(`/api/v1/projects/${projectId}`);
 
       fetchProjects();
     } catch (err) {

@@ -1,7 +1,7 @@
 """add communications models
 
 Revision ID: add_comms_20250117
-Revises: 20250117_initial_migration
+Revises: 001_initial
 Create Date: 2025-01-17
 
 """
@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = 'add_comms_20250117'
-down_revision = '20250117_initial_migration'
+down_revision = '001_initial'
 branch_labels = None
 depends_on = None
 

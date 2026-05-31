@@ -25,6 +25,7 @@ dependencies = [
     "asyncpg>=0.29.0",
     "alembic>=1.13.1",
     "tensorflow>=2.13.0",
+    "torch>=2.0.0",
     "slowapi>=0.1.9",
     "pydantic>=2.5.3",
     "pydantic-settings>=2.1.0",
