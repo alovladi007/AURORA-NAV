@@ -82,3 +82,6 @@ uploads/
 # Alembic
 alembic/versions/*.py
 !alembic/versions/.gitkeep
+
+# TS build cache
+*.tsbuildinfo

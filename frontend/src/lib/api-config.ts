@@ -71,7 +71,7 @@ export const SIMULATION_API = {
   SPECTRUM: `${API_BASE_URL}/api/v1/communications/spectrum/sense`, // Backend route is /spectrum/sense
   RELAY: `${API_BASE_URL}/api/v1/communications/relay-buoy/simulate`, // Backend has /simulate suffix
   LPI: `${API_BASE_URL}/api/v1/communications/lpi-waveforms`, // TODO: Backend route needs to be added
-  DOPPLER: `${API_BASE_URL}/api/v1/communications/doppler`, // TODO: Backend route needs to be added
+  DOPPLER: `${API_BASE_URL}/api/v1/communications/doppler`,
   ROUTING: `${API_BASE_URL}/api/v1/communications/routing`, // TODO: Backend route needs to be added
 
   // ML simulations
@@ -100,6 +100,13 @@ export class APIError extends Error {
 function getAuthToken(): string | null {
   if (typeof window === 'undefined') return null;
   return localStorage.getItem('access_token');
+}
+
+/**
+ * Public accessor for the current auth token (e.g. for WebSocket auth).
+ */
+export function getAuthTokenValue(): string | null {
+  return getAuthToken();
 }
 
 /**
@@ -226,6 +233,42 @@ export async function apiPut<T = any>(
 }
 
 /**
+ * Generic API PATCH request
+ */
+export async function apiPatch<T = any>(
+  url: string,
+  data: any,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = getAuthToken();
+
+  try {
+    const response = await fetch(url, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
+      body: JSON.stringify(data),
+      ...options,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new APIError(response.status, response.statusText, errorData);
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error instanceof APIError) {
+      throw error;
+    }
+    throw new Error(`Network error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+/**
  * Generic API DELETE request
  */
 export async function apiDelete<T = any>(
@@ -290,8 +333,10 @@ export default {
   apiPost,
   apiGet,
   apiPut,
+  apiPatch,
   apiDelete,
   setAuthToken,
   clearAuthToken,
+  getAuthTokenValue,
   handleAPIError,
 };

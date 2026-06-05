@@ -24,7 +24,7 @@ export class SimulationWebSocket {
   private reconnectDelay = 1000;
   private messageHandlers: Set<(update: SimulationUpdate) => void> = new Set();
   private statusHandlers: Set<(status: 'connecting' | 'connected' | 'disconnected' | 'error') => void> = new Set();
-  private pingInterval: NodeJS.Timeout | null = null;
+  private pingInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(simulationRunId: number, token: string) {
     this.simulationRunId = simulationRunId;
