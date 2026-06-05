@@ -344,3 +344,91 @@ def get_modulation_info(mod_type: ModulationType) -> Dict[str, Any]:
             "labels": constellation.labels.tolist()
         }
     }
+
+
+def modulate(bits: NDArray[np.int_], mod_type: ModulationType) -> NDArray[np.complex128]:
+    """
+    Map a bit stream to complex constellation symbols.
+
+    Args:
+        bits: 1-D array of bits (0/1). Length should be a multiple of
+              bits_per_symbol; trailing bits are zero-padded.
+        mod_type: Modulation scheme.
+
+    Returns:
+        Array of complex baseband symbols (I + jQ).
+    """
+    bits = np.asarray(bits, dtype=int).ravel()
+    constellation = get_constellation_points(mod_type)
+    M = len(constellation.labels)
+    bits_per_symbol = int(np.log2(M))
+
+    # Zero-pad to a whole number of symbols
+    remainder = len(bits) % bits_per_symbol
+    if remainder != 0:
+        bits = np.concatenate([bits, np.zeros(bits_per_symbol - remainder, dtype=int)])
+
+    num_symbols = len(bits) // bits_per_symbol
+    symbols = np.zeros(num_symbols, dtype=np.complex128)
+
+    # Constellation lookup keyed by integer label
+    iq = constellation.i_values + 1j * constellation.q_values
+
+    for i in range(num_symbols):
+        chunk = bits[i * bits_per_symbol:(i + 1) * bits_per_symbol]
+        symbol_value = int("".join(str(b) for b in chunk), 2)
+        symbols[i] = iq[symbol_value]
+
+    return symbols
+
+
+def demodulate(symbols: NDArray[np.complex128], mod_type: ModulationType) -> NDArray[np.int_]:
+    """
+    Demodulate complex symbols back to bits via nearest-constellation decision.
+
+    Args:
+        symbols: Received complex baseband symbols.
+        mod_type: Modulation scheme.
+
+    Returns:
+        Recovered bit stream (0/1).
+    """
+    symbols = np.asarray(symbols, dtype=np.complex128).ravel()
+    constellation = get_constellation_points(mod_type)
+    M = len(constellation.labels)
+    bits_per_symbol = int(np.log2(M))
+
+    iq = constellation.i_values + 1j * constellation.q_values
+
+    bits = np.zeros(len(symbols) * bits_per_symbol, dtype=int)
+    for i, sym in enumerate(symbols):
+        # Nearest constellation point (minimum Euclidean distance)
+        nearest = int(np.argmin(np.abs(iq - sym)))
+        sym_bits = [int(b) for b in format(nearest, f"0{bits_per_symbol}b")]
+        bits[i * bits_per_symbol:(i + 1) * bits_per_symbol] = sym_bits
+
+    return bits
+
+
+def calculate_spectral_efficiency(
+    mod_type: ModulationType, code_rate: float = 1.0
+) -> float:
+    """
+    Spectral efficiency in bits/s/Hz for a modulation + coding combination.
+
+    For an ideal Nyquist-shaped channel the spectral efficiency equals
+    bits_per_symbol * code_rate.
+
+    Args:
+        mod_type: Modulation scheme.
+        code_rate: FEC code rate in (0, 1]; 1.0 = uncoded.
+
+    Returns:
+        Spectral efficiency (bits/s/Hz).
+    """
+    if not (0.0 < code_rate <= 1.0):
+        raise ValueError("code_rate must be in (0, 1]")
+
+    constellation = get_constellation_points(mod_type)
+    bits_per_symbol = int(np.log2(len(constellation.labels)))
+    return bits_per_symbol * code_rate
