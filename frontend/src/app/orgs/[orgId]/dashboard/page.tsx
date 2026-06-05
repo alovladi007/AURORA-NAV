@@ -175,6 +175,12 @@ export default function OrganizationDashboard() {
               </div>
             </div>
             <div className="flex items-center gap-3">
+              <Button variant="outline" onClick={() => router.push(`/orgs/${orgId}/members`)}>
+                Members
+              </Button>
+              <Button variant="outline" onClick={() => router.push(`/orgs/${orgId}/audit`)}>
+                Audit Log
+              </Button>
               <Button variant="outline" onClick={() => router.push(`/orgs/${orgId}/projects`)}>
                 View Projects
               </Button>
