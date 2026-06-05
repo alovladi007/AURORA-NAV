@@ -288,6 +288,67 @@ def get_simulation_status(
     return result
 
 
+@router.get("/{run_id}/results", response_model=dict)
+def get_simulation_results(
+    org_id: int,
+    project_id: int,
+    mission_id: int,
+    run_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """
+    Get the full results payload for a completed simulation run.
+
+    Loads the stored results JSON (trajectories, errors, etc.) so the frontend
+    can render visualizations. Falls back to summary_metrics if the full
+    results file is unavailable.
+    """
+    import json
+    import os
+
+    check_org_permission(db, current_user, org_id)
+    verify_mission_access(db, org_id, project_id, mission_id)
+
+    run = (
+        db.query(SimulationRun)
+        .filter(SimulationRun.id == run_id, SimulationRun.mission_id == mission_id)
+        .first()
+    )
+    if not run:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Simulation run not found",
+        )
+
+    payload: dict = {
+        "run_id": run.id,
+        "status": run.status.value,
+        "simulation_type": run.simulation_type.value,
+        "summary_metrics": run.summary_metrics or {},
+        "parameters": run.parameters or {},
+    }
+
+    # Attempt to load full results from storage
+    if run.results_location:
+        try:
+            if os.path.exists(run.results_location):
+                with open(run.results_location, "r") as f:
+                    payload["results"] = json.load(f)
+            else:
+                # Try storage service (handles cloud backends)
+                from app.core.storage import get_storage_service
+
+                storage = get_storage_service()
+                key = os.path.basename(run.results_location)
+                data = storage.download(f"results/{key}")
+                payload["results"] = json.loads(data)
+        except Exception as e:  # noqa: BLE001 - degrade gracefully
+            payload["results_error"] = f"Could not load full results: {str(e)}"
+
+    return payload
+
+
 @router.post("/{run_id}/export", response_model=dict)
 def export_simulation_results(
     org_id: int,

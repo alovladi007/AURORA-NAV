@@ -255,6 +255,13 @@ export default function MissionDetailPage() {
                             Monitor
                           </Button>
                         )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => router.push(`/orgs/${orgId}/projects/${projectId}/missions/${missionId}/runs/${run.id}`)}
+                        >
+                          View Results
+                        </Button>
                       </div>
                     </div>
                   ))}
