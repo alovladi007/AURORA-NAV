@@ -1030,3 +1030,52 @@ def simulate_network_routing(
         "network_size_m": network_size,
         **results
     }
+
+
+@router.post("/doppler", response_model=Dict[str, Any])
+def simulate_doppler_effect(
+    config: Dict[str, Any],
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
+) -> Dict[str, Any]:
+    """
+    Simulate Doppler effect in underwater acoustic communications.
+
+    Models frequency shift due to relative motion between transmitter and receiver.
+    Includes compensation techniques and velocity estimation.
+
+    Parameters:
+    - carrier_freq_hz: Carrier frequency (default: 25000 Hz)
+    - relative_velocity_ms: Relative velocity (default: 2.0 m/s)
+    - duration_s: Simulation duration (default: 10 seconds)
+    - modulation: "cw", "bpsk", or "fsk" (default: "cw")
+    - compensation: Optional compensation method ("frequency_tracking", "resampling", "pilot_tones")
+    """
+    from app.sim.comms.doppler_effect import (
+        DopplerConfig,
+        generate_doppler_shifted_signal,
+        simulate_doppler_compensation,
+    )
+
+    # Build configuration
+    doppler_config = DopplerConfig(
+        carrier_freq_hz=config.get("carrier_freq_hz", 25000.0),
+        sound_speed_ms=config.get("sound_speed_ms", 1500.0),
+        relative_velocity_ms=config.get("relative_velocity_ms", 2.0),
+        duration_s=config.get("duration_s", 10.0),
+        sample_rate_hz=config.get("sample_rate_hz", 100000.0),
+        modulation=config.get("modulation", "cw"),
+    )
+
+    # Check if compensation is requested
+    compensation_method = config.get("compensation")
+
+    if compensation_method:
+        results = simulate_doppler_compensation(doppler_config, compensation_method)
+    else:
+        results = generate_doppler_shifted_signal(doppler_config)
+
+    return {
+        "simulation_type": "doppler_effect",
+        **results
+    }

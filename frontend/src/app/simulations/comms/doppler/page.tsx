@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
+import { apiPost, SIMULATION_API, handleAPIError } from '@/lib/api-config';
 
 export default function DopplerPage() {
   const [carrierFreq, setCarrierFreq] = useState(25);
@@ -15,65 +16,45 @@ export default function DopplerPage() {
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const runSimulation = () => {
+  const runSimulation = async () => {
     setIsLoading(true);
     try {
-      const soundSpeed = 1500; // m/s underwater
-      const fc = carrierFreq * 1000; // Convert to Hz
+      const config = {
+        carrier_freq_hz: carrierFreq * 1000, // Convert kHz to Hz
+        relative_velocity_ms: relativeVelocity,
+        duration_s: duration,
+        modulation: "cw",
+      };
 
-      // Calculate Doppler shift
-      const dopplerShift = (relativeVelocity / soundSpeed) * fc;
+      const response = await apiPost(SIMULATION_API.DOPPLER, config);
 
-      // Generate time series
-      const sampleRate = 10000; // 10 kHz
-      const numSamples = duration * sampleRate;
-      const time = Array.from({ length: numSamples }, (_, i) => i / sampleRate);
-
-      // Transmitted signal
-      const txSignal = time.map((t) => Math.sin(2 * Math.PI * fc * t));
-
-      // Received signal with Doppler shift
-      const rxFreq = fc + dopplerShift;
-      const rxSignal = time.map((t) => Math.sin(2 * Math.PI * rxFreq * t));
-
-      // Frequency spectrum
-      const fftSize = 1024;
-      const freqBins = Array.from({ length: fftSize / 2 }, (_, i) =>
-        (i / fftSize) * sampleRate
-      );
-
-      // Simplified spectrum (showing peaks)
-      const txSpectrum = freqBins.map((f) =>
-        Math.exp(-Math.pow((f - fc) / 100, 2))
-      );
-      const rxSpectrum = freqBins.map((f) =>
-        Math.exp(-Math.pow((f - rxFreq) / 100, 2))
-      );
-
-      // Calculate range rate
-      const rangeRate = relativeVelocity;
-      const rangeChange = rangeRate * duration;
+      // Parse backend response
+      const metrics = response.doppler_analysis || {};
+      const timeSeries = response.time_series || {};
+      const spectrum = response.spectrum || {};
 
       setSimulationData({
-        time: time.slice(0, 1000), // Show first 0.1s
-        txSignal: txSignal.slice(0, 1000),
-        rxSignal: rxSignal.slice(0, 1000),
-        freqBins,
-        txSpectrum,
-        rxSpectrum,
+        time: timeSeries.time || [],
+        txSignal: timeSeries.tx_signal || [],
+        rxSignal: timeSeries.rx_signal || [],
+        freqBins: spectrum.freq_axis || [],
+        txSpectrum: spectrum.tx_spectrum || [],
+        rxSpectrum: spectrum.rx_spectrum || [],
         metrics: {
-          carrierFreq: fc,
-          dopplerShift,
-          rxFreq,
+          carrierFreq: config.carrier_freq_hz,
+          dopplerShift: metrics.theoretical_shift_hz || 0,
+          rxFreq: metrics.received_freq_hz || 0,
           relativeVelocity,
-          rangeRate,
-          rangeChange,
-          soundSpeed,
+          rangeRate: relativeVelocity,
+          rangeChange: relativeVelocity * duration,
+          soundSpeed: 1500,
+          measuredShift: metrics.measured_shift_hz || 0,
+          shiftError: metrics.shift_error_hz || 0,
         },
       });
     } catch (error) {
       console.error('Error:', error);
-      alert('Simulation error');
+      alert(`Simulation error: ${handleAPIError(error)}`);
     } finally {
       setIsLoading(false);
     }
