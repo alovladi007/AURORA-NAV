@@ -46,20 +46,25 @@ Next.js 14 (TypeScript)  ──HTTP/WS──>  FastAPI (Python)
 ## 3. Remaining Gaps (Verified, Prioritized)
 
 ### P1 — MVP completeness
-1. **Org member management UI** — backend routes exist (`/organizations/{id}/members` CRUD), no frontend page.
-2. **Audit log viewer UI** — backend complete (`app/api/audit.py`), no frontend page.
-3. **Org settings page** — no `/orgs/[orgId]/settings`.
+1. ~~Org member management UI~~ ✅ **DONE** — `/orgs/[orgId]/members`.
+2. ~~Audit log viewer UI~~ ✅ **DONE** — `/orgs/[orgId]/audit`.
+3. **Org settings page** — no `/orgs/[orgId]/settings` (rename/billing tier).
 4. **File upload/import** — no upload endpoints (mission KML/GPX, bathymetry, configs).
-5. **Result comparison** — no side-by-side run comparison view.
-6. **Export formats** — JSON/CSV done; MATLAB/HDF5/NetCDF partial.
+5. **Result comparison** — no side-by-side multi-run comparison view.
+6. **Export formats** — JSON/CSV done (UI buttons wired); MATLAB/HDF5/NetCDF partial.
 
 ### P2 — Production hardening
-7. **Pre-existing broken tests** — `test_dvl.py` (7 fail), `test_ins.py`, `test_modulation.py`,
-   `test_comms_modules.py`, `test_api_integration.py` import symbols that no longer
-   exist (`modulate`, `INS`, `IMUConfig`). Written May 9 against an older API surface.
-   *Note: new tests (EKF/Doppler/validation, 36/36) all pass.*
+7. **Pre-existing broken tests** — `test_comms_modules.py`, `test_api_integration.py`,
+   `test_modulation.py` (assertions), `test_ins.py`, `test_dvl.py` were written May 9
+   against a divergent/aspirational API (e.g. `app.sim.comms.modulation`,
+   `app.core.database`, flat-complex constellations). `test_modulation.py` collection
+   error is fixed (added `modulate`/`demodulate`/`calculate_spectral_efficiency`).
+   The rest need dedicated rewrites against the real API.
+   *New tests all pass: EKF (9) + Doppler (12) + validation (15) + modulation
+   round-trip (21) = **57 passing**.*
 8. **Frontend tests** — only 3 files; no E2E (Playwright).
-9. **DB indexes** — add on `simulation_runs(status)`, `(created_at)`, `missions(updated_at)`.
+9. ~~DB indexes~~ ✅ **DONE** — migration `perf_idx_20260605` on
+   `simulation_runs(status)`, `(created_at)`, `missions(updated_at)`.
 10. **Notifications** — email/in-app on run completion.
 11. **Mobile responsiveness** — desktop-first today.
 
@@ -74,6 +79,13 @@ Next.js 14 (TypeScript)  ──HTTP/WS──>  FastAPI (Python)
 | `feat: add Project/Mission/Run CRUD UI with live monitoring` | P0 — core workflows |
 | `feat: add input validation for mission waypoints and config` | P1 — Pydantic validators |
 | `test: add coverage for EKF/Doppler/validation` | P2 — 36 passing tests |
+| `feat: add member management and audit log viewer UIs` | P1 — admin workflows |
+| `feat: add run results detail page + results endpoint + DB indexes` | P1/P2 — completes run workflow |
+| `feat: add modulate/demodulate/spectral-efficiency` | comms engine + 21 tests |
+
+**Full workflow now demonstrable:** login → create project → create mission →
+launch run → live WebSocket monitor → view results (trajectory + error charts)
+→ export JSON/CSV. Plus members, audit log, and 20 sim demo pages on real APIs.
 
 ---
 
