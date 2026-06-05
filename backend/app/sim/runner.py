@@ -7,11 +7,17 @@ from dataclasses import asdict
 
 from app.sim.motion import TrajectoryGenerator, VehicleState
 from app.sim.imu import IMUConfig, IMUSimulator
-from app.sim.ins import simulate_ins_trajectory, compute_ins_errors, INSState
-from app.sim.dvl import DVLConfig, DVLSimulator, simulate_dvl_aided_trajectory, compute_dvl_aiding_improvement
+from app.sim.ins import simulate_ins_trajectory, compute_ins_errors, INSState, compute_specific_force
+from app.sim.dvl import DVLConfig, DVLSimulator, simulate_dvl_aided_trajectory, compute_dvl_aiding_improvement, compute_altitude_from_depth
 from app.sim.lbl import LBLConfig, LBLSimulator, simulate_lbl_trajectory, compute_lbl_cep
 from app.sim.pressure import PressureConfig, PressureSensorSimulator
 from app.sim.usbl import USBLConfig, USBLSimulator
+from app.sim.ekf import (
+    ExtendedKalmanFilter,
+    EKFConfig,
+    EKFState,
+    create_initial_ekf_state,
+)
 
 
 class SimulationRunner:
@@ -212,19 +218,275 @@ class SimulationRunner:
 
     def run_full_fusion_demo(self) -> Dict[str, Any]:
         """
-        Run full sensor fusion demonstration.
+        Run full 15-state EKF sensor fusion demonstration.
 
-        Combines INS, DVL, LBL, pressure in simplified fusion.
+        Combines INS (IMU), DVL, LBL, and pressure measurements in a
+        15-state Extended Kalman Filter. Demonstrates how multi-sensor fusion
+        bounds the unbounded INS drift to a steady-state error.
 
         Returns:
-            Results dictionary
+            Results dictionary with true trajectory, INS-only drift,
+            EKF fused estimate, per-axis errors, and uncertainty bounds.
         """
-        # For now, return placeholder
-        # Full EKF implementation would go here
+        # --- Configuration ---
+        trajectory_config = self.config.get('trajectory', {})
+        dt = trajectory_config.get('dt', 0.5)
+
+        seafloor_depth = trajectory_config.get('seafloor_depth', -100.0)
+        cruise_depth = trajectory_config.get('depth', -50.0)
+
+        # Sensor update rates (relative to IMU/prediction at every step)
+        dvl_interval = max(1, int(self.config.get('dvl_rate_divisor', 2)))   # DVL every 2 steps
+        lbl_interval = max(1, int(self.config.get('lbl_rate_divisor', 2)))   # LBL absolute fix every 2 steps
+        pressure_interval = max(1, int(self.config.get('pressure_rate_divisor', 2)))
+
+        # --- Generate true trajectory (lawnmower for an interesting path) ---
+        origin = np.array([0.0, 0.0])
+        true_states = TrajectoryGenerator.lawnmower_pattern(
+            origin=origin,
+            length=400.0,
+            width=200.0,
+            spacing=50.0,
+            speed=2.0,
+            dt=dt,
+            depth=cruise_depth,
+        )
+
+        if len(true_states) < 2:
+            return {
+                'type': 'full_fusion',
+                'error': 'Trajectory too short for fusion',
+            }
+
+        # --- Sensor simulators ---
+        imu_grade = self.config.get('imu_grade', 'tactical')
+        if imu_grade == 'consumer':
+            imu_config = IMUConfig.consumer_grade()
+        elif imu_grade == 'navigation':
+            imu_config = IMUConfig.navigation_grade()
+        else:
+            imu_config = IMUConfig.tactical_grade()
+        imu_config.dt = dt
+        imu_simulator = IMUSimulator(imu_config, seed=self.seed)
+
+        dvl_config = DVLConfig.standard()
+        dvl_simulator = DVLSimulator(dvl_config, seed=self.seed)
+
+        lbl_config = LBLConfig.square_array(
+            center=np.array([0.0, 0.0]),
+            size=600.0,
+            depth=-80.0,
+        )
+        lbl_simulator = LBLSimulator(lbl_config, seed=self.seed)
+
+        pressure_config = PressureConfig()
+        pressure_simulator = PressureSensorSimulator(pressure_config, seed=self.seed)
+
+        # --- INS-only baseline (for comparison) ---
+        ins_states, _ = simulate_ins_trajectory(true_states, imu_simulator)
+
+        # Reset IMU simulator so the EKF run uses a fresh (but statistically
+        # equivalent) error realization.
+        imu_simulator = IMUSimulator(imu_config, seed=self.seed)
+
+        # --- Initialize EKF ---
+        # DVL measurement noise must account not only for the sensor's own
+        # body-frame noise but also for the heading-coupling error introduced
+        # when transforming the body-frame velocity to NED using the (unaided,
+        # drifting) attitude estimate. At cruise speed v, a heading error
+        # sigma_psi maps to a cross-track velocity error ~ v * sigma_psi. We
+        # inflate R accordingly so the filter stays consistent and lets the
+        # absolute LBL fixes bound the solution.
+        cruise_speed = 2.0
+        heading_sigma_rad = np.radians(self.config.get('heading_sigma_deg', 1.5))
+        dvl_effective_noise = float(
+            np.sqrt(dvl_config.velocity_noise_std ** 2 + (cruise_speed * heading_sigma_rad) ** 2)
+        )
+
+        ekf_cfg = EKFConfig(
+            dt=dt,
+            position_noise=self.config.get('position_noise', 0.5),
+            velocity_noise=self.config.get('velocity_noise', 0.3),
+            attitude_noise=self.config.get('attitude_noise', 0.001),
+            dvl_noise=self.config.get('dvl_noise', dvl_effective_noise),
+            lbl_noise=self.config.get('lbl_noise', 0.5),
+            pressure_noise=pressure_config.depth_noise_std if hasattr(pressure_config, 'depth_noise_std') else 0.1,
+        )
+
+        initial_ins = INSState(
+            time=true_states[0].time,
+            position=true_states[0].position.copy(),
+            velocity=true_states[0].velocity.copy(),
+            attitude=true_states[0].attitude.copy(),
+            accel_bias=np.zeros(3),
+            gyro_bias=np.zeros(3),
+        )
+        initial_ekf_state = create_initial_ekf_state(
+            initial_ins,
+            initial_uncertainty={
+                'position': 1.0,
+                'velocity': 0.1,
+                'attitude_deg': 1.0,
+                'accel_bias': 0.01,
+                'gyro_bias': 0.001,
+            },
+        )
+
+        ekf = ExtendedKalmanFilter(
+            initial_state=initial_ekf_state,
+            process_noise=ekf_cfg.to_process_noise_dict(),
+            dt=dt,
+        )
+
+        # --- Run fusion loop ---
+        ekf_positions: List[NDArray] = [initial_ekf_state.position.copy()]
+        position_uncertainty: List[float] = [ekf.get_position_uncertainty()]
+        ekf_times: List[float] = [initial_ekf_state.time]
+
+        n_dvl = n_lbl = n_pressure = 0
+
+        for i in range(1, len(true_states)):
+            true_state = true_states[i]
+            prev_state = true_states[i - 1]
+            step_dt = true_state.time - prev_state.time
+            if step_dt <= 0:
+                step_dt = dt
+
+            # True specific force from finite-difference acceleration
+            accel_ned = (true_state.velocity - prev_state.velocity) / step_dt
+            specific_force_true = compute_specific_force(
+                accel_ned,
+                true_state.attitude[0],
+                true_state.attitude[1],
+                true_state.attitude[2],
+            )
+
+            # IMU measurement -> EKF predict
+            accel_meas, gyro_meas = imu_simulator.measure(
+                specific_force_true,
+                true_state.angular_velocity,
+            )
+            ekf.predict(accel_meas, gyro_meas)
+
+            # DVL update (body-frame velocity transformed to NED)
+            if i % dvl_interval == 0:
+                # Altitude above seafloor (positive). Trajectory uses
+                # negative-down convention, so altitude = |vehicle - seafloor|.
+                altitude = abs(true_state.position[2] - seafloor_depth)
+                vel_body_meas, valid = dvl_simulator.measure_ned(
+                    true_state.velocity,
+                    altitude,
+                    true_state.attitude[0],
+                    true_state.attitude[1],
+                    true_state.attitude[2],
+                )
+                if valid and vel_body_meas is not None:
+                    # Transform body-frame DVL measurement back to NED using
+                    # the EKF's current attitude estimate.
+                    from app.sim.utils import euler_to_dcm
+                    est_att = ekf.state.attitude
+                    C_bn = euler_to_dcm(est_att[0], est_att[1], est_att[2])
+                    vel_ned_meas = C_bn @ vel_body_meas
+                    ekf.update_dvl(vel_ned_meas, measurement_noise=ekf_cfg.dvl_noise)
+                    n_dvl += 1
+
+            # Pressure / depth update
+            if i % pressure_interval == 0:
+                depth_meas = pressure_simulator.measure_depth(true_state.position[2])
+                ekf.update_pressure(depth_meas, measurement_noise=ekf_cfg.pressure_noise)
+                n_pressure += 1
+
+            # LBL position update (range measurements -> position fix)
+            if i % lbl_interval == 0:
+                ranges = lbl_simulator.measure_ranges(true_state.position)
+                lbl_pos, gdop = lbl_simulator.compute_position(
+                    ranges,
+                    initial_guess=ekf.state.position.copy(),
+                )
+                if lbl_pos is not None and np.isfinite(gdop):
+                    ekf.update_lbl(np.asarray(lbl_pos), measurement_noise=ekf_cfg.lbl_noise)
+                    n_lbl += 1
+
+            ekf_positions.append(ekf.state.position.copy())
+            position_uncertainty.append(ekf.get_position_uncertainty())
+            ekf_times.append(ekf.state.time)
+
+        # --- Error analysis ---
+        true_positions = np.array([s.position for s in true_states])
+        ins_positions = np.array([s.position for s in ins_states])
+        ekf_positions_arr = np.array(ekf_positions)
+
+        n = min(len(true_positions), len(ekf_positions_arr), len(ins_positions))
+        true_positions = true_positions[:n]
+        ins_positions = ins_positions[:n]
+        ekf_positions_arr = ekf_positions_arr[:n]
+
+        ins_horizontal_error = np.linalg.norm(
+            ins_positions[:, :2] - true_positions[:, :2], axis=1
+        )
+        ekf_horizontal_error = np.linalg.norm(
+            ekf_positions_arr[:, :2] - true_positions[:, :2], axis=1
+        )
+
+        ins_final_error = float(ins_horizontal_error[-1])
+        ekf_final_error = float(ekf_horizontal_error[-1])
+        ekf_rms_error = float(np.sqrt(np.mean(ekf_horizontal_error ** 2)))
+        ins_rms_error = float(np.sqrt(np.mean(ins_horizontal_error ** 2)))
+
+        distance_traveled = float(
+            np.sum(np.linalg.norm(np.diff(true_positions[:, :2], axis=0), axis=1))
+        )
+        ins_drift_percent = (
+            ins_final_error / distance_traveled * 100 if distance_traveled > 0 else 0.0
+        )
+        ekf_drift_percent = (
+            ekf_final_error / distance_traveled * 100 if distance_traveled > 0 else 0.0
+        )
+        improvement_factor = (
+            ins_final_error / ekf_final_error if ekf_final_error > 1e-6 else float('inf')
+        )
+
         return {
             'type': 'full_fusion',
-            'message': 'Full EKF fusion - coming soon',
-            'status': 'placeholder'
+            'simulation_type': 'full_fusion',
+            'true_trajectory': self._format_vehicle_states(true_states[:n]),
+            'ins_trajectory': self._format_ins_states(ins_states[:n]),
+            'ekf_trajectory': [
+                {
+                    'time': float(ekf_times[i]),
+                    'position': ekf_positions_arr[i].tolist(),
+                }
+                for i in range(n)
+            ],
+            'errors': {
+                'ins_horizontal_error_m': ins_horizontal_error.tolist(),
+                'ekf_horizontal_error_m': ekf_horizontal_error.tolist(),
+                'position_uncertainty_1sigma_m': position_uncertainty[:n],
+                'ins_final_error_m': ins_final_error,
+                'ekf_final_error_m': ekf_final_error,
+                'ins_rms_error_m': ins_rms_error,
+                'ekf_rms_error_m': ekf_rms_error,
+                'final_horizontal_error_m': ekf_final_error,
+                'drift_percent': ekf_drift_percent,
+            },
+            'improvement': {
+                'ins_drift_percent': ins_drift_percent,
+                'ekf_drift_percent': ekf_drift_percent,
+                'position_improvement_factor': float(improvement_factor),
+                'distance_traveled_m': distance_traveled,
+            },
+            'measurement_counts': {
+                'imu_predictions': n - 1,
+                'dvl_updates': n_dvl,
+                'lbl_updates': n_lbl,
+                'pressure_updates': n_pressure,
+            },
+            'config': {
+                'imu_grade': imu_grade,
+                'dt': dt,
+                'ekf_states': 15,
+                'sensors_fused': ['IMU', 'DVL', 'LBL', 'Pressure'],
+            },
         }
 
     def _format_vehicle_states(self, states: List[VehicleState]) -> List[Dict]:
