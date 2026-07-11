@@ -262,7 +262,7 @@ class RoutingSimulator:
                     # Energy cost
                     link = self.topology.get_link(node_id, neighbor_id)
                     if link:
-                        self._consume_energy(node_id, link)
+                        self._consume_energy(node_id, link, packet)
 
         packet.dropped = True
         packet.drop_reason = "destination_unreachable"
@@ -289,7 +289,7 @@ class RoutingSimulator:
             link = self.topology.get_link(path[i], path[i+1])
             if link:
                 packet.total_delay_s += link.propagation_delay_s
-                self._consume_energy(path[i], link)
+                self._consume_energy(path[i], link, packet)
 
         packet.delivered = True
         return True
@@ -393,7 +393,7 @@ class RoutingSimulator:
             link = self.topology.get_link(current_id, best_neighbor)
             if link:
                 packet.total_delay_s += link.propagation_delay_s
-                self._consume_energy(current_id, link)
+                self._consume_energy(current_id, link, packet)
 
             current_id = best_neighbor
             path.append(current_id)
@@ -475,7 +475,7 @@ class RoutingSimulator:
             link = self.topology.get_link(current_id, best_neighbor)
             if link:
                 packet.total_delay_s += link.propagation_delay_s
-                self._consume_energy(current_id, link)
+                self._consume_energy(current_id, link, packet)
 
             current_id = best_neighbor
             path.append(current_id)
@@ -525,7 +525,7 @@ class RoutingSimulator:
             link = self.topology.get_link(current_id, best_neighbor)
             if link:
                 packet.total_delay_s += link.propagation_delay_s
-                self._consume_energy(current_id, link)
+                self._consume_energy(current_id, link, packet)
 
             current_id = best_neighbor
             path.append(current_id)
@@ -544,7 +544,8 @@ class RoutingSimulator:
         # For simulation, use Dijkstra
         return self._route_shortest_path(packet)
 
-    def _consume_energy(self, node_id: int, link: Link):
+    def _consume_energy(self, node_id: int, link: Link,
+                        packet: Optional[RoutingPacket] = None):
         """Update energy consumption for transmission."""
         node = self.topology.nodes[node_id]
 
@@ -556,7 +557,8 @@ class RoutingSimulator:
         energy_j = node.tx_power_w * tx_time_s
         node.remaining_energy_j -= energy_j
 
-        packet.energy_consumed_j += energy_j
+        if packet is not None:
+            packet.energy_consumed_j += energy_j
 
 
 def simulate_routing(
@@ -684,4 +686,166 @@ def simulate_routing(
             }
             for node_id, node in topology.nodes.items()
         }
+    }
+
+
+def simulate_routing_protocol(num_nodes: int = 10,
+                               network_size: float = 1000.0,
+                               protocol: str = "geographic",
+                               acoustic_range: float = 400.0,
+                               num_packets: int = 50,
+                               seed: int = 42) -> Dict[str, Any]:
+    """
+    API wrapper: simulate a routing protocol and return a frontend-shaped dict.
+
+    Builds a random 3-D underwater topology, routes packets with the selected
+    protocol, and returns node positions, links, a representative route, and
+    aggregate performance metrics.
+    """
+    protocol_map = {
+        "flooding": RoutingProtocol.FLOODING,
+        "dijkstra": RoutingProtocol.SHORTEST_PATH,
+        "shortest_path": RoutingProtocol.SHORTEST_PATH,
+        "geographic": RoutingProtocol.GEOGRAPHIC,
+        "vbf": RoutingProtocol.VBF,
+        "dbr": RoutingProtocol.DBR,
+    }
+    proto = protocol_map.get(str(protocol).lower())
+    if proto is None:
+        raise ValueError(
+            f"Unknown protocol '{protocol}'; expected one of {sorted(protocol_map)}"
+        )
+
+    num_nodes = int(np.clip(num_nodes, 3, 50))
+    rng = np.random.RandomState(seed)
+
+    # Build topology: source at one corner, destination at the far corner,
+    # relays scattered between them so a multi-hop path exists.
+    topology = NetworkTopology()
+    positions = np.zeros((num_nodes, 3))
+    positions[0] = [0.0, 0.0, -50.0]
+    positions[num_nodes - 1] = [network_size * 0.8, network_size * 0.15, -30.0]
+    for i in range(1, num_nodes - 1):
+        frac = i / (num_nodes - 1)
+        # Depth trends shallower toward the gateway so depth-based routing
+        # (DBR) and greedy geographic forwarding can always make progress.
+        depth = -55.0 + 22.0 * frac + rng.uniform(-4.0, 4.0)
+        positions[i] = [
+            network_size * 0.8 * frac + rng.uniform(-60, 60),
+            rng.uniform(-network_size * 0.1, network_size * 0.2),
+            depth,
+        ]
+
+    for i in range(num_nodes):
+        topology.add_node(NetworkNode(
+            node_id=i,
+            position=positions[i],
+            depth=-positions[i][2],
+            max_range_m=acoustic_range,
+        ))
+    topology.update_topology()
+
+    # Route a representative packet source -> destination for path display
+    simulator = RoutingSimulator(topology, proto)
+    rep_packet = RoutingPacket(
+        packet_id=0,
+        source_id=0,
+        dest_id=num_nodes - 1,
+        payload_size_bytes=100,
+        generation_time=0.0,
+        ttl=num_nodes,
+        source_position=positions[0],
+        dest_position=positions[num_nodes - 1],
+    )
+    rep_ok = simulator.route_packet(rep_packet)
+    route = [n + 1 for n in rep_packet.route] if rep_ok and rep_packet.route else []
+    if not route:
+        # Fall back to the shortest path purely for route display
+        display_sim = RoutingSimulator(topology, RoutingProtocol.SHORTEST_PATH)
+        display_pkt = RoutingPacket(
+            packet_id=-1, source_id=0, dest_id=num_nodes - 1,
+            payload_size_bytes=100, generation_time=0.0, ttl=num_nodes,
+            source_position=positions[0], dest_position=positions[num_nodes - 1],
+        )
+        if display_sim.route_packet(display_pkt) and display_pkt.route:
+            route = [n + 1 for n in display_pkt.route]
+            if not rep_ok:
+                rep_packet.hop_count = display_pkt.hop_count
+
+    # Aggregate statistics over random packet pairs
+    delivered = 0
+    total_hops = 0
+    total_delay = 0.0
+    total_energy = 0.0
+    total_transmissions = 0
+    for pid in range(1, num_packets + 1):
+        src_id = rng.randint(0, num_nodes)
+        dst_id = rng.randint(0, num_nodes)
+        while dst_id == src_id:
+            dst_id = rng.randint(0, num_nodes)
+        pkt = RoutingPacket(
+            packet_id=pid, source_id=src_id, dest_id=dst_id,
+            payload_size_bytes=100, generation_time=0.0, ttl=num_nodes,
+            source_position=positions[src_id], dest_position=positions[dst_id],
+        )
+        if simulator.route_packet(pkt):
+            delivered += 1
+            total_hops += pkt.hop_count
+            total_delay += pkt.total_delay_s
+            total_energy += pkt.energy_consumed_j
+            # Flooding transmits at every reached node; unicast per hop
+            total_transmissions += (
+                pkt.hop_count * 3 if proto == RoutingProtocol.FLOODING else pkt.hop_count
+            )
+
+    avg_hops = total_hops / delivered if delivered else 0.0
+    avg_delay_s = total_delay / delivered if delivered else 0.0
+    avg_tx = total_transmissions / delivered if delivered else 0.0
+
+    # Representative route distance
+    route_distance = 0.0
+    if len(route) >= 2:
+        for a, b in zip(route[:-1], route[1:]):
+            route_distance += float(np.linalg.norm(positions[a - 1] - positions[b - 1]))
+
+    # Frontend-shaped nodes/links (1-based ids)
+    nodes_out = []
+    for i in range(num_nodes):
+        role = "source" if i == 0 else ("destination" if i == num_nodes - 1 else "relay")
+        name = ("AUV-1 (Source)" if role == "source"
+                else "Gateway (Dest)" if role == "destination"
+                else f"AUV-{i + 1}")
+        nodes_out.append({
+            "id": i + 1, "name": name,
+            "x": float(positions[i][0]), "y": float(positions[i][1]),
+            "z": float(positions[i][2]), "role": role,
+        })
+
+    links_out = []
+    seen = set()
+    for node in topology.nodes.values():
+        for nbr in node.neighbors:
+            key = (min(node.node_id, nbr), max(node.node_id, nbr))
+            if key not in seen:
+                seen.add(key)
+                dist = float(np.linalg.norm(
+                    positions[node.node_id] - positions[nbr]
+                ))
+                links_out.append({"from": key[0] + 1, "to": key[1] + 1, "distance": dist})
+
+    return {
+        "nodes": nodes_out,
+        "links": links_out,
+        "route": route,
+        "metrics": {
+            "protocol": proto.value,
+            "hopCount": int(rep_packet.hop_count) if rep_ok else 0,
+            "totalDistance": f"{route_distance:.0f}",
+            "packetsTransmitted": int(round(avg_tx)) if avg_tx else int(rep_packet.hop_count),
+            "latencyMs": float(avg_delay_s * 1000.0),
+            "energyMj": float(total_energy / delivered * 1000.0) if delivered else 0.0,
+            "efficiency": float(delivered / num_packets * 100.0),
+            "delivery_ratio_percent": float(delivered / num_packets * 100.0),
+            "avg_hops": float(avg_hops),
+        },
     }

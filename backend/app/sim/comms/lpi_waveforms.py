@@ -113,8 +113,8 @@ def generate_dsss_bpsk_waveform(
     # Spread each data bit with PN sequence
     spread_signal = []
     for bit in data_bits:
-        # BPSK: 0 -> -1, 1 -> +1
-        symbol = 2 * bit - 1
+        # BPSK: 0 -> -1, 1 -> +1 (cast to int to avoid uint8 overflow)
+        symbol = 2 * int(bit) - 1
 
         # Multiply by PN sequence
         spread_bits = symbol * pn_sequence
@@ -149,7 +149,7 @@ def generate_dsss_bpsk_waveform(
     spectrogram_data = {
         "frequencies_hz": f.tolist(),
         "times_s": t_spec.tolist(),
-        "magnitude_db": 10.0 * np.log10(np.abs(Sxx) + 1e-12).tolist()
+        "magnitude_db": (10.0 * np.log10(np.abs(Sxx) + 1e-12)).tolist()
     }
 
     # Autocorrelation
@@ -200,7 +200,7 @@ def generate_fhss_waveform(
 
     for i, (bit, freq) in enumerate(zip(data_bits, hop_sequence)):
         # BPSK symbol
-        symbol = 2 * bit - 1
+        symbol = 2 * int(bit) - 1
 
         # Generate hop
         t_hop = np.arange(samples_per_hop) / params.sample_rate_hz
@@ -231,7 +231,7 @@ def generate_fhss_waveform(
     spectrogram_data = {
         "frequencies_hz": f.tolist(),
         "times_s": t_spec.tolist(),
-        "magnitude_db": 10.0 * np.log10(np.abs(Sxx) + 1e-12).tolist()
+        "magnitude_db": (10.0 * np.log10(np.abs(Sxx) + 1e-12)).tolist()
     }
 
     return LPIWaveformResult(
@@ -287,7 +287,7 @@ def generate_lfm_chirp_waveform(
     spectrogram_data = {
         "frequencies_hz": f.tolist(),
         "times_s": t_spec.tolist(),
-        "magnitude_db": 10.0 * np.log10(np.abs(Sxx) + 1e-12).tolist(),
+        "magnitude_db": (10.0 * np.log10(np.abs(Sxx) + 1e-12)).tolist(),
         "chirp_slope": (f1 - f0) / T
     }
 
@@ -355,3 +355,90 @@ def analyze_lpi_waveform(
         },
         "autocorrelation": result.autocorrelation[:500].tolist() if result.autocorrelation is not None else None
     }
+
+
+def _lpi_api_response(result: LPIWaveformResult,
+                      params: LPIWaveformParams,
+                      spreading_metric: float) -> Dict[str, Any]:
+    """Shape an LPIWaveformResult for the frontend LPI page."""
+    signal_real = np.real(result.waveform)
+
+    # Cap transferred samples
+    max_samples = 4000
+    stride = max(len(signal_real) // max_samples, 1)
+    signal_out = signal_real[::stride]
+
+    # Power spectrum
+    n_fft = min(len(signal_real), 4096)
+    spectrum = np.abs(np.fft.rfft(signal_real[:n_fft])) ** 2
+    spectrum = spectrum / (np.max(spectrum) + 1e-12)
+    freq_axis = np.fft.rfftfreq(n_fft, d=1.0 / params.sample_rate_hz)
+
+    processing_gain_db = float(result.processing_gain_db)
+    detection_probability = float(10 ** (-processing_gain_db / 10.0))
+
+    return {
+        "sample_rate": params.sample_rate_hz,
+        "signal": signal_out.tolist(),
+        "freq_axis": freq_axis.tolist(),
+        "spectrum": spectrum.tolist(),
+        "metrics": {
+            "processingGain": processing_gain_db,
+            "detectionProbability": detection_probability,
+            "powerSpectralDensity": -processing_gain_db,
+            "bandwidth_hz": float(result.bandwidth_hz),
+            "spreading_metric": spreading_metric,
+        },
+    }
+
+
+def generate_dsss_signal(duration: float = 1.0,
+                         sample_rate: float = 100000.0,
+                         spreading_factor: int = 10,
+                         seed: int = 42) -> Dict[str, Any]:
+    """
+    API wrapper: generate a DSSS waveform and return a frontend-shaped dict.
+
+    spreading_factor scales the chip rate relative to the data rate; higher
+    values spread energy over more bandwidth (higher processing gain).
+    """
+    rng = np.random.default_rng(seed)
+    duration = float(np.clip(duration, 0.05, 5.0))
+
+    params = LPIWaveformParams(
+        waveform_type=LPIWaveformType.DSSS_BPSK,
+        sample_rate_hz=float(np.clip(sample_rate, 8000.0, 200000.0)),
+        duration_s=duration,
+        chip_rate_hz=1000.0 * max(int(spreading_factor), 2),
+        pn_sequence_length=127,
+    )
+    num_bits = max(int(duration * params.chip_rate_hz / max(spreading_factor, 2) / 10), 8)
+    data_bits = rng.integers(0, 2, num_bits).astype(np.uint8)
+
+    result = generate_dsss_bpsk_waveform(data_bits, params)
+    return _lpi_api_response(result, params, spreading_metric=float(spreading_factor))
+
+
+def generate_fhss_signal(duration: float = 1.0,
+                         sample_rate: float = 100000.0,
+                         num_hops: int = 10,
+                         seed: int = 42) -> Dict[str, Any]:
+    """
+    API wrapper: generate an FHSS waveform and return a frontend-shaped dict.
+    """
+    rng = np.random.default_rng(seed)
+    duration = float(np.clip(duration, 0.05, 5.0))
+    num_hops = int(np.clip(num_hops, 2, 100))
+
+    params = LPIWaveformParams(
+        waveform_type=LPIWaveformType.FHSS,
+        sample_rate_hz=float(np.clip(sample_rate, 8000.0, 200000.0)),
+        duration_s=duration,
+        num_hops=num_hops,
+        hop_duration_s=duration / num_hops,
+        hop_bandwidth_hz=1000.0,
+    )
+    data_bits = rng.integers(0, 2, max(num_hops * 4, 16)).astype(np.uint8)
+
+    result = generate_fhss_waveform(data_bits, params)
+    return _lpi_api_response(result, params, spreading_metric=float(num_hops))

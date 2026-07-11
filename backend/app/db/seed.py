@@ -37,10 +37,10 @@ def create_sample_user(
 
     user = User(
         email=email,
-        hashed_password=get_password_hash(password),
+        password_hash=get_password_hash(password),
         full_name=full_name,
         is_active=True,
-        is_superuser=is_superuser,
+        is_superadmin=is_superuser,
     )
     db.add(user)
     db.commit()
@@ -63,12 +63,20 @@ def create_sample_organization(
         logger.info(f"Organization {name} already exists")
         return existing_org
 
+    slug = name.lower().replace(" ", "-")[:100]
     org = Organization(
         name=name,
-        description=description,
-        owner_id=owner.id,
+        slug=slug,
     )
     db.add(org)
+    db.flush()
+
+    # Owner becomes an admin member
+    db.add(Membership(
+        user_id=owner.id,
+        organization_id=org.id,
+        role=MemberRole.ADMIN,
+    ))
     db.commit()
     db.refresh(org)
     logger.info(f"Created organization: {name}")
@@ -97,7 +105,6 @@ def create_sample_project(
         name=name,
         description=description,
         organization_id=organization.id,
-        project_type=project_type,
     )
     db.add(project)
     db.commit()
@@ -224,8 +231,8 @@ def seed_database(db: Optional[Session] = None) -> None:
 
         # Add memberships
         db.add(Membership(user_id=researcher.id, organization_id=org1.id, role=MemberRole.ADMIN))
-        db.add(Membership(user_id=operator.id, organization_id=org1.id, role=MemberRole.MEMBER))
-        db.add(Membership(user_id=admin_user.id, organization_id=org2.id, role=MemberRole.MEMBER))
+        db.add(Membership(user_id=operator.id, organization_id=org1.id, role=MemberRole.VIEWER))
+        db.add(Membership(user_id=admin_user.id, organization_id=org2.id, role=MemberRole.VIEWER))
         db.commit()
 
         # Create projects for org1

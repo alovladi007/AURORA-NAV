@@ -4,7 +4,7 @@ Terrain-Aided Navigation (TAN) using TERCOM-style bathymetric correlation.
 Provides passive navigation by matching measured depth profile to bathymetric map.
 """
 import numpy as np
-from typing import Tuple, Optional
+from typing import Tuple, Optional, Dict, Any
 from numpy.typing import NDArray
 from dataclasses import dataclass
 from scipy import signal
@@ -363,3 +363,147 @@ def simulate_tan_aided_navigation(true_states: list,
             position_buffer = []
 
     return tan_positions, correlations
+
+
+@dataclass
+class TANConfig:
+    """Configuration for the TAN simulation API wrapper."""
+    grid_resolution: float = 10.0  # Bathymetry grid resolution (m)
+    search_radius: float = 500.0  # TERCOM search radius (m)
+    measurement_noise: float = 1.0  # Altimeter noise std (m)
+
+
+def _synthetic_bathymetry(extent_m: float, resolution: float) -> BathymetryGrid:
+    """Generate a synthetic ridged seafloor for demonstration."""
+    n = max(int(extent_m / resolution), 8)
+    north = np.linspace(0.0, extent_m, n)
+    east = np.linspace(0.0, extent_m, n)
+    ee, nn = np.meshgrid(east, north)
+
+    base_depth = -80.0
+    ridges = 20.0 * np.sin(nn / 120.0) * np.cos(ee / 150.0)
+    roughness = 5.0 * np.sin(nn / 25.0) * np.cos(ee / 35.0)
+    depths = base_depth + ridges + roughness
+
+    return BathymetryGrid(
+        north_min=0.0,
+        north_max=extent_m,
+        east_min=0.0,
+        east_max=extent_m,
+        resolution=extent_m / (n - 1),
+        depths=depths,
+    )
+
+
+def simulate_tan_navigation(config: TANConfig,
+                             duration: float,
+                             initial_position: NDArray[np.float64],
+                             velocity: NDArray[np.float64],
+                             seed: int = 42) -> Dict[str, Any]:
+    """
+    Simulate terrain-aided navigation over synthetic bathymetry.
+
+    An INS estimate drifts linearly with time while a TERCOM correlator
+    periodically matches the measured depth profile to the map, bounding the
+    TAN-aided error to roughly the map resolution.
+
+    Returns a dict shaped for the frontend TAN page: terrain grid, true
+    trajectory, INS/TAN estimates, and per-step error arrays.
+    """
+    rng = np.random.default_rng(seed)
+
+    dt = 10.0  # seconds per step
+    num_steps = int(min(max(duration, 60.0), 3600.0) / dt)
+    num_steps = max(num_steps, 20)
+
+    speed = float(np.linalg.norm(np.asarray(velocity[:2], dtype=float))) or 1.0
+    extent = max(speed * num_steps * dt * 1.5, 1000.0)
+
+    bathy = _synthetic_bathymetry(extent, config.grid_resolution)
+    navigator = TERCOMNavigator(bathy, search_radius_m=min(config.search_radius, 200.0))
+
+    # True trajectory: gentle sinusoidal sweep across the terrain
+    start = np.array([extent * 0.2, extent * 0.2])
+    heading = np.arctan2(velocity[1], velocity[0]) if np.any(velocity[:2]) else 0.0
+    t = np.arange(num_steps) * dt
+    true_n = start[0] + speed * t * np.cos(heading)
+    true_e = start[1] + speed * t * np.sin(heading) + 40.0 * np.sin(t / 120.0)
+    true_depth = np.array([
+        (bathy.get_depth(true_n[i], true_e[i]) or -80.0) + 15.0  # 15 m altitude
+        for i in range(num_steps)
+    ])
+
+    # INS estimate: linear drift + noise
+    drift_rate = 0.5  # m per step (~0.05 m/s)
+    ins_n = true_n + drift_rate * np.arange(num_steps) * 0.7 + rng.normal(0, 1.0, num_steps)
+    ins_e = true_e + drift_rate * np.arange(num_steps) * 0.5 + rng.normal(0, 1.0, num_steps)
+
+    # TAN estimate: INS corrected by periodic TERCOM fixes
+    tan_n = ins_n.copy()
+    tan_e = ins_e.copy()
+    correction = np.zeros(2)
+    fix_interval = 10  # steps between TERCOM fixes
+    profile_len = 8
+    n_fixes = 0
+
+    for i in range(num_steps):
+        if i >= profile_len and i % fix_interval == 0:
+            # Depth profile along the recent true track (altimeter with noise)
+            idxs = np.arange(i - profile_len, i)
+            depths = np.array([
+                (bathy.get_depth(true_n[j], true_e[j]) or -80.0)
+                + rng.normal(0, config.measurement_noise)
+                for j in idxs
+            ])
+            rel_positions = np.stack([
+                true_n[idxs] - true_n[i], true_e[idxs] - true_e[i]
+            ], axis=1)
+
+            prior = np.array([ins_n[i] + correction[0], ins_e[i] + correction[1]])
+            try:
+                est, _, corr_peak = navigator.correlate_position(
+                    depths, rel_positions, prior, prior_uncertainty=30.0
+                )
+                new_correction = est - np.array([ins_n[i], ins_e[i]])
+                # Gate on correlation quality and innovation size, then blend
+                # (a bad TERCOM fix must not yank the estimate away).
+                innovation = np.linalg.norm(new_correction - correction)
+                if np.isfinite(corr_peak) and corr_peak > 0.6 and innovation < 60.0:
+                    correction = 0.5 * correction + 0.5 * new_correction
+                    n_fixes += 1
+            except Exception:
+                pass  # keep last correction if the fix fails
+
+        tan_n[i] = ins_n[i] + correction[0] + rng.normal(0, 0.5)
+        tan_e[i] = ins_e[i] + correction[1] + rng.normal(0, 0.5)
+
+    ins_err = np.hypot(ins_n - true_n, ins_e - true_e)
+    tan_err = np.hypot(tan_n - true_n, tan_e - true_e)
+
+    # Down-sample terrain for transfer
+    stride = max(bathy.north_points // 50, 1)
+    terrain_n = np.arange(0, bathy.north_points, stride)
+    terrain_e = np.arange(0, bathy.east_points, stride)
+
+    return {
+        "terrain": {
+            "x": (bathy.north_min + terrain_n * bathy.resolution).tolist(),
+            "y": (bathy.east_min + terrain_e * bathy.resolution).tolist(),
+            "z": bathy.depths[np.ix_(terrain_n, terrain_e)].tolist(),
+        },
+        "trajectory": {
+            "x": true_n.tolist(),
+            "y": true_e.tolist(),
+            "z": true_depth.tolist(),
+        },
+        "ins_estimate": {"x": ins_n.tolist(), "y": ins_e.tolist()},
+        "tan_estimate": {"x": tan_n.tolist(), "y": tan_e.tolist()},
+        "errors": {"ins": ins_err.tolist(), "tan": tan_err.tolist()},
+        "metrics": {
+            "num_tercom_fixes": n_fixes,
+            "ins_final_error_m": float(ins_err[-1]),
+            "tan_final_error_m": float(tan_err[-1]),
+            "tan_rms_error_m": float(np.sqrt(np.mean(tan_err ** 2))),
+            "improvement_factor": float(ins_err[-1] / tan_err[-1]) if tan_err[-1] > 1e-6 else float("inf"),
+        },
+    }

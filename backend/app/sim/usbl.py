@@ -5,7 +5,7 @@ Ship-mounted system that measures range and bearing to underwater vehicle.
 Typical accuracy: 1-5m or ~1% of range.
 """
 import numpy as np
-from typing import Tuple, Optional
+from typing import Tuple, Optional, Dict, Any
 from numpy.typing import NDArray
 from dataclasses import dataclass
 
@@ -108,3 +108,69 @@ class USBLSimulator:
         delta_down = -range_meas * np.sin(elevation_meas)
 
         return self.transponder_position + np.array([delta_north, delta_east, delta_down])
+
+
+def simulate_usbl_positioning(num_fixes: int = 100,
+                               baseline_length: float = 0.5,
+                               range_noise: float = 0.1,
+                               bearing_noise_deg: float = 1.0,
+                               seed: int = 42) -> Dict[str, Any]:
+    """
+    Simulate USBL positioning of an AUV on a circular survey pattern.
+
+    A surface-vessel transceiver at the origin measures range, azimuth, and
+    elevation to the vehicle; noisy spherical measurements are converted back
+    to Cartesian fixes. Angle noise dominates error growth with range, which
+    is the defining USBL characteristic (~1% of slant range).
+
+    Returns a dict shaped for the frontend USBL page.
+    """
+    rng = np.random.default_rng(seed)
+    num_fixes = int(np.clip(num_fixes, 10, 2000))
+
+    transceiver = np.zeros(3)
+    radius = 100.0
+    depth = -50.0
+
+    theta = np.linspace(0.0, 2.0 * np.pi, num_fixes)
+    true_x = radius * np.cos(theta)
+    true_y = radius * np.sin(theta)
+    true_z = np.full(num_fixes, depth)
+
+    bearing_noise_rad = np.radians(bearing_noise_deg)
+
+    true_ranges = np.sqrt(true_x ** 2 + true_y ** 2 + true_z ** 2)
+    true_azimuth = np.arctan2(true_y, true_x)
+    horizontal = np.hypot(true_x, true_y)
+    true_elevation = np.arctan2(true_z, horizontal)
+
+    meas_ranges = true_ranges + rng.normal(0.0, range_noise, num_fixes)
+    meas_azimuth = true_azimuth + rng.normal(0.0, bearing_noise_rad, num_fixes)
+    meas_elevation = true_elevation + rng.normal(0.0, bearing_noise_rad, num_fixes)
+
+    meas_x = meas_ranges * np.cos(meas_elevation) * np.cos(meas_azimuth)
+    meas_y = meas_ranges * np.cos(meas_elevation) * np.sin(meas_azimuth)
+    meas_z = meas_ranges * np.sin(meas_elevation)
+
+    errors = np.sqrt((meas_x - true_x) ** 2 + (meas_y - true_y) ** 2 + (meas_z - true_z) ** 2)
+
+    return {
+        "transceiver": transceiver.tolist(),
+        "true_position": {"x": true_x.tolist(), "y": true_y.tolist(), "z": true_z.tolist()},
+        "measured_position": {"x": meas_x.tolist(), "y": meas_y.tolist(), "z": meas_z.tolist()},
+        "errors": errors.tolist(),
+        "ranges": {"true": true_ranges.tolist(), "measured": meas_ranges.tolist()},
+        "angles": {
+            "azimuthTrue": np.degrees(true_azimuth).tolist(),
+            "azimuthMeasured": np.degrees(meas_azimuth).tolist(),
+            "elevationTrue": np.degrees(true_elevation).tolist(),
+            "elevationMeasured": np.degrees(meas_elevation).tolist(),
+        },
+        "metrics": {
+            "avg_error_m": float(np.mean(errors)),
+            "max_error_m": float(np.max(errors)),
+            "rms_error_m": float(np.sqrt(np.mean(errors ** 2))),
+            "error_percent_of_range": float(np.mean(errors / true_ranges) * 100.0),
+            "baseline_length_m": baseline_length,
+        },
+    }

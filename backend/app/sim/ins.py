@@ -19,10 +19,15 @@ class INS:
     Provides expected interface for simulations.py endpoints.
     """
 
-    def __init__(self, imu_config: IMUConfig = None):
-        """Initialize INS with optional IMU config."""
-        self.position = np.zeros(3)  # [north, east, down]
-        self.velocity = np.zeros(3)  # [vn, ve, vd]
+    def __init__(self,
+                 imu_config: IMUConfig = None,
+                 initial_position: NDArray[np.float64] = None,
+                 initial_velocity: NDArray[np.float64] = None):
+        """Initialize INS with optional IMU config and initial state."""
+        self.position = (np.asarray(initial_position, dtype=float).copy()
+                         if initial_position is not None else np.zeros(3))  # [north, east, down]
+        self.velocity = (np.asarray(initial_velocity, dtype=float).copy()
+                         if initial_velocity is not None else np.zeros(3))  # [vn, ve, vd]
         self.orientation = np.eye(3)  # DCM (body to NED)
         self.accel_bias = np.zeros(3)
         self.gyro_bias = np.zeros(3)
@@ -348,17 +353,18 @@ def compute_ins_errors(ins_states: List[INSState],
     drift_percent = (final_horizontal_error / distance_traveled * 100.0
                      if distance_traveled > 0 else 0.0)
 
+    # JSON-serializable output (numpy arrays break FastAPI response encoding)
     return {
-        'position_errors': position_errors,
-        'velocity_errors': velocity_errors,
-        'attitude_errors': attitude_errors,
-        'horizontal_errors': horizontal_errors,
-        'vertical_errors': vertical_errors,
-        'final_horizontal_error_m': final_horizontal_error,
-        'final_vertical_error_m': final_vertical_error,
-        'distance_traveled_m': distance_traveled,
-        'drift_percent': drift_percent,
-        'final_attitude_error_deg': np.degrees(attitude_errors[-1]),
-        'max_horizontal_error_m': np.max(horizontal_errors),
-        'rms_horizontal_error_m': np.sqrt(np.mean(horizontal_errors**2))
+        'position_errors': position_errors.tolist(),
+        'velocity_errors': velocity_errors.tolist(),
+        'attitude_errors': attitude_errors.tolist(),
+        'horizontal_errors': horizontal_errors.tolist(),
+        'vertical_errors': vertical_errors.tolist(),
+        'final_horizontal_error_m': float(final_horizontal_error),
+        'final_vertical_error_m': float(final_vertical_error),
+        'distance_traveled_m': float(distance_traveled),
+        'drift_percent': float(drift_percent),
+        'final_attitude_error_deg': np.degrees(attitude_errors[-1]).tolist(),
+        'max_horizontal_error_m': float(np.max(horizontal_errors)),
+        'rms_horizontal_error_m': float(np.sqrt(np.mean(horizontal_errors**2)))
     }

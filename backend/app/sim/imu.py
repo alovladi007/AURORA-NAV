@@ -257,3 +257,79 @@ def imu_specification_to_dict(config: IMUConfig) -> Dict:
         'gyro_bias_instability': config.gyro_bias_instability,
         'gyro_random_walk': config.gyro_random_walk,
     }
+
+
+def simulate_imu_measurements(duration: float = 3600.0,
+                               sample_rate: float = 100.0,
+                               accel_noise: float = 0.01,
+                               gyro_noise: float = 0.001,
+                               seed: int = 42) -> Dict:
+    """
+    Generate stationary IMU measurements and characterize their noise.
+
+    Simulates a bench-static IMU (specific force = -g, zero rotation) with
+    white noise plus bias random walk, then runs Allan-variance
+    characterization on the result.
+
+    Args:
+        duration: Test duration in seconds (capped for API responsiveness)
+        sample_rate: Sample rate in Hz
+        accel_noise: Accelerometer white-noise std (m/s^2)
+        gyro_noise: Gyroscope white-noise std (rad/s)
+        seed: Random seed
+
+    Returns:
+        Dict with decimated time series, per-axis statistics, and
+        Allan-variance characterization.
+    """
+    rng = np.random.default_rng(seed)
+
+    # Cap total samples so the endpoint stays responsive
+    duration = float(np.clip(duration, 10.0, 7200.0))
+    sample_rate = float(np.clip(sample_rate, 1.0, 1000.0))
+    n = int(min(duration * sample_rate, 200_000))
+    dt = 1.0 / sample_rate
+    t = np.arange(n) * dt
+
+    # Bias random walk (integrated white noise)
+    accel_bias_walk = np.cumsum(rng.normal(0, accel_noise * 0.01, (n, 3)), axis=0) * np.sqrt(dt)
+    gyro_bias_walk = np.cumsum(rng.normal(0, gyro_noise * 0.01, (n, 3)), axis=0) * np.sqrt(dt)
+
+    # Static specific force (reaction to gravity) + noise + bias
+    accel_true = np.tile(np.array([0.0, 0.0, -9.81]), (n, 1))
+    accel_data = accel_true + accel_bias_walk + rng.normal(0, accel_noise, (n, 3))
+    gyro_data = gyro_bias_walk + rng.normal(0, gyro_noise, (n, 3))
+
+    # Characterize with the Allan-variance module
+    try:
+        from app.sim.allan_variance import characterize_imu_from_data
+        characterization = characterize_imu_from_data(
+            gyro_data.T, accel_data.T, rate_hz=sample_rate
+        )
+    except Exception as e:  # characterization is best-effort
+        characterization = {"error": f"Characterization failed: {e}"}
+
+    # Decimate time series for transfer (<= 2000 points)
+    stride = max(n // 2000, 1)
+    idx = np.arange(0, n, stride)
+
+    def _axes(data: NDArray[np.float64]) -> Dict:
+        return {
+            "x": data[idx, 0].tolist(),
+            "y": data[idx, 1].tolist(),
+            "z": data[idx, 2].tolist(),
+        }
+
+    return {
+        "time_s": t[idx].tolist(),
+        "accel": _axes(accel_data),
+        "gyro": _axes(gyro_data),
+        "statistics": {
+            "accel_noise_std_measured": np.std(accel_data - accel_true, axis=0).tolist(),
+            "gyro_noise_std_measured": np.std(gyro_data, axis=0).tolist(),
+            "accel_noise_std_configured": accel_noise,
+            "gyro_noise_std_configured": gyro_noise,
+            "num_samples": int(n),
+        },
+        "characterization": characterization,
+    }

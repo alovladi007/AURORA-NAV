@@ -36,9 +36,11 @@ class DVLConfig:
     dropout_probability: float = 0.01  # 1% chance of measurement failure
 
     def __post_init__(self):
-        """Handle parameter aliases."""
+        """Handle parameter aliases (keep both names in sync)."""
         if self.velocity_noise_std_ms is not None:
             self.velocity_noise_std = self.velocity_noise_std_ms
+        else:
+            self.velocity_noise_std_ms = self.velocity_noise_std
 
     @classmethod
     def standard(cls) -> 'DVLConfig':
@@ -281,18 +283,19 @@ class DVLMeasurement:
     """DVL measurement result for API compatibility."""
     velocity: NDArray[np.float64]
     bottom_lock: bool
+    altitude: float = 0.0
 
 
 class DVL:
     """
     Simple DVL class for API compatibility.
-    Wrapper around DVLSimulator.
+    Wrapper around DVLSimulator with deterministic bottom-lock semantics.
     """
 
-    def __init__(self, config: DVLConfig):
-        """Initialize DVL with config."""
-        self.config = config
-        self.simulator = DVLSimulator(config)
+    def __init__(self, config: Optional[DVLConfig] = None, seed: Optional[int] = 0):
+        """Initialize DVL. Uses a default config and fixed seed if not given."""
+        self.config = config if config is not None else DVLConfig()
+        self.simulator = DVLSimulator(self.config, seed=seed)
 
     def measure(self,
                 velocity: NDArray[np.float64],
@@ -301,20 +304,33 @@ class DVL:
         """
         Measure velocity.
 
+        Bottom lock is determined deterministically from the altitude limits
+        (no random dropout in this wrapper). Without bottom lock the DVL
+        reports zero velocity — it must never leak the true input velocity.
+
         Args:
-            velocity: True velocity [vx, vy, vz]
-            altitude: Altitude above seafloor
-            orientation: DCM (unused, for compatibility)
+            velocity: True velocity [vx, vy, vz] (NED if orientation given,
+                      otherwise treated as body frame)
+            altitude: Altitude above seafloor (m)
+            orientation: Optional DCM (body->NED); velocity is transformed
+                         into the body frame before measurement.
 
         Returns:
             DVLMeasurement with velocity and bottom_lock status
         """
-        vel_meas, valid = self.simulator.measure(velocity, altitude)
+        velocity = np.asarray(velocity, dtype=float)
 
-        if vel_meas is None:
-            vel_meas = velocity.copy()  # Return input if invalid
+        # Deterministic bottom-lock check from altitude limits
+        if altitude < self.config.min_altitude_m or altitude > self.config.max_altitude_m:
+            return DVLMeasurement(velocity=np.zeros(3), bottom_lock=False, altitude=altitude)
 
-        return DVLMeasurement(velocity=vel_meas, bottom_lock=valid)
+        # Transform NED velocity into body frame if an orientation is given
+        vel_body = velocity if orientation is None else np.asarray(orientation).T @ velocity
+
+        noise = self.simulator.rng.normal(0, self.config.velocity_noise_std, 3)
+        vel_meas = self.simulator.scale_factor * vel_body + noise
+
+        return DVLMeasurement(velocity=vel_meas, bottom_lock=True, altitude=altitude)
 
 
 def compute_dvl_aiding_improvement(ins_states: list,
