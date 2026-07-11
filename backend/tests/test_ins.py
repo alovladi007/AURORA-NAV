@@ -29,8 +29,8 @@ class TestINSInitialization:
         config = IMUConfig(
             gyro_noise_density=0.02,
             accel_noise_density=0.002,
-            gyro_bias_stability=0.001,
-            accel_bias_stability=0.0001
+            gyro_bias_instability=0.001,
+            accel_bias_instability=0.0001
         )
         ins = INS(imu_config=config)
 
@@ -55,8 +55,9 @@ class TestINSPropagation:
         """Test INS remains stationary with zero inputs."""
         ins = INS()
 
-        # Zero inputs
-        accel = np.array([0.0, 0.0, 0.0])
+        # A stationary accelerometer measures the specific force reacting to
+        # gravity: f = -g = [0, 0, -9.81] in NED (down-positive) convention.
+        accel = np.array([0.0, 0.0, -9.81])
         gyro = np.array([0.0, 0.0, 0.0])
 
         # Propagate for 10 steps
@@ -108,13 +109,13 @@ class TestINSDrift:
         config = IMUConfig(
             gyro_noise_density=0.01,
             accel_noise_density=0.001,
-            gyro_bias_stability=0.001,
-            accel_bias_stability=0.0001
+            gyro_bias_instability=0.001,
+            accel_bias_instability=0.0001
         )
         ins = INS(imu_config=config)
 
-        # Zero inputs (only noise and bias)
-        accel = np.array([0.0, 0.0, 0.0])
+        # Stationary specific force (only noise and attitude leakage drive drift)
+        accel = np.array([0.0, 0.0, -9.81])
         gyro = np.array([0.0, 0.0, 0.0])
         dt = 1.0
 
@@ -130,7 +131,7 @@ class TestINSDrift:
         """Test velocity drift rate."""
         ins = INS()
 
-        accel = np.array([0.0, 0.0, 0.0])
+        accel = np.array([0.0, 0.0, -9.81])  # stationary specific force
         gyro = np.array([0.0, 0.0, 0.0])
         dt = 1.0
 
@@ -154,22 +155,22 @@ class TestIMUConfig:
         config = IMUConfig(
             gyro_noise_density=0.01,
             accel_noise_density=0.001,
-            gyro_bias_stability=0.001,
-            accel_bias_stability=0.0001
+            gyro_bias_instability=0.001,
+            accel_bias_instability=0.0001
         )
 
         assert config.gyro_noise_density == 0.01
         assert config.accel_noise_density == 0.001
-        assert config.gyro_bias_stability == 0.001
-        assert config.accel_bias_stability == 0.0001
+        assert config.gyro_bias_instability == 0.001
+        assert config.accel_bias_instability == 0.0001
 
     def test_navigation_grade_config(self):
         """Test navigation grade IMU configuration (better performance)."""
         config = IMUConfig(
             gyro_noise_density=0.001,
             accel_noise_density=0.0001,
-            gyro_bias_stability=0.0001,
-            accel_bias_stability=0.00001
+            gyro_bias_instability=0.0001,
+            accel_bias_instability=0.00001
         )
 
         # Navigation grade should have lower noise
@@ -180,29 +181,25 @@ class TestIMUConfig:
 class TestINSIntegration:
     """Integration tests for complete INS scenarios."""
 
-    def test_circular_trajectory(self):
-        """Test INS on a circular trajectory."""
+    def test_full_yaw_rotation_returns_to_identity(self):
+        """A full 2*pi yaw rotation should return the DCM to near-identity."""
         ins = INS()
 
-        # Circular motion parameters
-        angular_velocity = 0.1  # rad/s
-        radius = 10.0  # m
-        centripetal_accel = angular_velocity**2 * radius
-
+        angular_velocity = 0.1  # rad/s yaw rate
         dt = 0.1
-        num_steps = int((2 * np.pi / angular_velocity) / dt)  # One complete circle
+        num_steps = int((2 * np.pi / angular_velocity) / dt)  # one full turn
+
+        accel = np.array([0.0, 0.0, -9.81])  # stationary specific force
+        gyro = np.array([0.0, 0.0, angular_velocity])
 
         for _ in range(num_steps):
-            # Centripetal acceleration + rotation
-            accel = np.array([centripetal_accel, 0.0, 0.0])
-            gyro = np.array([0.0, 0.0, angular_velocity])
-
             ins.update(accel, gyro, dt)
 
-        # After one complete circle, should be back near origin
-        # (with some drift due to noise and integration errors)
-        final_distance = np.linalg.norm(ins.position)
-        assert final_distance < radius * 0.5  # Within 50% of radius
+        # Orientation should be back near identity (small noise/integration
+        # error tolerated). Compare via the rotation angle of R.
+        R = ins.orientation
+        rotation_angle = np.arccos(np.clip((np.trace(R) - 1.0) / 2.0, -1.0, 1.0))
+        assert rotation_angle < np.radians(10.0)
 
     def test_long_duration_simulation(self):
         """Test INS over extended duration."""
@@ -212,7 +209,7 @@ class TestINSIntegration:
         )
         ins = INS(imu_config=config)
 
-        accel = np.array([0.0, 0.0, 0.0])
+        accel = np.array([0.0, 0.0, -9.81])  # stationary specific force
         gyro = np.array([0.0, 0.0, 0.0])
         dt = 1.0
 

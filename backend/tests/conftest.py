@@ -6,6 +6,7 @@ Provides:
 - Common test data
 - Utility functions
 """
+import os
 import pytest
 import sys
 from pathlib import Path
@@ -13,6 +14,13 @@ from pathlib import Path
 # Add parent directory to path to import app modules
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
+
+# Provide required settings for tests that import app.main / app.core.config
+# (set BEFORE any app import so pydantic-settings picks them up).
+os.environ.setdefault("DATABASE_URL", "postgresql://aurora:aurora_test@localhost:5432/aurora_test")
+os.environ.setdefault("SECRET_KEY", "test-secret-key-not-for-production")
+os.environ.setdefault("ENVIRONMENT", "test")
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 
 
 @pytest.fixture
@@ -23,8 +31,8 @@ def sample_imu_config():
     return IMUConfig(
         gyro_noise_density=0.01,
         accel_noise_density=0.001,
-        gyro_bias_stability=0.001,
-        accel_bias_stability=0.0001
+        gyro_bias_instability=0.001,
+        accel_bias_instability=0.0001
     )
 
 
@@ -69,14 +77,9 @@ def sample_transponder_positions():
 @pytest.fixture
 def sample_channel_config():
     """Sample underwater channel configuration."""
-    from app.sim.comms.underwater_channel import ChannelConfig
+    from app.sim.comms.underwater_channel import UnderwaterChannelParams
 
-    return ChannelConfig(
-        range_m=1000.0,
-        depth_m=-50.0,
-        frequency_khz=25.0,
-        num_paths=5
-    )
+    return UnderwaterChannelParams()
 
 
 @pytest.fixture
