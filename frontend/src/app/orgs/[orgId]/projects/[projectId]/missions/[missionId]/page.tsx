@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Play, Activity, Clock, CheckCircle, XCircle, X, Cpu } from 'lucide-react';
+import { ArrowLeft, Play, Activity, Clock, CheckCircle, XCircle, X, Cpu, Upload, GitCompare } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { apiGet, apiPost, handleAPIError, getAuthTokenValue } from '@/lib/api-config';
 import { SimulationStatusMonitor } from '@/components/SimulationStatusMonitor';
@@ -60,6 +60,9 @@ export default function MissionDetailPage() {
   const [selectedSimType, setSelectedSimType] = useState('full_fusion');
   const [isLaunching, setIsLaunching] = useState(false);
   const [activeRunId, setActiveRunId] = useState<number | null>(null);
+  const [isImporting, setIsImporting] = useState(false);
+  const [selectedRuns, setSelectedRuns] = useState<number[]>([]);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const token = typeof window !== 'undefined' ? getAuthTokenValue() : null;
 
@@ -107,6 +110,41 @@ export default function MissionDetailPage() {
     } finally {
       setIsLaunching(false);
     }
+  };
+
+  const handleImportWaypoints = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsImporting(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/organizations/${orgId}/projects/${projectId}/missions/${missionId}/waypoints/import?mode=replace`,
+        {
+          method: 'POST',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: formData,
+        }
+      );
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.detail || `Import failed (${res.status})`);
+      }
+      alert(`Imported waypoints from ${file.name}`);
+      fetchData();
+    } catch (err) {
+      alert(`Waypoint import failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
+    } finally {
+      setIsImporting(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const toggleRunSelection = (runId: number) => {
+    setSelectedRuns((prev) =>
+      prev.includes(runId) ? prev.filter((id) => id !== runId) : [...prev, runId]
+    );
   };
 
   const getStatusIcon = (status: string) => {
@@ -170,10 +208,23 @@ export default function MissionDetailPage() {
                 {mission.description || 'No description provided'}
               </p>
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setShowRunDialog(true)}>
-              <Play className="mr-2 h-4 w-4" />
-              Run Simulation
-            </Button>
+            <div className="flex items-center gap-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,.csv"
+                className="hidden"
+                onChange={handleImportWaypoints}
+              />
+              <Button variant="outline" disabled={isImporting} onClick={() => fileInputRef.current?.click()}>
+                <Upload className="mr-2 h-4 w-4" />
+                {isImporting ? 'Importing...' : 'Import Waypoints'}
+              </Button>
+              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setShowRunDialog(true)}>
+                <Play className="mr-2 h-4 w-4" />
+                Run Simulation
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -223,11 +274,66 @@ export default function MissionDetailPage() {
               )}
             </CardContent>
           </Card>
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-base">
+                Waypoints{mission.waypoints ? ` (${mission.waypoints.length})` : ''}
+              </CardTitle>
+              <CardDescription>Import from JSON or CSV using the button above</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {mission.waypoints && mission.waypoints.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="text-left text-muted-foreground border-b border-slate-200 dark:border-slate-700">
+                        <th className="p-2">#</th>
+                        <th className="p-2">Latitude</th>
+                        <th className="p-2">Longitude</th>
+                        <th className="p-2">Depth (m)</th>
+                        <th className="p-2">Time (s)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                      {mission.waypoints.slice(0, 10).map((wp: any, i: number) => (
+                        <tr key={i}>
+                          <td className="p-2 text-muted-foreground">{i + 1}</td>
+                          <td className="p-2">{wp.lat ?? '—'}</td>
+                          <td className="p-2">{wp.lon ?? '—'}</td>
+                          <td className="p-2">{wp.depth ?? '—'}</td>
+                          <td className="p-2">{wp.time ?? '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {mission.waypoints.length > 10 && (
+                    <p className="text-xs text-muted-foreground mt-2">
+                      … and {mission.waypoints.length - 10} more
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No waypoints defined yet.</p>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Runs */}
         <div>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Simulation Runs</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Simulation Runs</h2>
+            {selectedRuns.length >= 2 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => router.push(`/orgs/${orgId}/projects/${projectId}/missions/${missionId}/compare?runs=${selectedRuns.join(',')}`)}
+              >
+                <GitCompare className="mr-2 h-4 w-4" />
+                Compare {selectedRuns.length} Runs
+              </Button>
+            )}
+          </div>
           {runs.length > 0 ? (
             <Card>
               <CardContent className="p-0">
@@ -235,6 +341,14 @@ export default function MissionDetailPage() {
                   {runs.map((run) => (
                     <div key={run.id} className="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                       <div className="flex items-center gap-4">
+                        <input
+                          type="checkbox"
+                          checked={selectedRuns.includes(run.id)}
+                          onChange={() => toggleRunSelection(run.id)}
+                          disabled={run.status !== 'completed'}
+                          className="h-4 w-4 rounded border-slate-300"
+                          title={run.status === 'completed' ? 'Select for comparison' : 'Only completed runs can be compared'}
+                        />
                         {getStatusIcon(run.status)}
                         <div>
                           <div className="font-medium text-sm">

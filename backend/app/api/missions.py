@@ -2,7 +2,7 @@
 Mission API endpoints.
 Handles CRUD operations for missions within projects.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -236,3 +236,106 @@ def delete_mission(
     db.commit()
 
     return MessageResponse(message="Mission deleted successfully")
+
+
+@router.post("/{mission_id}/waypoints/import", response_model=MissionResponse)
+async def import_mission_waypoints(
+    org_id: int,
+    project_id: int,
+    mission_id: int,
+    file: UploadFile = File(...),
+    mode: str = Query("replace", pattern="^(replace|append)$"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Mission:
+    """
+    Import mission waypoints from an uploaded JSON or CSV file.
+
+    JSON format: a list of objects with lat/lon/depth/time keys, or an object
+    with a "waypoints" list. CSV format: header row containing any of
+    lat, lon, depth, time (extra columns ignored).
+
+    mode=replace (default) overwrites existing waypoints; mode=append adds
+    to them. Every row is validated with the same bounds as the mission
+    schema (lat [-90,90], lon [-180,180], depth <= 11000, time >= 0).
+    """
+    import csv
+    import io
+    import json as jsonlib
+
+    from app.schemas.mission import _validate_waypoints
+
+    # Check permission
+    require_org_engineer(db, current_user, org_id)
+    verify_project_access(db, org_id, project_id)
+
+    mission = (
+        db.query(Mission)
+        .filter(Mission.id == mission_id, Mission.project_id == project_id)
+        .first()
+    )
+    if not mission:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Mission not found",
+        )
+
+    raw = await file.read()
+    if len(raw) > 5 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Waypoint file exceeds 5 MB limit",
+        )
+
+    filename = (file.filename or "").lower()
+    waypoints: list[dict] = []
+
+    try:
+        if filename.endswith(".json") or raw.lstrip()[:1] in (b"[", b"{"):
+            data = jsonlib.loads(raw.decode("utf-8"))
+            if isinstance(data, dict):
+                data = data.get("waypoints", [])
+            if not isinstance(data, list):
+                raise ValueError("JSON must be a list of waypoints or {\"waypoints\": [...]}")
+            waypoints = data
+        else:
+            reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+            numeric_keys = ("lat", "lon", "depth", "time")
+            for row in reader:
+                wp = {}
+                for key in numeric_keys:
+                    value = row.get(key)
+                    if value is not None and str(value).strip() != "":
+                        wp[key] = float(value)
+                if wp:
+                    waypoints.append(wp)
+    except (ValueError, UnicodeDecodeError, jsonlib.JSONDecodeError) as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Could not parse waypoint file: {e}",
+        )
+
+    if not waypoints:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No waypoints found in file",
+        )
+
+    # Reuse the schema-level validator for bounds checking
+    try:
+        _validate_waypoints(waypoints)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(e),
+        )
+
+    if mode == "append" and mission.waypoints:
+        mission.waypoints = list(mission.waypoints) + waypoints
+    else:
+        mission.waypoints = waypoints
+
+    db.commit()
+    db.refresh(mission)
+
+    return mission
