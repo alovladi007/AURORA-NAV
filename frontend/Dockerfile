@@ -11,7 +11,10 @@ WORKDIR /app
 # Install dependencies based on the preferred package manager
 COPY package.json package-lock.json* ./
 
-RUN npm ci --only=production && \
+# Full install: the Next.js build needs devDependencies (tailwindcss,
+# postcss, typescript). The final runner image copies only the standalone
+# output, so build-time dev deps never reach production.
+RUN npm ci && \
     npm cache clean --force
 
 # Stage 2: Builder
