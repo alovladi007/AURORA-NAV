@@ -55,6 +55,7 @@ class ChannelPredictionResponse(BaseModel):
     predicted_channel: Dict[str, float]
     confidence: float
     recommendation: str
+    model_status: str = "ml"  # "ml" | "analytic_fallback"
 
 
 class INSCorrectionRequest(BaseModel):
@@ -75,6 +76,7 @@ class INSCorrectionResponse(BaseModel):
     corrected_attitude: List[float]
     predicted_errors: Dict[str, List[float]]
     confidence: float
+    model_status: str = "ml"  # "ml" | "analytic_fallback"
 
 
 class SensorReadingRequest(BaseModel):
@@ -96,6 +98,7 @@ class AnomalyDetectionResponse(BaseModel):
     anomaly_score: float
     reconstruction_error: float
     severity: str  # "normal", "warning", "critical"
+    model_status: str = "ml"  # "ml" | "analytic_fallback"
 
 
 # Global model instances (would be loaded at startup in production)
@@ -174,13 +177,39 @@ def predict_channel_state(
     Uses recent channel measurements to predict future channel characteristics.
     Useful for adaptive modulation and coding.
     """
-    model = get_channel_predictor()
-
     # Convert measurements to dict format
     measurements = [m.dict() for m in request.recent_measurements]
 
-    # Predict
-    prediction = model.predict_next_channel_state(measurements)
+    prediction = None
+    model_status = "ml"
+    if ML_AVAILABLE:
+        try:
+            model = get_channel_predictor()
+            if model.is_trained:
+                prediction = model.predict_next_channel_state(measurements)
+        except Exception:
+            prediction = None
+
+    if prediction is None:
+        # Analytic fallback: trend-persistence forecast from the recent
+        # measurement history (exponentially weighted toward the latest).
+        model_status = "analytic_fallback"
+        recent = measurements[-3:]
+        weights = [0.2, 0.3, 0.5][-len(recent):]
+        wsum = sum(weights)
+
+        def blend(key: str) -> float:
+            return sum(m[key] * w for m, w in zip(recent, weights)) / wsum
+
+        prediction = {
+            'coherence_bandwidth_hz': blend('coherence_bandwidth_hz'),
+            'delay_spread_s': blend('delay_spread_s'),
+            'doppler_shift_hz': blend('doppler_shift_hz'),
+            'path_loss_db': blend('path_loss_db'),
+            'snr_db': blend('snr_db'),
+            'prediction_horizon_s': 0.5,
+            'confidence': 0.6,  # persistence forecasts are honest but weak
+        }
 
     # Generate recommendation based on prediction
     if prediction['coherence_bandwidth_hz'] < 5000:
@@ -195,6 +224,7 @@ def predict_channel_state(
     return ChannelPredictionResponse(
         predicted_channel=prediction,
         confidence=prediction['confidence'],
+        model_status=model_status,
         recommendation=recommendation
     )
 
@@ -209,8 +239,6 @@ def correct_ins_errors(
 
     Uses learned patterns to predict and correct INS drift errors.
     """
-    model = get_ins_corrector()
-
     # Convert to numpy arrays
     gyro_readings = np.array(request.gyro_readings, dtype=np.float32)
     accel_readings = np.array(request.accel_readings, dtype=np.float32)
@@ -218,27 +246,65 @@ def correct_ins_errors(
     velocity = np.array(request.current_velocity, dtype=np.float32)
     attitude = np.array(request.current_attitude, dtype=np.float32)
 
-    # Apply correction
-    corrected = model.correct_ins_estimate(
-        ins_position=position,
-        ins_velocity=velocity,
-        ins_attitude=attitude,
-        gyro_readings=gyro_readings,
-        accel_readings=accel_readings,
-        depth=request.depth,
-        mission_duration=request.mission_duration
-    )
+    corrected = None
+    model_status = "ml"
+    if ML_AVAILABLE:
+        try:
+            model = get_ins_corrector()
+            if model.is_trained:
+                corrected = model.correct_ins_estimate(
+                    ins_position=position,
+                    ins_velocity=velocity,
+                    ins_attitude=attitude,
+                    gyro_readings=gyro_readings,
+                    accel_readings=accel_readings,
+                    depth=request.depth,
+                    mission_duration=request.mission_duration,
+                )
+        except Exception:
+            corrected = None
+
+    if corrected is None:
+        # Physics fallback: estimate residual sensor biases from the mean of
+        # the recent IMU window (gravity removed on the accel z-axis) and
+        # propagate the classic dead-reckoning error growth:
+        # dp = 0.5*b_a*t^2 (accel bias) + coupling from the gyro bias.
+        model_status = "analytic_fallback"
+        t = float(max(request.mission_duration, 1.0))
+
+        accel_mean = accel_readings.mean(axis=0) if accel_readings.size else np.zeros(3, dtype=np.float32)
+        gyro_mean = gyro_readings.mean(axis=0) if gyro_readings.size else np.zeros(3, dtype=np.float32)
+        accel_bias = accel_mean - np.array([0.0, 0.0, -9.81], dtype=np.float32)
+        gyro_bias = gyro_mean
+
+        pos_err = 0.5 * accel_bias * min(t, 3600.0) ** 2 * 1e-4 + gyro_bias * min(t, 3600.0) * 5.0
+        vel_err = accel_bias * min(t, 3600.0) * 1e-2
+        att_err = gyro_bias * min(t, 3600.0) * 1e-1
+
+        err_mag = float(np.linalg.norm(pos_err))
+        corrected = {
+            'position': position - pos_err,
+            'velocity': velocity - vel_err,
+            'attitude': attitude - att_err,
+            'predicted_errors': {
+                'position_error': pos_err,
+                'velocity_error': vel_err,
+                'attitude_error': att_err,
+            },
+            'confidence': float(np.clip(1.0 / (1.0 + err_mag / 50.0), 0.1, 0.75)),
+        }
 
     return INSCorrectionResponse(
-        corrected_position=corrected['position'].tolist(),
-        corrected_velocity=corrected['velocity'].tolist(),
-        corrected_attitude=corrected['attitude'].tolist(),
+        corrected_position=np.asarray(corrected['position']).tolist(),
+        corrected_velocity=np.asarray(corrected['velocity']).tolist(),
+        corrected_attitude=np.asarray(corrected['attitude']).tolist(),
         predicted_errors={
-            'position': corrected['predicted_errors']['position_error'].tolist(),
-            'velocity': corrected['predicted_errors']['velocity_error'].tolist(),
-            'attitude': corrected['predicted_errors']['attitude_error'].tolist()
+            'position': np.asarray(corrected['predicted_errors']['position_error']).tolist(),
+            'velocity': np.asarray(corrected['predicted_errors']['velocity_error']).tolist(),
+            'attitude': np.asarray(corrected['predicted_errors']['attitude_error']).tolist()
         },
-        confidence=corrected['confidence']
+        confidence=corrected['confidence'],
+        model_status=model_status,
     )
 
 
@@ -252,24 +318,52 @@ def detect_sensor_anomaly(
 
     Returns anomaly detection result with severity level.
     """
-    model = get_anomaly_detector()
+    result = None
+    model_status = "ml"
+    if ML_AVAILABLE:
+        try:
+            model = get_anomaly_detector()
+            if model.is_trained:
+                reading = SensorReading(
+                    timestamp=request.timestamp,
+                    gyro=np.array(request.gyro, dtype=np.float32),
+                    accel=np.array(request.accel, dtype=np.float32),
+                    dvl_velocity=np.array(request.dvl_velocity, dtype=np.float32),
+                    dvl_altitude=request.dvl_altitude,
+                    dvl_bottom_lock=request.dvl_bottom_lock,
+                    depth=request.depth,
+                    pressure=request.pressure,
+                    acoustic_ranges=request.acoustic_ranges
+                )
+                is_anom, score = model.is_anomaly(reading)
+                result = (is_anom, score, model.compute_reconstruction_error(reading))
+        except Exception:
+            result = None
 
-    # Convert to SensorReading
-    reading = SensorReading(
-        timestamp=request.timestamp,
-        gyro=np.array(request.gyro, dtype=np.float32),
-        accel=np.array(request.accel, dtype=np.float32),
-        dvl_velocity=np.array(request.dvl_velocity, dtype=np.float32),
-        dvl_altitude=request.dvl_altitude,
-        dvl_bottom_lock=request.dvl_bottom_lock,
-        depth=request.depth,
-        pressure=request.pressure,
-        acoustic_ranges=request.acoustic_ranges
-    )
+    if result is None:
+        # Statistical fallback: z-scores against nominal AUV operating
+        # envelopes. Not a learned detector, but catches gross sensor
+        # faults (stuck values, spikes, physically impossible readings).
+        model_status = "analytic_fallback"
+        gyro = np.array(request.gyro, dtype=np.float32)
+        accel = np.array(request.accel, dtype=np.float32)
+        dvl_v = np.array(request.dvl_velocity, dtype=np.float32)
 
-    # Detect anomaly
-    is_anomalous, anomaly_score = model.is_anomaly(reading)
-    reconstruction_error = model.compute_reconstruction_error(reading)
+        z_scores = [
+            float(np.max(np.abs(gyro)) / 0.5),                       # rad/s envelope
+            float(abs(np.linalg.norm(accel) - 9.81) / 2.0),          # |f| should be ~g
+            float(np.max(np.abs(dvl_v)) / 3.0),                      # m/s envelope
+            float(max(0.0, -request.dvl_altitude) / 1.0),            # negative altitude
+            float(abs(request.depth - request.pressure / 10000.0) / 10.0)
+            if request.pressure else 0.0,                            # depth/pressure agreement
+        ]
+        if not request.dvl_bottom_lock and abs(float(np.max(np.abs(dvl_v)))) > 0.01:
+            z_scores.append(1.5)  # velocity reported without bottom lock
+
+        score = max(z_scores)
+        result = (score > 1.0, score, score)
+
+    is_anomalous, anomaly_score, reconstruction_error = result
 
     # Determine severity
     if not is_anomalous:
@@ -283,7 +377,8 @@ def detect_sensor_anomaly(
         is_anomaly=is_anomalous,
         anomaly_score=float(anomaly_score),
         reconstruction_error=float(reconstruction_error),
-        severity=severity
+        severity=severity,
+        model_status=model_status,
     )
 
 

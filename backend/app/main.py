@@ -181,8 +181,18 @@ app.include_router(hardware.router, prefix=settings.API_V1_PREFIX, tags=["Hardwa
 async def global_exception_handler(request: Request, exc: Exception):
     """
     Global exception handler for uncaught exceptions.
+
+    Starlette serves bare-Exception handlers from OUTSIDE the middleware
+    stack, so CORS headers are NOT applied automatically — without echoing
+    them here, browsers mask every real 500 as a CORS failure.
     """
     logger.error(f"Unhandled exception: {type(exc).__name__}: {str(exc)}", exc_info=exc)
+
+    headers = {}
+    origin = request.headers.get("origin")
+    if origin and origin in settings.cors_origins_list:
+        headers["Access-Control-Allow-Origin"] = origin
+        headers["Access-Control-Allow-Credentials"] = "true"
 
     if settings.DEBUG:
         # In debug mode, return detailed error info
@@ -193,12 +203,14 @@ async def global_exception_handler(request: Request, exc: Exception):
                 "detail": str(exc),
                 "type": type(exc).__name__,
             },
+            headers=headers,
         )
     else:
         # In production, return generic error
         return JSONResponse(
             status_code=500,
             content={"error": "Internal server error"},
+            headers=headers,
         )
 
 
