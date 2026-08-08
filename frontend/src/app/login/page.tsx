@@ -9,8 +9,10 @@ import { handleAPIError } from '@/lib/api-config';
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // Demo deployment convenience: pre-fill the seeded admin credentials.
+  // Remove the defaults (and DEMO_ACCOUNTS below) before any real launch.
+  const [email, setEmail] = useState('admin@aurora-nav.example.com');
+  const [password, setPassword] = useState('admin123');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -39,6 +41,26 @@ export default function LoginPage() {
           <p className="text-gray-600 dark:text-gray-400">
             Sign in to your account
           </p>
+        </div>
+
+        <div className="mb-6 rounded-md bg-blue-50 dark:bg-blue-950 p-3 text-xs text-blue-800 dark:text-blue-200">
+          <div className="font-semibold mb-1">Demo mode — credentials pre-filled</div>
+          <div className="flex flex-wrap gap-2 mt-2">
+            {[
+              { label: 'Admin', email: 'admin@aurora-nav.example.com', password: 'admin123' },
+              { label: 'Researcher', email: 'researcher@aurora-nav.example.com', password: 'research123' },
+              { label: 'Operator', email: 'operator@aurora-nav.example.com', password: 'operator123' },
+            ].map((acct) => (
+              <button
+                key={acct.label}
+                type="button"
+                onClick={() => { setEmail(acct.email); setPassword(acct.password); }}
+                className="rounded border border-blue-300 dark:border-blue-700 px-2 py-1 hover:bg-blue-100 dark:hover:bg-blue-900"
+              >
+                {acct.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
