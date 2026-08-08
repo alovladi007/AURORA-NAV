@@ -42,8 +42,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Check if auth is enabled via env var
-  const authEnabled = process.env.NEXT_PUBLIC_ENABLE_AUTH === 'true';
+  // Auth is enabled unless explicitly disabled. The old opt-IN gate
+  // (=== 'true') meant the stored token was never loaded on page refresh
+  // when the env var was unset — the UI looked logged-out (nav showed
+  // "Sign In") even though the session token was valid.
+  const authEnabled = process.env.NEXT_PUBLIC_ENABLE_AUTH !== 'false';
 
   // Load user on mount
   useEffect(() => {
