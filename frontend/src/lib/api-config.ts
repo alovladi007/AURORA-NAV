@@ -113,6 +113,15 @@ function getAuthToken(): string | null {
 }
 
 /**
+ * Resolve a possibly-relative API path against the configured backend.
+ * Pages may call apiGet('/api/v1/...'); the browser must hit the backend
+ * origin, never the frontend's own port.
+ */
+function resolveUrl(url: string): string {
+  return url.startsWith('/') ? `${API_BASE_URL}${url}` : url;
+}
+
+/**
  * Public accessor for the current auth token (e.g. for WebSocket auth).
  */
 export function getAuthTokenValue(): string | null {
@@ -147,7 +156,7 @@ export async function apiPost<T = any>(
   const token = getAuthToken();
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(resolveUrl(url), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -182,7 +191,7 @@ export async function apiGet<T = any>(
   const token = getAuthToken();
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(resolveUrl(url), {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -217,7 +226,7 @@ export async function apiPut<T = any>(
   const token = getAuthToken();
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(resolveUrl(url), {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -253,7 +262,7 @@ export async function apiPatch<T = any>(
   const token = getAuthToken();
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(resolveUrl(url), {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -288,7 +297,7 @@ export async function apiDelete<T = any>(
   const token = getAuthToken();
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(resolveUrl(url), {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
