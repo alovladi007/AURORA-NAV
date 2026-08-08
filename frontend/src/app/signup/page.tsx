@@ -34,7 +34,7 @@ export default function SignupPage() {
 
     try {
       await signup(email, password, fullName);
-      router.push('/dashboard');
+      router.push('/orgs');
     } catch (err) {
       setError(handleAPIError(err));
     } finally {

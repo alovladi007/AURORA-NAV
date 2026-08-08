@@ -355,10 +355,10 @@ export default function OrganizationDashboard() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[
-                { label: 'INS Simulation', desc: 'Navigation analysis', href: `/orgs/${orgId}/simulations/new?type=ins`, icon: '🧭' },
-                { label: 'EKF Fusion', desc: 'Sensor fusion', href: `/orgs/${orgId}/simulations/new?type=ekf`, icon: '📊' },
-                { label: 'OFDM Test', desc: 'Communications', href: `/orgs/${orgId}/simulations/new?type=ofdm`, icon: '📡' },
-                { label: 'Monte Carlo', desc: 'Statistical analysis', href: `/orgs/${orgId}/simulations/new?type=monte-carlo`, icon: '🎲' },
+                { label: 'INS Simulation', desc: 'Navigation analysis', href: `/simulations/nav/ins`, icon: '🧭' },
+                { label: 'EKF Fusion', desc: 'Sensor fusion', href: `/simulations/nav/ekf`, icon: '📊' },
+                { label: 'OFDM Test', desc: 'Communications', href: `/simulations/comms/ofdm`, icon: '📡' },
+                { label: 'Monte Carlo', desc: 'Statistical analysis', href: `/simulations/nav/monte-carlo`, icon: '🎲' },
               ].map((action, idx) => (
                 <Link key={idx} href={action.href}>
                   <Button

@@ -21,7 +21,7 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      router.push('/dashboard');
+      router.push('/orgs');
     } catch (err) {
       setError(handleAPIError(err));
     } finally {
