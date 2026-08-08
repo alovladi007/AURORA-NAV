@@ -9,7 +9,7 @@ import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
 import { SIMULATION_API, apiPost } from '@/lib/api-config';
-import { adaptInsDrift } from '@/lib/sim-adapters';
+import { adaptMonteCarlo } from '@/lib/sim-adapters';
 
 export default function MonteCarloPage() {
   const [numRuns, setNumRuns] = useState(50);
@@ -23,84 +23,35 @@ export default function MonteCarloPage() {
   const runSimulation = async () => {
     setIsLoading(true);
     setError(null);
-    setProgress(0);
+    setProgress(10);
 
     try {
-      // Run multiple INS drift simulations with slight variations
-      const runs: any[] = [];
-      const velocity = 2.0; // m/s
-      const distance = missionDuration * velocity;
-
-      for (let i = 0; i < numRuns; i++) {
-        // Vary noise slightly for each run (Monte Carlo randomization)
-        const noiseVariation = 0.8 + Math.random() * 0.4; // 0.8-1.2x
-        const runGyroNoise = gyroNoise * noiseVariation;
-
-        // Call the working INS drift endpoint
-        const response = await apiPost(SIMULATION_API.INS_DRIFT, {
-          duration_s: missionDuration,
+      // One call to the REAL backend Monte Carlo batch engine: parallel
+      // runs with per-seed randomized IMU realizations, CEP statistics
+      // computed server-side, plus genuine sample error trajectories.
+      const speed = 2.0; // m/s survey speed
+      const response = await apiPost(SIMULATION_API.MONTE_CARLO, {
+        simulation_type: 'ins_drift',
+        n_runs: numRuns,
+        seed: 42,
+        trajectory: {
           dt: 1.0,
-          gyro_noise_rad_s: runGyroNoise,
-          accel_noise_m_s2: 0.001 * noiseVariation,
-        });
-
-        // Extract final position error from the adapted response
-        const adapted = adaptInsDrift(response);
-        const posErrors: number[][] = adapted.position_error_m ?? [];
-        const finalPos = posErrors[posErrors.length - 1] ?? [0, 0, 0];
-        const finalError = adapted.final_position_error_m ?? 0;
-
-        // Create trajectory data from position errors
-        const trajectoryX = posErrors.map((p: number[]) => p[0]);
-        const trajectoryY = posErrors.map((p: number[]) => p[1]);
-
-        // Calculate drift as percentage of hypothetical distance traveled
-        const driftPercent = (finalError / distance) * 100;
-
-        runs.push({
-          trajectory: { x: trajectoryX, y: trajectoryY },
-          finalX: finalPos[0],
-          finalY: finalPos[1],
-          finalError: finalError,
-          driftPercent: driftPercent,
-        });
-
-        setProgress(Math.round(((i + 1) / numRuns) * 100));
-      }
-
-      // Calculate statistics
-      const finalErrors = runs.map(r => r.finalError);
-      const driftPercents = runs.map(r => r.driftPercent);
-
-      const meanError = finalErrors.reduce((a, b) => a + b, 0) / finalErrors.length;
-      const stdError = Math.sqrt(
-        finalErrors.reduce((sum, e) => sum + Math.pow(e - meanError, 2), 0) / finalErrors.length
-      );
-      const sortedErrors = [...finalErrors].sort((a, b) => a - b);
-      const cep50 = sortedErrors[Math.floor(sortedErrors.length * 0.5)];
-      const cep95 = sortedErrors[Math.floor(sortedErrors.length * 0.95)];
-      const meanDrift = driftPercents.reduce((a, b) => a + b, 0) / driftPercents.length;
-
-      setSimulationData({
-        runs,
-        stats: {
-          meanError,
-          stdError,
-          maxError: Math.max(...finalErrors),
-          minError: Math.min(...finalErrors),
-          meanDrift,
-          cep50,
-          cep95,
+          start: [0, 0],
+          end: [speed * missionDuration, 0],
+          speed,
         },
-        finalErrors,
-        driftPercents,
+        // Slider scales IMU noise relative to the tactical-grade default
+        imu_config: { noise_factor: Math.max(gyroNoise / 0.01, 0.1) },
+        sample_trajectories: 10,
       });
+      setProgress(90);
+      setSimulationData(adaptMonteCarlo(response));
+      setProgress(100);
     } catch (err) {
-      console.error('Error running simulation:', err);
-      setError(err instanceof Error ? err.message : 'Failed to run Monte Carlo simulation');
+      console.error('Monte Carlo simulation failed:', err);
+      setError(err instanceof Error ? err.message : 'Simulation failed');
     } finally {
       setIsLoading(false);
-      setProgress(0);
     }
   };
 

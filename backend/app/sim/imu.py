@@ -131,15 +131,24 @@ class IMUSimulator:
 
         # Convert noise densities to standard deviations
         self.accel_noise_std = config.accel_noise_density * 9.81 * np.sqrt(config.rate_hz)
-        gyro_noise_deg_s = config.gyro_noise_density * np.sqrt(3600.0 / config.rate_hz)
+        # ARW (deg/sqrt(hr)) -> per-sample rate noise std (deg/s):
+        # sigma = ARW / sqrt(dt_hr)·(1/3600) = ARW * sqrt(rate_hz / 3600).
+        # The previous sqrt(3600/rate_hz) was inverted, overstating gyro
+        # noise 36x at 100 Hz and 60x at 1 Hz.
+        gyro_noise_deg_s = config.gyro_noise_density * np.sqrt(config.rate_hz / 3600.0)
         self.gyro_noise_std = np.radians(gyro_noise_deg_s)
 
-        # Random walk for bias evolution
-        accel_rw_std = config.accel_random_walk * 9.81 * np.sqrt(self.dt)
-        self.accel_bias_walk_std = accel_rw_std
-
-        gyro_rw_deg = config.gyro_random_walk * np.sqrt(self.dt / 3600.0)
-        self.gyro_bias_walk_std = np.radians(gyro_rw_deg)
+        # Random walk for bias evolution. Sized so the bias diffuses to
+        # ~bias_instability over a ~1 hr correlation time, keeping the
+        # in-run drift consistent with the instability spec. The previous
+        # sqrt(dt) scaling let the bias diffuse to ~22x the instability
+        # within a single 500 s run, exploding position drift far beyond
+        # the textbook 1-2% of distance traveled.
+        self.accel_bias_walk_std = (
+            config.accel_bias_instability * 9.81 * np.sqrt(self.dt / 3600.0)
+        )
+        gyro_bias_deg_s = np.radians(config.gyro_bias_instability / 3600.0)
+        self.gyro_bias_walk_std = gyro_bias_deg_s * np.sqrt(self.dt / 3600.0)
 
     def measure(self,
                 specific_force_true: NDArray[np.float64],

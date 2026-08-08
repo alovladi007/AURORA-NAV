@@ -37,6 +37,40 @@ class SimulationRunner:
         self.seed = seed
         self.rng = np.random.default_rng(seed)
 
+
+    def _apply_imu_overrides(self, imu_config):
+        """Apply Monte-Carlo per-run randomization from config['imu_config'].
+
+        The MC engine writes accel_bias_init / gyro_bias_init / noise_factor
+        into the run config; without this hook those overrides were silently
+        ignored and every run produced near-identical results.
+        """
+        overrides = self.config.get('imu_config') or {}
+        if not overrides:
+            return imu_config
+
+        if overrides.get('accel_bias_init') is not None:
+            imu_config.accel_bias_init = np.asarray(overrides['accel_bias_init'], dtype=float)
+        if overrides.get('gyro_bias_init') is not None:
+            imu_config.gyro_bias_init = np.asarray(overrides['gyro_bias_init'], dtype=float)
+        noise_factor = overrides.get('noise_factor')
+        if noise_factor:
+            imu_config.accel_noise_density *= float(noise_factor)
+            imu_config.gyro_noise_density *= float(noise_factor)
+        return imu_config
+
+    @staticmethod
+    def _align_imu_rate(imu_config, dt: float):
+        """Match the IMU sample rate to the integration step.
+
+        Noise standard deviations scale with sqrt(rate_hz); simulating a
+        100 Hz IMU while integrating 1 s steps injects 10x too much noise
+        per step and wildly overstates drift.
+        """
+        if dt and dt > 0:
+            imu_config.rate_hz = 1.0 / dt
+        return imu_config
+
     def run_ins_drift_demo(self) -> Dict[str, Any]:
         """
         Run INS drift demonstration.
@@ -68,6 +102,8 @@ class SimulationRunner:
         else:
             imu_config = IMUConfig.tactical_grade()
 
+        imu_config = self._apply_imu_overrides(imu_config)
+        imu_config = self._align_imu_rate(imu_config, dt)
         imu_simulator = IMUSimulator(imu_config, seed=self.seed)
 
         # Run INS simulation
@@ -119,6 +155,8 @@ class SimulationRunner:
 
         # IMU
         imu_config = IMUConfig.tactical_grade()
+        imu_config = self._apply_imu_overrides(imu_config)
+        imu_config = self._align_imu_rate(imu_config, dt)
         imu_simulator = IMUSimulator(imu_config, seed=self.seed)
 
         # INS-only
@@ -295,6 +333,8 @@ class SimulationRunner:
         else:
             imu_config = IMUConfig.tactical_grade()
         imu_config.dt = dt
+        imu_config = self._apply_imu_overrides(imu_config)
+        imu_config = self._align_imu_rate(imu_config, dt)
         imu_simulator = IMUSimulator(imu_config, seed=self.seed)
 
         dvl_config = DVLConfig.standard()
@@ -315,6 +355,8 @@ class SimulationRunner:
 
         # Reset IMU simulator so the EKF run uses a fresh (but statistically
         # equivalent) error realization.
+        imu_config = self._apply_imu_overrides(imu_config)
+        imu_config = self._align_imu_rate(imu_config, dt)
         imu_simulator = IMUSimulator(imu_config, seed=self.seed)
 
         # --- Initialize EKF ---

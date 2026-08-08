@@ -214,13 +214,12 @@ class MonteCarloEngine:
         rng = np.random.default_rng(self.config.seed_base + run_idx)
 
         if self.config.randomize_biases:
-            # Randomize IMU biases
-            if 'imu_config' not in run_config:
-                run_config['imu_config'] = {}
-
-            # Random bias within instability range
-            run_config['imu_config']['accel_bias_init'] = rng.normal(0, 0.01, 3).tolist()
-            run_config['imu_config']['gyro_bias_init'] = rng.normal(0, 0.001, 3).tolist()
+            # Per-run bias randomization happens inside IMUSimulator: with a
+            # distinct seed per run, initial biases are drawn from the IMU
+            # grade's own bias-instability spec. The previous hardcoded
+            # sigma (0.01 m/s^2 accel, 0.001 rad/s gyro) was ~100x a
+            # tactical-grade spec and blew final errors up to hundreds of km.
+            pass
 
         if self.config.randomize_noise:
             # Slight variations in noise levels (±20%)
@@ -301,6 +300,43 @@ class MonteCarloEngine:
         return stats
 
 
+def _ins_drift_run(run_config: Dict[str, Any]) -> Dict[str, Any]:
+    """Single INS-drift run. Module-level so ProcessPoolExecutor can pickle it."""
+    from app.sim.runner import run_simulation
+
+    run_config['simulation_type'] = 'ins_drift'
+    result = run_simulation(run_config)
+    position_errors = result['errors'].get('position_errors') or [[0.0, 0.0, 0.0]]
+    return {
+        'final_horizontal_error_m': result['errors']['final_horizontal_error_m'],
+        'drift_percent': result['errors']['drift_percent'],
+        'distance_traveled_m': result['errors']['distance_traveled_m'],
+        'rms_horizontal_error_m': result['errors']['rms_horizontal_error_m'],
+        'final_position_error': list(position_errors[-1]),
+    }
+
+
+def _dvl_aiding_run(run_config: Dict[str, Any]) -> Dict[str, Any]:
+    """Single DVL-aiding run. Module-level so ProcessPoolExecutor can pickle it."""
+    from app.sim.runner import run_simulation
+
+    run_config['simulation_type'] = 'dvl_aiding'
+    result = run_simulation(run_config)
+    try:
+        aided_last = result['aided_trajectory'][-1]['position']
+        true_last = result['true_trajectory'][-1]['position']
+        final_vec = [aided_last[i] - true_last[i] for i in range(3)]
+    except (KeyError, IndexError):
+        final_vec = [0.0, 0.0, 0.0]
+    return {
+        'final_horizontal_error_m': result['improvement']['dvl_aided_final_error_m'],
+        'drift_percent': result['improvement']['dvl_aided_drift_percent'],
+        'improvement_factor': result['improvement']['improvement_factor'],
+        'distance_traveled_m': result['improvement']['distance_traveled_m'],
+        'final_position_error': final_vec,
+    }
+
+
 def run_monte_carlo_ins_drift(config: MonteCarloConfig,
                                 base_simulation_config: Dict[str, Any]) -> MonteCarloResults:
     """
@@ -313,23 +349,8 @@ def run_monte_carlo_ins_drift(config: MonteCarloConfig,
     Returns:
         Monte Carlo results
     """
-    from app.sim.runner import run_simulation
-
-    def simulation_function(run_config: Dict[str, Any]) -> Dict[str, Any]:
-        """Single simulation run."""
-        run_config['simulation_type'] = 'ins_drift'
-        result = run_simulation(run_config)
-
-        # Extract key metrics
-        return {
-            'final_horizontal_error_m': result['errors']['final_horizontal_error_m'],
-            'drift_percent': result['errors']['drift_percent'],
-            'distance_traveled_m': result['errors']['distance_traveled_m'],
-            'rms_horizontal_error_m': result['errors']['rms_horizontal_error_m'],
-        }
-
     engine = MonteCarloEngine(config)
-    return engine.run_batch(simulation_function, base_simulation_config)
+    return engine.run_batch(_ins_drift_run, base_simulation_config)
 
 
 def run_monte_carlo_dvl_aiding(config: MonteCarloConfig,
@@ -344,22 +365,8 @@ def run_monte_carlo_dvl_aiding(config: MonteCarloConfig,
     Returns:
         Monte Carlo results
     """
-    from app.sim.runner import run_simulation
-
-    def simulation_function(run_config: Dict[str, Any]) -> Dict[str, Any]:
-        """Single simulation run."""
-        run_config['simulation_type'] = 'dvl_aiding'
-        result = run_simulation(run_config)
-
-        return {
-            'final_horizontal_error_m': result['improvement']['dvl_aided_final_error_m'],
-            'drift_percent': result['improvement']['dvl_aided_drift_percent'],
-            'improvement_factor': result['improvement']['improvement_factor'],
-            'distance_traveled_m': result['improvement']['distance_traveled_m'],
-        }
-
     engine = MonteCarloEngine(config)
-    return engine.run_batch(simulation_function, base_simulation_config)
+    return engine.run_batch(_dvl_aiding_run, base_simulation_config)
 
 
 def _compute_safe_histograms(final_errors: np.ndarray, drift_percentages: np.ndarray) -> Dict[str, Any]:

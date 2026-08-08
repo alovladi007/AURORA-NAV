@@ -261,12 +261,35 @@ def run_monte_carlo_simulation(
         # Generate report
         report = generate_monte_carlo_report(results)
 
+        # A handful of genuine per-run error trajectories for visualization
+        # (the batch engine stores only per-run summaries). Each is a real
+        # single simulation with a distinct seed, decimated for transfer.
+        sample_trajectories = []
+        n_samples = min(int(config.get('sample_trajectories', 10)), 20)
+        for k in range(n_samples):
+            try:
+                single = run_simulation({
+                    **{key: value for key, value in config.items()
+                       if key not in ('n_runs', 'simulation_type', 'sample_trajectories')},
+                    'simulation_type': 'ins_drift' if sim_type != 'dvl_aiding' else 'dvl_aiding',
+                    'seed': int(config.get('seed', 42)) + k,
+                })
+                perr = single.get('errors', {}).get('position_errors', [])
+                stride = max(len(perr) // 200, 1)
+                sample_trajectories.append({
+                    'x': [p[1] for p in perr[::stride]],
+                    'y': [p[0] for p in perr[::stride]],
+                })
+            except Exception:
+                break  # sampling is best-effort; the batch stats stand alone
+
         return {
             'type': 'monte_carlo',
             'simulation_type': sim_type,
             'config': mc_config.__dict__,
             'results': results.to_dict(),
-            'report': report
+            'report': report,
+            'sample_trajectories': sample_trajectories,
         }
 
     except Exception as e:

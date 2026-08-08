@@ -260,7 +260,15 @@ def simulate_ins_trajectory(true_states: List[VehicleState],
         gyro_bias=np.zeros(3)
     )
 
-    ins = StrapdownINS(initial_ins_state, dt=imu_simulator.dt)
+    # Integrate at the trajectory's time step — NOT the IMU's internal rate.
+    # Using imu_simulator.dt (e.g. 0.01 s at 100 Hz) while true states step
+    # at 1 s made position integrate 100x too slowly, so the "drift" was
+    # dominated by an artificial under-integration error ~ the path length.
+    if len(true_states) > 1:
+        traj_dt = true_states[1].time - true_states[0].time
+    else:
+        traj_dt = imu_simulator.dt
+    ins = StrapdownINS(initial_ins_state, dt=traj_dt)
 
     ins_states = [initial_ins_state]
 

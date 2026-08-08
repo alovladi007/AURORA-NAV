@@ -136,3 +136,33 @@ export function adaptFullFusion(resp: any) {
     measurement_counts: resp?.measurement_counts ?? {},
   };
 }
+
+/** /simulations/run/monte-carlo (real batch engine) → Monte-Carlo page shape */
+export function adaptMonteCarlo(resp: any) {
+  const stats = resp?.report?.detailed_statistics ?? {};
+  const finalVectors: number[][] = resp?.results?.final_errors ?? [];
+  const driftPercents: number[] = resp?.results?.drift_percentages ?? [];
+  const samples: any[] = resp?.sample_trajectories ?? [];
+
+  const runs = finalVectors.map((e, i) => ({
+    // Backend vectors are [north, east, down]; page plots x=east, y=north
+    finalX: e?.[1] ?? 0,
+    finalY: e?.[0] ?? 0,
+    finalError: Math.hypot(e?.[0] ?? 0, e?.[1] ?? 0),
+    driftPercent: driftPercents[i] ?? 0,
+    trajectory: samples[i] ?? { x: [], y: [] },
+  }));
+
+  return {
+    runs,
+    finalErrors: runs.map((r) => r.finalError),
+    driftPercents,
+    stats: {
+      meanError: stats.final_error_mean_m ?? 0,
+      stdError: stats.final_error_std_m ?? 0,
+      cep50: stats.cep_50_m ?? 0,
+      cep95: stats.r95_m ?? 0,
+      meanDrift: stats.drift_mean_percent ?? 0,
+    },
+  };
+}
