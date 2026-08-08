@@ -9,11 +9,23 @@ interface User {
   full_name: string;
   is_active: boolean;
   created_at: string;
+  // Derived from full_name for display convenience
+  first_name?: string;
+  last_name?: string;
+}
+
+/** Populate first/last name from full_name for display components. */
+function enrichUser(user: User): User {
+  const parts = (user.full_name || '').trim().split(/\s+/);
+  return { ...user, first_name: parts[0] || user.email, last_name: parts.slice(1).join(' ') };
 }
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  /** Convenience flags used across pages */
+  isAuthenticated: boolean;
+  isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   signup: (email: string, password: string, fullName: string) => Promise<void>;
@@ -50,7 +62,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       try {
         const userData = await apiGet<User>(API_ENDPOINTS.AUTH.ME);
-        setUser(userData);
+        setUser(enrichUser(userData));
       } catch (error) {
         console.error('Failed to load user:', error);
         clearAuthToken();
@@ -77,7 +89,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       // Fetch user details after setting token
       const userData = await apiGet<User>(API_ENDPOINTS.AUTH.ME);
-      setUser(userData);
+      setUser(enrichUser(userData));
     } catch (error) {
       console.error('Login failed:', error);
       throw error;
@@ -128,6 +140,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const value: AuthContextType = {
     user,
     loading,
+    isAuthenticated: !!user,
+    isLoading: loading,
     login,
     logout,
     signup,

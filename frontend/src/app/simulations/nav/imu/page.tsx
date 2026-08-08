@@ -87,7 +87,7 @@ export default function IMUPage() {
       const biasScale = specs.gyroBiasStability / 3600; // Convert deg/hr to deg/s
       const generateBiasDrift = (seed: number) => {
         let bias = 0;
-        const data = [];
+        const data: number[] = [];
         for (let i = 0; i < numSamples; i++) {
           bias += (Math.random() - 0.5) * biasScale * 0.1;
           data.push(bias);

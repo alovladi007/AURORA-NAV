@@ -11,7 +11,17 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 export default function HomePage() {
   const { isAuthenticated, user } = useAuth();
 
-  const features = [
+  interface Feature {
+    title: string;
+    description: string;
+    icon: React.ReactNode;
+    href: string;
+    color: string;
+    stats: string;
+    requiresAuth?: boolean;
+  }
+
+  const features: Feature[] = [
     {
       title: 'Navigation Simulations',
       description: 'Multi-sensor fusion for GPS-denied underwater navigation with INS, DVL, LBL, and EKF.',

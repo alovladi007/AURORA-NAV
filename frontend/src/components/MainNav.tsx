@@ -6,7 +6,16 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { Button } from '@/components/ui/button';
 
-const navItems = [
+interface NavItem {
+  label: string;
+  href: string;
+  icon: React.ReactNode;
+  children?: { label: string; href: string; description: string }[];
+  external?: boolean;
+  requiresAuth?: boolean;
+}
+
+const navItems: NavItem[] = [
   {
     label: 'Home',
     href: '/',

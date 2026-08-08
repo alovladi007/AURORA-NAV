@@ -65,7 +65,7 @@ export const SIMULATION_API = {
   MODULATION: `${API_BASE_URL}/api/v1/communications/modulation/simulate`, // Backend has /simulate suffix
   OFDM: `${API_BASE_URL}/api/v1/communications/ofdm/simulate`, // Backend has /simulate suffix
   MAC: `${API_BASE_URL}/api/v1/communications/mac/simulate`, // Backend has /simulate suffix
-  LINK_BUDGET: `${API_BASE_URL}/api/v1/communications/link-budget/acoustic`, // Backend requires domain parameter
+  LINK_BUDGET: (domain: string = 'acoustic') => `${API_BASE_URL}/api/v1/communications/link-budget/${domain}`,
   CHANNEL: `${API_BASE_URL}/api/v1/communications/channel/underwater/characteristics`, // Full backend path
   FEC: `${API_BASE_URL}/api/v1/communications/coding/compare-ber`, // Backend route is /coding/compare-ber
   SPECTRUM: `${API_BASE_URL}/api/v1/communications/spectrum/sense`, // Backend route is /spectrum/sense
@@ -74,10 +74,20 @@ export const SIMULATION_API = {
   DOPPLER: `${API_BASE_URL}/api/v1/communications/doppler`,
   ROUTING: `${API_BASE_URL}/api/v1/communications/routing`, // TODO: Backend route needs to be added
 
+  // Alias keys kept for older demo pages (same endpoints as above)
+  CODING_COMPARE: `${API_BASE_URL}/api/v1/communications/coding/compare-ber`,
+  MAC_COMPARE: `${API_BASE_URL}/api/v1/communications/mac/simulate`,
+  OFDM_SIMULATE: `${API_BASE_URL}/api/v1/communications/ofdm/simulate`,
+  RELAY_BUOY: `${API_BASE_URL}/api/v1/communications/relay-buoy/simulate`,
+  SPECTRUM_SENSE: `${API_BASE_URL}/api/v1/communications/spectrum/sense`,
+
   // ML simulations
   ML_CHANNEL_PREDICTION: `${API_BASE_URL}/api/v1/ml/channel/predict`,
   ML_INS_CORRECTION: `${API_BASE_URL}/api/v1/ml/ins/correct`,
   ML_ANOMALY_DETECTION: `${API_BASE_URL}/api/v1/ml/anomaly/detect`,
+  ML_CHANNEL_PREDICT: `${API_BASE_URL}/api/v1/ml/channel/predict`,
+  ML_INS_CORRECT: `${API_BASE_URL}/api/v1/ml/ins/correct`,
+  ML_ANOMALY_DETECT: `${API_BASE_URL}/api/v1/ml/anomaly/detect`,
 };
 
 /**
