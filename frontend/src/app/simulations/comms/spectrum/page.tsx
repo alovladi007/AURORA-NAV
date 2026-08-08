@@ -30,29 +30,45 @@ export default function SpectrumPage() {
         detection_threshold: -60,
       });
 
+      // Map the real energy-detection response. detected_bands entries are
+      // [frequency_hz, power_db] pairs; noise floor is a scalar level.
+      const ed = response.energy_detection ?? {};
+      const freqsHz: number[] = ed.frequencies_hz ?? [];
+      const powerDb: number[] = ed.power_spectrum_db ?? [];
+      const noiseFloorDb: number = ed.noise_floor_db ?? -80;
+      const thresholdDb: number = ed.threshold_db ?? noiseFloorDb + 10;
+      const bands: any[] = ed.detected_bands ?? [];
+      const freeChannels: any[] = response.free_channels ?? [];
+      const summary = response.summary ?? {};
+
+      const occupancy = freqsHz.length
+        ? ((ed.num_occupied_bands ?? bands.length) / Math.max(freqsHz.length, 1)) * 100
+        : 0;
+
       setSimulationData({
-        freqAxis: response.frequency_axis,
-        noise: response.noise_floor_spectrum,
-        spectrum: response.power_spectrum,
-        users: response.detected_users.map((u: any, i: number) => ({
+        freqAxis: freqsHz.map((f: number) => f / 1000),
+        noise: powerDb.map(() => noiseFloorDb),
+        spectrum: powerDb,
+        users: bands.slice(0, 12).map((b: any, i: number) => ({
           id: i + 1,
-          frequency: u.frequency,
-          bandwidth: u.bandwidth,
-          power: u.power,
+          frequency: (Array.isArray(b) ? b[0] : b.frequency_hz ?? 0) / 1000,
+          bandwidth: (freqsHz[1] ?? 100) / 1000,
+          power: Array.isArray(b) ? b[1] : b.power_db ?? noiseFloorDb,
         })),
-        availableChannels: response.available_channels.slice(0, 10).map((c: any) => ({
-          frequency: c.frequency,
-          bandwidth: c.bandwidth,
-          power: c.power,
+        availableChannels: freeChannels.slice(0, 10).map((c: any, i: number) => ({
+          frequency: (Array.isArray(c) ? c[0] : c.frequency_hz ?? c.frequency ?? 0) / 1000,
+          bandwidth: (Array.isArray(c) ? c[1] ?? 100 : c.bandwidth_hz ?? 100) / 1000,
+          power: noiseFloorDb,
         })),
         metrics: {
           centerFreq,
           bandwidth,
           numUsers,
-          occupancy: response.metrics.occupancy,
-          interference: response.metrics.interference_level,
-          availableChannels: response.metrics.available_channels_count,
-          qualityChannels: response.metrics.quality_channels_count,
+          occupancy,
+          interference: summary.cyclostationary_signal_detected ? 'High' : 'Low',
+          availableChannels: summary.num_free_channels ?? freeChannels.length,
+          qualityChannels: freeChannels.length,
+          thresholdDb,
         },
       });
     } catch (err) {

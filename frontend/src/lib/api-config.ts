@@ -76,7 +76,7 @@ export const SIMULATION_API = {
 
   // Alias keys kept for older demo pages (same endpoints as above)
   CODING_COMPARE: `${API_BASE_URL}/api/v1/communications/coding/compare-ber`,
-  MAC_COMPARE: `${API_BASE_URL}/api/v1/communications/mac/simulate`,
+  MAC_COMPARE: `${API_BASE_URL}/api/v1/communications/mac/compare`,
   OFDM_SIMULATE: `${API_BASE_URL}/api/v1/communications/ofdm/simulate`,
   RELAY_BUOY: `${API_BASE_URL}/api/v1/communications/relay-buoy/simulate`,
   SPECTRUM_SENSE: `${API_BASE_URL}/api/v1/communications/spectrum/sense`,

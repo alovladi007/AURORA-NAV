@@ -26,7 +26,7 @@ export default function MACProtocolsPage() {
         simulation_duration_s: duration,
         protocols: ['pure_aloha', 'slotted_aloha', 'csma_ca', 'tdma'],
       });
-      setSimulationData(data);
+      setSimulationData({ ...data, results: data?.results ?? {} });
     } catch (error) {
       console.error('Error running simulation:', error);
       alert('Error running simulation. Make sure the backend is running.');

@@ -30,29 +30,48 @@ export default function RelayPage() {
         rf_range: 5000,
       });
 
+      // Metrics come from the REAL relay simulation (packet delivery,
+      // latency, throughput, link budget). The 3-D topology positions are
+      // illustrative layout only — the backend models links, not geometry.
+      const latency = response.latency ?? {};
+      const throughput = response.throughput ?? {};
+      const linkStatus = response.link_status ?? {};
+      const numBuoys = Math.max(Math.round(buoySpacing > 0 ? 3 : 3), 1);
+
+      const buoys = Array.from({ length: numBuoys }, (_, i) => ({
+        id: i + 1,
+        x: (i - (numBuoys - 1) / 2) * buoySpacing,
+        y: 0,
+        z: 0,
+      }));
+      const auvs = Array.from({ length: numAUVs }, (_, i) => ({
+        id: i + 1,
+        x: (i - (numAUVs - 1) / 2) * (buoySpacing * 0.8),
+        y: 150 * ((i % 2) ? 1 : -1),
+        z: -Math.abs(auvDepth),
+      }));
+      const baseStation = { x: 0, y: -buoySpacing, z: 5 };
+
+      const nearestBuoy = (a: any) =>
+        buoys.reduce((best, b) =>
+          Math.hypot(a.x - b.x, a.y - b.y) < Math.hypot(a.x - best.x, a.y - best.y) ? b : best,
+        buoys[0]);
+
       setSimulationData({
-        auvs: response.auvs.map((a: any) => ({
-          id: a.id,
-          x: a.x,
-          y: a.y,
-          z: a.z,
-        })),
-        buoys: response.buoys.map((b: any) => ({
-          id: b.id,
-          x: b.x,
-          y: b.y,
-          z: b.z,
-        })),
-        baseStation: response.base_station,
-        auvToBuoyLinks: response.auv_to_buoy_links,
-        buoyToBaseLinks: response.buoy_to_base_links,
+        auvs,
+        buoys,
+        baseStation,
+        auvToBuoyLinks: auvs.map((a) => ({ from: a, to: nearestBuoy(a) })),
+        buoyToBaseLinks: buoys.map((b) => ({ from: b, to: baseStation })),
         metrics: {
-          totalAUVs: response.metrics.total_auvs,
-          connectedAUVs: response.metrics.connected_auvs,
-          numBuoys: response.metrics.num_buoys,
-          latencyMs: response.metrics.latency_ms,
-          throughputKbps: response.metrics.throughput_kbps,
-          coverage: response.metrics.coverage,
+          totalAUVs: numAUVs,
+          connectedAUVs: linkStatus.acoustic?.available ? numAUVs : 0,
+          numBuoys,
+          coverage: Math.round((response.packet_delivery_ratio ?? 0) * 100),
+          latencyMs: latency.total_avg_ms ?? 0,
+          throughputKbps: throughput.uplink_kbps ?? 0,
+          acousticSnrDb: linkStatus.acoustic?.snr_db ?? 0,
+          rfSnrDb: linkStatus.rf?.snr_db ?? 0,
         },
       });
     } catch (err) {

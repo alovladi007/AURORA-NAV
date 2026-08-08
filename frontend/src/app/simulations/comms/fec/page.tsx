@@ -56,8 +56,8 @@ export default function FECPage() {
       const codedResult = results[fecTypeMap[codeType]] || {};
 
       // Calculate metrics from BER curves
-      const noneBer = noneResult.ber || [];
-      const codedBer = codedResult.ber || [];
+      const noneBer = noneResult.uncoded_ber || [];
+      const codedBer = codedResult.coded_ber || [];
       const snrDb = noneResult.snr_db || [];
 
       // Find BER at target SNR (around where error rate applies)
