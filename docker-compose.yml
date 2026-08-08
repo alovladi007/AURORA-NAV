@@ -108,10 +108,12 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${AURORA_API_PORT:-8000}
     container_name: aurora-frontend
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-      NEXT_PUBLIC_WS_URL: ws://localhost:8000
+      NEXT_PUBLIC_API_URL: http://localhost:${AURORA_API_PORT:-8000}
+      NEXT_PUBLIC_WS_URL: ws://localhost:${AURORA_API_PORT:-8000}
       NODE_ENV: production
     ports:
       - "${AURORA_FRONTEND_PORT:-3005}:3000"  # host 3005; 3000 reserved for other local projects

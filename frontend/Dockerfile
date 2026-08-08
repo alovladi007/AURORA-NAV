@@ -33,7 +33,11 @@ COPY . .
 # Create public directory if it doesn't exist
 RUN mkdir -p public
 
-# Set build-time environment variables
+# Set build-time environment variables.
+# NEXT_PUBLIC_* values are baked into the client bundle at build time, so
+# the API address MUST arrive here as a build arg (runtime env is too late).
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 ENV NODE_OPTIONS="--max-old-space-size=4096"
