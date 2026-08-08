@@ -52,7 +52,7 @@ docker-compose up -d
 docker-compose logs -f backend
 
 # Access the platform
-# Frontend: http://localhost:3000
+# Frontend: http://localhost:3005
 # Backend API: http://localhost:8000/api/v1/docs
 ```
 
@@ -78,7 +78,7 @@ celery -A app.workers.celery_app worker --loglevel=info
 cd frontend && npm run dev
 
 # 6. Access platform
-# http://localhost:3000
+# http://localhost:3005
 ```
 
 ---
@@ -364,7 +364,7 @@ cd backend
 uvicorn app.main:app --reload
 
 # 5. Access platform
-open http://localhost:3000
+open http://localhost:3005
 ```
 
 ### Enterprise Services (Optional)
