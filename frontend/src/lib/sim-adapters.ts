@@ -97,11 +97,42 @@ export function adaptLblPositioning(resp: any) {
     estimated_positions: estimated,
     position_errors: errs,
     transponder_positions: resp?.transponder_positions ?? [],
-    gdop_grid: [],
-    gdop_x: [],
-    gdop_y: [],
+    gdop_grid: resp?.gdop_grid ?? [],
+    gdop_x: resp?.gdop_x ?? [],
+    gdop_y: resp?.gdop_y ?? [],
     average_gdop: mean(gdops),
     average_position_error_m: mean(errs),
     cep_m: resp?.cep_m ?? 0,
+  };
+}
+
+/** /simulations/run/full-fusion (real 15-state EKF) → EKF page shape */
+export function adaptFullFusion(resp: any) {
+  const errors = resp?.errors ?? {};
+  const trueTraj: any[] = resp?.true_trajectory ?? [];
+  const ekfTraj: any[] = resp?.ekf_trajectory ?? [];
+  const insErr: number[] = errors.ins_horizontal_error_m ?? [];
+  const ekfErr: number[] = errors.ekf_horizontal_error_m ?? [];
+  const sigma1: number[] = errors.position_uncertainty_1sigma_m ?? [];
+
+  // Page plots [x, y] pairs; backend positions are [north, east, down]
+  const pair = (s: any) => [s.position?.[1] ?? 0, s.position?.[0] ?? 0];
+
+  return {
+    ...resp,
+    time_s: ekfTraj.map((s: any) => s.time),
+    true_trajectory: trueTraj.map(pair),
+    ekf_trajectory: ekfTraj.map(pair),
+    position_error_m: ekfErr,
+    ins_error_m: insErr,
+    position_uncertainty_3sigma: sigma1.map((s) => 3 * s),
+    covariance_trace: sigma1.map((s) => s * s),
+    innovations: [],
+    final_position_error_m: errors.ekf_final_error_m ?? 0,
+    rms_position_error_m: errors.ekf_rms_error_m ?? 0,
+    max_position_error_m: ekfErr.length ? Math.max(...ekfErr) : 0,
+    improvement_factor: resp?.improvement?.position_improvement_factor ?? 0,
+    drift_percent: resp?.improvement?.ekf_drift_percent ?? 0,
+    measurement_counts: resp?.measurement_counts ?? {},
   };
 }

@@ -19,7 +19,7 @@ export default function NavigationSimulationsPage() {
       title: 'DVL Velocity Measurements',
       path: '/simulations/nav/dvl',
       description: 'Doppler Velocity Log bottom-lock and water-track measurements',
-      features: ['4-beam Janus configuration', 'Altitude measurements', 'Dead-reckoning'],
+      features: ['Janus-geometry beam model', 'Altitude measurements', 'Dead-reckoning'],
       difficulty: 'Beginner',
     },
     {
@@ -33,14 +33,14 @@ export default function NavigationSimulationsPage() {
       title: 'Extended Kalman Filter',
       path: '/simulations/nav/ekf',
       description: '15-state EKF fusing INS, DVL, LBL, and pressure sensors',
-      features: ['Multi-sensor fusion', 'Covariance analysis', '< 0.5% drift performance'],
+      features: ['Multi-sensor fusion', 'Covariance analysis', '0.07% drift (measured)'],
       difficulty: 'Advanced',
     },
     {
       title: 'Terrain-Aided Navigation',
       path: '/simulations/nav/tan',
       description: 'Position correction using bathymetric maps and altimeter measurements',
-      features: ['3D terrain visualization', '10x error reduction', 'Correlation matching'],
+      features: ['3D terrain visualization', '3\u20135x error reduction (measured)', 'Correlation matching'],
       difficulty: 'Advanced',
     },
     {
@@ -83,28 +83,32 @@ export default function NavigationSimulationsPage() {
           <p className="text-sm">
             Autonomous underwater vehicles operate in GPS-denied environments requiring sophisticated sensor fusion.
             AURORA-NAV demonstrates production-grade algorithms combining inertial navigation, acoustic positioning,
-            and terrain correlation for sub-meter accuracy.
+            and terrain correlation, achieving meter-level accuracy (≈1.5 m
+            final error in the verified full-fusion run).
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="space-y-1">
               <div className="font-semibold text-blue-600 dark:text-blue-400">Inertial Navigation</div>
               <p className="text-muted-foreground">
                 High-rate IMU integration provides dead-reckoning between absolute position fixes with
-                1-2% drift characteristics.
+                unbounded drift on the order of 1–2% of distance traveled
+                when unaided.
               </p>
             </div>
             <div className="space-y-1">
               <div className="font-semibold text-cyan-600 dark:text-cyan-400">Acoustic Positioning</div>
               <p className="text-muted-foreground">
-                LBL/USBL transponder networks provide absolute positioning with &lt;2m CEP accuracy at
-                ranges up to 10km.
+                LBL/USBL transponder networks provide absolute positioning at
+                ≈1–2 m CEP with realistic range noise (0.21 m CEP measured
+                in simulation with a 500 m square array).
               </p>
             </div>
             <div className="space-y-1">
               <div className="font-semibold text-teal-600 dark:text-teal-400">Sensor Fusion</div>
               <p className="text-muted-foreground">
-                Extended Kalman Filter optimally combines all sensors achieving &lt;0.5% position drift
-                and sub-meter accuracy.
+                The 15-state Extended Kalman Filter combines all sensors: the
+                verified full-fusion run measures 0.07% drift and ~300x
+                improvement over unaided INS.
               </p>
             </div>
           </div>

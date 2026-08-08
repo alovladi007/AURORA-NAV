@@ -204,16 +204,44 @@ class SimulationRunner:
             cep = 0.0
             rms_error = 0.0
 
+        # Spatial GDOP map over the operating area (for the frontend heatmap).
+        # GDOP at a point = sqrt(trace((G^T G)^-1)) where G's rows are unit
+        # vectors from the point to each transponder.
+        transponders = lbl_simulator.get_transponder_positions()
+        grid_n = 25
+        gdop_x = np.linspace(-400.0, 400.0, grid_n)
+        gdop_y = np.linspace(-400.0, 400.0, grid_n)
+        gdop_grid = np.zeros((grid_n, grid_n))
+        for gi, north in enumerate(gdop_x):
+            for gj, east in enumerate(gdop_y):
+                point = np.array([north, east, -50.0])
+                vectors = transponders - point
+                dists = np.linalg.norm(vectors, axis=1)
+                dists[dists < 1e-6] = 1e-6
+                G = vectors / dists[:, None]
+                try:
+                    gdop_grid[gi, gj] = float(
+                        np.sqrt(np.trace(np.linalg.inv(G.T @ G)))
+                    )
+                except np.linalg.LinAlgError:
+                    gdop_grid[gi, gj] = float('nan')
+        # Cap extreme values so the heatmap color scale stays readable
+        gdop_grid = np.nan_to_num(gdop_grid, nan=10.0)
+        gdop_grid = np.clip(gdop_grid, 0.0, 10.0)
+
         return {
             'type': 'lbl_positioning',
             'true_trajectory': self._format_vehicle_states(true_states),
             'lbl_positions': [pos.tolist() if pos is not None else None for pos in lbl_positions],
             'gdops': [g if np.isfinite(g) else None for g in gdops],
             'valid_flags': valid_flags,
-            'transponder_positions': lbl_simulator.get_transponder_positions().tolist(),
+            'transponder_positions': transponders.tolist(),
             'cep_m': cep,
             'rms_error_m': rms_error,
             'num_valid_measurements': sum(valid_flags),
+            'gdop_grid': gdop_grid.tolist(),
+            'gdop_x': gdop_x.tolist(),
+            'gdop_y': gdop_y.tolist(),
         }
 
     def run_full_fusion_demo(self) -> Dict[str, Any]:
