@@ -78,9 +78,12 @@ def create_simulation_run(
     db.commit()
     db.refresh(new_run)
 
-    # Queue Celery task for execution
-    config = run_data.parameters or {}
-    config["simulation_type"] = run_data.simulation_type.value if hasattr(run_data.simulation_type, "value") else run_data.simulation_type
+    # Queue Celery task for execution.
+    # run_data.simulation_type is the DB-level run kind (single|monte_carlo);
+    # the engine-level type (ins_drift, full_fusion, ...) lives in parameters.
+    # Never clobber the engine type — default it only if absent.
+    config = dict(run_data.parameters or {})
+    config.setdefault("simulation_type", "ins_drift")
 
     if run_data.simulation_type == SimulationType.MONTE_CARLO:
         # Queue Monte Carlo simulation

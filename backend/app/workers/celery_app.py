@@ -17,6 +17,13 @@ celery_app = Celery(
     include=["app.workers.tasks"],
 )
 
+# Make this the default app so @shared_task in producer processes (the
+# FastAPI web app) binds to THIS app's Redis broker. Without this,
+# shared_task falls back to Celery's built-in default app, which points at
+# AMQP localhost:5672 — every .delay() from the API then fails with
+# "Connection refused".
+celery_app.set_default()
+
 # Celery configuration
 celery_app.conf.update(
     # Task settings
