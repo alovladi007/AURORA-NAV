@@ -124,7 +124,7 @@ export default function DopplerPage() {
                     <span className="text-muted-foreground">Doppler Shift:</span>
                     <Badge variant={Math.abs(simulationData.metrics.dopplerShift) > 10 ? 'destructive' : 'default'}>
                       {simulationData.metrics.dopplerShift > 0 ? '+' : ''}
-                      {simulationData.metrics.dopplerShift.toFixed(2)} Hz
+                      {(simulationData?.metrics?.dopplerShift ?? 0).toFixed(2)} Hz
                     </Badge>
                   </div>
                   <div className="flex justify-between">
@@ -133,7 +133,7 @@ export default function DopplerPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Range Change:</span>
-                    <span>{simulationData.metrics.rangeChange.toFixed(1)} m</span>
+                    <span>{(simulationData?.metrics?.rangeChange ?? 0).toFixed(1)} m</span>
                   </div>
                 </div>
               </div>
@@ -234,7 +234,7 @@ export default function DopplerPage() {
                     • v = relative velocity ({relativeVelocity.toFixed(1)} m/s)<br/>
                     • c = sound speed (1500 m/s)<br/>
                     • f_tx = {(simulationData.metrics.carrierFreq / 1000).toFixed(1)} kHz<br/>
-                    • Δf = {simulationData.metrics.dopplerShift.toFixed(2)} Hz
+                    • Δf = {(simulationData?.metrics?.dopplerShift ?? 0).toFixed(2)} Hz
                   </div>
                 </CardContent>
               </Card>

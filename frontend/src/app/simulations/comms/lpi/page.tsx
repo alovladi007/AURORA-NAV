@@ -130,7 +130,7 @@ export default function LPIPage() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Processing Gain:</span>
                     <Badge variant="default">
-                      {simulationData.lpiMetrics.processingGain.toFixed(1)} dB
+                      {(simulationData?.lpiMetrics?.processingGain ?? 0).toFixed(1)} dB
                     </Badge>
                   </div>
                   <div className="flex justify-between">
@@ -141,7 +141,7 @@ export default function LPIPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">PSD Reduction:</span>
-                    <span>{simulationData.lpiMetrics.powerSpectralDensity.toFixed(1)} dB</span>
+                    <span>{(simulationData?.lpiMetrics?.powerSpectralDensity ?? 0).toFixed(1)} dB</span>
                   </div>
                 </div>
               </div>

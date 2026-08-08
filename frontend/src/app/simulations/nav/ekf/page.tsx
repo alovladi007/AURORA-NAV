@@ -9,6 +9,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import Plot from '@/components/PlotlyChart';
 import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { adaptInsDrift } from '@/lib/sim-adapters';
 
 export default function EKFFusionPage() {
   const [duration, setDuration] = useState(1800);
@@ -62,7 +63,8 @@ export default function EKFFusionPage() {
 
       // Simulate EKF fusion
       const dt = 1.0;
-      const numSteps = Math.floor(duration / dt);
+      const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 600;
+      const numSteps = Math.floor(safeDuration / dt);
       const timeS: number[] = [];
       const trueTrajectory: number[][] = [];
       const ekfTrajectory: number[][] = [];
@@ -83,7 +85,7 @@ export default function EKFFusionPage() {
       const R = baseR / (1 + (useDVL ? 1 : 0) + (useLBL ? 2 : 0));
 
       // INS drift rate (from backend response)
-      const driftRate = insResponse.drift_rate_m_per_h || 1.0;
+      const driftRate = adaptInsDrift(insResponse).drift_rate_m_per_h || 1.0;
       const insNoise = driftRate / 3600 * dt; // Per timestep noise
 
       // Simulate trajectory
@@ -239,15 +241,15 @@ export default function EKFFusionPage() {
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final Position Error:</span>
-                    <span>{simulationData.final_position_error_m.toFixed(2)}m</span>
+                    <span>{(simulationData?.final_position_error_m ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">RMS Error:</span>
-                    <span>{simulationData.rms_position_error_m.toFixed(2)}m</span>
+                    <span>{(simulationData?.rms_position_error_m ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Max Error:</span>
-                    <span>{simulationData.max_position_error_m.toFixed(2)}m</span>
+                    <span>{(simulationData?.max_position_error_m ?? 0).toFixed(2)}m</span>
                   </div>
                 </div>
               </div>

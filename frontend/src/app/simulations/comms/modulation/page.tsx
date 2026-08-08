@@ -108,7 +108,7 @@ export default function ModulationBERPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">SNR:</span>
-                    <span>{simulationData.snr_db.toFixed(1)} dB</span>
+                    <span>{(simulationData?.snr_db ?? 0).toFixed(1)} dB</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">BER:</span>

@@ -9,6 +9,7 @@ import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
 import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { adaptInsDrift } from '@/lib/sim-adapters';
 
 export default function MonteCarloPage() {
   const [numRuns, setNumRuns] = useState(50);
@@ -43,10 +44,11 @@ export default function MonteCarloPage() {
           accel_noise_m_s2: 0.001 * noiseVariation,
         });
 
-        // Extract final position error from response
-        const posErrors = response.position_error_m;
-        const finalPos = posErrors[posErrors.length - 1];
-        const finalError = response.final_position_error_m;
+        // Extract final position error from the adapted response
+        const adapted = adaptInsDrift(response);
+        const posErrors: number[][] = adapted.position_error_m ?? [];
+        const finalPos = posErrors[posErrors.length - 1] ?? [0, 0, 0];
+        const finalError = adapted.final_position_error_m ?? 0;
 
         // Create trajectory data from position errors
         const trajectoryX = posErrors.map((p: number[]) => p[0]);
@@ -164,23 +166,23 @@ export default function MonteCarloPage() {
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Mean Error:</span>
-                    <span>{simulationData.stats.meanError.toFixed(2)}m</span>
+                    <span>{(simulationData?.stats?.meanError ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Std Dev:</span>
-                    <span>{simulationData.stats.stdError.toFixed(2)}m</span>
+                    <span>{(simulationData?.stats?.stdError ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">CEP 50%:</span>
-                    <span>{simulationData.stats.cep50.toFixed(2)}m</span>
+                    <span>{(simulationData?.stats?.cep50 ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">CEP 95%:</span>
-                    <span>{simulationData.stats.cep95.toFixed(2)}m</span>
+                    <span>{(simulationData?.stats?.cep95 ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Mean Drift:</span>
-                    <Badge variant="secondary">{simulationData.stats.meanDrift.toFixed(2)}%</Badge>
+                    <Badge variant="secondary">{(simulationData?.stats?.meanDrift ?? 0).toFixed(2)}%</Badge>
                   </div>
                 </div>
               </div>
@@ -346,19 +348,19 @@ export default function MonteCarloPage() {
                 <CardContent>
                   <div className="grid grid-cols-4 gap-4">
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold">{simulationData.stats.meanError.toFixed(1)}m</div>
+                      <div className="text-2xl font-bold">{(simulationData?.stats?.meanError ?? 0).toFixed(1)}m</div>
                       <div className="text-xs text-muted-foreground">Mean Error</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold">{simulationData.stats.cep50.toFixed(1)}m</div>
+                      <div className="text-2xl font-bold">{(simulationData?.stats?.cep50 ?? 0).toFixed(1)}m</div>
                       <div className="text-xs text-muted-foreground">CEP 50%</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold">{simulationData.stats.cep95.toFixed(1)}m</div>
+                      <div className="text-2xl font-bold">{(simulationData?.stats?.cep95 ?? 0).toFixed(1)}m</div>
                       <div className="text-xs text-muted-foreground">CEP 95%</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold">{simulationData.stats.meanDrift.toFixed(2)}%</div>
+                      <div className="text-2xl font-bold">{(simulationData?.stats?.meanDrift ?? 0).toFixed(2)}%</div>
                       <div className="text-xs text-muted-foreground">Mean Drift</div>
                     </div>
                   </div>

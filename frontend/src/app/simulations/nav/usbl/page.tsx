@@ -126,15 +126,15 @@ export default function USBLPage() {
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Avg Error:</span>
-                    <span>{simulationData.avgError.toFixed(2)}m</span>
+                    <span>{(simulationData?.avgError ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">RMS Error:</span>
-                    <span>{simulationData.rmsError.toFixed(2)}m</span>
+                    <span>{(simulationData?.rmsError ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Max Error:</span>
-                    <span>{simulationData.maxError.toFixed(2)}m</span>
+                    <span>{(simulationData?.maxError ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Accuracy:</span>

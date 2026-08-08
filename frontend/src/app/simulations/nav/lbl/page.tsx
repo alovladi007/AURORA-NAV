@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
 import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { adaptLblPositioning } from '@/lib/sim-adapters';
 
 export default function LBLPositioningPage() {
   const [numTransponders, setNumTransponders] = useState(4);
@@ -25,7 +26,7 @@ export default function LBLPositioningPage() {
         baseline_length_m: baselineLength,
         num_positions: 100,
       });
-      setSimulationData(data);
+      setSimulationData(adaptLblPositioning(data));
     } catch (error) {
       console.error('Error running simulation:', error);
       alert('Error running simulation. Make sure the backend is running.');
@@ -96,15 +97,15 @@ export default function LBLPositioningPage() {
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Avg Position Error:</span>
-                    <span>{simulationData.average_position_error_m.toFixed(2)}m</span>
+                    <span>{(simulationData?.average_position_error_m ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Avg GDOP:</span>
-                    <span>{simulationData.average_gdop.toFixed(2)}</span>
+                    <span>{(simulationData?.average_gdop ?? 0).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">CEP:</span>
-                    <span>{simulationData.cep_m.toFixed(2)}m</span>
+                    <span>{(simulationData?.cep_m ?? 0).toFixed(2)}m</span>
                   </div>
                 </div>
               </div>

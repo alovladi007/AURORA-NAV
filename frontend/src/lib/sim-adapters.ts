@@ -1,0 +1,107 @@
+/**
+ * Adapters mapping real backend simulation responses to the field names the
+ * demo pages render. The pages were originally written against an earlier
+ * response design; adapting in one place keeps every chart working against
+ * the actual API.
+ */
+
+/** /simulations/run/ins-drift → INS page / Monte-Carlo page / EKF page shape */
+export function adaptInsDrift(resp: any) {
+  const errors = resp?.errors ?? {};
+  const traj: any[] = resp?.true_trajectory ?? [];
+  const posErr: number[][] = errors.position_errors ?? [];
+  const attErr: number[][] = errors.attitude_errors ?? [];
+  const velErr: number[][] = errors.velocity_errors ?? [];
+
+  const lastVel = velErr[velErr.length - 1] ?? [0, 0, 0];
+  const finalAtt: number[] = errors.final_attitude_error_deg ?? [0, 0, 0];
+  const duration = traj.length ? traj[traj.length - 1].time : 0;
+  const finalErr = errors.final_horizontal_error_m ?? 0;
+
+  return {
+    ...resp,
+    time_s: traj.map((s: any) => s.time),
+    position_error_m: posErr,
+    attitude_error_deg: attErr.map((a) => a.map((rad: number) => (rad * 180) / Math.PI)),
+    final_position_error_m: finalErr,
+    final_velocity_error_ms: Math.hypot(lastVel[0] ?? 0, lastVel[1] ?? 0, lastVel[2] ?? 0),
+    final_attitude_error_deg: Math.abs(finalAtt[2] ?? 0),
+    duration_s: duration,
+    num_steps: traj.length,
+    drift_percent: errors.drift_percent ?? 0,
+    drift_rate_m_per_h: duration > 0 ? (finalErr / duration) * 3600 : 1.0,
+  };
+}
+
+/** /simulations/run/dvl-aiding → DVL page shape */
+export function adaptDvlAiding(resp: any) {
+  const impr = resp?.improvement ?? {};
+  const trueTraj: any[] = resp?.true_trajectory ?? [];
+  const insTraj: any[] = resp?.ins_trajectory ?? [];
+  const aidedTraj: any[] = resp?.aided_trajectory ?? [];
+
+  const pair = (s: any) => [s.position?.[1] ?? 0, s.position?.[0] ?? 0]; // [east, north]
+  const horizErr = (est: any[], i: number) => {
+    const t = trueTraj[i];
+    const e = est[i];
+    if (!t || !e) return 0;
+    return Math.hypot(
+      (e.position?.[0] ?? 0) - (t.position?.[0] ?? 0),
+      (e.position?.[1] ?? 0) - (t.position?.[1] ?? 0)
+    );
+  };
+
+  const improvement = impr.improvement_factor;
+
+  return {
+    ...resp,
+    time_s: insTraj.map((s: any) => s.time),
+    ins_only_trajectory: insTraj.map(pair),
+    dvl_aided_trajectory: aidedTraj.map(pair),
+    ins_only_error_m: insTraj.map((_: any, i: number) => horizErr(insTraj, i)),
+    dvl_aided_error_m: aidedTraj.map((_: any, i: number) => horizErr(aidedTraj, i)),
+    dvl_velocities: aidedTraj.map((s: any) =>
+      Math.hypot(s.velocity?.[0] ?? 0, s.velocity?.[1] ?? 0)
+    ),
+    ins_only_final_error_m: impr.ins_only_final_error_m ?? 0,
+    dvl_aided_final_error_m: impr.dvl_aided_final_error_m ?? 0,
+    improvement_factor: Number.isFinite(improvement) ? improvement : 0,
+  };
+}
+
+/** /simulations/run/lbl-positioning → LBL page shape */
+export function adaptLblPositioning(resp: any) {
+  const trueTraj: any[] = resp?.true_trajectory ?? [];
+  const lblPos: any[] = resp?.lbl_positions ?? [];
+  const gdops: number[] = (resp?.gdops ?? []).filter(
+    (g: any) => typeof g === 'number' && Number.isFinite(g)
+  );
+
+  const estimated: number[][] = [];
+  const errs: number[] = [];
+  lblPos.forEach((p: any, i: number) => {
+    const t = trueTraj[i];
+    if (p && t) {
+      estimated.push(p);
+      errs.push(
+        Math.hypot((p[0] ?? 0) - (t.position?.[0] ?? 0), (p[1] ?? 0) - (t.position?.[1] ?? 0))
+      );
+    }
+  });
+
+  const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+
+  return {
+    ...resp,
+    true_positions: trueTraj.map((s: any) => s.position ?? [0, 0, 0]),
+    estimated_positions: estimated,
+    position_errors: errs,
+    transponder_positions: resp?.transponder_positions ?? [],
+    gdop_grid: [],
+    gdop_x: [],
+    gdop_y: [],
+    average_gdop: mean(gdops),
+    average_position_error_m: mean(errs),
+    cep_m: resp?.cep_m ?? 0,
+  };
+}

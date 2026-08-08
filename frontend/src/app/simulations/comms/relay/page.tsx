@@ -123,7 +123,7 @@ export default function RelayPage() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Coverage:</span>
                     <Badge variant={simulationData.metrics.coverage === 100 ? 'default' : 'secondary'}>
-                      {simulationData.metrics.coverage.toFixed(0)}%
+                      {(simulationData?.metrics?.coverage ?? 0).toFixed(0)}%
                     </Badge>
                   </div>
                   <div className="flex justify-between">
@@ -136,11 +136,11 @@ export default function RelayPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Latency:</span>
-                    <span>{simulationData.metrics.latencyMs.toFixed(0)} ms</span>
+                    <span>{(simulationData?.metrics?.latencyMs ?? 0).toFixed(0)} ms</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Throughput:</span>
-                    <span>{simulationData.metrics.throughputKbps.toFixed(0)} kbps</span>
+                    <span>{(simulationData?.metrics?.throughputKbps ?? 0).toFixed(0)} kbps</span>
                   </div>
                 </div>
               </div>

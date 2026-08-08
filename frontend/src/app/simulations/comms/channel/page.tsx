@@ -169,7 +169,7 @@ export default function ChannelModelPage() {
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Coherence BW:</span>
-                    <span>{simulationData.metrics.coherenceBW.toFixed(0)} Hz</span>
+                    <span>{(simulationData?.metrics?.coherenceBW ?? 0).toFixed(0)} Hz</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Delay Spread:</span>
@@ -177,11 +177,11 @@ export default function ChannelModelPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Path Loss:</span>
-                    <span>{simulationData.metrics.avgPathLoss.toFixed(1)} dB</span>
+                    <span>{(simulationData?.metrics?.avgPathLoss ?? 0).toFixed(1)} dB</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Avg Doppler:</span>
-                    <span>{simulationData.metrics.avgDoppler.toFixed(2)} Hz</span>
+                    <span>{(simulationData?.metrics?.avgDoppler ?? 0).toFixed(2)} Hz</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Channel Type:</span>

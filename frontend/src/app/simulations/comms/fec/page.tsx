@@ -161,7 +161,7 @@ export default function FECPage() {
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Code Rate:</span>
-                    <span>{simulationData.metrics.codeRate.toFixed(3)}</span>
+                    <span>{(simulationData?.metrics?.codeRate ?? 0).toFixed(3)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Errors Injected:</span>
@@ -173,7 +173,7 @@ export default function FECPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Coding Gain:</span>
-                    <Badge variant="default">{simulationData.metrics.codingGain.toFixed(1)} dB</Badge>
+                    <Badge variant="default">{(simulationData?.metrics?.codingGain ?? 0).toFixed(1)} dB</Badge>
                   </div>
                 </div>
               </div>
@@ -240,7 +240,7 @@ export default function FECPage() {
                       <div className="text-xs text-muted-foreground">Corrected</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold">{simulationData.metrics.codingGain.toFixed(1)}dB</div>
+                      <div className="text-2xl font-bold">{(simulationData?.metrics?.codingGain ?? 0).toFixed(1)}dB</div>
                       <div className="text-xs text-muted-foreground">Coding Gain</div>
                     </div>
                   </div>

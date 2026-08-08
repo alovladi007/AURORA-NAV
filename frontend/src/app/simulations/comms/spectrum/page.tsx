@@ -123,7 +123,7 @@ export default function SpectrumPage() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Occupancy:</span>
                     <Badge variant={simulationData.metrics.occupancy > 70 ? 'destructive' : 'default'}>
-                      {simulationData.metrics.occupancy.toFixed(0)}%
+                      {(simulationData?.metrics?.occupancy ?? 0).toFixed(0)}%
                     </Badge>
                   </div>
                   <div className="flex justify-between">

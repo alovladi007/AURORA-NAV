@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
 import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { adaptDvlAiding } from '@/lib/sim-adapters';
 
 export default function DVLAidingPage() {
   const [duration, setDuration] = useState(1800);
@@ -25,7 +26,7 @@ export default function DVLAidingPage() {
         altitude_m: altitude,
         dt: 1.0,
       });
-      setSimulationData(data);
+      setSimulationData(adaptDvlAiding(data));
     } catch (error) {
       console.error('Error running simulation:', error);
       alert('Error running simulation. Make sure the backend is running.');
@@ -97,19 +98,19 @@ export default function DVLAidingPage() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">INS-Only Error:</span>
                     <span className="font-medium text-red-600">
-                      {simulationData.ins_only_final_error_m.toFixed(2)}m
+                      {(simulationData?.ins_only_final_error_m ?? 0).toFixed(2)}m
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">DVL-Aided Error:</span>
                     <span className="font-medium text-green-600">
-                      {simulationData.dvl_aided_final_error_m.toFixed(2)}m
+                      {(simulationData?.dvl_aided_final_error_m ?? 0).toFixed(2)}m
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Improvement:</span>
                     <span className="font-medium">
-                      {simulationData.improvement_factor.toFixed(1)}x
+                      {(simulationData?.improvement_factor ?? 0).toFixed(1)}x
                     </span>
                   </div>
                 </div>

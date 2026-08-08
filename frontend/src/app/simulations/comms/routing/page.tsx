@@ -126,7 +126,7 @@ export default function RoutingPage() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Efficiency:</span>
                     <Badge variant={simulationData.metrics.efficiency > 20 ? 'default' : 'secondary'}>
-                      {simulationData.metrics.efficiency.toFixed(0)}%
+                      {(simulationData?.metrics?.efficiency ?? 0).toFixed(0)}%
                     </Badge>
                   </div>
                 </div>

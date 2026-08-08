@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
 import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { adaptInsDrift } from '@/lib/sim-adapters';
 
 export default function INSDriftSimulatorPage() {
   const [duration, setDuration] = useState(3600);
@@ -25,7 +26,7 @@ export default function INSDriftSimulatorPage() {
         accel_noise_m_s2: accelNoise,
         dt: 1.0,
       });
-      setSimulationData(data);
+      setSimulationData(adaptInsDrift(data));
     } catch (error) {
       console.error('Error running simulation:', error);
       alert('Error running simulation. Make sure the backend is running.');
@@ -103,15 +104,15 @@ export default function INSDriftSimulatorPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final Position Error:</span>
-                    <span>{simulationData.final_position_error_m.toFixed(2)}m</span>
+                    <span>{(simulationData?.final_position_error_m ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final Velocity Error:</span>
-                    <span>{simulationData.final_velocity_error_ms.toFixed(3)}m/s</span>
+                    <span>{(simulationData?.final_velocity_error_ms ?? 0).toFixed(3)}m/s</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final Attitude Error:</span>
-                    <span>{simulationData.final_attitude_error_deg.toFixed(3)}°</span>
+                    <span>{(simulationData?.final_attitude_error_deg ?? 0).toFixed(3)}°</span>
                   </div>
                 </div>
               </div>

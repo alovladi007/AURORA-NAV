@@ -216,7 +216,7 @@ export default function OFDMModemPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Spectral Efficiency:</span>
-                    <span>{simulationData.spectral_efficiency.toFixed(2)} bps/Hz</span>
+                    <span>{(simulationData?.spectral_efficiency ?? 0).toFixed(2)} bps/Hz</span>
                   </div>
                 </div>
               </div>
@@ -332,7 +332,7 @@ export default function OFDMModemPage() {
                     <div className="space-y-4">
                       <div className="text-center">
                         <div className="text-4xl font-bold text-primary">
-                          {simulationData.papr_db.toFixed(2)} dB
+                          {(simulationData?.papr_db ?? 0).toFixed(2)} dB
                         </div>
                         <p className="text-sm text-muted-foreground mt-2">
                           Peak-to-Average Power Ratio
