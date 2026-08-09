@@ -123,20 +123,20 @@ export default function ProjectDetailPage() {
 
   const getStatusColor = (status: string | null) => {
     switch (status) {
-      case 'completed': return 'bg-green-500/10 text-green-500';
-      case 'running': return 'bg-blue-500/10 text-blue-500';
-      case 'failed': return 'bg-red-500/10 text-red-500';
-      case 'pending': return 'bg-yellow-500/10 text-yellow-500';
-      default: return 'bg-gray-500/10 text-gray-500';
+      case 'completed': return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+      case 'running': return 'bg-accent-soft text-accent border border-rule';
+      case 'failed': return 'bg-red-50 text-red-700 border border-red-200';
+      case 'pending': return 'bg-amber-50 text-amber-700 border border-amber-200';
+      default: return 'bg-paper-alt text-ink-muted border border-rule';
     }
   };
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-slate-500">Loading project...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto"></div>
+          <p className="mt-4 text-ink-muted">Loading project...</p>
         </div>
       </div>
     );
@@ -144,11 +144,11 @@ export default function ProjectDetailPage() {
 
   if (error || !project) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
-            <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">Error Loading Project</h3>
-            <p className="text-slate-500 mb-4">{error || 'Project not found'}</p>
+            <h3 className="text-lg font-medium text-ink mb-2">Error Loading Project</h3>
+            <p className="text-ink-muted mb-4">{error || 'Project not found'}</p>
             <Button onClick={() => router.push(`/orgs/${orgId}/projects`)}>Back to Projects</Button>
           </CardContent>
         </Card>
@@ -157,19 +157,19 @@ export default function ProjectDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-paper">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <Link href={`/orgs/${orgId}/projects`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                <Link href={`/orgs/${orgId}/projects`} className="text-ink-muted hover:text-ink-body">
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{project.name}</h1>
+                <h1 className="text-2xl font-bold text-ink">{project.name}</h1>
               </div>
-              <p className="text-slate-600 dark:text-slate-400">
+              <p className="text-ink-body">
                 {project.description || 'No description provided'}
               </p>
             </div>
@@ -178,7 +178,7 @@ export default function ProjectDetailPage() {
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setShowCreateDialog(true)}>
+              <Button className="bg-accent hover:bg-accent-hover" onClick={() => setShowCreateDialog(true)}>
                 <Plus className="mr-2 h-4 w-4" />
                 New Mission
               </Button>
@@ -220,11 +220,11 @@ export default function ProjectDetailPage() {
 
         {/* Missions */}
         <div>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Missions</h2>
+          <h2 className="text-lg font-semibold text-ink mb-4">Missions</h2>
           {missions.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {missions.map((mission) => (
-                <Card key={mission.id} className="flex flex-col hover:shadow-lg transition-shadow">
+                <Card key={mission.id} className="flex flex-col hover:shadow-none border border-rule transition-shadow">
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <Rocket className="h-8 w-8 text-primary" />
@@ -292,7 +292,7 @@ export default function ProjectDetailPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>New Mission</CardTitle>
-                  <button type="button" onClick={() => setShowCreateDialog(false)} className="text-slate-400 hover:text-slate-600">
+                  <button type="button" onClick={() => setShowCreateDialog(false)} className="text-ink-muted hover:text-ink-body">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
@@ -300,7 +300,7 @@ export default function ProjectDetailPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {createError && (
-                  <div className="rounded-md bg-red-50 dark:bg-red-950 p-3 text-sm text-red-800 dark:text-red-200">
+                  <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">
                     {createError}
                   </div>
                 )}
@@ -342,7 +342,7 @@ export default function ProjectDetailPage() {
                 </div>
               </CardContent>
               <CardFooter className="flex gap-3">
-                <Button type="submit" disabled={isCreating} className="bg-blue-600 hover:bg-blue-700">
+                <Button type="submit" disabled={isCreating} className="bg-accent hover:bg-accent-hover">
                   {isCreating ? 'Creating...' : 'Create Mission'}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>

@@ -32,18 +32,18 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 px-4">
-      <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg shadow-xl p-8">
+    <div className="min-h-screen flex items-center justify-center bg-ink px-4">
+      <div className="max-w-md w-full bg-surface rounded-lg shadow-none border border-rule p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-3xl font-bold text-ink mb-2">
             AURORA-NAV
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-ink-body">
             Sign in to your account
           </p>
         </div>
 
-        <div className="mb-6 rounded-md bg-blue-50 dark:bg-blue-950 p-3 text-xs text-blue-800 dark:text-blue-200">
+        <div className="mb-6 rounded-md bg-accent-soft p-3 text-xs text-accent">
           <div className="font-semibold mb-1">Demo mode — credentials pre-filled</div>
           <div className="flex flex-wrap gap-2 mt-2">
             {[
@@ -55,7 +55,7 @@ export default function LoginPage() {
                 key={acct.label}
                 type="button"
                 onClick={() => { setEmail(acct.email); setPassword(acct.password); }}
-                className="rounded border border-blue-300 dark:border-blue-700 px-2 py-1 hover:bg-blue-100 dark:hover:bg-blue-900"
+                className="rounded border border-blue-300 px-2 py-1 hover:bg-accent-soft"
               >
                 {acct.label}
               </button>
@@ -65,13 +65,13 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 px-4 py-3 rounded-lg">
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label htmlFor="email" className="block text-sm font-medium text-ink-body mb-2">
               Email Address
             </label>
             <input
@@ -80,13 +80,13 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+              className="w-full px-4 py-2 border border-rule rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
               placeholder="you@example.com"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label htmlFor="password" className="block text-sm font-medium text-ink-body mb-2">
               Password
             </label>
             <input
@@ -95,7 +95,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+              className="w-full px-4 py-2 border border-rule rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
               placeholder="••••••••"
             />
           </div>
@@ -103,16 +103,16 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 rounded-lg transition-colors"
+            className="w-full bg-accent hover:bg-accent-hover disabled:bg-blue-400 text-white font-semibold py-3 rounded-lg transition-colors"
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
         <div className="mt-6 text-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-ink-body">
             Don't have an account?{' '}
-            <Link href="/signup" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">
+            <Link href="/signup" className="text-accent hover:underline font-medium">
               Sign up
             </Link>
           </p>

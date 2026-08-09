@@ -73,35 +73,35 @@ export default function AuditLogPage() {
   };
 
   const getActionColor = (action: string) => {
-    if (action.includes('login') || action.includes('logout')) return 'bg-blue-500/10 text-blue-500';
-    if (action.includes('create')) return 'bg-green-500/10 text-green-500';
-    if (action.includes('delete')) return 'bg-red-500/10 text-red-500';
-    if (action.includes('update')) return 'bg-yellow-500/10 text-yellow-500';
-    if (action.includes('simulation')) return 'bg-purple-500/10 text-purple-500';
-    return 'bg-gray-500/10 text-gray-500';
+    if (action.includes('login') || action.includes('logout')) return 'bg-accent-soft text-accent border border-rule';
+    if (action.includes('create')) return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+    if (action.includes('delete')) return 'bg-red-50 text-red-700 border border-red-200';
+    if (action.includes('update')) return 'bg-amber-50 text-amber-700 border border-amber-200';
+    if (action.includes('simulation')) return 'bg-paper-sunk text-ink border border-rule';
+    return 'bg-paper-alt text-ink-muted border border-rule';
   };
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-paper flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className="min-h-screen bg-paper">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <Link href={`/orgs/${orgId}/dashboard`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                <Link href={`/orgs/${orgId}/dashboard`} className="text-ink-muted hover:text-ink-body">
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Audit Log</h1>
+                <h1 className="text-2xl font-bold text-ink">Audit Log</h1>
               </div>
-              <p className="text-slate-600 dark:text-slate-400">Track all actions across your organization</p>
+              <p className="text-ink-body">Track all actions across your organization</p>
             </div>
             <div className="flex items-center gap-3">
               <div className="relative">
@@ -127,20 +127,20 @@ export default function AuditLogPage() {
         {error ? (
           <Card>
             <CardContent className="p-6 text-center">
-              <p className="text-red-500 mb-2">{error}</p>
+              <p className="text-red-700 mb-2">{error}</p>
               <p className="text-sm text-muted-foreground">Audit log access requires admin role in this organization.</p>
             </CardContent>
           </Card>
         ) : isLoading ? (
           <div className="flex justify-center py-16">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-accent"></div>
           </div>
         ) : logs.length > 0 ? (
           <Card>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="border-b border-slate-200 dark:border-slate-700">
+                  <thead className="border-b border-rule">
                     <tr className="text-left text-muted-foreground">
                       <th className="p-3 font-medium">Time</th>
                       <th className="p-3 font-medium">Action</th>
@@ -149,9 +149,9 @@ export default function AuditLogPage() {
                       <th className="p-3 font-medium">IP</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                  <tbody className="divide-y divide-rule">
                     {logs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                      <tr key={log.id} className="hover:bg-paper">
                         <td className="p-3 text-muted-foreground whitespace-nowrap">
                           {new Date(log.timestamp).toLocaleString()}
                         </td>

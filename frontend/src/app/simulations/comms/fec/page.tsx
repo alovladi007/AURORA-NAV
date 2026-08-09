@@ -165,11 +165,11 @@ export default function FECPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Errors Injected:</span>
-                    <span className="text-red-600">{simulationData.metrics.numErrors}</span>
+                    <span className="text-red-700">{simulationData.metrics.numErrors}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Errors Corrected:</span>
-                    <span className="text-green-600">{simulationData.metrics.numCorrected}</span>
+                    <span className="text-emerald-700">{simulationData.metrics.numCorrected}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Coding Gain:</span>
@@ -185,7 +185,7 @@ export default function FECPage() {
           {error ? (
             <Card>
               <CardContent className="flex items-center justify-center h-96">
-                <div className="text-center text-red-500">
+                <div className="text-center text-red-700">
                   <p className="font-semibold">Error running simulation</p>
                   <p className="text-sm mt-2">{error}</p>
                   <Button onClick={runSimulation} className="mt-4">Try Again</Button>
@@ -232,11 +232,11 @@ export default function FECPage() {
                       <div className="text-xs text-muted-foreground">Encoded Bits</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold text-red-600">{simulationData.metrics.numErrors}</div>
+                      <div className="text-2xl font-bold text-red-700">{simulationData.metrics.numErrors}</div>
                       <div className="text-xs text-muted-foreground">Channel Errors</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold text-green-600">{simulationData.metrics.numCorrected}</div>
+                      <div className="text-2xl font-bold text-emerald-700">{simulationData.metrics.numCorrected}</div>
                       <div className="text-xs text-muted-foreground">Corrected</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">

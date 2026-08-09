@@ -97,13 +97,13 @@ export default function DVLAidingPage() {
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">INS-Only Error:</span>
-                    <span className="font-medium text-red-600">
+                    <span className="font-medium text-red-700">
                       {(simulationData?.ins_only_final_error_m ?? 0).toFixed(2)}m
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">DVL-Aided Error:</span>
-                    <span className="font-medium text-green-600">
+                    <span className="font-medium text-emerald-700">
                       {(simulationData?.dvl_aided_final_error_m ?? 0).toFixed(2)}m
                     </span>
                   </div>

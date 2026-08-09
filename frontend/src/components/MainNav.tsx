@@ -82,20 +82,20 @@ export default function MainNav() {
   };
 
   return (
-    <nav className="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+    <nav className="bg-surface border-b border-rule sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-ink rounded-lg flex items-center justify-center">
                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
               <div className="hidden sm:block">
                 <span className="text-white font-bold text-lg">AURORA-NAV</span>
-                <span className="text-slate-400 text-xs block -mt-1">Enterprise</span>
+                <span className="text-ink-muted text-xs block -mt-1">Enterprise</span>
               </div>
             </Link>
           </div>
@@ -116,8 +116,8 @@ export default function MainNav() {
                     <button
                       className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                         isActive(item.href)
-                          ? 'bg-slate-800 text-white'
-                          : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                          ? 'bg-surface text-white'
+                          : 'text-ink-muted hover:bg-surface hover:text-white'
                       }`}
                     >
                       {item.icon}
@@ -127,15 +127,15 @@ export default function MainNav() {
                       </svg>
                     </button>
                     {openDropdown === item.href && (
-                      <div className="absolute left-0 mt-1 w-64 bg-slate-800 rounded-lg shadow-lg border border-slate-700 py-2">
+                      <div className="absolute left-0 mt-1 w-64 bg-surface rounded-lg shadow-none border border-rule border border-rule py-2">
                         {item.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
-                            className="block px-4 py-3 hover:bg-slate-700 transition-colors"
+                            className="block px-4 py-3 hover:bg-paper-sunk transition-colors"
                           >
                             <div className="text-white font-medium">{child.label}</div>
-                            <div className="text-slate-400 text-xs">{child.description}</div>
+                            <div className="text-ink-muted text-xs">{child.description}</div>
                           </Link>
                         ))}
                       </div>
@@ -151,7 +151,7 @@ export default function MainNav() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors`}
+                    className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium text-ink-muted hover:bg-surface hover:text-white transition-colors`}
                   >
                     {item.icon}
                     <span>{item.label}</span>
@@ -168,8 +168,8 @@ export default function MainNav() {
                   href={item.href}
                   className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     isActive(item.href)
-                      ? 'bg-slate-800 text-white'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                      ? 'bg-surface text-white'
+                      : 'text-ink-muted hover:bg-surface hover:text-white'
                   }`}
                 >
                   {item.icon}
@@ -184,21 +184,21 @@ export default function MainNav() {
             {isAuthenticated ? (
               <>
                 <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                  <div className="w-8 h-8 bg-ink rounded-full flex items-center justify-center">
                     <span className="text-white text-sm font-medium">
                       {user?.first_name?.[0] || user?.email?.[0]?.toUpperCase() || 'U'}
                     </span>
                   </div>
                   <div className="text-sm">
                     <div className="text-white font-medium">{user?.first_name || 'User'}</div>
-                    <div className="text-slate-400 text-xs">{user?.email}</div>
+                    <div className="text-ink-muted text-xs">{user?.email}</div>
                   </div>
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={logout}
-                  className="text-slate-300 hover:text-white hover:bg-slate-800"
+                  className="text-ink-muted hover:text-white hover:bg-surface"
                 >
                   Logout
                 </Button>
@@ -206,12 +206,12 @@ export default function MainNav() {
             ) : (
               <>
                 <Link href="/login">
-                  <Button variant="ghost" size="sm" className="text-slate-300 hover:text-white hover:bg-slate-800">
+                  <Button variant="ghost" size="sm" className="text-ink-muted hover:text-white hover:bg-surface">
                     Sign In
                   </Button>
                 </Link>
                 <Link href="/signup">
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                  <Button size="sm" className="bg-accent hover:bg-accent-hover text-white">
                     Get Started
                   </Button>
                 </Link>
@@ -223,7 +223,7 @@ export default function MainNav() {
           <div className="md:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-slate-300 hover:text-white p-2"
+              className="text-ink-muted hover:text-white p-2"
             >
               {mobileMenuOpen ? (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -241,7 +241,7 @@ export default function MainNav() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-800 border-t border-slate-700">
+        <div className="md:hidden bg-surface border-t border-rule">
           <div className="px-4 py-4 space-y-2">
             {navItems.map((item) => {
               if (item.requiresAuth && !isAuthenticated) return null;
@@ -249,7 +249,7 @@ export default function MainNav() {
               if (item.children) {
                 return (
                   <div key={item.href} className="space-y-1">
-                    <div className="text-slate-400 text-xs uppercase tracking-wider px-3 py-2">
+                    <div className="text-ink-muted text-xs uppercase tracking-wider px-3 py-2">
                       {item.label}
                     </div>
                     {item.children.map((child) => (
@@ -257,7 +257,7 @@ export default function MainNav() {
                         key={child.href}
                         href={child.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-3 py-2 rounded-md text-slate-300 hover:bg-slate-700 hover:text-white"
+                        className="block px-3 py-2 rounded-md text-ink-muted hover:bg-paper-sunk hover:text-white"
                       >
                         {child.label}
                       </Link>
@@ -276,8 +276,8 @@ export default function MainNav() {
                   }}
                   className={`flex items-center space-x-2 px-3 py-2 rounded-md ${
                     isActive(item.href)
-                      ? 'bg-slate-700 text-white'
-                      : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                      ? 'bg-paper-sunk text-white'
+                      : 'text-ink-muted hover:bg-paper-sunk hover:text-white'
                   }`}
                 >
                   {item.icon}
@@ -287,18 +287,18 @@ export default function MainNav() {
             })}
 
             {/* Mobile Auth */}
-            <div className="border-t border-slate-700 pt-4 mt-4">
+            <div className="border-t border-rule pt-4 mt-4">
               {isAuthenticated ? (
                 <div className="space-y-2">
                   <div className="flex items-center space-x-2 px-3 py-2">
-                    <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                    <div className="w-8 h-8 bg-ink rounded-full flex items-center justify-center">
                       <span className="text-white text-sm font-medium">
                         {user?.first_name?.[0] || 'U'}
                       </span>
                     </div>
                     <div>
                       <div className="text-white font-medium">{user?.first_name || 'User'}</div>
-                      <div className="text-slate-400 text-xs">{user?.email}</div>
+                      <div className="text-ink-muted text-xs">{user?.email}</div>
                     </div>
                   </div>
                   <button
@@ -306,7 +306,7 @@ export default function MainNav() {
                       logout();
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-red-400 hover:bg-slate-700 rounded-md"
+                    className="w-full text-left px-3 py-2 text-red-400 hover:bg-paper-sunk rounded-md"
                   >
                     Logout
                   </button>
@@ -316,14 +316,14 @@ export default function MainNav() {
                   <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 text-slate-300 hover:bg-slate-700 rounded-md"
+                    className="block px-3 py-2 text-ink-muted hover:bg-paper-sunk rounded-md"
                   >
                     Sign In
                   </Link>
                   <Link
                     href="/signup"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 bg-blue-600 text-white text-center rounded-md hover:bg-blue-700"
+                    className="block px-3 py-2 bg-accent text-white text-center rounded-md hover:bg-accent-hover"
                   >
                     Get Started
                   </Link>

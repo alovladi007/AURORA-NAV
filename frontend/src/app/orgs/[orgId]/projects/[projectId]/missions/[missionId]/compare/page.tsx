@@ -70,19 +70,19 @@ function CompareContent() {
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-paper flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
 
   if (error || runs.length < 2) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
             <h3 className="text-lg font-medium mb-2">Cannot Compare</h3>
-            <p className="text-slate-500 mb-4">{error || 'Not enough runs loaded'}</p>
+            <p className="text-ink-muted mb-4">{error || 'Not enough runs loaded'}</p>
             <Button onClick={() => router.push(`/orgs/${orgId}/projects/${projectId}/missions/${missionId}`)}>
               Back to Mission
             </Button>
@@ -134,18 +134,18 @@ function CompareContent() {
     ) || metricKeys[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className="min-h-screen bg-paper">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-3">
             <Link
               href={`/orgs/${orgId}/projects/${projectId}/missions/${missionId}`}
-              className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+              className="text-ink-muted hover:text-ink-body"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
-            <GitCompare className="w-6 h-6 text-slate-400" />
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <GitCompare className="w-6 h-6 text-ink-muted" />
+            <h1 className="text-2xl font-bold text-ink">
               Compare Runs {runs.map((r) => `#${r.run_id}`).join(' vs ')}
             </h1>
           </div>
@@ -163,7 +163,7 @@ function CompareContent() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left border-b border-slate-200 dark:border-slate-700">
+                  <tr className="text-left border-b border-rule">
                     <th className="p-3 font-medium text-muted-foreground">Metric</th>
                     {runs.map((run, idx) => (
                       <th key={run.run_id} className="p-3 font-medium">
@@ -179,7 +179,7 @@ function CompareContent() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                <tbody className="divide-y divide-rule">
                   {metricKeys.map((key) => {
                     const values = runs.map((r) => r.summary_metrics?.[key]);
                     const numeric = values.filter((v) => typeof v === 'number') as number[];
@@ -192,7 +192,7 @@ function CompareContent() {
                         {values.map((v, idx) => (
                           <td key={idx} className="p-3">
                             {typeof v === 'number' ? (
-                              <span className={v === best && numeric.length > 1 ? 'font-bold text-green-600' : ''}>
+                              <span className={v === best && numeric.length > 1 ? 'font-bold text-emerald-700' : ''}>
                                 {v.toFixed(3)}
                               </span>
                             ) : (
@@ -273,7 +273,7 @@ function CompareContent() {
         {/* Run status footer */}
         <div className="flex gap-3">
           {runs.map((run, idx) => (
-            <Badge key={run.run_id} className="bg-slate-500/10 text-slate-600">
+            <Badge key={run.run_id} className="bg-paper-alt text-ink-body">
               Run #{run.run_id}: {run.status}
             </Badge>
           ))}
@@ -287,8 +287,8 @@ export default function CompareRunsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="min-h-screen bg-paper flex items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
         </div>
       }
     >

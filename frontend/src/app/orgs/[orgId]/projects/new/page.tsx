@@ -43,14 +43,14 @@ export default function NewProjectPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className="min-h-screen bg-paper">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-3">
-            <Link href={`/orgs/${orgId}/projects`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+            <Link href={`/orgs/${orgId}/projects`} className="text-ink-muted hover:text-ink-body">
               <ArrowLeft className="w-5 h-5" />
             </Link>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">New Project</h1>
+            <h1 className="text-2xl font-bold text-ink">New Project</h1>
           </div>
         </div>
       </div>
@@ -72,7 +72,7 @@ export default function NewProjectPage() {
 
             <CardContent className="space-y-6">
               {error && (
-                <div className="rounded-md bg-red-50 dark:bg-red-950 p-3 text-sm text-red-800 dark:text-red-200">
+                <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">
                   {error}
                 </div>
               )}
@@ -103,7 +103,7 @@ export default function NewProjectPage() {
             </CardContent>
 
             <CardFooter className="flex gap-3">
-              <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-700">
+              <Button type="submit" disabled={isSubmitting} className="bg-accent hover:bg-accent-hover">
                 {isSubmitting ? 'Creating...' : 'Create Project'}
               </Button>
               <Button

@@ -118,11 +118,11 @@ export default function TANPage() {
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final INS Error:</span>
-                    <span className="text-red-600">{(simulationData?.finalINSError ?? 0).toFixed(2)}m</span>
+                    <span className="text-red-700">{(simulationData?.finalINSError ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final TAN Error:</span>
-                    <span className="text-green-600">{(simulationData?.finalTANError ?? 0).toFixed(2)}m</span>
+                    <span className="text-emerald-700">{(simulationData?.finalTANError ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Improvement:</span>

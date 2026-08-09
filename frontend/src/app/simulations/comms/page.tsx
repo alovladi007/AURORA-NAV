@@ -98,7 +98,7 @@ export default function CommunicationsSimulationsPage() {
         </p>
       </div>
 
-      <Card className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950 dark:to-emerald-950">
+      <Card className="bg-ink">
         <CardHeader>
           <CardTitle>About Underwater Acoustic Communications</CardTitle>
         </CardHeader>
@@ -110,25 +110,25 @@ export default function CommunicationsSimulationsPage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
             <div className="space-y-1">
-              <div className="font-semibold text-green-600 dark:text-green-400">Physical Layer</div>
+              <div className="font-semibold text-emerald-700">Physical Layer</div>
               <p className="text-muted-foreground">
                 Modulation, OFDM, FEC, and channel modeling for robust transmission over multipath fading channels.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-emerald-600 dark:text-emerald-400">Data Link</div>
+              <div className="font-semibold text-emerald-600">Data Link</div>
               <p className="text-muted-foreground">
                 MAC protocols and error correction for reliable data delivery with collision avoidance.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-teal-600 dark:text-teal-400">Network</div>
+              <div className="font-semibold text-teal-600">Network</div>
               <p className="text-muted-foreground">
                 Multi-hop routing and relay architectures for extended range and network connectivity.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-cyan-600 dark:text-cyan-400">Security</div>
+              <div className="font-semibold text-ink-body">Security</div>
               <p className="text-muted-foreground">
                 LPI waveforms and spread spectrum for covert communications and jam resistance.
               </p>
@@ -158,7 +158,7 @@ export default function CommunicationsSimulationsPage() {
                     <ul className="text-xs space-y-1">
                       {simulation.features.map((feature, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="text-green-600 dark:text-green-400">•</span>
+                          <span className="text-emerald-700">•</span>
                           <span>{feature}</span>
                         </li>
                       ))}

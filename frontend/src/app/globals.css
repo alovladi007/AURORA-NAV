@@ -2,50 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * ATLAS design system — light theme only.
+ * The shadcn/ui HSL variables below are mapped onto the ATLAS palette so
+ * every ui/* component inherits the system without per-component edits.
+ * Component code should use the ATLAS tokens (paper/ink/rule/accent…)
+ * defined in tailwind.config.ts; never raw hex.
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --background: 40 23% 97%;        /* paper      #faf9f7 */
+    --foreground: 213 8% 26%;        /* ink-body   #3d4248 */
+    --card: 0 0% 100%;               /* surface    #ffffff */
+    --card-foreground: 210 13% 9%;   /* ink        #14171a */
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 210 100% 45%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 210 100% 45%;
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 100% 50%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 210 100% 50%;
+    --popover-foreground: 210 13% 9%;
+    --primary: 21 88% 40%;           /* accent     #c2410c */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 20% 94%;         /* paper-alt  #f3f1ed */
+    --secondary-foreground: 210 13% 9%;
+    --muted: 40 20% 94%;             /* paper-alt */
+    --muted-foreground: 218 5% 44%;  /* ink-muted  #6b6f76 */
+    --accent: 40 18% 90%;            /* paper-sunk hover tint #eae7e1 */
+    --accent-foreground: 210 13% 9%;
+    --destructive: 0 55% 42%;        /* muted red */
+    --destructive-foreground: 0 0% 100%;
+    --border: 36 13% 85%;            /* rule       #ddd9d3 */
+    --input: 36 13% 85%;
+    --ring: 21 88% 40%;              /* accent */
+    --radius: 0.25rem;               /* 4px — small consistent radii */
   }
 }
 
@@ -54,12 +39,34 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-paper text-ink-body antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight text-ink;
   }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  /* Eyebrow label: 11px uppercase, wide tracking, faint ink */
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    @apply text-ink-faint font-medium;
+  }
+  /* Every measured or identifier value is monospaced */
+  .value {
+    @apply font-mono tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

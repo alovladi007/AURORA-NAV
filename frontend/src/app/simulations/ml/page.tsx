@@ -55,7 +55,7 @@ export default function MLSimulationsPage() {
         </p>
       </div>
 
-      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950">
+      <Card className="bg-ink">
         <CardHeader>
           <CardTitle>About ML Models</CardTitle>
         </CardHeader>
@@ -66,21 +66,21 @@ export default function MLSimulationsPage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="space-y-1">
-              <div className="font-semibold text-blue-600 dark:text-blue-400">Underwater Channel Predictor</div>
+              <div className="font-semibold text-accent">Underwater Channel Predictor</div>
               <p className="text-muted-foreground">
                 Predicts future channel states using LSTM networks, enabling proactive resource allocation and
                 adaptive modulation selection.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-green-600 dark:text-green-400">INS Error Corrector</div>
+              <div className="font-semibold text-emerald-700">INS Error Corrector</div>
               <p className="text-muted-foreground">
                 Learns systematic INS drift patterns using multi-input CNNs, achieving 30-50% position error
                 reduction beyond traditional EKF.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-purple-600 dark:text-purple-400">Sensor Anomaly Detector</div>
+              <div className="font-semibold text-ink">Sensor Anomaly Detector</div>
               <p className="text-muted-foreground">
                 Detects sensor failures in real-time using autoencoder reconstruction error, critical for
                 mission safety and reliability.
@@ -121,7 +121,7 @@ export default function MLSimulationsPage() {
                 <ul className="text-xs space-y-1">
                   {simulation.features.map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="text-blue-600 dark:text-blue-400">•</span>
+                      <span className="text-accent">•</span>
                       <span>{feature}</span>
                     </li>
                   ))}

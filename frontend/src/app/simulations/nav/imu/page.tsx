@@ -233,7 +233,7 @@ export default function IMUPage() {
           {error ? (
             <Card>
               <CardContent className="flex items-center justify-center h-96">
-                <div className="text-center text-red-500">
+                <div className="text-center text-red-700">
                   <p className="font-semibold">Error running simulation</p>
                   <p className="text-sm mt-2">{error}</p>
                   <Button onClick={runSimulation} className="mt-4">Try Again</Button>

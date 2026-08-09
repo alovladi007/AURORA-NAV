@@ -75,7 +75,7 @@ export default function NavigationSimulationsPage() {
         </p>
       </div>
 
-      <Card className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950 dark:to-cyan-950">
+      <Card className="bg-ink">
         <CardHeader>
           <CardTitle>About Navigation Systems</CardTitle>
         </CardHeader>
@@ -88,7 +88,7 @@ export default function NavigationSimulationsPage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="space-y-1">
-              <div className="font-semibold text-blue-600 dark:text-blue-400">Inertial Navigation</div>
+              <div className="font-semibold text-accent">Inertial Navigation</div>
               <p className="text-muted-foreground">
                 High-rate IMU integration provides dead-reckoning between absolute position fixes with
                 unbounded drift on the order of 1–2% of distance traveled
@@ -96,7 +96,7 @@ export default function NavigationSimulationsPage() {
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-cyan-600 dark:text-cyan-400">Acoustic Positioning</div>
+              <div className="font-semibold text-ink-body">Acoustic Positioning</div>
               <p className="text-muted-foreground">
                 LBL/USBL transponder networks provide absolute positioning at
                 ≈1–2 m CEP with realistic range noise (0.21 m CEP measured
@@ -104,7 +104,7 @@ export default function NavigationSimulationsPage() {
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-teal-600 dark:text-teal-400">Sensor Fusion</div>
+              <div className="font-semibold text-teal-600">Sensor Fusion</div>
               <p className="text-muted-foreground">
                 The 15-state Extended Kalman Filter combines all sensors: the
                 verified full-fusion run measures 0.07% drift and ~300x
@@ -133,7 +133,7 @@ export default function NavigationSimulationsPage() {
                 <ul className="text-xs space-y-1">
                   {simulation.features.map((feature, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="text-blue-600 dark:text-blue-400">•</span>
+                      <span className="text-accent">•</span>
                       <span>{feature}</span>
                     </li>
                   ))}

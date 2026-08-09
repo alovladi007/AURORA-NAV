@@ -150,7 +150,7 @@ export default function SpectrumPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Available Channels:</span>
-                    <span className="text-green-600">{simulationData.metrics.availableChannels}</span>
+                    <span className="text-emerald-700">{simulationData.metrics.availableChannels}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Quality Channels:</span>
@@ -166,7 +166,7 @@ export default function SpectrumPage() {
           {error ? (
             <Card>
               <CardContent className="flex items-center justify-center h-96">
-                <div className="text-center text-red-500">
+                <div className="text-center text-red-700">
                   <p className="font-semibold">Error running simulation</p>
                   <p className="text-sm mt-2">{error}</p>
                   <Button onClick={runSimulation} className="mt-4">Try Again</Button>

@@ -169,7 +169,7 @@ export default function AnomalyDetectionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Anomaly Score:</span>
-                    <span className={currentResult.anomaly_score > 1.0 ? 'text-red-600 font-semibold' : ''}>
+                    <span className={currentResult.anomaly_score > 1.0 ? 'text-red-700 font-semibold' : ''}>
                       {currentResult.anomaly_score.toFixed(3)}
                     </span>
                   </div>
@@ -275,13 +275,13 @@ export default function AnomalyDetectionPage() {
                       <div className="text-xs text-muted-foreground">Total Detections</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold text-red-600">
+                      <div className="text-2xl font-bold text-red-700">
                         {detectionHistory.filter((d) => d.is_anomaly).length}
                       </div>
                       <div className="text-xs text-muted-foreground">Anomalies</div>
                     </div>
                     <div className="text-center p-4 border rounded-lg">
-                      <div className="text-2xl font-bold text-green-600">
+                      <div className="text-2xl font-bold text-emerald-700">
                         {detectionHistory.filter((d) => !d.is_anomaly).length}
                       </div>
                       <div className="text-xs text-muted-foreground">Normal</div>

@@ -53,7 +53,7 @@ export function SimulationStatusMonitor({
       case 'pending':
         return <Badge variant="secondary">Pending</Badge>;
       case 'running':
-        return <Badge variant="default" className="bg-blue-500">Running</Badge>;
+        return <Badge variant="default" className="bg-accent">Running</Badge>;
       case 'completed':
         return <Badge variant="default" className="bg-green-500">Completed</Badge>;
       case 'failed':
@@ -70,7 +70,7 @@ export function SimulationStatusMonitor({
     const colors = {
       connecting: 'bg-yellow-500',
       connected: 'bg-green-500',
-      disconnected: 'bg-gray-500',
+      disconnected: 'bg-ink-muted',
       error: 'bg-red-500',
     };
 
@@ -135,8 +135,8 @@ export function SimulationStatusMonitor({
 
         {/* Error Message */}
         {status?.error && (
-          <div className="rounded-md bg-red-50 dark:bg-red-950 p-3">
-            <p className="text-sm text-red-800 dark:text-red-200">
+          <div className="rounded-md bg-red-50 p-3">
+            <p className="text-sm text-red-800">
               <strong>Error:</strong> {status.error}
             </p>
           </div>

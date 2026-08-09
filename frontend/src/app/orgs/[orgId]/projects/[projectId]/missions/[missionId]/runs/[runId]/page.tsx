@@ -70,19 +70,19 @@ export default function RunResultsPage() {
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-paper flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
             <h3 className="text-lg font-medium mb-2">Error Loading Results</h3>
-            <p className="text-slate-500 mb-4">{error || 'Run not found'}</p>
+            <p className="text-ink-muted mb-4">{error || 'Run not found'}</p>
             <Button onClick={() => router.push(`/orgs/${orgId}/projects/${projectId}/missions/${missionId}`)}>
               Back to Mission
             </Button>
@@ -140,29 +140,29 @@ export default function RunResultsPage() {
 
   const statusBadge = () => {
     switch (data.status) {
-      case 'completed': return <Badge className="bg-green-500/10 text-green-500"><CheckCircle className="h-3 w-3 mr-1" />completed</Badge>;
-      case 'running': return <Badge className="bg-blue-500/10 text-blue-500"><Activity className="h-3 w-3 mr-1" />running</Badge>;
-      case 'failed': return <Badge className="bg-red-500/10 text-red-500"><XCircle className="h-3 w-3 mr-1" />failed</Badge>;
-      default: return <Badge className="bg-yellow-500/10 text-yellow-500"><Clock className="h-3 w-3 mr-1" />{data.status}</Badge>;
+      case 'completed': return <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200"><CheckCircle className="h-3 w-3 mr-1" />completed</Badge>;
+      case 'running': return <Badge className="bg-accent-soft text-accent border border-rule"><Activity className="h-3 w-3 mr-1" />running</Badge>;
+      case 'failed': return <Badge className="bg-red-50 text-red-700 border border-red-200"><XCircle className="h-3 w-3 mr-1" />failed</Badge>;
+      default: return <Badge className="bg-amber-50 text-amber-700 border border-amber-200"><Clock className="h-3 w-3 mr-1" />{data.status}</Badge>;
     }
   };
 
   const metrics = data.summary_metrics || {};
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className="min-h-screen bg-paper">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <Link href={`/orgs/${orgId}/projects/${projectId}/missions/${missionId}`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                <Link href={`/orgs/${orgId}/projects/${projectId}/missions/${missionId}`} className="text-ink-muted hover:text-ink-body">
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Run #{data.run_id}</h1>
+                <h1 className="text-2xl font-bold text-ink">Run #{data.run_id}</h1>
                 {statusBadge()}
               </div>
-              <p className="text-slate-600 dark:text-slate-400">
+              <p className="text-ink-body">
                 {data.parameters?.simulation_type || data.simulation_type}
               </p>
             </div>
@@ -202,7 +202,7 @@ export default function RunResultsPage() {
 
         {data.results_error && (
           <Card>
-            <CardContent className="p-4 text-sm text-yellow-600 dark:text-yellow-400">
+            <CardContent className="p-4 text-sm text-amber-700">
               {data.results_error} — showing summary metrics only.
             </CardContent>
           </Card>
@@ -267,7 +267,7 @@ export default function RunResultsPage() {
           <Card>
             <CardHeader><CardTitle>Result Metrics</CardTitle></CardHeader>
             <CardContent>
-              <pre className="text-xs bg-slate-100 dark:bg-slate-800 rounded p-3 overflow-auto">
+              <pre className="text-xs bg-paper-alt rounded p-3 overflow-auto">
                 {JSON.stringify(metrics, null, 2)}
               </pre>
             </CardContent>
@@ -276,7 +276,7 @@ export default function RunResultsPage() {
 
         {data.status === 'failed' && (
           <Card>
-            <CardContent className="p-6 text-center text-red-500">
+            <CardContent className="p-6 text-center text-red-700">
               This simulation run failed. Check the mission page or audit log for details.
             </CardContent>
           </Card>

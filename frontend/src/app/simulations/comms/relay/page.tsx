@@ -171,7 +171,7 @@ export default function RelayPage() {
           {error ? (
             <Card>
               <CardContent className="flex items-center justify-center h-96">
-                <div className="text-center text-red-500">
+                <div className="text-center text-red-700">
                   <p className="font-semibold">Error running simulation</p>
                   <p className="text-sm mt-2">{error}</p>
                   <Button onClick={runSimulation} className="mt-4">Try Again</Button>
@@ -281,23 +281,23 @@ export default function RelayPage() {
                   <CardContent>
                     <ul className="text-sm space-y-2">
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
+                        <span className="text-emerald-700">✓</span>
                         <span>Real-time communication with submerged AUVs</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
+                        <span className="text-emerald-700">✓</span>
                         <span>Extended operational range beyond direct acoustic</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
+                        <span className="text-emerald-700">✓</span>
                         <span>High-bandwidth uplink for sensor data</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
+                        <span className="text-emerald-700">✓</span>
                         <span>GPS/time sync relay to submerged vehicles</span>
                       </li>
                       <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
+                        <span className="text-emerald-700">✓</span>
                         <span>Satellite/cellular backhaul capability</span>
                       </li>
                     </ul>

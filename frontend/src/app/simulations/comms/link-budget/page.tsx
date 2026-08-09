@@ -137,7 +137,7 @@ export default function LinkBudgetPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Link Margin:</span>
-                    <span className={`font-medium ${linkBudget.fade_margin_db > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    <span className={`font-medium ${linkBudget.fade_margin_db > 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                       {linkBudget.fade_margin_db.toFixed(1)} dB
                     </span>
                   </div>
@@ -160,25 +160,25 @@ export default function LinkBudgetPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1">
                         <div className="text-sm text-muted-foreground">Transmit Power</div>
-                        <div className="text-2xl font-bold text-blue-600">
+                        <div className="text-2xl font-bold text-accent">
                           {linkBudget.tx_power_db.toFixed(1)} dB
                         </div>
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm text-muted-foreground">Path Loss</div>
-                        <div className="text-2xl font-bold text-red-600">
+                        <div className="text-2xl font-bold text-red-700">
                           -{linkBudget.path_loss_db.toFixed(1)} dB
                         </div>
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm text-muted-foreground">Receive Power</div>
-                        <div className="text-2xl font-bold text-green-600">
+                        <div className="text-2xl font-bold text-emerald-700">
                           {linkBudget.rx_signal_power_db.toFixed(1)} dB
                         </div>
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm text-muted-foreground">Noise Power</div>
-                        <div className="text-2xl font-bold text-orange-600">
+                        <div className="text-2xl font-bold text-amber-700">
                           {linkBudget.noise_power_db.toFixed(1)} dB
                         </div>
                       </div>

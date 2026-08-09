@@ -200,7 +200,7 @@ export default function MissionConfigPage() {
                       </div>
                       <div className="space-y-1">
                         <div className="text-sm text-muted-foreground">Expected Drift</div>
-                        <div className="font-medium text-green-600">
+                        <div className="font-medium text-emerald-700">
                           {systemConfig.navigation?.expected_drift_percent || 'N/A'}%
                         </div>
                       </div>
@@ -326,17 +326,17 @@ export default function MissionConfigPage() {
                           <div className="grid grid-cols-2 gap-4">
                             <div className="flex items-center gap-2">
                               {systemConfig.derived.navigation_performance?.meets_2_percent_target ? (
-                                <CheckCircle2 className="h-5 w-5 text-green-500" />
+                                <CheckCircle2 className="h-5 w-5 text-emerald-700" />
                               ) : (
-                                <AlertCircle className="h-5 w-5 text-red-500" />
+                                <AlertCircle className="h-5 w-5 text-red-700" />
                               )}
                               <span>Drift &lt; 2%: {systemConfig.derived.navigation_performance?.expected_drift_percent}%</span>
                             </div>
                             <div className="flex items-center gap-2">
                               {systemConfig.derived.navigation_performance?.meets_20m_cep_target ? (
-                                <CheckCircle2 className="h-5 w-5 text-green-500" />
+                                <CheckCircle2 className="h-5 w-5 text-emerald-700" />
                               ) : (
-                                <AlertCircle className="h-5 w-5 text-yellow-500" />
+                                <AlertCircle className="h-5 w-5 text-amber-700" />
                               )}
                               <span>CEP &lt; 20m: {systemConfig.derived.navigation_performance?.expected_cep_m}m</span>
                             </div>
@@ -388,7 +388,7 @@ export default function MissionConfigPage() {
                               </div>
                               <div className="space-y-1">
                                 <div className="text-sm text-muted-foreground">Time Margin</div>
-                                <div className={`font-medium ${systemConfig.derived.mission_feasibility.time_margin_hr > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                <div className={`font-medium ${systemConfig.derived.mission_feasibility.time_margin_hr > 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                                   {systemConfig.derived.mission_feasibility.time_margin_hr?.toFixed(2)} hr
                                 </div>
                               </div>

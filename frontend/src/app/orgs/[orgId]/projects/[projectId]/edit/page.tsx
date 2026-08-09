@@ -70,21 +70,21 @@ export default function EditProjectPage() {
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-paper flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className="min-h-screen bg-paper">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-3">
-            <Link href={`/orgs/${orgId}/projects/${projectId}`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+            <Link href={`/orgs/${orgId}/projects/${projectId}`} className="text-ink-muted hover:text-ink-body">
               <ArrowLeft className="w-5 h-5" />
             </Link>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Project</h1>
+            <h1 className="text-2xl font-bold text-ink">Edit Project</h1>
           </div>
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function EditProjectPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               {error && (
-                <div className="rounded-md bg-red-50 dark:bg-red-950 p-3 text-sm text-red-800 dark:text-red-200">
+                <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">
                   {error}
                 </div>
               )}
@@ -123,7 +123,7 @@ export default function EditProjectPage() {
               </div>
             </CardContent>
             <CardFooter className="flex gap-3">
-              <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-700">
+              <Button type="submit" disabled={isSubmitting} className="bg-accent hover:bg-accent-hover">
                 {isSubmitting ? 'Saving...' : 'Save Changes'}
               </Button>
               <Button type="button" variant="outline" onClick={() => router.push(`/orgs/${orgId}/projects/${projectId}`)}>

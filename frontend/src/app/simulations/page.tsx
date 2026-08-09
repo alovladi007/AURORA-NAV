@@ -13,7 +13,7 @@ export default function SimulationsPage() {
       description: 'Multi-sensor fusion for AUV navigation in GPS-denied underwater environments',
       path: '/simulations/nav',
       icon: '🧭',
-      color: 'from-blue-500 to-cyan-500',
+      color: 'bg-paper-sunk',
       simulations: [
         'INS Drift Simulation',
         'DVL Velocity Measurements',
@@ -28,7 +28,7 @@ export default function SimulationsPage() {
       description: 'Underwater acoustic communications with adaptive modulation and channel modeling',
       path: '/simulations/comms',
       icon: '📡',
-      color: 'from-green-500 to-emerald-500',
+      color: 'bg-paper-sunk',
       simulations: [
         'Modulation Schemes (BPSK, QPSK, QAM)',
         'OFDM Transmission',
@@ -43,7 +43,7 @@ export default function SimulationsPage() {
       description: 'AI-enhanced navigation, anomaly detection, and channel prediction',
       path: '/simulations/ml',
       icon: '🤖',
-      color: 'from-purple-500 to-pink-500',
+      color: 'bg-paper-sunk',
       simulations: [
         'Channel Prediction (LSTM)',
         'INS Error Correction (CNN)',
@@ -63,7 +63,7 @@ export default function SimulationsPage() {
         </p>
       </div>
 
-      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950">
+      <Card className="bg-ink">
         <CardHeader>
           <CardTitle>About AURORA-NAV Simulations</CardTitle>
         </CardHeader>
@@ -75,19 +75,19 @@ export default function SimulationsPage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="space-y-1">
-              <div className="font-semibold text-blue-600 dark:text-blue-400">Navigation Simulations</div>
+              <div className="font-semibold text-accent">Navigation Simulations</div>
               <p className="text-muted-foreground">
                 Simulate INS drift, DVL aiding, LBL positioning, EKF fusion, terrain-aided navigation, and more.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-green-600 dark:text-green-400">Communications Simulations</div>
+              <div className="font-semibold text-emerald-700">Communications Simulations</div>
               <p className="text-muted-foreground">
                 Explore modulation schemes, OFDM, channel models, FEC, MAC protocols, and link budget calculations.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-purple-600 dark:text-purple-400">Machine Learning Simulations</div>
+              <div className="font-semibold text-ink">Machine Learning Simulations</div>
               <p className="text-muted-foreground">
                 Experience ML-powered channel prediction, INS error correction, and real-time anomaly detection.
               </p>
@@ -101,7 +101,7 @@ export default function SimulationsPage() {
           <Card key={category.path} className="flex flex-col">
             <CardHeader>
               <div className="flex items-start justify-between mb-2">
-                <div className={`text-4xl p-3 rounded-lg bg-gradient-to-r ${category.color} text-white`}>
+                <div className={`text-4xl p-3 rounded-lg bg-ink ${category.color} text-white`}>
                   {category.icon}
                 </div>
                 <Badge variant="secondary">
@@ -117,14 +117,14 @@ export default function SimulationsPage() {
                 <ul className="text-xs space-y-1">
                   {category.simulations.map((simulation, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="text-blue-600 dark:text-blue-400">•</span>
+                      <span className="text-accent">•</span>
                       <span>{simulation}</span>
                     </li>
                   ))}
                 </ul>
               </div>
               <Link href={category.path}>
-                <Button className={`w-full bg-gradient-to-r ${category.color} hover:opacity-90`}>
+                <Button className={`w-full bg-ink ${category.color} hover:opacity-90`}>
                   Explore {category.title}
                 </Button>
               </Link>

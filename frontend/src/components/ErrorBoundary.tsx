@@ -62,11 +62,11 @@ export class ErrorBoundary extends Component<Props, State> {
 
       // Default fallback UI
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-          <div className="max-w-md w-full bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6">
-            <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 dark:bg-red-900 rounded-full mb-4">
+        <div className="min-h-screen flex items-center justify-center bg-paper px-4">
+          <div className="max-w-md w-full bg-surface shadow-none border border-rule rounded-lg p-6">
+            <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-50 rounded-full mb-4">
               <svg
-                className="w-6 h-6 text-red-600 dark:text-red-400"
+                className="w-6 h-6 text-red-700"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -80,21 +80,21 @@ export class ErrorBoundary extends Component<Props, State> {
               </svg>
             </div>
 
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white text-center mb-2">
+            <h2 className="text-xl font-semibold text-ink text-center mb-2">
               Something went wrong
             </h2>
 
-            <p className="text-gray-600 dark:text-gray-400 text-center mb-6">
+            <p className="text-ink-body text-center mb-6">
               We encountered an unexpected error. Please try again or contact support if the problem persists.
             </p>
 
             {process.env.NODE_ENV === 'development' && this.state.error && (
-              <div className="mb-6 p-4 bg-gray-100 dark:bg-gray-700 rounded-lg overflow-auto max-h-48">
-                <p className="text-sm font-mono text-red-600 dark:text-red-400 mb-2">
+              <div className="mb-6 p-4 bg-paper-alt rounded-lg overflow-auto max-h-48">
+                <p className="text-sm font-mono text-red-700 mb-2">
                   {this.state.error.toString()}
                 </p>
                 {this.state.errorInfo && (
-                  <pre className="text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                  <pre className="text-xs text-ink-body whitespace-pre-wrap">
                     {this.state.errorInfo.componentStack}
                   </pre>
                 )}
@@ -104,13 +104,13 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex gap-3">
               <button
                 onClick={this.handleReset}
-                className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+                className="flex-1 px-4 py-2 bg-accent hover:bg-accent-hover text-white font-medium rounded-lg transition-colors"
               >
                 Try Again
               </button>
               <button
                 onClick={() => window.location.href = '/'}
-                className="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-medium rounded-lg transition-colors"
+                className="flex-1 px-4 py-2 bg-paper-sunk hover:bg-rule text-ink font-medium rounded-lg transition-colors"
               >
                 Go Home
               </button>

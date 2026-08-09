@@ -9,7 +9,30 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont',
+          '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif',
+        ],
+        mono: [
+          'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas',
+          '"Liberation Mono"', 'monospace',
+        ],
+      },
       colors: {
+        // ATLAS design tokens — use these, never raw hex, in components.
+        paper: '#faf9f7',
+        'paper-alt': '#f3f1ed',
+        'paper-sunk': '#eae7e1',
+        surface: '#ffffff',
+        ink: '#14171a',
+        'ink-body': '#3d4248',
+        'ink-muted': '#6b6f76',
+        'ink-faint': '#93979d',
+        rule: '#ddd9d3',
+        'rule-strong': '#c4bfb7',
+        'accent-hover': '#9a3412',
+        'accent-soft': '#fdf1ea',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -32,8 +55,8 @@ const config: Config = {
           foreground: 'hsl(var(--muted-foreground))',
         },
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: '#c2410c',
+          foreground: '#ffffff',
         },
         popover: {
           DEFAULT: 'hsl(var(--popover))',

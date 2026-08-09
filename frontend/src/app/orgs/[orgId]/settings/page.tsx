@@ -102,18 +102,18 @@ export default function OrgSettingsPage() {
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-paper flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
 
   if (!org) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
-            <p className="text-slate-500 mb-4">{error || 'Organization not found'}</p>
+            <p className="text-ink-muted mb-4">{error || 'Organization not found'}</p>
             <Button onClick={() => router.push('/orgs')}>Back to Organizations</Button>
           </CardContent>
         </Card>
@@ -122,15 +122,15 @@ export default function OrgSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className="min-h-screen bg-paper">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center gap-3">
-            <Link href={`/orgs/${orgId}/dashboard`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+            <Link href={`/orgs/${orgId}/dashboard`} className="text-ink-muted hover:text-ink-body">
               <ArrowLeft className="w-5 h-5" />
             </Link>
-            <Settings className="w-6 h-6 text-slate-400" />
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Organization Settings</h1>
+            <Settings className="w-6 h-6 text-ink-muted" />
+            <h1 className="text-2xl font-bold text-ink">Organization Settings</h1>
           </div>
         </div>
       </div>
@@ -148,10 +148,10 @@ export default function OrgSettingsPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               {error && (
-                <div className="rounded-md bg-red-50 dark:bg-red-950 p-3 text-sm text-red-800 dark:text-red-200">{error}</div>
+                <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</div>
               )}
               {saveMessage && (
-                <div className="rounded-md bg-green-50 dark:bg-green-950 p-3 text-sm text-green-800 dark:text-green-200">{saveMessage}</div>
+                <div className="rounded-md bg-green-50 p-3 text-sm text-emerald-700">{saveMessage}</div>
               )}
               <div className="space-y-2">
                 <Label htmlFor="org-name">Organization Name</Label>
@@ -167,13 +167,13 @@ export default function OrgSettingsPage() {
                       onClick={() => setTier(t.value)}
                       className={`text-left rounded-lg border p-3 transition-colors ${
                         tier === t.value
-                          ? 'border-blue-600 bg-blue-50 dark:bg-blue-950'
-                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
+                          ? 'border-accent bg-accent-soft'
+                          : 'border-rule hover:border-rule'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-medium text-sm">{t.label}</span>
-                        {tier === t.value && <Badge className="bg-blue-500/10 text-blue-600">current</Badge>}
+                        {tier === t.value && <Badge className="bg-accent-soft text-accent border border-rule">current</Badge>}
                       </div>
                       <p className="text-xs text-muted-foreground mt-1">{t.desc}</p>
                     </button>
@@ -182,7 +182,7 @@ export default function OrgSettingsPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isSaving} className="bg-blue-600 hover:bg-blue-700">
+              <Button type="submit" disabled={isSaving} className="bg-accent hover:bg-accent-hover">
                 {isSaving ? 'Saving...' : 'Save Changes'}
               </Button>
             </CardFooter>
@@ -190,9 +190,9 @@ export default function OrgSettingsPage() {
         </Card>
 
         {/* Danger zone */}
-        <Card className="border-red-200 dark:border-red-900">
+        <Card className="border-red-200">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-red-600">
+            <CardTitle className="flex items-center gap-2 text-red-700">
               <AlertTriangle className="h-5 w-5" /> Danger Zone
             </CardTitle>
             <CardDescription>

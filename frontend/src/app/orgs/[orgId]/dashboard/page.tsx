@@ -120,10 +120,10 @@ export default function OrganizationDashboard() {
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-slate-500">Loading dashboard...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto"></div>
+          <p className="mt-4 text-ink-muted">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -131,16 +131,16 @@ export default function OrganizationDashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
-            <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">Error Loading Dashboard</h3>
-            <p className="text-slate-500 mb-4">{error}</p>
+            <h3 className="text-lg font-medium text-ink mb-2">Error Loading Dashboard</h3>
+            <p className="text-ink-muted mb-4">{error}</p>
             <Button onClick={() => router.push('/orgs')}>Back to Organizations</Button>
           </CardContent>
         </Card>
@@ -153,24 +153,24 @@ export default function OrganizationDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-paper">
       {/* Page Header */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3">
-                <Link href="/orgs" className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                <Link href="/orgs" className="text-ink-muted hover:text-ink-body">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </Link>
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center text-white font-bold">
+                <div className="w-10 h-10 bg-ink rounded-lg flex items-center justify-center text-white font-bold">
                   {organization.name.charAt(0)}
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{organization.name}</h1>
-                  <p className="text-sm text-slate-500">{organization.description}</p>
+                  <h1 className="text-2xl font-bold text-ink">{organization.name}</h1>
+                  <p className="text-sm text-ink-muted">{organization.description}</p>
                 </div>
               </div>
             </div>
@@ -187,7 +187,7 @@ export default function OrganizationDashboard() {
               <Button variant="outline" onClick={() => router.push(`/orgs/${orgId}/projects`)}>
                 View Projects
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => router.push(`/orgs/${orgId}/projects/new`)}>
+              <Button className="bg-accent hover:bg-accent-hover" onClick={() => router.push(`/orgs/${orgId}/projects/new`)}>
                 New Project
               </Button>
             </div>
@@ -207,13 +207,13 @@ export default function OrganizationDashboard() {
             <Card key={idx}>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-slate-500">{kpi.title}</CardTitle>
+                  <CardTitle className="text-sm font-medium text-ink-muted">{kpi.title}</CardTitle>
                   <span className="text-2xl">{kpi.icon}</span>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-slate-900 dark:text-white">{kpi.value}</div>
-                <p className="text-xs text-slate-500">{kpi.subtitle}</p>
+                <div className="text-3xl font-bold text-ink">{kpi.value}</div>
+                <p className="text-xs text-ink-muted">{kpi.subtitle}</p>
               </CardContent>
             </Card>
           ))}
@@ -255,7 +255,7 @@ export default function OrganizationDashboard() {
                   config={{ displayModeBar: false }}
                 />
               ) : (
-                <div className="h-[300px] flex items-center justify-center text-slate-500">
+                <div className="h-[300px] flex items-center justify-center text-ink-muted">
                   <p>No simulation data yet. Run your first simulation to see activity here.</p>
                 </div>
               )}
@@ -295,7 +295,7 @@ export default function OrganizationDashboard() {
                   config={{ displayModeBar: false }}
                 />
               ) : (
-                <div className="h-[300px] flex items-center justify-center text-slate-500">
+                <div className="h-[300px] flex items-center justify-center text-ink-muted">
                   <p>No simulation data yet.</p>
                 </div>
               )}
@@ -317,20 +317,20 @@ export default function OrganizationDashboard() {
             {stats?.recent_activity && stats.recent_activity.length > 0 ? (
               <div className="space-y-4">
                 {stats.recent_activity.map((activity) => (
-                  <div key={activity.id} className="flex items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-700 last:border-0">
+                  <div key={activity.id} className="flex items-start gap-4 pb-4 border-b border-rule last:border-0">
                     <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-                      activity.type === 'simulation' ? 'bg-blue-100 text-blue-600' :
-                      activity.type === 'project' ? 'bg-green-100 text-green-600' :
-                      activity.type === 'mission' ? 'bg-purple-100 text-purple-600' :
-                      'bg-orange-100 text-orange-600'
+                      activity.type === 'simulation' ? 'bg-accent-soft text-accent' :
+                      activity.type === 'project' ? 'bg-emerald-50 text-emerald-700' :
+                      activity.type === 'mission' ? 'bg-paper-sunk text-ink' :
+                      'bg-amber-50 text-amber-700'
                     }`}>
                       {activity.type === 'simulation' ? '🔬' :
                        activity.type === 'project' ? '📁' :
                        activity.type === 'mission' ? '🚀' : '📡'}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-900 dark:text-white">{activity.description}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-sm font-medium text-ink">{activity.description}</p>
+                      <p className="text-xs text-ink-muted">
                         by {activity.user_name} • {new Date(activity.timestamp).toLocaleDateString()}
                       </p>
                     </div>
@@ -338,7 +338,7 @@ export default function OrganizationDashboard() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-slate-500">
+              <div className="text-center py-12 text-ink-muted">
                 <p>No recent activity</p>
                 <p className="text-sm">Start by creating a project or running a simulation</p>
               </div>
@@ -363,12 +363,12 @@ export default function OrganizationDashboard() {
                 <Link key={idx} href={action.href}>
                   <Button
                     variant="outline"
-                    className="w-full h-auto py-4 flex flex-col items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    className="w-full h-auto py-4 flex flex-col items-center gap-2 hover:bg-paper"
                   >
                     <span className="text-2xl">{action.icon}</span>
                     <div className="text-center">
                       <div className="font-semibold">{action.label}</div>
-                      <div className="text-xs text-slate-500">{action.desc}</div>
+                      <div className="text-xs text-ink-muted">{action.desc}</div>
                     </div>
                   </Button>
                 </Link>

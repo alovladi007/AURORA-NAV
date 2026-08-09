@@ -31,7 +31,7 @@ export default function HomePage() {
         </svg>
       ),
       href: '/simulations/nav',
-      color: 'from-blue-500 to-cyan-500',
+      color: 'bg-paper-sunk',
       stats: '8 simulation types',
     },
     {
@@ -43,7 +43,7 @@ export default function HomePage() {
         </svg>
       ),
       href: '/simulations/comms',
-      color: 'from-green-500 to-emerald-500',
+      color: 'bg-paper-sunk',
       stats: '11 simulation types',
     },
     {
@@ -55,7 +55,7 @@ export default function HomePage() {
         </svg>
       ),
       href: '/simulations/ml',
-      color: 'from-purple-500 to-pink-500',
+      color: 'bg-paper-sunk',
       stats: '3 simulation types',
     },
     {
@@ -67,7 +67,7 @@ export default function HomePage() {
         </svg>
       ),
       href: '/orgs',
-      color: 'from-orange-500 to-red-500',
+      color: 'bg-paper-sunk',
       stats: 'Full management suite',
     },
   ];
@@ -82,31 +82,31 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white overflow-hidden">
+      <section className="relative bg-ink text-white overflow-hidden">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20"></div>
         <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
-          <div className="absolute bottom-20 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse delay-1000"></div>
+          <div className="absolute top-20 left-10 w-72 h-72 bg-accent rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+          <div className="absolute bottom-20 right-10 w-72 h-72 bg-ink rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse delay-1000"></div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
           <div className="text-center">
-            <div className="inline-flex items-center px-4 py-2 bg-blue-500/20 rounded-full border border-blue-500/30 mb-8">
-              <span className="text-blue-300 text-sm font-medium">Enterprise AUV Simulation Platform</span>
+            <div className="inline-flex items-center px-4 py-2 bg-accent/20 rounded-full border border-rule mb-8">
+              <span className="text-accent-soft text-sm font-medium">Enterprise AUV Simulation Platform</span>
             </div>
 
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-200 to-cyan-200">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-ink">
               AURORA-NAV
             </h1>
 
-            <p className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto mb-8">
+            <p className="text-xl md:text-2xl text-ink-muted max-w-3xl mx-auto mb-8">
               Advanced Multi-Sensor Fusion Framework for Autonomous Underwater Vehicle
               Navigation and Communications
             </p>
 
             <div className="flex flex-wrap justify-center gap-4">
               <Link href="/simulations">
-                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white px-8">
+                <Button size="lg" className="bg-accent hover:bg-accent-hover text-white px-8">
                   Explore Simulations
                   <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -115,13 +115,13 @@ export default function HomePage() {
               </Link>
               {isAuthenticated ? (
                 <Link href="/orgs">
-                  <Button size="lg" variant="outline" className="border-slate-500 text-white hover:bg-slate-800 px-8">
+                  <Button size="lg" variant="outline" className="border-rule-strong text-white hover:bg-surface px-8">
                     Go to Dashboard
                   </Button>
                 </Link>
               ) : (
                 <Link href="/signup">
-                  <Button size="lg" variant="outline" className="border-slate-500 text-white hover:bg-slate-800 px-8">
+                  <Button size="lg" variant="outline" className="border-rule-strong text-white hover:bg-surface px-8">
                     Get Started Free
                   </Button>
                 </Link>
@@ -129,8 +129,8 @@ export default function HomePage() {
             </div>
 
             {isAuthenticated && (
-              <p className="mt-6 text-slate-400">
-                Welcome back, <span className="text-blue-300">{user?.first_name || user?.email}</span>!
+              <p className="mt-6 text-ink-muted">
+                Welcome back, <span className="text-accent-soft">{user?.first_name || user?.email}</span>!
               </p>
             )}
           </div>
@@ -138,14 +138,14 @@ export default function HomePage() {
       </section>
 
       {/* Stats Section */}
-      <section className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+      <section className="bg-surface border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {capabilities.map((cap, idx) => (
               <div key={idx} className="text-center">
-                <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{cap.value}</div>
-                <div className="text-sm font-medium text-slate-900 dark:text-white">{cap.label}</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">{cap.desc}</div>
+                <div className="text-3xl font-bold text-accent">{cap.value}</div>
+                <div className="text-sm font-medium text-ink">{cap.label}</div>
+                <div className="text-xs text-ink-muted">{cap.desc}</div>
               </div>
             ))}
           </div>
@@ -153,13 +153,13 @@ export default function HomePage() {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 bg-slate-50 dark:bg-slate-900">
+      <section className="py-16 bg-paper">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Complete AUV Simulation Platform
             </h2>
-            <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+            <p className="text-ink-body max-w-2xl mx-auto">
               From sensor-level simulations to enterprise project management, AURORA-NAV provides
               everything you need for underwater vehicle development.
             </p>
@@ -172,19 +172,19 @@ export default function HomePage() {
               return (
                 <Card
                   key={feature.href}
-                  className={`relative overflow-hidden transition-all hover:shadow-lg ${
+                  className={`relative overflow-hidden transition-all hover:shadow-none border border-rule ${
                     isLocked ? 'opacity-75' : ''
                   }`}
                 >
-                  <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${feature.color}`}></div>
+                  <div className={`absolute top-0 left-0 right-0 h-1 bg-ink ${feature.color}`}></div>
                   <CardHeader>
-                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-white mb-4`}>
+                    <div className={`w-14 h-14 rounded-md bg-ink ${feature.color} flex items-center justify-center text-white mb-4`}>
                       {feature.icon}
                     </div>
                     <CardTitle className="text-lg flex items-center gap-2">
                       {feature.title}
                       {isLocked && (
-                        <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-4 h-4 text-ink-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                       )}
@@ -193,16 +193,16 @@ export default function HomePage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-500">{feature.stats}</span>
+                      <span className="text-sm text-ink-muted">{feature.stats}</span>
                       {isLocked ? (
                         <Link href="/login">
-                          <Button variant="ghost" size="sm" className="text-blue-600">
+                          <Button variant="ghost" size="sm" className="text-accent">
                             Sign in to access
                           </Button>
                         </Link>
                       ) : (
                         <Link href={feature.href}>
-                          <Button variant="ghost" size="sm" className="text-blue-600">
+                          <Button variant="ghost" size="sm" className="text-accent">
                             Explore
                             <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -220,12 +220,12 @@ export default function HomePage() {
       </section>
 
       {/* Quick Access Section */}
-      <section className="py-16 bg-white dark:bg-slate-800">
+      <section className="py-16 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8">
             {/* Simulation Categories */}
             <div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Quick Access</h3>
+              <h3 className="text-xl font-bold text-ink mb-6">Quick Access</h3>
               <div className="space-y-3">
                 {[
                   { label: 'INS Drift Simulation', href: '/simulations/nav/ins', tag: 'Navigation' },
@@ -238,10 +238,10 @@ export default function HomePage() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors"
+                    className="flex items-center justify-between p-3 bg-paper rounded-lg hover:bg-paper-alt transition-colors"
                   >
-                    <span className="text-slate-900 dark:text-white">{item.label}</span>
-                    <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                    <span className="text-ink">{item.label}</span>
+                    <span className="text-xs px-2 py-1 bg-accent-soft text-accent rounded">
                       {item.tag}
                     </span>
                   </Link>
@@ -251,54 +251,54 @@ export default function HomePage() {
 
             {/* API & Docs */}
             <div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Resources</h3>
+              <h3 className="text-xl font-bold text-ink mb-6">Resources</h3>
               <div className="space-y-4">
                 <a
                   href="http://localhost:5002/api/v1/docs"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block p-4 bg-slate-50 dark:bg-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors"
+                  className="block p-4 bg-paper rounded-lg hover:bg-paper-alt transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                     </div>
                     <div>
-                      <div className="font-medium text-slate-900 dark:text-white">API Documentation</div>
-                      <div className="text-sm text-slate-500">Swagger/OpenAPI interactive docs</div>
+                      <div className="font-medium text-ink">API Documentation</div>
+                      <div className="text-sm text-ink-muted">Swagger/OpenAPI interactive docs</div>
                     </div>
                   </div>
                 </a>
 
-                <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 rounded-lg border border-blue-100 dark:border-blue-800">
-                  <h4 className="font-medium text-slate-900 dark:text-white mb-2">System Status</h4>
+                <div className="p-4 bg-ink rounded-lg border border-rule">
+                  <h4 className="font-medium text-ink mb-2">System Status</h4>
                   <div className="space-y-2 text-sm">
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-slate-600 dark:text-slate-300">Backend API: Running on port 5002</span>
+                      <span className="text-ink-body">Backend API: Running on port 5002</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-slate-600 dark:text-slate-300">Frontend: Running on port 5003</span>
+                      <span className="text-ink-body">Frontend: Running on port 5003</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-slate-600 dark:text-slate-300">Database: PostgreSQL + PostGIS</span>
+                      <span className="text-ink-body">Database: PostgreSQL + PostGIS</span>
                     </div>
                   </div>
                 </div>
 
                 {!isAuthenticated && (
-                  <div className="p-4 bg-slate-50 dark:bg-slate-700 rounded-lg">
-                    <h4 className="font-medium text-slate-900 dark:text-white mb-2">Get Full Access</h4>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 mb-3">
+                  <div className="p-4 bg-paper rounded-lg">
+                    <h4 className="font-medium text-ink mb-2">Get Full Access</h4>
+                    <p className="text-sm text-ink-body mb-3">
                       Sign up to access project management, save simulations, and collaborate with your team.
                     </p>
                     <div className="flex gap-2">
                       <Link href="/signup">
-                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                        <Button size="sm" className="bg-accent hover:bg-accent-hover">
                           Create Account
                         </Button>
                       </Link>
@@ -317,13 +317,13 @@ export default function HomePage() {
       </section>
 
       {/* Supported Hardware Section */}
-      <section className="py-16 bg-slate-50 dark:bg-slate-900">
+      <section className="py-16 bg-paper">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Supported Hardware
             </h2>
-            <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+            <p className="text-ink-body max-w-2xl mx-auto">
               AURORA-NAV supports industry-leading navigation and communication hardware for seamless transition from simulation to real-world AUV deployment.
             </p>
           </div>
@@ -331,9 +331,9 @@ export default function HomePage() {
           <div className="grid md:grid-cols-3 gap-6">
             {/* INS Card */}
             <Card className="relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
+              <div className="absolute top-0 left-0 right-0 h-1 bg-ink"></div>
               <CardHeader>
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white mb-4">
+                <div className="w-14 h-14 rounded-md bg-ink flex items-center justify-center text-white mb-4">
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                   </svg>
@@ -343,16 +343,16 @@ export default function HomePage() {
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
+                    <div className="w-2 h-2 bg-accent rounded-full"></div>
                     iXblue PHINS
                   </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
+                    <div className="w-2 h-2 bg-accent rounded-full"></div>
                     SBG Ellipse/Ekinox
                   </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
+                    <div className="w-2 h-2 bg-accent rounded-full"></div>
                     KVH 1750 FOG
                   </li>
                 </ul>
@@ -361,9 +361,9 @@ export default function HomePage() {
 
             {/* DVL Card */}
             <Card className="relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 to-emerald-500"></div>
+              <div className="absolute top-0 left-0 right-0 h-1 bg-ink"></div>
               <CardHeader>
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white mb-4">
+                <div className="w-14 h-14 rounded-md bg-ink flex items-center justify-center text-white mb-4">
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
                   </svg>
@@ -373,15 +373,15 @@ export default function HomePage() {
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                     Teledyne RDI
                   </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                     Nortek DVL1000
                   </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                     LinkQuest NavQuest
                   </li>
@@ -391,9 +391,9 @@ export default function HomePage() {
 
             {/* Acoustic Modems Card */}
             <Card className="relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+              <div className="absolute top-0 left-0 right-0 h-1 bg-ink"></div>
               <CardHeader>
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white mb-4">
+                <div className="w-14 h-14 rounded-md bg-ink flex items-center justify-center text-white mb-4">
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
                   </svg>
@@ -403,16 +403,16 @@ export default function HomePage() {
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
+                    <div className="w-2 h-2 bg-ink rounded-full"></div>
                     EvoLogics S2C
                   </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
+                    <div className="w-2 h-2 bg-ink rounded-full"></div>
                     LinkQuest UWM
                   </li>
-                  <li className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                  <li className="flex items-center gap-2 text-sm text-ink-body">
+                    <div className="w-2 h-2 bg-ink rounded-full"></div>
                     Teledyne Benthos
                   </li>
                 </ul>
@@ -421,7 +421,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-8 text-center">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-ink-muted">
               All hardware integrations support simulation, hardware, and hybrid operation modes.
             </p>
           </div>
@@ -429,13 +429,13 @@ export default function HomePage() {
       </section>
 
       {/* Contact Section */}
-      <section className="py-16 bg-white dark:bg-slate-800">
+      <section className="py-16 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+            <h2 className="text-3xl font-bold text-ink mb-4">
               Get in Touch
             </h2>
-            <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+            <p className="text-ink-body max-w-2xl mx-auto">
               We&apos;d love to hear from you. Reach out anytime!
             </p>
           </div>
@@ -443,46 +443,46 @@ export default function HomePage() {
           <div className="grid md:grid-cols-2 gap-12">
             {/* Contact Information */}
             <div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Contact Information</h3>
+              <h3 className="text-xl font-bold text-ink mb-6">Contact Information</h3>
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-12 h-12 bg-accent-soft rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg className="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-slate-900 dark:text-white">Email</h4>
-                    <a href="mailto:support@aurora-nav.com" className="text-blue-600 dark:text-blue-400 hover:underline">
+                    <h4 className="font-semibold text-ink">Email</h4>
+                    <a href="mailto:support@aurora-nav.com" className="text-accent hover:underline">
                       support@aurora-nav.com
                     </a>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg className="w-6 h-6 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-slate-900 dark:text-white">Phone</h4>
-                    <a href="tel:+2038640986" className="text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400">
+                    <h4 className="font-semibold text-ink">Phone</h4>
+                    <a href="tel:+2038640986" className="text-ink-body hover:text-accent">
                       +2038640986
                     </a>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg className="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-12 h-12 bg-paper-sunk rounded-lg flex items-center justify-center flex-shrink-0">
+                    <svg className="w-6 h-6 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-slate-900 dark:text-white">Address</h4>
-                    <p className="text-slate-600 dark:text-slate-300">
+                    <h4 className="font-semibold text-ink">Address</h4>
+                    <p className="text-ink-body">
                       New Haven, CT
                     </p>
                   </div>
@@ -494,7 +494,7 @@ export default function HomePage() {
             <div>
               <form className="space-y-4">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="name" className="block text-sm font-medium text-ink-body mb-1">
                     Name
                   </label>
                   <input
@@ -502,12 +502,12 @@ export default function HomePage() {
                     id="name"
                     name="name"
                     placeholder="Your Name"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className="w-full px-4 py-3 rounded-lg border border-rule bg-surface text-ink placeholder:text-ink-faint focus:ring-2 focus:ring-accent focus:border-transparent transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="email" className="block text-sm font-medium text-ink-body mb-1">
                     Email
                   </label>
                   <input
@@ -515,12 +515,12 @@ export default function HomePage() {
                     id="email"
                     name="email"
                     placeholder="your@email.com"
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className="w-full px-4 py-3 rounded-lg border border-rule bg-surface text-ink placeholder:text-ink-faint focus:ring-2 focus:ring-accent focus:border-transparent transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="message" className="block text-sm font-medium text-ink-body mb-1">
                     Message
                   </label>
                   <textarea
@@ -528,11 +528,11 @@ export default function HomePage() {
                     name="message"
                     rows={4}
                     placeholder="Your message..."
-                    className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors resize-none"
+                    className="w-full px-4 py-3 rounded-lg border border-rule bg-surface text-ink placeholder:text-ink-faint focus:ring-2 focus:ring-accent focus:border-transparent transition-colors resize-none"
                   ></textarea>
                 </div>
 
-                <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3">
+                <Button type="submit" className="w-full bg-accent hover:bg-accent-hover text-white py-3">
                   Send Message
                   <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -545,30 +545,30 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-slate-900 text-white">
+      <footer className="bg-surface text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             {/* Brand */}
             <div className="col-span-1 md:col-span-2">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center">
+                <div className="w-10 h-10 bg-ink rounded-lg flex items-center justify-center">
                   <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                 </div>
                 <span className="text-xl font-bold">AURORA-NAV</span>
               </div>
-              <p className="text-slate-400 text-sm max-w-md mb-4">
+              <p className="text-ink-muted text-sm max-w-md mb-4">
                 Advanced Multi-Sensor Fusion Framework for Autonomous Underwater Vehicle Navigation and Communications.
                 Enterprise-grade simulation platform for AUV development and mission planning.
               </p>
               <div className="flex space-x-4">
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white transition-colors">
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
                   </svg>
                 </a>
-                <a href="http://localhost:5002/api/v1/docs" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors">
+                <a href="http://localhost:5002/api/v1/docs" target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
@@ -578,37 +578,37 @@ export default function HomePage() {
 
             {/* Simulations */}
             <div>
-              <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-4">Simulations</h4>
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-ink-muted mb-4">Simulations</h4>
               <ul className="space-y-2">
-                <li><Link href="/simulations/nav" className="text-slate-400 hover:text-white text-sm transition-colors">Navigation</Link></li>
-                <li><Link href="/simulations/comms" className="text-slate-400 hover:text-white text-sm transition-colors">Communications</Link></li>
-                <li><Link href="/simulations/ml" className="text-slate-400 hover:text-white text-sm transition-colors">Machine Learning</Link></li>
-                <li><Link href="/mission-config" className="text-slate-400 hover:text-white text-sm transition-colors">Mission Config</Link></li>
+                <li><Link href="/simulations/nav" className="text-ink-muted hover:text-white text-sm transition-colors">Navigation</Link></li>
+                <li><Link href="/simulations/comms" className="text-ink-muted hover:text-white text-sm transition-colors">Communications</Link></li>
+                <li><Link href="/simulations/ml" className="text-ink-muted hover:text-white text-sm transition-colors">Machine Learning</Link></li>
+                <li><Link href="/mission-config" className="text-ink-muted hover:text-white text-sm transition-colors">Mission Config</Link></li>
               </ul>
             </div>
 
             {/* Resources */}
             <div>
-              <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-4">Resources</h4>
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-ink-muted mb-4">Resources</h4>
               <ul className="space-y-2">
-                <li><a href="http://localhost:5002/api/v1/docs" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white text-sm transition-colors">API Documentation</a></li>
-                <li><Link href="/orgs" className="text-slate-400 hover:text-white text-sm transition-colors">Dashboard</Link></li>
-                <li><Link href="/login" className="text-slate-400 hover:text-white text-sm transition-colors">Sign In</Link></li>
-                <li><Link href="/signup" className="text-slate-400 hover:text-white text-sm transition-colors">Create Account</Link></li>
+                <li><a href="http://localhost:5002/api/v1/docs" target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white text-sm transition-colors">API Documentation</a></li>
+                <li><Link href="/orgs" className="text-ink-muted hover:text-white text-sm transition-colors">Dashboard</Link></li>
+                <li><Link href="/login" className="text-ink-muted hover:text-white text-sm transition-colors">Sign In</Link></li>
+                <li><Link href="/signup" className="text-ink-muted hover:text-white text-sm transition-colors">Create Account</Link></li>
               </ul>
             </div>
           </div>
 
           {/* Bottom bar */}
-          <div className="border-t border-slate-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-            <p className="text-slate-500 text-sm">
+          <div className="border-t border-rule mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+            <p className="text-ink-muted text-sm">
               &copy; {new Date().getFullYear()} AURORA-NAV. All rights reserved.
             </p>
             <div className="flex items-center space-x-6 mt-4 md:mt-0">
-              <span className="text-slate-500 text-xs">
+              <span className="text-ink-muted text-xs">
                 Backend: <span className="text-green-400">localhost:5002</span>
               </span>
-              <span className="text-slate-500 text-xs">
+              <span className="text-ink-muted text-xs">
                 Frontend: <span className="text-green-400">localhost:5003</span>
               </span>
             </div>

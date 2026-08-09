@@ -116,36 +116,36 @@ export default function MembersPage() {
 
   const getRoleColor = (role: string) => {
     switch (role) {
-      case 'admin': return 'bg-purple-500/10 text-purple-500';
-      case 'engineer': return 'bg-blue-500/10 text-blue-500';
-      case 'viewer': return 'bg-gray-500/10 text-gray-500';
-      default: return 'bg-gray-500/10 text-gray-500';
+      case 'admin': return 'bg-paper-sunk text-ink border border-rule';
+      case 'engineer': return 'bg-accent-soft text-accent border border-rule';
+      case 'viewer': return 'bg-paper-alt text-ink-muted border border-rule';
+      default: return 'bg-paper-alt text-ink-muted border border-rule';
     }
   };
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-paper flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className="min-h-screen bg-paper">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <Link href={`/orgs/${orgId}/dashboard`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                <Link href={`/orgs/${orgId}/dashboard`} className="text-ink-muted hover:text-ink-body">
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Team Members</h1>
+                <h1 className="text-2xl font-bold text-ink">Team Members</h1>
               </div>
-              <p className="text-slate-600 dark:text-slate-400">Manage organization members and their roles</p>
+              <p className="text-ink-body">Manage organization members and their roles</p>
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setShowAddDialog(true)}>
+            <Button className="bg-accent hover:bg-accent-hover" onClick={() => setShowAddDialog(true)}>
               <UserPlus className="mr-2 h-4 w-4" />
               Add Member
             </Button>
@@ -155,15 +155,15 @@ export default function MembersPage() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {error ? (
-          <Card><CardContent className="p-6 text-center text-red-500">{error}</CardContent></Card>
+          <Card><CardContent className="p-6 text-center text-red-700">{error}</CardContent></Card>
         ) : members.length > 0 ? (
           <Card>
             <CardContent className="p-0">
-              <div className="divide-y divide-slate-100 dark:divide-slate-700">
+              <div className="divide-y divide-rule">
                 {members.map((m) => (
-                  <div key={m.id} className="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <div key={m.id} className="flex items-center justify-between p-4 hover:bg-paper">
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
+                      <div className="w-10 h-10 rounded-full bg-ink flex items-center justify-center text-white font-bold">
                         {(m.user?.full_name || m.user?.email || '?').charAt(0).toUpperCase()}
                       </div>
                       <div>
@@ -213,7 +213,7 @@ export default function MembersPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>Add Member</CardTitle>
-                  <button type="button" onClick={() => setShowAddDialog(false)} className="text-slate-400 hover:text-slate-600">
+                  <button type="button" onClick={() => setShowAddDialog(false)} className="text-ink-muted hover:text-ink-body">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
@@ -221,7 +221,7 @@ export default function MembersPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {addError && (
-                  <div className="rounded-md bg-red-50 dark:bg-red-950 p-3 text-sm text-red-800 dark:text-red-200">{addError}</div>
+                  <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">{addError}</div>
                 )}
                 <div className="space-y-2">
                   <Label htmlFor="user-id">User ID</Label>
@@ -240,7 +240,7 @@ export default function MembersPage() {
                 </div>
               </CardContent>
               <CardFooter className="flex gap-3">
-                <Button type="submit" disabled={isAdding} className="bg-blue-600 hover:bg-blue-700">
+                <Button type="submit" disabled={isAdding} className="bg-accent hover:bg-accent-hover">
                   {isAdding ? 'Adding...' : 'Add Member'}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setShowAddDialog(false)}>Cancel</Button>

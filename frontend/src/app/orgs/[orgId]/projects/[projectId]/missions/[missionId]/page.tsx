@@ -149,28 +149,28 @@ export default function MissionDetailPage() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'completed': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'running': return <Activity className="h-4 w-4 text-blue-500 animate-pulse" />;
-      case 'failed': return <XCircle className="h-4 w-4 text-red-500" />;
-      default: return <Clock className="h-4 w-4 text-yellow-500" />;
+      case 'completed': return <CheckCircle className="h-4 w-4 text-emerald-700" />;
+      case 'running': return <Activity className="h-4 w-4 text-accent animate-pulse" />;
+      case 'failed': return <XCircle className="h-4 w-4 text-red-700" />;
+      default: return <Clock className="h-4 w-4 text-amber-700" />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'completed': return 'bg-green-500/10 text-green-500';
-      case 'running': return 'bg-blue-500/10 text-blue-500';
-      case 'failed': return 'bg-red-500/10 text-red-500';
-      default: return 'bg-yellow-500/10 text-yellow-500';
+      case 'completed': return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+      case 'running': return 'bg-accent-soft text-accent border border-rule';
+      case 'failed': return 'bg-red-50 text-red-700 border border-red-200';
+      default: return 'bg-amber-50 text-amber-700 border border-amber-200';
     }
   };
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-slate-500">Loading mission...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto"></div>
+          <p className="mt-4 text-ink-muted">Loading mission...</p>
         </div>
       </div>
     );
@@ -178,11 +178,11 @@ export default function MissionDetailPage() {
 
   if (error || !mission) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
             <h3 className="text-lg font-medium mb-2">Error Loading Mission</h3>
-            <p className="text-slate-500 mb-4">{error || 'Mission not found'}</p>
+            <p className="text-ink-muted mb-4">{error || 'Mission not found'}</p>
             <Button onClick={() => router.push(`/orgs/${orgId}/projects/${projectId}`)}>Back to Project</Button>
           </CardContent>
         </Card>
@@ -191,20 +191,20 @@ export default function MissionDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-paper">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <Link href={`/orgs/${orgId}/projects/${projectId}`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                <Link href={`/orgs/${orgId}/projects/${projectId}`} className="text-ink-muted hover:text-ink-body">
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{mission.name}</h1>
+                <h1 className="text-2xl font-bold text-ink">{mission.name}</h1>
                 <Badge variant="outline">{mission.vehicle_model}</Badge>
               </div>
-              <p className="text-slate-600 dark:text-slate-400">
+              <p className="text-ink-body">
                 {mission.description || 'No description provided'}
               </p>
             </div>
@@ -220,7 +220,7 @@ export default function MissionDetailPage() {
                 <Upload className="mr-2 h-4 w-4" />
                 {isImporting ? 'Importing...' : 'Import Waypoints'}
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setShowRunDialog(true)}>
+              <Button className="bg-accent hover:bg-accent-hover" onClick={() => setShowRunDialog(true)}>
                 <Play className="mr-2 h-4 w-4" />
                 Run Simulation
               </Button>
@@ -252,7 +252,7 @@ export default function MissionDetailPage() {
             </CardHeader>
             <CardContent>
               {mission.sensor_config ? (
-                <pre className="text-xs bg-slate-100 dark:bg-slate-800 rounded p-3 overflow-auto">
+                <pre className="text-xs bg-paper-alt rounded p-3 overflow-auto">
                   {JSON.stringify(mission.sensor_config, null, 2)}
                 </pre>
               ) : (
@@ -266,7 +266,7 @@ export default function MissionDetailPage() {
             </CardHeader>
             <CardContent>
               {mission.environment_config ? (
-                <pre className="text-xs bg-slate-100 dark:bg-slate-800 rounded p-3 overflow-auto">
+                <pre className="text-xs bg-paper-alt rounded p-3 overflow-auto">
                   {JSON.stringify(mission.environment_config, null, 2)}
                 </pre>
               ) : (
@@ -286,7 +286,7 @@ export default function MissionDetailPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-left text-muted-foreground border-b border-slate-200 dark:border-slate-700">
+                      <tr className="text-left text-muted-foreground border-b border-rule">
                         <th className="p-2">#</th>
                         <th className="p-2">Latitude</th>
                         <th className="p-2">Longitude</th>
@@ -294,7 +294,7 @@ export default function MissionDetailPage() {
                         <th className="p-2">Time (s)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                    <tbody className="divide-y divide-rule">
                       {mission.waypoints.slice(0, 10).map((wp: any, i: number) => (
                         <tr key={i}>
                           <td className="p-2 text-muted-foreground">{i + 1}</td>
@@ -322,7 +322,7 @@ export default function MissionDetailPage() {
         {/* Runs */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Simulation Runs</h2>
+            <h2 className="text-lg font-semibold text-ink">Simulation Runs</h2>
             {selectedRuns.length >= 2 && (
               <Button
                 variant="outline"
@@ -337,16 +337,16 @@ export default function MissionDetailPage() {
           {runs.length > 0 ? (
             <Card>
               <CardContent className="p-0">
-                <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                <div className="divide-y divide-rule">
                   {runs.map((run) => (
-                    <div key={run.id} className="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <div key={run.id} className="flex items-center justify-between p-4 hover:bg-paper">
                       <div className="flex items-center gap-4">
                         <input
                           type="checkbox"
                           checked={selectedRuns.includes(run.id)}
                           onChange={() => toggleRunSelection(run.id)}
                           disabled={run.status !== 'completed'}
-                          className="h-4 w-4 rounded border-slate-300"
+                          className="h-4 w-4 rounded border-rule"
                           title={run.status === 'completed' ? 'Select for comparison' : 'Only completed runs can be compared'}
                         />
                         {getStatusIcon(run.status)}
@@ -408,7 +408,7 @@ export default function MissionDetailPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>Launch Simulation</CardTitle>
-                  <button type="button" onClick={() => setShowRunDialog(false)} className="text-slate-400 hover:text-slate-600">
+                  <button type="button" onClick={() => setShowRunDialog(false)} className="text-ink-muted hover:text-ink-body">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
@@ -433,7 +433,7 @@ export default function MissionDetailPage() {
                 </p>
               </CardContent>
               <CardFooter className="flex gap-3">
-                <Button type="submit" disabled={isLaunching} className="bg-blue-600 hover:bg-blue-700">
+                <Button type="submit" disabled={isLaunching} className="bg-accent hover:bg-accent-hover">
                   {isLaunching ? 'Launching...' : 'Launch Run'}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setShowRunDialog(false)}>

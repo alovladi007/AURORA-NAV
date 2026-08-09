@@ -88,22 +88,22 @@ export default function ProjectsPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active':
-        return 'bg-green-500/10 text-green-500 hover:bg-green-500/20';
+        return 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-green-500/20';
       case 'completed':
-        return 'bg-blue-500/10 text-blue-500 hover:bg-blue-500/20';
+        return 'bg-accent-soft text-accent border border-rule hover:bg-accent/20';
       case 'archived':
-        return 'bg-gray-500/10 text-gray-500 hover:bg-gray-500/20';
+        return 'bg-paper-alt text-ink-muted border border-rule hover:bg-ink-muted/20';
       default:
-        return 'bg-gray-500/10 text-gray-500 hover:bg-gray-500/20';
+        return 'bg-paper-alt text-ink-muted border border-rule hover:bg-ink-muted/20';
     }
   };
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-slate-500">Loading projects...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto"></div>
+          <p className="mt-4 text-ink-muted">Loading projects...</p>
         </div>
       </div>
     );
@@ -111,16 +111,16 @@ export default function ProjectsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
             </div>
-            <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">Error Loading Projects</h3>
-            <p className="text-slate-500 mb-4">{error}</p>
+            <h3 className="text-lg font-medium text-ink mb-2">Error Loading Projects</h3>
+            <p className="text-ink-muted mb-4">{error}</p>
             <Button onClick={() => router.push(`/orgs/${orgId}/dashboard`)}>Back to Dashboard</Button>
           </CardContent>
         </Card>
@@ -129,27 +129,27 @@ export default function ProjectsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-paper">
       {/* Page Header */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+      <div className="bg-surface border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <Link href={`/orgs/${orgId}/dashboard`} className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                <Link href={`/orgs/${orgId}/dashboard`} className="text-ink-muted hover:text-ink-body">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </Link>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Projects</h1>
+                <h1 className="text-2xl font-bold text-ink">Projects</h1>
               </div>
-              <p className="text-slate-600 dark:text-slate-400">
+              <p className="text-ink-body">
                 Manage your AUV navigation and communications projects
               </p>
             </div>
             <div className="flex items-center gap-3">
               <Button
-                className="bg-blue-600 hover:bg-blue-700"
+                className="bg-accent hover:bg-accent-hover"
                 onClick={() => router.push(`/orgs/${orgId}/projects/new`)}
               >
                 <Plus className="mr-2 h-4 w-4" />
@@ -176,7 +176,7 @@ export default function ProjectsPage() {
         {filteredProjects.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProjects.map((project) => (
-              <Card key={project.id} className="flex flex-col hover:shadow-lg transition-shadow">
+              <Card key={project.id} className="flex flex-col hover:shadow-none border border-rule transition-shadow">
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <FolderGit2 className="h-8 w-8 text-primary" />
@@ -253,7 +253,7 @@ export default function ProjectsPage() {
 
         {/* Statistics Footer */}
         {filteredProjects.length > 0 && (
-          <div className="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700 pt-4">
+          <div className="flex items-center justify-between text-sm text-ink-muted border-t border-rule pt-4">
             <div>
               Showing {filteredProjects.length} of {projects.length} projects
             </div>

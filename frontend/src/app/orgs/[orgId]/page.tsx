@@ -49,15 +49,15 @@ export default function OrganizationDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-paper">
       {/* Header */}
-      <nav className="bg-white shadow">
+      <nav className="bg-surface shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center space-x-4">
               <button
                 onClick={() => router.push('/orgs')}
-                className="text-sm text-gray-500 hover:text-gray-700"
+                className="text-sm text-ink-muted hover:text-ink-body"
               >
                 ← Back
               </button>
@@ -66,12 +66,12 @@ export default function OrganizationDashboard() {
               </h1>
             </div>
             <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-700">
+              <span className="text-sm text-ink-body">
                 {user?.first_name} {user?.last_name}
               </span>
               <button
                 onClick={logout}
-                className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900"
+                className="px-4 py-2 text-sm font-medium text-ink-body hover:text-ink"
               >
                 Logout
               </button>
@@ -84,14 +84,14 @@ export default function OrganizationDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 mb-8">
-          <div className="bg-white overflow-hidden shadow rounded-lg">
+          <div className="bg-surface overflow-hidden shadow rounded-lg">
             <div className="p-5">
               <div className="flex items-center">
                 <div className="flex-1">
-                  <dt className="text-sm font-medium text-gray-500 truncate">
+                  <dt className="text-sm font-medium text-ink-muted truncate">
                     Total Projects
                   </dt>
-                  <dd className="mt-1 text-3xl font-semibold text-gray-900">
+                  <dd className="mt-1 text-3xl font-semibold text-ink">
                     {organization?.project_count || 0}
                   </dd>
                 </div>
@@ -99,14 +99,14 @@ export default function OrganizationDashboard() {
             </div>
           </div>
 
-          <div className="bg-white overflow-hidden shadow rounded-lg">
+          <div className="bg-surface overflow-hidden shadow rounded-lg">
             <div className="p-5">
               <div className="flex items-center">
                 <div className="flex-1">
-                  <dt className="text-sm font-medium text-gray-500 truncate">
+                  <dt className="text-sm font-medium text-ink-muted truncate">
                     Team Members
                   </dt>
-                  <dd className="mt-1 text-3xl font-semibold text-gray-900">
+                  <dd className="mt-1 text-3xl font-semibold text-ink">
                     {organization?.member_count || 0}
                   </dd>
                 </div>
@@ -114,14 +114,14 @@ export default function OrganizationDashboard() {
             </div>
           </div>
 
-          <div className="bg-white overflow-hidden shadow rounded-lg">
+          <div className="bg-surface overflow-hidden shadow rounded-lg">
             <div className="p-5">
               <div className="flex items-center">
                 <div className="flex-1">
-                  <dt className="text-sm font-medium text-gray-500 truncate">
+                  <dt className="text-sm font-medium text-ink-muted truncate">
                     Billing Tier
                   </dt>
-                  <dd className="mt-1 text-3xl font-semibold text-gray-900 capitalize">
+                  <dd className="mt-1 text-3xl font-semibold text-ink capitalize">
                     {organization?.billing_tier || 'N/A'}
                   </dd>
                 </div>
@@ -132,7 +132,7 @@ export default function OrganizationDashboard() {
 
         {/* Projects Section */}
         <div className="mb-6 flex justify-between items-center">
-          <h2 className="text-2xl font-bold text-gray-900">Projects</h2>
+          <h2 className="text-2xl font-bold text-ink">Projects</h2>
           <button
             onClick={() => router.push(`/orgs/${orgId}/projects/new`)}
             className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700"
@@ -151,18 +151,18 @@ export default function OrganizationDashboard() {
               <div
                 key={project.id}
                 onClick={() => router.push(`/orgs/${orgId}/projects/${project.id}`)}
-                className="bg-white overflow-hidden shadow rounded-lg hover:shadow-md transition-shadow cursor-pointer"
+                className="bg-surface overflow-hidden shadow rounded-lg hover:border-rule-strong transition-shadow cursor-pointer"
               >
                 <div className="p-6">
-                  <h3 className="text-lg font-medium text-gray-900 truncate">
+                  <h3 className="text-lg font-medium text-ink truncate">
                     {project.name}
                   </h3>
                   {project.description && (
-                    <p className="mt-2 text-sm text-gray-500 line-clamp-2">
+                    <p className="mt-2 text-sm text-ink-muted line-clamp-2">
                       {project.description}
                     </p>
                   )}
-                  <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
+                  <div className="mt-4 flex items-center justify-between text-sm text-ink-muted">
                     <span>{project.mission_count} missions</span>
                     <span>{project.simulation_count} simulations</span>
                   </div>
@@ -171,8 +171,8 @@ export default function OrganizationDashboard() {
             ))}
           </div>
         ) : (
-          <div className="bg-white shadow rounded-lg p-8 text-center">
-            <p className="text-gray-500 mb-4">
+          <div className="bg-surface shadow rounded-lg p-8 text-center">
+            <p className="text-ink-muted mb-4">
               No projects yet. Create your first project to get started.
             </p>
             <button
