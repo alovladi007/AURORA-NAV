@@ -32,7 +32,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-ink px-4">
+    <div className="min-h-screen flex items-center justify-center bg-paper px-4">
       <div className="max-w-md w-full bg-surface rounded-lg shadow-none border border-rule p-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-ink mb-2">

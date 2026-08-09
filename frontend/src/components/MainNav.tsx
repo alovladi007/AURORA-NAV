@@ -94,9 +94,10 @@ export default function MainNav() {
                 </svg>
               </div>
               <div className="hidden sm:block">
-                <span className="text-ink font-semibold tracking-tight text-lg">AURORA-NAV</span>
-                <span className="eyebrow hidden lg:inline">ATLAS Robotics &amp; Sensors</span>
-                <span className="text-ink-muted text-xs block -mt-1">Enterprise</span>
+                <span className="flex flex-col leading-tight">
+                  <span className="text-ink font-semibold tracking-tight text-lg">AURORA-NAV</span>
+                  <span className="eyebrow hidden lg:inline">ATLAS Robotics &amp; Sensors</span>
+                </span>
               </div>
             </Link>
           </div>

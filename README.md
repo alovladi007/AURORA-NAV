@@ -1,17 +1,22 @@
-# 🌊 AURORA-NAV: Advanced Underwater Navigation Platform
+# AURORA-NAV — Mission simulation and navigation analysis
 
-**Production-Ready Modular Monolith for AUV Simulation & Analysis**
+**An [ATLAS Robotics & Sensors](https://alovladi007.github.io/ATLAS-Advanced-Technology-Labs-for-Applied-Sciences/platform/) product** (a subdivision of ATLAS Corporation).
 
-[![Status](https://img.shields.io/badge/Status-Production%20Ready-success)]()
-[![Architecture](https://img.shields.io/badge/Architecture-Modular%20Monolith-blue)]()
-[![Code](https://img.shields.io/badge/Code-43k%20LOC-informational)]()
+[![Status](https://img.shields.io/badge/Status-Self--hosted%2C%20in%20active%20development-blue)]()
+[![Architecture](https://img.shields.io/badge/Architecture-Modular%20Monolith-informational)]()
 [![License](https://img.shields.io/badge/License-MIT-green)]()
+
+> Status honesty: per this repository's own [REALITY_CHECK.md](REALITY_CHECK.md),
+> "production-ready" overstates the current state. AURORA-NAV is a
+> **self-hosted platform in active development** — the physics engines,
+> API, and UI run end-to-end locally (see Quick Start), but it has not been
+> hardened, validated against field data, or operated in production.
 
 ---
 
 ## 🎯 What Is AURORA-NAV?
 
-**AURORA-NAV** is a production-ready simulation and analysis platform for Autonomous Underwater Vehicles (AUVs) operating in GPS-denied environments. It combines cutting-edge navigation algorithms, underwater communications modeling, and machine learning into a comprehensive web-based platform.
+**AURORA-NAV** is a self-hosted simulation and analysis platform, in active development, for Autonomous Underwater Vehicles (AUVs) operating in GPS-denied environments. It combines cutting-edge navigation algorithms, underwater communications modeling, and machine learning into a comprehensive web-based platform.
 
 ### 🚀 **Architecture: Modular Monolith**
 
@@ -112,7 +117,7 @@ cd frontend && npm run dev
 
 ---
 
-## 📊 Production Monitoring (Optional)
+## 📊 Monitoring (Optional)
 
 Enable full observability with Prometheus + Grafana:
 
@@ -178,15 +183,15 @@ docker-compose -f docker-compose.monitoring.yml up -d
 - **Frontend:** 31,136 lines (TypeScript/Next.js)
 - **Simulation Algorithms:** ~15,000 lines (Navigation + Communications)
 - **ML Models:** ~3,800 lines (TensorFlow/PyTorch)
-- **Total Production Code:** ~62,000 lines
-- **Status:** ✅ Production Ready
-- **Can Deploy:** ✅ Today via Docker Compose
+- **Total Code:** ~62,000 lines
+- **Status:** Self-hosted, in active development
+- **Runs locally:** ✅ via Docker Compose (see Quick Start)
 
 ---
 
 ## 🎯 Platform Features
 
-### ✅ Production Features (Working Now)
+### ✅ Implemented Features (working locally)
 
 **Navigation Algorithms:**
 - Inertial Navigation System (INS) with drift modeling
