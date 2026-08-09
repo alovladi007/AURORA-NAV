@@ -94,7 +94,8 @@ export default function MainNav() {
                 </svg>
               </div>
               <div className="hidden sm:block">
-                <span className="text-white font-bold text-lg">AURORA-NAV</span>
+                <span className="text-ink font-semibold tracking-tight text-lg">AURORA-NAV</span>
+                <span className="eyebrow hidden lg:inline">ATLAS Robotics &amp; Sensors</span>
                 <span className="text-ink-muted text-xs block -mt-1">Enterprise</span>
               </div>
             </Link>
@@ -116,8 +117,8 @@ export default function MainNav() {
                     <button
                       className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                         isActive(item.href)
-                          ? 'bg-surface text-white'
-                          : 'text-ink-muted hover:bg-surface hover:text-white'
+                          ? 'bg-paper-sunk text-ink'
+                          : 'text-ink-muted hover:bg-paper-alt hover:text-ink'
                       }`}
                     >
                       {item.icon}
@@ -127,14 +128,14 @@ export default function MainNav() {
                       </svg>
                     </button>
                     {openDropdown === item.href && (
-                      <div className="absolute left-0 mt-1 w-64 bg-surface rounded-lg shadow-none border border-rule border border-rule py-2">
+                      <div className="absolute left-0 mt-1 w-64 bg-surface rounded-lg shadow-none border border-rule py-2">
                         {item.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
                             className="block px-4 py-3 hover:bg-paper-sunk transition-colors"
                           >
-                            <div className="text-white font-medium">{child.label}</div>
+                            <div className="text-ink font-medium">{child.label}</div>
                             <div className="text-ink-muted text-xs">{child.description}</div>
                           </Link>
                         ))}
@@ -151,7 +152,7 @@ export default function MainNav() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium text-ink-muted hover:bg-surface hover:text-white transition-colors`}
+                    className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium text-ink-muted hover:bg-paper-alt hover:text-ink transition-colors`}
                   >
                     {item.icon}
                     <span>{item.label}</span>
@@ -168,8 +169,8 @@ export default function MainNav() {
                   href={item.href}
                   className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     isActive(item.href)
-                      ? 'bg-surface text-white'
-                      : 'text-ink-muted hover:bg-surface hover:text-white'
+                      ? 'bg-paper-sunk text-ink'
+                      : 'text-ink-muted hover:bg-paper-alt hover:text-ink'
                   }`}
                 >
                   {item.icon}
@@ -190,7 +191,7 @@ export default function MainNav() {
                     </span>
                   </div>
                   <div className="text-sm">
-                    <div className="text-white font-medium">{user?.first_name || 'User'}</div>
+                    <div className="text-ink font-medium">{user?.first_name || 'User'}</div>
                     <div className="text-ink-muted text-xs">{user?.email}</div>
                   </div>
                 </div>
@@ -198,7 +199,7 @@ export default function MainNav() {
                   variant="ghost"
                   size="sm"
                   onClick={logout}
-                  className="text-ink-muted hover:text-white hover:bg-surface"
+                  className="text-ink-muted hover:text-ink hover:bg-paper-alt"
                 >
                   Logout
                 </Button>
@@ -206,7 +207,7 @@ export default function MainNav() {
             ) : (
               <>
                 <Link href="/login">
-                  <Button variant="ghost" size="sm" className="text-ink-muted hover:text-white hover:bg-surface">
+                  <Button variant="ghost" size="sm" className="text-ink-muted hover:text-ink hover:bg-paper-alt">
                     Sign In
                   </Button>
                 </Link>
@@ -223,7 +224,7 @@ export default function MainNav() {
           <div className="md:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-ink-muted hover:text-white p-2"
+              className="text-ink-muted hover:text-ink p-2"
             >
               {mobileMenuOpen ? (
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -257,7 +258,7 @@ export default function MainNav() {
                         key={child.href}
                         href={child.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block px-3 py-2 rounded-md text-ink-muted hover:bg-paper-sunk hover:text-white"
+                        className="block px-3 py-2 rounded-md text-ink-muted hover:bg-paper-alt hover:text-ink"
                       >
                         {child.label}
                       </Link>
@@ -276,8 +277,8 @@ export default function MainNav() {
                   }}
                   className={`flex items-center space-x-2 px-3 py-2 rounded-md ${
                     isActive(item.href)
-                      ? 'bg-paper-sunk text-white'
-                      : 'text-ink-muted hover:bg-paper-sunk hover:text-white'
+                      ? 'bg-paper-sunk text-ink'
+                      : 'text-ink-muted hover:bg-paper-alt hover:text-ink'
                   }`}
                 >
                   {item.icon}
@@ -297,7 +298,7 @@ export default function MainNav() {
                       </span>
                     </div>
                     <div>
-                      <div className="text-white font-medium">{user?.first_name || 'User'}</div>
+                      <div className="text-ink font-medium">{user?.first_name || 'User'}</div>
                       <div className="text-ink-muted text-xs">{user?.email}</div>
                     </div>
                   </div>

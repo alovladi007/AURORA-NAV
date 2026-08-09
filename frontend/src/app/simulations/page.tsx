@@ -1,5 +1,7 @@
 'use client';
 
+import { Compass, Radio, Cpu } from 'lucide-react';
+
 import React from 'react';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -12,7 +14,7 @@ export default function SimulationsPage() {
       title: 'Navigation',
       description: 'Multi-sensor fusion for AUV navigation in GPS-denied underwater environments',
       path: '/simulations/nav',
-      icon: '🧭',
+      icon: <Compass className="h-6 w-6" />,
       color: 'bg-paper-sunk',
       simulations: [
         'INS Drift Simulation',
@@ -27,7 +29,7 @@ export default function SimulationsPage() {
       title: 'Communications',
       description: 'Underwater acoustic communications with adaptive modulation and channel modeling',
       path: '/simulations/comms',
-      icon: '📡',
+      icon: <Radio className="h-6 w-6" />,
       color: 'bg-paper-sunk',
       simulations: [
         'Modulation Schemes (BPSK, QPSK, QAM)',
@@ -42,7 +44,7 @@ export default function SimulationsPage() {
       title: 'Machine Learning',
       description: 'AI-enhanced navigation, anomaly detection, and channel prediction',
       path: '/simulations/ml',
-      icon: '🤖',
+      icon: <Cpu className="h-6 w-6" />,
       color: 'bg-paper-sunk',
       simulations: [
         'Channel Prediction (LSTM)',

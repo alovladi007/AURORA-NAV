@@ -5,6 +5,8 @@
  */
 'use client';
 
+import { Building2, FolderGit2, Users, FlaskConical } from 'lucide-react';
+
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { organizationsApi } from '@/lib/api';
@@ -102,10 +104,10 @@ export default function OrganizationsPage() {
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           {[
-            { label: 'Organizations', value: displayOrgs.length, icon: '🏢' },
-            { label: 'Total Projects', value: displayOrgs.reduce((sum, o) => sum + (o.project_count || 0), 0), icon: '📁' },
-            { label: 'Team Members', value: displayOrgs.reduce((sum, o) => sum + (o.member_count || 0), 0), icon: '👥' },
-            { label: 'Simulations', value: displayOrgs.reduce((sum, o) => sum + (o.simulation_count || 0), 0), icon: '🔬' },
+            { label: 'Organizations', value: displayOrgs.length, icon: <Building2 className="h-5 w-5" /> },
+            { label: 'Total Projects', value: displayOrgs.reduce((sum, o) => sum + (o.project_count || 0), 0), icon: <FolderGit2 className="h-5 w-5" /> },
+            { label: 'Team Members', value: displayOrgs.reduce((sum, o) => sum + (o.member_count || 0), 0), icon: <Users className="h-5 w-5" /> },
+            { label: 'Simulations', value: displayOrgs.reduce((sum, o) => sum + (o.simulation_count || 0), 0), icon: <FlaskConical className="h-5 w-5" /> },
           ].map((stat, idx) => (
             <Card key={idx}>
               <CardContent className="p-4">
@@ -114,7 +116,7 @@ export default function OrganizationsPage() {
                     <p className="text-sm text-ink-muted">{stat.label}</p>
                     <p className="text-2xl font-bold text-ink">{stat.value}</p>
                   </div>
-                  <span className="text-2xl">{stat.icon}</span>
+                  <span className="text-ink-muted">{stat.icon}</span>
                 </div>
               </CardContent>
             </Card>

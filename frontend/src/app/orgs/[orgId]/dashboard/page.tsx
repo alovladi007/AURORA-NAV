@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
 import { apiGet } from '@/lib/api-config';
+import { FolderGit2, Rocket, FlaskConical, Users, Radio, Compass, BarChart3, Dice5 } from 'lucide-react';
 import Plot from '@/components/PlotlyChart';
 
 interface Organization {
@@ -199,16 +200,16 @@ export default function OrganizationDashboard() {
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { title: 'Total Projects', value: stats?.total_projects || 0, subtitle: 'Active and archived', icon: '📁' },
-            { title: 'Missions Planned', value: stats?.total_missions || 0, subtitle: 'Across all projects', icon: '🚀' },
-            { title: 'Simulations Run', value: stats?.total_simulations || 0, subtitle: 'Navigation & Communications', icon: '🔬' },
-            { title: 'Active Members', value: stats?.active_members || 0, subtitle: 'Contributors this month', icon: '👥' },
+            { title: 'Total Projects', value: stats?.total_projects || 0, subtitle: 'Active and archived', icon: <FolderGit2 className="h-5 w-5" /> },
+            { title: 'Missions Planned', value: stats?.total_missions || 0, subtitle: 'Across all projects', icon: <Rocket className="h-5 w-5" /> },
+            { title: 'Simulations Run', value: stats?.total_simulations || 0, subtitle: 'Navigation & Communications', icon: <FlaskConical className="h-5 w-5" /> },
+            { title: 'Active Members', value: stats?.active_members || 0, subtitle: 'Contributors this month', icon: <Users className="h-5 w-5" /> },
           ].map((kpi, idx) => (
             <Card key={idx}>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm font-medium text-ink-muted">{kpi.title}</CardTitle>
-                  <span className="text-2xl">{kpi.icon}</span>
+                  <span className="text-ink-muted">{kpi.icon}</span>
                 </div>
               </CardHeader>
               <CardContent>
@@ -324,9 +325,9 @@ export default function OrganizationDashboard() {
                       activity.type === 'mission' ? 'bg-paper-sunk text-ink' :
                       'bg-amber-50 text-amber-700'
                     }`}>
-                      {activity.type === 'simulation' ? '🔬' :
-                       activity.type === 'project' ? '📁' :
-                       activity.type === 'mission' ? '🚀' : '📡'}
+                      {activity.type === 'simulation' ? <FlaskConical className="h-4 w-4" /> :
+                       activity.type === 'project' ? <FolderGit2 className="h-4 w-4" /> :
+                       activity.type === 'mission' ? <Rocket className="h-4 w-4" /> : <Radio className="h-4 w-4" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-ink">{activity.description}</p>
@@ -355,17 +356,17 @@ export default function OrganizationDashboard() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[
-                { label: 'INS Simulation', desc: 'Navigation analysis', href: `/simulations/nav/ins`, icon: '🧭' },
-                { label: 'EKF Fusion', desc: 'Sensor fusion', href: `/simulations/nav/ekf`, icon: '📊' },
-                { label: 'OFDM Test', desc: 'Communications', href: `/simulations/comms/ofdm`, icon: '📡' },
-                { label: 'Monte Carlo', desc: 'Statistical analysis', href: `/simulations/nav/monte-carlo`, icon: '🎲' },
+                { label: 'INS Simulation', desc: 'Navigation analysis', href: `/simulations/nav/ins`, icon: <Compass className="h-5 w-5" /> },
+                { label: 'EKF Fusion', desc: 'Sensor fusion', href: `/simulations/nav/ekf`, icon: <BarChart3 className="h-5 w-5" /> },
+                { label: 'OFDM Test', desc: 'Communications', href: `/simulations/comms/ofdm`, icon: <Radio className="h-5 w-5" /> },
+                { label: 'Monte Carlo', desc: 'Statistical analysis', href: `/simulations/nav/monte-carlo`, icon: <Dice5 className="h-5 w-5" /> },
               ].map((action, idx) => (
                 <Link key={idx} href={action.href}>
                   <Button
                     variant="outline"
                     className="w-full h-auto py-4 flex flex-col items-center gap-2 hover:bg-paper"
                   >
-                    <span className="text-2xl">{action.icon}</span>
+                    <span className="text-ink-muted">{action.icon}</span>
                     <div className="text-center">
                       <div className="font-semibold">{action.label}</div>
                       <div className="text-xs text-ink-muted">{action.desc}</div>

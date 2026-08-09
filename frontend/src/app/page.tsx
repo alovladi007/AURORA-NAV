@@ -81,48 +81,36 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative bg-ink text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20"></div>
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-accent rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
-          <div className="absolute bottom-20 right-10 w-72 h-72 bg-ink rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse delay-1000"></div>
-        </div>
+      {/* Masthead */}
+      <section className="bg-paper border-b border-rule">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+          <div className="max-w-3xl">
+            <p className="eyebrow mb-4">ATLAS Robotics &amp; Sensors · Simulation Platform</p>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
-          <div className="text-center">
-            <div className="inline-flex items-center px-4 py-2 bg-accent/20 rounded-full border border-rule mb-8">
-              <span className="text-accent-soft text-sm font-medium">Enterprise AUV Simulation Platform</span>
-            </div>
+            <h1 className="text-4xl md:text-5xl mb-5">AURORA-NAV</h1>
 
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-ink">
-              AURORA-NAV
-            </h1>
-
-            <p className="text-xl md:text-2xl text-ink-muted max-w-3xl mx-auto mb-8">
-              Advanced Multi-Sensor Fusion Framework for Autonomous Underwater Vehicle
-              Navigation and Communications
+            <p className="text-lg md:text-xl text-ink-body mb-8">
+              Mission simulation and navigation analysis for autonomous underwater
+              vehicles — multi-sensor fusion, acoustic communications modelling,
+              and statistical mission planning.
             </p>
 
-            <div className="flex flex-wrap justify-center gap-4">
+            <div className="flex flex-wrap gap-3">
               <Link href="/simulations">
                 <Button size="lg" className="bg-accent hover:bg-accent-hover text-white px-8">
                   Explore Simulations
-                  <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                  </svg>
                 </Button>
               </Link>
               {isAuthenticated ? (
                 <Link href="/orgs">
-                  <Button size="lg" variant="outline" className="border-rule-strong text-white hover:bg-surface px-8">
+                  <Button size="lg" variant="outline" className="border-rule-strong text-ink hover:bg-paper-alt px-8">
                     Go to Dashboard
                   </Button>
                 </Link>
               ) : (
                 <Link href="/signup">
-                  <Button size="lg" variant="outline" className="border-rule-strong text-white hover:bg-surface px-8">
-                    Get Started Free
+                  <Button size="lg" variant="outline" className="border-rule-strong text-ink hover:bg-paper-alt px-8">
+                    Create an Account
                   </Button>
                 </Link>
               )}
@@ -130,7 +118,7 @@ export default function HomePage() {
 
             {isAuthenticated && (
               <p className="mt-6 text-ink-muted">
-                Welcome back, <span className="text-accent-soft">{user?.first_name || user?.email}</span>!
+                Signed in as <span className="font-mono text-ink-body">{user?.email}</span>
               </p>
             )}
           </div>
@@ -176,9 +164,9 @@ export default function HomePage() {
                     isLocked ? 'opacity-75' : ''
                   }`}
                 >
-                  <div className={`absolute top-0 left-0 right-0 h-1 bg-ink ${feature.color}`}></div>
+                  <div className={`absolute top-0 left-0 right-0 h-1 bg-rule`}></div>
                   <CardHeader>
-                    <div className={`w-14 h-14 rounded-md bg-ink ${feature.color} flex items-center justify-center text-white mb-4`}>
+                    <div className={`w-14 h-14 rounded-md bg-ink flex items-center justify-center text-white mb-4`}>
                       {feature.icon}
                     </div>
                     <CardTitle className="text-lg flex items-center gap-2">
@@ -272,19 +260,19 @@ export default function HomePage() {
                   </div>
                 </a>
 
-                <div className="p-4 bg-ink rounded-lg border border-rule">
+                <div className="p-4 bg-paper-alt rounded-md border border-rule">
                   <h4 className="font-medium text-ink mb-2">System Status</h4>
                   <div className="space-y-2 text-sm">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-ink-body">Backend API: Running on port 5002</span>
+                      <div className="w-2 h-2 bg-emerald-700 rounded-full"></div>
+                      <span className="text-ink-body">Backend API: connected</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <div className="w-2 h-2 bg-emerald-700 rounded-full"></div>
                       <span className="text-ink-body">Frontend: Running on port 5003</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <div className="w-2 h-2 bg-emerald-700 rounded-full"></div>
                       <span className="text-ink-body">Database: PostgreSQL + PostGIS</span>
                     </div>
                   </div>
@@ -331,7 +319,7 @@ export default function HomePage() {
           <div className="grid md:grid-cols-3 gap-6">
             {/* INS Card */}
             <Card className="relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-ink"></div>
+              <div className="absolute top-0 left-0 right-0 h-px bg-rule"></div>
               <CardHeader>
                 <div className="w-14 h-14 rounded-md bg-ink flex items-center justify-center text-white mb-4">
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -361,7 +349,7 @@ export default function HomePage() {
 
             {/* DVL Card */}
             <Card className="relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-ink"></div>
+              <div className="absolute top-0 left-0 right-0 h-px bg-rule"></div>
               <CardHeader>
                 <div className="w-14 h-14 rounded-md bg-ink flex items-center justify-center text-white mb-4">
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -391,7 +379,7 @@ export default function HomePage() {
 
             {/* Acoustic Modems Card */}
             <Card className="relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-ink"></div>
+              <div className="absolute top-0 left-0 right-0 h-px bg-rule"></div>
               <CardHeader>
                 <div className="w-14 h-14 rounded-md bg-ink flex items-center justify-center text-white mb-4">
                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

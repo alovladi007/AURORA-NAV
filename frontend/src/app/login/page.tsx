@@ -117,6 +117,18 @@ export default function LoginPage() {
             </Link>
           </p>
         </div>
+        <p className="mt-8 text-center text-xs text-ink-faint">
+          An{' '}
+          <a
+            href="https://alovladi007.github.io/ATLAS-Advanced-Technology-Labs-for-Applied-Sciences/platform/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-accent"
+          >
+            ATLAS Robotics &amp; Sensors
+          </a>{' '}
+          product
+        </p>
       </div>
     </div>
   );
