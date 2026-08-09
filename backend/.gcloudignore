@@ -1,0 +1,14 @@
+# Upload filter for `gcloud builds submit backend/` (gcloud does not read
+# .dockerignore; without this it would upload caches and local venvs).
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+.venv
+venv
+.env
+celerybeat-schedule

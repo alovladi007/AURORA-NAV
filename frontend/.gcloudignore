@@ -1,0 +1,10 @@
+# Keeps `gcloud builds submit frontend/` from uploading ~1.2GB of local
+# build state. Without this file gcloud falls back to .gitignore, and this
+# directory has none — everything would be uploaded, and a stray local
+# node_modules would clobber the Alpine-native one inside the Docker build.
+node_modules
+.next
+out
+npm-debug.log*
+.env*.local
+.DS_Store

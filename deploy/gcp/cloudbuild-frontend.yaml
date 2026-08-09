@@ -1,0 +1,33 @@
+# Cloud Build config for the frontend image.
+#
+# A plain `gcloud builds submit --tag` cannot pass --build-arg, and the
+# frontend bakes NEXT_PUBLIC_API_URL into the client bundle at build time,
+# so the backend's public URL must arrive here as a substitution:
+#
+#   gcloud builds submit frontend \
+#     --config deploy/gcp/cloudbuild-frontend.yaml \
+#     --substitutions _IMAGE=<image>,_NEXT_PUBLIC_API_URL=<backend url>
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - NEXT_PUBLIC_API_URL=${_NEXT_PUBLIC_API_URL}
+      - -t
+      - ${_IMAGE}
+      - .
+
+images:
+  - ${_IMAGE}
+
+substitutions:
+  _IMAGE: ''
+  _NEXT_PUBLIC_API_URL: http://localhost:8000
+
+options:
+  # The Next.js production build is CPU-hungry; the default 1-vCPU worker
+  # takes ~15 min. E2_HIGHCPU_8 finishes in ~3-4 min for pennies more.
+  machineType: E2_HIGHCPU_8
+
+timeout: 1800s
