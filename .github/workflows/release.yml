@@ -29,7 +29,6 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '20'
-        cache: 'npm'
 
     - name: Install dependencies
       run: |
@@ -84,11 +83,12 @@ jobs:
     - name: Get latest tag
       id: tag
       run: |
-        TAG=$(git describe --tags --abbrev=0)
+        TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
         echo "tag=$TAG" >> $GITHUB_OUTPUT
-        echo "Latest tag: $TAG"
+        echo "Latest tag: ${TAG:-none}"
 
     - name: Repository Dispatch
+      if: steps.tag.outputs.tag != ''
       uses: peter-evans/repository-dispatch@v2
       with:
         token: ${{ secrets.GITHUB_TOKEN }}

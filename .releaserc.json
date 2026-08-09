@@ -56,19 +56,11 @@
       }
     ],
     [
-      "@semantic-release/npm",
-      {
-        "npmPublish": false,
-        "tarballDir": "dist"
-      }
-    ],
-    [
       "@semantic-release/git",
       {
         "assets": [
           "CHANGELOG.md",
-          "package.json",
-          "package-lock.json",
+          "VERSION",
           "helm/aurora-nav/Chart.yaml",
           "helm/aurora-nav/values.yaml"
         ],
@@ -84,14 +76,13 @@
             "label": "Distribution"
           }
         ],
-        "successComment": "🎉 This ${issue.pull_request ? 'PR is included' : 'issue has been resolved'} in version ${nextRelease.version}.\n\nThe release is available on:\n- [GitHub Release](${releases[0].url})\n- [Container Registry](https://ghcr.io/${process.env.GITHUB_REPOSITORY})\n\n## Docker Images\n\n```bash\n# Backend\ndocker pull ghcr.io/${process.env.GITHUB_REPOSITORY}/backend:${nextRelease.version}\n\n# Frontend\ndocker pull ghcr.io/${process.env.GITHUB_REPOSITORY}/frontend:${nextRelease.version}\n\n# Microservices\ndocker pull ghcr.io/${process.env.GITHUB_REPOSITORY}/auth-service:${nextRelease.version}\ndocker pull ghcr.io/${process.env.GITHUB_REPOSITORY}/navigation-service:${nextRelease.version}\ndocker pull ghcr.io/${process.env.GITHUB_REPOSITORY}/simulation-service:${nextRelease.version}\ndocker pull ghcr.io/${process.env.GITHUB_REPOSITORY}/analytics-service:${nextRelease.version}\n```\n\n## Kubernetes Deployment\n\n```bash\nhelm upgrade aurora-nav ./helm/aurora-nav --set global.imageTag=${nextRelease.version}\n```",
-        "releasedLabels": ["released<%= nextRelease.channel ? ` on @\${nextRelease.channel}` : '' %> from <%= branch.name %>"]
+        "successComment": "🎉 This ${issue.pull_request ? 'PR is included' : 'issue has been resolved'} in version ${nextRelease.version}. See the [GitHub release](${releases[0].url})."
       }
     ],
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "echo ${nextRelease.version} > VERSION && helm package helm/aurora-nav --version ${nextRelease.version} --app-version ${nextRelease.version} --destination dist/",
+        "prepareCmd": "echo ${nextRelease.version} > VERSION && sed -i \"s/^version:.*/version: ${nextRelease.version}/; s/^appVersion:.*/appVersion: \\\"${nextRelease.version}\\\"/\" helm/aurora-nav/Chart.yaml && (helm package helm/aurora-nav --version ${nextRelease.version} --app-version ${nextRelease.version} --dependency-update --destination dist/ || echo 'helm package skipped: chart dependencies unavailable')",
         "publishCmd": "echo 'Published version ${nextRelease.version}'"
       }
     ]
