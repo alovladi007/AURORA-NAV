@@ -44,6 +44,9 @@ jobs:
       with:
         python-version: '3.11'
         cache: 'pip'
+        # No requirements.txt exists anywhere in the repo; without an
+        # explicit path the cache step errors out and kills the job.
+        cache-dependency-path: backend/pyproject.toml
 
     - name: Install dependencies
       working-directory: ./backend

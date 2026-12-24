@@ -85,3 +85,7 @@ alembic/versions/*.py
 
 # TS build cache
 *.tsbuildinfo
+
+# Celery beat scratch state (written at runtime)
+celerybeat-schedule
+celerybeat-schedule.*
