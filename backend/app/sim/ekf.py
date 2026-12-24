@@ -4,13 +4,14 @@
 State vector: [position(3), velocity(3), attitude(3), accel_bias(3), gyro_bias(3)]
 Fuses INS, DVL, LBL/USBL, pressure, and optionally TAN measurements.
 """
-import numpy as np
-from typing import Optional, Tuple, Dict, Any
-from numpy.typing import NDArray
 from dataclasses import dataclass
+from typing import Dict
 
-from app.sim.utils import euler_to_dcm, skew_symmetric
+import numpy as np
+from numpy.typing import NDArray
+
 from app.sim.ins import INSState
+from app.sim.utils import euler_to_dcm, skew_symmetric
 
 
 @dataclass

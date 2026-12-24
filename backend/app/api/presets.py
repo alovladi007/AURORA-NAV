@@ -4,17 +4,14 @@ System Preset API Endpoints
 Provides access to pre-configured navigation, communications, and mission presets
 based on comprehensive system analysis.
 """
+from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException, status
-from typing import Dict, Any, List
 
 from app.sim.system_presets import (
-    NAVIGATION_PRESETS,
     COMMUNICATIONS_PRESETS,
     MISSION_PRESETS,
-    get_navigation_preset,
-    get_communications_preset,
-    get_mission_preset,
-    preset_to_dict
+    NAVIGATION_PRESETS,
 )
 
 router = APIRouter(prefix="/presets", tags=["System Presets"])

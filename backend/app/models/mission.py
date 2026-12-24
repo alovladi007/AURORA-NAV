@@ -1,7 +1,7 @@
 """
 Mission model representing a navigation scenario with specific configuration.
 """
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, JSON, Float
+from sqlalchemy import JSON, Column, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 
 from app.db.base import BaseModel

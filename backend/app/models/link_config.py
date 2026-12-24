@@ -2,11 +2,14 @@
 Link Configuration Model
 Represents a single communication link (acoustic, optical, or RF) within a scenario.
 """
-from datetime import datetime
-from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, ForeignKey, JSON, Enum as SQLEnum
-from sqlalchemy.orm import relationship
-from app.db.session import Base
 import enum
+from datetime import datetime
+
+from sqlalchemy import JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.orm import relationship
+
+from app.db.session import Base
 
 
 class LinkType(str, enum.Enum):

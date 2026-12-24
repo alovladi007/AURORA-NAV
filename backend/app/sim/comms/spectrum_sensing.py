@@ -8,12 +8,13 @@ Implements spectrum sensing techniques for detecting occupied frequency bands:
 
 Used for dynamic spectrum access and interference avoidance.
 """
-import numpy as np
-from numpy.typing import NDArray
 from dataclasses import dataclass
-from typing import Tuple, List, Dict, Any, Optional
-import scipy.signal
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
 import scipy.fft
+import scipy.signal
+from numpy.typing import NDArray
 
 
 @dataclass

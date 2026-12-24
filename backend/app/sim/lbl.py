@@ -4,12 +4,14 @@ LBL (Long Baseline) acoustic positioning system.
 Uses ranges from multiple seafloor transponders to compute position.
 Demonstrates GDOP effects and typical <2m CEP accuracy.
 """
-import numpy as np
-from typing import List, Tuple, Optional
-from numpy.typing import NDArray
 from dataclasses import dataclass
+from typing import List, Optional, Tuple
 
-from app.sim.utils import compute_range, compute_gdop as _compute_gdop
+import numpy as np
+from numpy.typing import NDArray
+
+from app.sim.utils import compute_gdop as _compute_gdop
+from app.sim.utils import compute_range
 
 
 # Re-export compute_gdop for API compatibility

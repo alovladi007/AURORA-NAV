@@ -1,9 +1,10 @@
 """
 SimulationRun model representing an execution instance of a mission simulation.
 """
-from sqlalchemy import Column, Integer, String, ForeignKey, JSON, DateTime, Enum, Text
-from sqlalchemy.orm import relationship
 import enum
+
+from sqlalchemy import JSON, Column, DateTime, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import relationship
 
 from app.db.base import BaseModel
 

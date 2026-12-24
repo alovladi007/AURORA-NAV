@@ -7,23 +7,21 @@ Provides asynchronous task execution for:
 - ML model training
 - Result export
 """
-import logging
-from datetime import datetime
-from typing import Dict, Any, Optional
 import json
+import logging
 import os
+from datetime import datetime
+from typing import Any, Dict, Optional
 
 from celery import shared_task
 from sqlalchemy.orm import Session
 
-from app.workers.celery_app import celery_app
-from app.db.session import SessionLocal
-from app.models.simulation_run import SimulationRun, SimulationStatus
-from app.models.comms_simulation_run import CommsSimulationRun
-from app.sim.runner import run_simulation
-from app.sim.monte_carlo import MonteCarloSimulator, MonteCarloConfig
 from app.core.config import settings
 from app.core.storage import get_storage_service
+from app.db.session import SessionLocal
+from app.models.simulation_run import SimulationRun, SimulationStatus
+from app.sim.monte_carlo import MonteCarloConfig, MonteCarloSimulator
+from app.sim.runner import run_simulation
 
 logger = logging.getLogger(__name__)
 
@@ -269,9 +267,9 @@ def train_ml_model_task(
 
         # Import ML modules
         from app.ml import (
-            UnderwaterChannelPredictor,
             INSErrorCorrectionModel,
-            SensorAnomalyDetector
+            SensorAnomalyDetector,
+            UnderwaterChannelPredictor,
         )
 
         # Select model class

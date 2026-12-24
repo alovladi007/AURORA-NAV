@@ -2,8 +2,10 @@
 Pydantic schemas for communications scenarios.
 """
 from datetime import datetime
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional
+
 from pydantic import BaseModel, Field
+
 from app.models.comm_scenario import DomainMode
 
 

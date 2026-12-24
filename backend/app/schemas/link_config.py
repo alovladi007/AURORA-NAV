@@ -2,9 +2,11 @@
 Pydantic schemas for link configurations.
 """
 from datetime import datetime
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
+
 from pydantic import BaseModel, Field
-from app.models.link_config import LinkType, ModulationScheme, FECScheme, MACProtocol
+
+from app.models.link_config import FECScheme, LinkType, MACProtocol, ModulationScheme
 
 
 class LinkConfigBase(BaseModel):

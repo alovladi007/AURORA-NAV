@@ -13,19 +13,16 @@ Performs multi-objective optimization to balance:
 - Power consumption vs reliability
 - Latency vs throughput
 """
-import numpy as np
 from dataclasses import dataclass
-from typing import List, Dict, Any, Optional, Tuple
 from enum import Enum
+from typing import Any, Dict
 
-from app.sim.comms.modulation_schemes import ModulationType, get_modulation_info
+import numpy as np
+
 from app.sim.comms.channel_coding import FECType, get_fec_info
+from app.sim.comms.link_budget import AcousticLinkParams, calculate_acoustic_link_budget
 from app.sim.comms.mac_protocols import MACProtocolType, get_mac_protocol_info
-from app.sim.comms.link_budget import (
-    LinkDomain,
-    calculate_acoustic_link_budget,
-    AcousticLinkParams
-)
+from app.sim.comms.modulation_schemes import ModulationType, get_modulation_info
 
 
 class MissionProfile(str, Enum):

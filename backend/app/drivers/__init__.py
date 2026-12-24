@@ -1,40 +1,36 @@
 # Hardware drivers for real-world AUV integration
 # These drivers replace simulation endpoints with actual hardware interfaces
 
-from .base import (
-    SensorDriver,
-    SensorConfig,
-    SensorType,
-    SimulatedSensor,
-    SerialSensorDriver,
-    EthernetSensorDriver,
-)
-
-from .dvl import (
-    TeledyneDVL,
-    NortekDVL,
-    LinkQuestDVL,
-    SimulatedDVL,
-)
-
-from .ins import (
-    PhinsINS,
-    SBGEllipse,
-    KVH1750,
-    SimulatedINS,
-)
-
 from .acoustic_modem import (
     EvoLogicsModem,
     LinkQuestModem,
-    TeledyneBenthosModem,
     SimulatedAcousticModem,
+    TeledyneBenthosModem,
 )
-
+from .base import (
+    EthernetSensorDriver,
+    SensorConfig,
+    SensorDriver,
+    SensorType,
+    SerialSensorDriver,
+    SimulatedSensor,
+)
+from .dvl import (
+    LinkQuestDVL,
+    NortekDVL,
+    SimulatedDVL,
+    TeledyneDVL,
+)
+from .ins import (
+    KVH1750,
+    PhinsINS,
+    SBGEllipse,
+    SimulatedINS,
+)
 from .sensor_manager import (
+    OperationMode,
     SensorManager,
     SensorManagerConfig,
-    OperationMode,
     create_sensor_manager,
 )
 

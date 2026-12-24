@@ -3,6 +3,7 @@ Pydantic schemas for Mission model.
 """
 from datetime import datetime
 from typing import Any
+
 from pydantic import BaseModel, Field, field_validator
 
 

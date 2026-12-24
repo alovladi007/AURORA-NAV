@@ -3,11 +3,11 @@ Terrain-Aided Navigation (TAN) using TERCOM-style bathymetric correlation.
 
 Provides passive navigation by matching measured depth profile to bathymetric map.
 """
-import numpy as np
-from typing import Tuple, Optional, Dict, Any
-from numpy.typing import NDArray
 from dataclasses import dataclass
-from scipy import signal
+from typing import Any, Dict, Optional, Tuple
+
+import numpy as np
+from numpy.typing import NDArray
 
 
 @dataclass

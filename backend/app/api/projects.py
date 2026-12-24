@@ -2,19 +2,19 @@
 Project API endpoints.
 Handles CRUD operations for projects within organizations.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.core.security import get_current_user
 from app.core.permissions import check_org_permission, require_org_engineer
+from app.core.security import get_current_user
 from app.db.session import get_db
-from app.models.user import User
-from app.models.project import Project
 from app.models.mission import Mission
+from app.models.project import Project
 from app.models.simulation_run import SimulationRun
-from app.schemas.project import ProjectCreate, ProjectUpdate, ProjectResponse, ProjectWithStats
+from app.models.user import User
 from app.schemas.common import MessageResponse
+from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, ProjectWithStats
 
 router = APIRouter(prefix="/organizations/{org_id}/projects", tags=["Projects"])
 

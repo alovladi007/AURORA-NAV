@@ -3,7 +3,8 @@ Base model class for all database models.
 Provides common fields and configuration.
 """
 from datetime import datetime
-from sqlalchemy import Column, Integer, DateTime
+
+from sqlalchemy import Column, DateTime, Integer
 from sqlalchemy.orm import declared_attr
 
 from app.db.session import Base

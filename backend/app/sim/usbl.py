@@ -4,12 +4,13 @@ USBL (Ultra-Short Baseline) positioning system.
 Ship-mounted system that measures range and bearing to underwater vehicle.
 Typical accuracy: 1-5m or ~1% of range.
 """
-import numpy as np
-from typing import Tuple, Optional, Dict, Any
-from numpy.typing import NDArray
 from dataclasses import dataclass
+from typing import Any, Dict, Optional, Tuple
 
-from app.sim.utils import compute_range, compute_bearing_elevation
+import numpy as np
+from numpy.typing import NDArray
+
+from app.sim.utils import compute_bearing_elevation, compute_range
 
 
 @dataclass

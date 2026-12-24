@@ -2,6 +2,7 @@
 Pydantic schemas for Organization model.
 """
 from datetime import datetime
+
 from pydantic import BaseModel, Field
 
 from app.models.organization import BillingTier

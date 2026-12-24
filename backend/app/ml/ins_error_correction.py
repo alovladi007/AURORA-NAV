@@ -11,15 +11,16 @@ This model enhances navigation accuracy by learning systematic
 error patterns that traditional EKF may miss.
 """
 
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
+
 import numpy as np
 from numpy.typing import NDArray
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass
-import json
-from pathlib import Path
 
 try:
-    import tensorflow as tf
+    import tensorflow as tf  # noqa: F401  (availability probe)
     from tensorflow import keras
     from tensorflow.keras import layers, models, optimizers, regularizers
     TF_AVAILABLE = True
@@ -492,7 +493,7 @@ if __name__ == "__main__":
             batch_size=16
         )
 
-        print(f"Training complete")
+        print("Training complete")
         print(f"Final val_position_error_loss: {history['val_position_error_loss'][-1]:.4f}")
 
         # Test prediction
@@ -505,7 +506,7 @@ if __name__ == "__main__":
             test_sample.mission_duration
         )
 
-        print(f"\nTest prediction:")
+        print("\nTest prediction:")
         print(f"Predicted position error: {predicted_errors['position_error']}")
         print(f"True position error: {test_sample.position_error}")
 

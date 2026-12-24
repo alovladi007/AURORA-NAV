@@ -2,8 +2,10 @@
 Pydantic schemas for communications simulation runs.
 """
 from datetime import datetime
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
+
 from pydantic import BaseModel
+
 from app.models.comms_simulation_run import SimulationStatus
 
 

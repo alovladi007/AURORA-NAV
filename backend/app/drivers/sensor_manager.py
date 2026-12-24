@@ -9,19 +9,19 @@ Provides unified interface for:
 The SensorManager feeds data to the EKF navigation filter.
 """
 
-import os
-import time
-import logging
-import threading
-from typing import Dict, Any, Optional, List, Callable
-from dataclasses import dataclass, field
-from enum import Enum
 import json
+import logging
+import os
+import threading
+import time
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
 
-from .base import SensorDriver, SensorConfig, SensorType, SimulatedSensor
-from .dvl import TeledyneDVL, NortekDVL, SimulatedDVL
-from .ins import PhinsINS, SBGEllipse, KVH1750, SimulatedINS
 from .acoustic_modem import EvoLogicsModem, SimulatedAcousticModem
+from .base import SensorConfig, SensorDriver, SensorType
+from .dvl import NortekDVL, SimulatedDVL, TeledyneDVL
+from .ins import KVH1750, PhinsINS, SBGEllipse, SimulatedINS
 
 logger = logging.getLogger(__name__)
 

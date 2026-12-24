@@ -2,11 +2,14 @@
 Communications Simulation Run Model
 Tracks execution of a communications simulation.
 """
-from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON, Enum as SQLEnum
-from sqlalchemy.orm import relationship
-from app.db.session import Base
 import enum
+from datetime import datetime
+
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.orm import relationship
+
+from app.db.session import Base
 
 
 class SimulationStatus(str, enum.Enum):

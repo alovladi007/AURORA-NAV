@@ -15,13 +15,13 @@ Accounts for:
 - Energy constraints
 - Limited bandwidth
 """
+import heapq
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional, Set, Tuple
+
 import numpy as np
 from numpy.typing import NDArray
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple, Set
-from enum import Enum
-import heapq
-from collections import defaultdict
 
 
 class RoutingProtocol(str, Enum):

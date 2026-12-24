@@ -3,6 +3,7 @@ Pydantic schemas for SimulationRun model.
 """
 from datetime import datetime
 from typing import Any
+
 from pydantic import BaseModel
 
 from app.models.simulation_run import SimulationStatus, SimulationType

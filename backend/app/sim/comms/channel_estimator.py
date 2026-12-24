@@ -10,14 +10,15 @@ Estimates channel impulse response and characterizes channel properties:
 
 Supports both pilot-based and blind estimation techniques.
 """
+from dataclasses import dataclass
+from typing import Any, Dict, List
+
 import numpy as np
 from numpy.typing import NDArray
-from dataclasses import dataclass
-from typing import List, Dict, Any, Optional, Tuple
 from scipy import signal
-from scipy.fft import fft, ifft, fftfreq
+from scipy.fft import fft, fftfreq
 
-from app.sim.comms.underwater_channel import UnderwaterChannel, ChannelConfig
+from app.sim.comms.underwater_channel import ChannelConfig, UnderwaterChannel
 
 
 @dataclass

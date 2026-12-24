@@ -2,6 +2,7 @@
 Pydantic schemas for User model.
 """
 from datetime import datetime
+
 from pydantic import BaseModel, EmailStr, Field
 
 

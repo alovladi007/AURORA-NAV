@@ -8,7 +8,6 @@ from kombu import Queue
 
 from app.core.config import settings
 
-
 # Create Celery application
 celery_app = Celery(
     "aurora_nav",

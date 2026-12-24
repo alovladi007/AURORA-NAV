@@ -4,9 +4,10 @@ Doppler Effect Simulation for Underwater Acoustic Communications.
 Models the frequency shift caused by relative motion between transmitter and receiver
 in underwater acoustic channels.
 """
-import numpy as np
-from typing import Dict, Any, Tuple, Optional
 from dataclasses import dataclass
+from typing import Any, Dict, Tuple
+
+import numpy as np
 
 
 @dataclass

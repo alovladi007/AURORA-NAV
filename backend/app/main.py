@@ -5,15 +5,28 @@ Initializes the application, configures middleware, and includes routers.
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
-from prometheus_client import Counter, Histogram, Gauge, generate_latest, CONTENT_TYPE_LATEST
+from slowapi.util import get_remote_address
 
-from app.core.config import settings
+from app.api import (
+    audit,
+    auth,
+    communications,
+    hardware,
+    missions,
+    ml_models,
+    organizations,
+    presets,
+    projects,
+    simulation_runs,
+    simulations,
+    websocket,
+)
 from app.core.audit import AuditMiddleware
-from app.core.logging import setup_logging, get_logger
-from app.api import auth, organizations, projects, missions, simulation_runs, simulations, communications, ml_models, websocket, audit, presets, hardware
+from app.core.config import settings
+from app.core.logging import get_logger, setup_logging
 
 # Initialize logging
 setup_logging()
@@ -83,9 +96,10 @@ async def health_check() -> dict:
     Comprehensive health check endpoint.
     Checks database, Redis, and Celery connectivity.
     """
-    from sqlalchemy import text
-    from app.db.session import SessionLocal
     import redis
+    from sqlalchemy import text
+
+    from app.db.session import SessionLocal
 
     health_status = {
         "status": "healthy",

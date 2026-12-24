@@ -1,9 +1,10 @@
 """
 Organization model representing tenant entities in the multi-tenant system.
 """
-from sqlalchemy import Column, String, Enum
-from sqlalchemy.orm import relationship
 import enum
+
+from sqlalchemy import Column, Enum, String
+from sqlalchemy.orm import relationship
 
 from app.db.base import BaseModel
 

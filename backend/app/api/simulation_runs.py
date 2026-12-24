@@ -2,24 +2,24 @@
 Simulation Run API endpoints.
 Handles CRUD operations and execution of simulation runs.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
-from typing import Optional
 
-from app.core.security import get_current_user
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
+
 from app.core.permissions import check_org_permission, require_org_engineer
+from app.core.security import get_current_user
 from app.db.session import get_db
-from app.models.user import User
-from app.models.project import Project
 from app.models.mission import Mission
+from app.models.project import Project
 from app.models.simulation_run import SimulationRun, SimulationType
+from app.models.user import User
+from app.schemas.common import MessageResponse
 from app.schemas.simulation_run import (
     SimulationRunCreate,
-    SimulationRunUpdate,
     SimulationRunResponse,
+    SimulationRunUpdate,
 )
-from app.schemas.common import MessageResponse
-from app.workers.tasks import run_simulation_task, run_monte_carlo_task, export_results_task
+from app.workers.tasks import export_results_task, run_monte_carlo_task, run_simulation_task
 
 router = APIRouter(
     prefix="/organizations/{org_id}/projects/{project_id}/missions/{mission_id}/runs",
@@ -420,7 +420,6 @@ def cancel_simulation_run(
 
     Terminates the Celery task and updates status to CANCELLED.
     """
-    from celery.result import AsyncResult
     from app.models.simulation_run import SimulationStatus
 
     require_org_engineer(db, current_user, org_id)

@@ -10,11 +10,12 @@ Models dynamic ocean environments including:
 
 Enables realistic simulation of environmental effects on navigation and communications.
 """
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Dict, Optional, Tuple
+
 import numpy as np
 from numpy.typing import NDArray
-from dataclasses import dataclass
-from typing import List, Dict, Any, Optional, Callable, Tuple
-from enum import Enum
 
 
 class CurrentModel(str, Enum):

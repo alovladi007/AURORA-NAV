@@ -9,10 +9,10 @@ Provides Celery-based background task processing for:
 """
 from app.workers.celery_app import celery_app
 from app.workers.tasks import (
-    run_simulation_task,
-    run_monte_carlo_task,
-    train_ml_model_task,
     export_results_task,
+    run_monte_carlo_task,
+    run_simulation_task,
+    train_ml_model_task,
 )
 
 __all__ = [

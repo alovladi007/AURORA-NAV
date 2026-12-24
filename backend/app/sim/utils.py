@@ -2,8 +2,9 @@
 Simulation utilities and common functions.
 Coordinate transformations, rotations, statistics, etc.
 """
-import numpy as np
 from typing import Tuple
+
+import numpy as np
 from numpy.typing import NDArray
 
 

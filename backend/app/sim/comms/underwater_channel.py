@@ -9,11 +9,12 @@ Implements realistic underwater acoustic propagation with:
 
 Based on standard underwater acoustics models.
 """
-import numpy as np
-from numpy.typing import NDArray
 from dataclasses import dataclass
-from typing import List, Tuple, Optional, Dict, Any
+from typing import Any, Dict
+
+import numpy as np
 import scipy.signal
+from numpy.typing import NDArray
 
 
 @dataclass

@@ -8,75 +8,64 @@ Provides endpoints for:
 - Channel coding demos
 - Comm scenarios management
 """
+from typing import Any, Dict, List, Optional
+
+import numpy as np
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import Dict, Any, List, Optional
-import numpy as np
 
-from app.core.security import get_current_user, get_optional_user
 from app.core.permissions import check_org_permission, require_org_engineer
+from app.core.security import get_current_user, get_optional_user
 from app.db.session import get_db
-from app.models.user import User
-from app.models.project import Project
 from app.models.comm_scenario import CommScenario
+from app.models.project import Project
+from app.models.user import User
 from app.schemas.comm_scenario import CommScenarioCreate, CommScenarioResponse, CommScenarioUpdate
-from app.schemas.link_config import LinkConfigCreate, LinkConfigResponse
-from app.schemas.comms_simulation_run import CommsSimulationRunCreate, CommsSimulationRunResponse
+from app.sim.comms.channel_coding import (
+    FECType,
+    compare_fec_ber_curves,
+    get_fec_info,
+)
+from app.sim.comms.link_budget import (
+    AcousticLinkParams,
+    LinkDomain,
+    OpticalLinkParams,
+    RFLinkParams,
+    compute_link_budget,
+    link_budget_to_dict,
+)
+from app.sim.comms.mac_protocols import (
+    MACConfig,
+    MACProtocolType,
+    compare_mac_protocols,
+    get_mac_protocol_info,
+    simulate_mac_protocol,
+)
 
 # Import simulation modules
 from app.sim.comms.modulation_schemes import (
     ModulationType,
+    generate_eye_diagram_data,
     get_constellation_points,
-    simulate_ber_curve,
     get_modulation_info,
-    generate_eye_diagram_data
+    simulate_ber_curve,
+)
+from app.sim.comms.ofdm_acoustic_modem import OFDMParams, get_ofdm_info, simulate_ofdm_acoustic_link
+from app.sim.comms.rf_relay_buoy import (
+    BuoyConfig,
+    RFRelayBuoy,
+    end_to_end_latency_breakdown,
+)
+from app.sim.comms.spectrum_sensing import (
+    SpectrumSensingParams,
+    generate_test_signal,
+    spectrum_sensing_report,
 )
 from app.sim.comms.underwater_channel import (
     UnderwaterChannelParams,
     get_channel_characteristics,
-    compute_transmission_loss,
-    thorp_attenuation_db_per_km
+    thorp_attenuation_db_per_km,
 )
-from app.sim.comms.link_budget import (
-    LinkDomain,
-    compute_link_budget,
-    link_budget_to_dict,
-    AcousticLinkParams,
-    OpticalLinkParams,
-    RFLinkParams
-)
-from app.sim.comms.channel_coding import (
-    FECType,
-    get_fec_info,
-    compare_fec_ber_curves,
-    ConvCodeConfig,
-    RSConfig
-)
-from app.sim.comms.ofdm_acoustic_modem import (
-    OFDMParams,
-    simulate_ofdm_acoustic_link,
-    get_ofdm_info
-)
-from app.sim.comms.mac_protocols import (
-    MACProtocolType,
-    MACConfig,
-    simulate_mac_protocol,
-    compare_mac_protocols,
-    get_mac_protocol_info
-)
-from app.sim.comms.spectrum_sensing import (
-    SpectrumSensingParams,
-    energy_detection,
-    spectrum_sensing_report,
-    generate_test_signal
-)
-from app.sim.comms.rf_relay_buoy import (
-    BuoyConfig,
-    RFRelayBuoy,
-    PacketPriority,
-    end_to_end_latency_breakdown
-)
-
 
 router = APIRouter()
 

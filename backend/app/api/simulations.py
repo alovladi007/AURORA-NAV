@@ -2,24 +2,28 @@
 Simulation execution API endpoints.
 Run navigation simulations and retrieve results.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Body
-from sqlalchemy.orm import Session
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
+import numpy as np
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from fastapi.responses import Response
+from sqlalchemy.orm import Session
 
-from app.core.security import get_current_user, get_optional_user
-from app.core.permissions import check_org_permission
+from app.core.security import get_optional_user
 from app.db.session import get_db
 from app.models.user import User
-from app.sim.runner import run_simulation
-from app.sim.monte_carlo import MonteCarloConfig, run_monte_carlo_ins_drift, run_monte_carlo_dvl_aiding, generate_monte_carlo_report
-from app.sim.allan_variance import generate_imu_sample_data, characterize_imu_from_data
+from app.sim.allan_variance import characterize_imu_from_data, generate_imu_sample_data
 from app.sim.export import export_to_csv, export_to_json, export_to_matlab
-from app.sim.tan import simulate_tan_navigation, TANConfig
-from app.sim.usbl import simulate_usbl_positioning
 from app.sim.imu import simulate_imu_measurements
-import numpy as np
+from app.sim.monte_carlo import (
+    MonteCarloConfig,
+    generate_monte_carlo_report,
+    run_monte_carlo_dvl_aiding,
+    run_monte_carlo_ins_drift,
+)
+from app.sim.runner import run_simulation
+from app.sim.tan import TANConfig, simulate_tan_navigation
+from app.sim.usbl import simulate_usbl_positioning
 
 router = APIRouter(prefix="/simulations", tags=["Simulations"])
 
@@ -419,20 +423,9 @@ def export_simulation_results(
 # Phase 6: Advanced Features
 # ============================================================================
 
-from app.sim.multi_auv_network import (
-    FormationType,
-    simulate_multi_auv_mission
-)
-from app.sim.mission_planning import (
-    PathPattern,
-    MissionArea,
-    generate_mission_plan
-)
-from app.sim.ocean_environment import (
-    OceanEnvironment,
-    CurrentModel,
-    generate_environmental_report
-)
+from app.sim.mission_planning import MissionArea, PathPattern, generate_mission_plan
+from app.sim.multi_auv_network import FormationType, simulate_multi_auv_mission
+from app.sim.ocean_environment import CurrentModel, OceanEnvironment, generate_environmental_report
 
 
 @router.post("/multi-auv/simulate", response_model=Dict[str, Any])
@@ -625,8 +618,8 @@ def simulate_dvl_aiding(
     - altitude_m: Altitude above seafloor
     - dt: Time step
     """
-    from app.sim.ins import INS, IMUConfig
     from app.sim.dvl import DVL, DVLConfig
+    from app.sim.ins import INS, IMUConfig
 
     duration_s = config.get("duration_s", 1800.0)
     dt = config.get("dt", 1.0)
@@ -717,7 +710,8 @@ def simulate_lbl_positioning(
     - baseline_length_m: Baseline length
     - num_positions: Number of test positions
     """
-    from app.sim.lbl import LBLArray, SimpleLBLConfig as LBLConfig, compute_lbl_position, compute_gdop
+    from app.sim.lbl import LBLArray, compute_gdop, compute_lbl_position
+    from app.sim.lbl import SimpleLBLConfig as LBLConfig
 
     num_transponders = config.get("num_transponders", 4)
     range_noise = config.get("range_noise_m", 0.5)
@@ -819,7 +813,6 @@ def run_tan_simulation(
 
     Uses bathymetric map correlation for position estimation.
     """
-    from app.sim.tan import TANConfig, simulate_tan_navigation
 
     # Parse config
     duration = config.get("duration", 3600)
@@ -858,7 +851,6 @@ def run_usbl_simulation(
 
     Simulates acoustic positioning with range and bearing measurements.
     """
-    from app.sim.usbl import simulate_usbl_positioning
 
     # Parse config
     num_fixes = config.get("num_fixes", 100)
@@ -892,7 +884,6 @@ def run_imu_characterization(
 
     Generates IMU measurements and characterizes noise properties.
     """
-    from app.sim.imu import simulate_imu_measurements
 
     # Parse config
     duration = config.get("duration", 3600)

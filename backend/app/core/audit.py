@@ -9,15 +9,14 @@ Provides centralized audit logging functionality including:
 import logging
 import uuid
 from datetime import datetime, timedelta
-from typing import Optional, List, Dict, Any
 from functools import wraps
+from typing import Any, Dict, List, Optional
 
-from fastapi import Request, Response
+from fastapi import Request
 from sqlalchemy.orm import Session
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.models.audit_log import AuditLog, AuditAction, AuditLogCreate
-from app.db.session import SessionLocal
+from app.models.audit_log import AuditAction, AuditLog, AuditLogCreate
 
 logger = logging.getLogger(__name__)
 

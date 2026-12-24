@@ -10,14 +10,14 @@ Simulates networks of multiple Autonomous Underwater Vehicles with:
 
 Enables simulation of collaborative navigation and networked operations.
 """
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Set
+
 import numpy as np
 from numpy.typing import NDArray
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple, Set
-from enum import Enum
-import heapq
 
-from app.sim.comms.mac_protocols import MACProtocolType, MACConfig
+from app.sim.comms.mac_protocols import MACProtocolType
 from app.sim.utils import compute_gdop
 
 

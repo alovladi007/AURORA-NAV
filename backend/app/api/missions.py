@@ -2,19 +2,19 @@
 Mission API endpoints.
 Handles CRUD operations for missions within projects.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.core.security import get_current_user
 from app.core.permissions import check_org_permission, require_org_engineer
+from app.core.security import get_current_user
 from app.db.session import get_db
-from app.models.user import User
-from app.models.project import Project
 from app.models.mission import Mission
+from app.models.project import Project
 from app.models.simulation_run import SimulationRun
-from app.schemas.mission import MissionCreate, MissionUpdate, MissionResponse, MissionWithStats
+from app.models.user import User
 from app.schemas.common import MessageResponse
+from app.schemas.mission import MissionCreate, MissionResponse, MissionUpdate, MissionWithStats
 
 router = APIRouter(
     prefix="/organizations/{org_id}/projects/{project_id}/missions",

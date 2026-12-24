@@ -12,12 +12,13 @@ underwater acoustic communications:
 
 Used for tactical communications where detection avoidance is critical.
 """
-import numpy as np
-from numpy.typing import NDArray
 from dataclasses import dataclass
-from typing import List, Dict, Any, Optional, Tuple
 from enum import Enum
+from typing import Any, Dict, Optional
+
+import numpy as np
 import scipy.signal
+from numpy.typing import NDArray
 
 
 class LPIWaveformType(str, Enum):

@@ -12,14 +12,14 @@ Enables integration with external tools:
 - MATLAB/Python for analysis
 - Custom SDR applications
 """
-import numpy as np
-from numpy.typing import NDArray
-from dataclasses import dataclass, asdict
-from typing import List, Dict, Any, Optional
-import struct
 import json
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, Optional
+
+import numpy as np
+from numpy.typing import NDArray
 
 
 @dataclass
@@ -171,7 +171,7 @@ class WaveformLogger:
                     compression='gzip',
                     compression_opts=9
                 )
-            except:
+            except Exception:
                 pass  # Some h5py versions don't support complex directly
 
             # Time axis
@@ -186,7 +186,7 @@ class WaveformLogger:
                 else:
                     try:
                         waveform_group.attrs[key] = value
-                    except:
+                    except Exception:
                         waveform_group.attrs[key] = str(value)
 
             # Additional datasets

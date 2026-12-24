@@ -10,12 +10,13 @@ Supports:
 - BER vs SNR curves under AWGN
 - Constellation diagrams
 """
-import numpy as np
-from numpy.typing import NDArray
 from dataclasses import dataclass
-from typing import Tuple, List, Dict, Any
 from enum import Enum
+from typing import Any, Dict
+
+import numpy as np
 import scipy.special
+from numpy.typing import NDArray
 
 
 class ModulationType(str, Enum):

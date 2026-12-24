@@ -4,7 +4,7 @@ Provides structured logging with JSON formatting and multiple output handlers.
 """
 import logging
 import sys
-from typing import Any
+
 from app.core.config import settings
 
 

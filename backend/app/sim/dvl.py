@@ -4,10 +4,11 @@ DVL (Doppler Velocity Log) sensor model.
 4-beam Janus configuration for bottom-track velocity measurements.
 Significantly reduces INS drift from ~1-2% to < 0.2% of distance traveled.
 """
-import numpy as np
-from typing import Tuple, Optional
-from numpy.typing import NDArray
 from dataclasses import dataclass
+from typing import Optional, Tuple
+
+import numpy as np
+from numpy.typing import NDArray
 
 from app.sim.utils import euler_to_dcm
 

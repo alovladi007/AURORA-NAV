@@ -7,10 +7,11 @@ Simulates accelerometer and gyroscope measurements with realistic error characte
 - Measurement noise
 - Scale factor errors
 """
-import numpy as np
-from typing import Dict, Tuple
-from numpy.typing import NDArray
 from dataclasses import dataclass
+from typing import Dict, Tuple
+
+import numpy as np
+from numpy.typing import NDArray
 
 
 @dataclass

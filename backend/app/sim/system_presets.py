@@ -8,10 +8,9 @@ Based on comprehensive analysis for missions with:
 - Navigation: <2% drift, <20m CEP
 - Communications: 0.5-1.5km acoustic, 10-30kHz, 300-1000bps
 """
-import numpy as np
 from dataclasses import dataclass, field
-from typing import Dict, Any, List, Optional
 from enum import Enum
+from typing import Any, Dict, List, Optional
 
 
 class NavigationGrade(str, Enum):

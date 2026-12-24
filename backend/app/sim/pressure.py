@@ -3,10 +3,10 @@ Pressure/depth sensor model.
 
 Provides accurate depth measurements for underwater navigation.
 """
-import numpy as np
-from typing import Optional
-from numpy.typing import NDArray
 from dataclasses import dataclass
+from typing import Optional
+
+import numpy as np
 
 
 @dataclass

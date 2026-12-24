@@ -8,14 +8,15 @@ Computes link budgets for:
 
 Provides SNR, capacity estimates, and fade margins.
 """
-import numpy as np
 from dataclasses import dataclass
-from typing import Optional, Dict, Any
 from enum import Enum
+from typing import Any, Dict, Optional
+
+import numpy as np
+
 from app.sim.comms.underwater_channel import (
-    compute_transmission_loss,
     compute_ambient_noise_psd,
-    thorp_attenuation_db_per_km
+    compute_transmission_loss,
 )
 
 

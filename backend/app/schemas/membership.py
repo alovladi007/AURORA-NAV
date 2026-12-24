@@ -2,11 +2,12 @@
 Pydantic schemas for Membership model.
 """
 from datetime import datetime
+
 from pydantic import BaseModel
 
 from app.models.membership import MemberRole
-from app.schemas.user import UserResponse
 from app.schemas.organization import OrganizationResponse
+from app.schemas.user import UserResponse
 
 
 class MembershipBase(BaseModel):

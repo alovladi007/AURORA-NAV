@@ -2,12 +2,13 @@
 Communications Scenario Model
 Represents a cross-domain underwater communications simulation scenario.
 """
-from datetime import datetime
-from typing import List, Optional
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON, Enum as SQLEnum
-from sqlalchemy.orm import relationship
-from app.db.session import Base
 import enum
+from datetime import datetime
+
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import relationship
+
+from app.db.session import Base
 
 
 class DomainMode(str, enum.Enum):

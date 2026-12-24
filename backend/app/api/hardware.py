@@ -2,27 +2,25 @@
 Hardware sensor API endpoints.
 Control and monitor hardware sensors for real-world AUV deployment.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Body, WebSocket
-from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
-from typing import Dict, Any, Optional, List
-from pydantic import BaseModel
 import asyncio
 import json
-import time
 import os
+import time
+from typing import Any, Dict, List, Optional
 
-from app.core.security import get_current_user, get_optional_user
-from app.db.session import get_db
-from app.models.user import User
+from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+
+from app.core.security import get_optional_user
 from app.drivers import (
-    SensorManager,
-    SensorManagerConfig,
     OperationMode,
     SensorConfig,
+    SensorManager,
+    SensorManagerConfig,
     SensorType,
-    create_sensor_manager,
 )
+from app.models.user import User
 
 router = APIRouter(prefix="/hardware", tags=["Hardware"])
 

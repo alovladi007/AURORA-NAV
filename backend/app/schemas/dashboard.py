@@ -1,8 +1,9 @@
 """
 Dashboard schemas for organization overview and analytics.
 """
-from typing import List, Dict
 from datetime import datetime
+from typing import Dict, List
+
 from pydantic import BaseModel, Field
 
 

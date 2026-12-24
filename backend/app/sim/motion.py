@@ -3,10 +3,11 @@ AUV motion model and trajectory generation.
 
 Provides 6-DOF kinematics and trajectory patterns for simulation.
 """
-import numpy as np
-from typing import Dict, List, Tuple
-from numpy.typing import NDArray
 from dataclasses import dataclass
+from typing import Dict, List
+
+import numpy as np
+from numpy.typing import NDArray
 
 from app.sim.utils import euler_to_dcm
 

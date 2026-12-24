@@ -1,7 +1,7 @@
 """
 Project model representing a container for related missions and simulation work.
 """
-from sqlalchemy import Column, Integer, String, Text, ForeignKey
+from sqlalchemy import Column, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 
 from app.db.base import BaseModel

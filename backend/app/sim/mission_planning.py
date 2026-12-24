@@ -11,15 +11,16 @@ Provides tools for:
 
 Enables automated mission design and analysis.
 """
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Dict, Optional
+
 import numpy as np
 from numpy.typing import NDArray
-from dataclasses import dataclass
-from typing import List, Dict, Any, Optional, Tuple
-from enum import Enum
 
+from app.sim.comms.link_budget import AcousticLinkParams, calculate_acoustic_link_budget
+from app.sim.ekf import EKFConfig, ExtendedKalmanFilter
 from app.sim.utils import compute_gdop
-from app.sim.ekf import ExtendedKalmanFilter, EKFConfig
-from app.sim.comms.link_budget import calculate_acoustic_link_budget, AcousticLinkParams
 
 
 class PathPattern(str, Enum):
@@ -365,7 +366,7 @@ def compute_coverage_heatmap(
                     if snr > best_snr:
                         best_snr = snr
 
-                except:
+                except Exception:
                     snr = -50.0
 
             snr_db[i, j] = best_snr

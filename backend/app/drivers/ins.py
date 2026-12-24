@@ -10,11 +10,12 @@ Implementations for common marine INS units:
 INS outputs: position, velocity, attitude (roll/pitch/heading), sensor data.
 """
 
-from typing import Dict, Any, Optional
-import struct
 import logging
 import math
-from .base import SerialSensorDriver, EthernetSensorDriver, SensorConfig, SensorType
+import struct
+from typing import Any, Dict
+
+from .base import EthernetSensorDriver, SensorConfig, SerialSensorDriver
 
 logger = logging.getLogger(__name__)
 
@@ -344,8 +345,9 @@ class SBGEllipse(SerialSensorDriver):
 
 
 # Simulated INS for testing
-from .base import SimulatedSensor
 import numpy as np
+
+from .base import SimulatedSensor
 
 
 class SimulatedINS(SimulatedSensor):

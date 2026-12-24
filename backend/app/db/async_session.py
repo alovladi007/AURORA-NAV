@@ -2,17 +2,14 @@
 Async database session management for high-performance operations.
 Provides async SQLAlchemy engine and session factory.
 """
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from typing import AsyncGenerator
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import settings
 
-
-# Create async SQLAlchemy engine
-# Convert postgresql:// to postgresql+asyncpg://
-async_database_url = settings.database_url_sync.replace(
-    'postgresql://', 'postgresql+asyncpg://'
-).replace('psycopg2://', 'postgresql+asyncpg://')
+# Async engine URL (asyncpg driver) derived centrally in Settings.
+async_database_url = settings.database_url_async
 
 async_engine = create_async_engine(
     async_database_url,

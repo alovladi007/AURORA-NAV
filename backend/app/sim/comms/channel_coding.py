@@ -7,11 +7,12 @@ Implements:
 - Simple LDPC code hooks (placeholder for future)
 - BER performance comparison (coded vs uncoded)
 """
+from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
 import numpy as np
 from numpy.typing import NDArray
-from dataclasses import dataclass
-from typing import Tuple, List, Optional, Dict, Any
-from enum import Enum
 
 try:
     # Try to import Reed-Solomon library if available

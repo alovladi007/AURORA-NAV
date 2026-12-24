@@ -10,12 +10,13 @@ Implements Medium Access Control protocols:
 Accounts for long underwater propagation delays which significantly
 affect MAC performance.
 """
+import heapq
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional
+
 import numpy as np
 from numpy.typing import NDArray
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
-from enum import Enum
-import heapq
 
 
 class MACProtocolType(str, Enum):

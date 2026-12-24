@@ -7,14 +7,13 @@ Provides:
 - Multi-user collaboration notifications
 """
 import asyncio
-import json
 import logging
-from typing import Dict, Set, Optional
 from datetime import datetime
+from typing import Dict, Optional, Set
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends, Query
-from jose import JWTError, jwt
 from celery.result import AsyncResult
+from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
+from jose import JWTError, jwt
 
 from app.core.config import settings
 from app.db.session import SessionLocal

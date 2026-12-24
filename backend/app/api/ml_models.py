@@ -8,21 +8,27 @@ Provides REST API for ML-enhanced navigation and communications:
 - Model training and evaluation
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
-from sqlalchemy.orm import Session
-from typing import Dict, Any, List, Optional
+from typing import Dict, List, Optional
+
 import numpy as np
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.core.security import get_current_user, get_optional_user
-from app.db.session import get_db
 from app.models.user import User
 
 # Import ML models
 try:
-    from app.ml import UnderwaterChannelPredictor, generate_synthetic_channel_data, TF_AVAILABLE
-    from app.ml.ins_error_correction import INSErrorCorrectionModel, generate_synthetic_ins_training_data
-    from app.ml.anomaly_detection import SensorAnomalyDetector, SensorReading, generate_synthetic_sensor_data
+    from app.ml import TF_AVAILABLE, UnderwaterChannelPredictor, generate_synthetic_channel_data
+    from app.ml.anomaly_detection import (
+        SensorAnomalyDetector,
+        SensorReading,
+        generate_synthetic_sensor_data,
+    )
+    from app.ml.ins_error_correction import (
+        INSErrorCorrectionModel,
+        generate_synthetic_ins_training_data,
+    )
     ML_AVAILABLE = TF_AVAILABLE
 except ImportError:
     ML_AVAILABLE = False

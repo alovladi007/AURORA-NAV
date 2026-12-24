@@ -15,18 +15,18 @@ Typical underwater OFDM parameters:
 - Data rates: 350-900 bps @ 1 km
 - Cyclic prefix: 1/4 to 1/8 of symbol duration
 """
-import numpy as np
-from numpy.typing import NDArray
 from dataclasses import dataclass
-from typing import Tuple, List, Optional, Dict, Any
-import scipy.signal
+from typing import Any, Dict, Optional
+
+import numpy as np
 import scipy.fft
+import scipy.signal
+from numpy.typing import NDArray
 
 from app.sim.comms.modulation_schemes import ModulationType, get_constellation_points
 from app.sim.comms.underwater_channel import (
     UnderwaterChannelParams,
     simulate_underwater_channel,
-    ChannelOutput
 )
 
 

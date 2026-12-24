@@ -1,9 +1,10 @@
 """
 Membership model linking users to organizations with roles.
 """
-from sqlalchemy import Column, Integer, ForeignKey, Enum, UniqueConstraint
-from sqlalchemy.orm import relationship
 import enum
+
+from sqlalchemy import Column, Enum, ForeignKey, Integer, UniqueConstraint
+from sqlalchemy.orm import relationship
 
 from app.db.base import BaseModel
 

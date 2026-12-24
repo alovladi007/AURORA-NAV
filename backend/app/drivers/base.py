@@ -13,12 +13,12 @@ Example:
             return {"velocity": [vx, vy, vz], "altitude": alt}
 """
 
+import logging
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
 from enum import Enum
-import time
-import logging
+from typing import Any, Dict, Optional
 
 logger = logging.getLogger(__name__)
 

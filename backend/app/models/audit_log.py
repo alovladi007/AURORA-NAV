@@ -7,11 +7,13 @@ Provides comprehensive audit trail for:
 - API access patterns
 - Security-relevant events
 """
+import enum
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON, Enum as SQLEnum, Index
+
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship
-import enum
 
 from app.db.base import BaseModel
 

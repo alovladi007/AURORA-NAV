@@ -2,35 +2,37 @@
 Organization API endpoints.
 Handles CRUD operations for organizations and member management.
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from datetime import datetime, timedelta
+from typing import Dict
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.core.security import get_current_user
 from app.core.permissions import check_org_permission, require_org_admin
+from app.core.security import get_current_user
 from app.db.session import get_db
-from app.models.user import User
+from app.models.audit_log import AuditAction, AuditLog
+from app.models.membership import MemberRole, Membership
+from app.models.mission import Mission
 from app.models.organization import Organization
-from app.models.membership import Membership, MemberRole
 from app.models.project import Project
+from app.models.simulation_run import SimulationRun
+from app.models.user import User
+from app.schemas.common import MessageResponse
+from app.schemas.dashboard import ActivityItem, DashboardStats, SimulationStats
+from app.schemas.membership import (
+    MembershipCreate,
+    MembershipResponse,
+    MembershipUpdate,
+    MembershipWithUser,
+)
 from app.schemas.organization import (
     OrganizationCreate,
-    OrganizationUpdate,
     OrganizationResponse,
+    OrganizationUpdate,
     OrganizationWithStats,
 )
-from app.schemas.membership import (
-    MembershipResponse,
-    MembershipWithUser,
-    MembershipCreate,
-    MembershipUpdate,
-)
-from app.schemas.common import PaginatedResponse, MessageResponse
-from app.schemas.dashboard import DashboardStats, ActivityItem, SimulationStats
-from app.models.mission import Mission
-from app.models.simulation_run import SimulationRun
-from app.models.audit_log import AuditLog, AuditAction
-from datetime import datetime, timedelta
 
 router = APIRouter(prefix="/organizations", tags=["Organizations"])
 
@@ -225,10 +227,10 @@ def get_organization_dashboard(
         elif log.action == AuditAction.CREATE:
             if log.resource_type == "project":
                 activity_type = "project"
-                description = f"Created new project"
+                description = "Created new project"
             elif log.resource_type == "mission":
                 activity_type = "mission"
-                description = f"Created new mission"
+                description = "Created new mission"
             else:
                 description = f"Created {log.resource_type or 'resource'}"
         elif log.action == AuditAction.UPDATE:

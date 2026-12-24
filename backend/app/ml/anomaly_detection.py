@@ -10,15 +10,16 @@ Detects anomalous sensor readings that may indicate:
 Uses reconstruction error from autoencoder as anomaly score.
 """
 
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
 import numpy as np
 from numpy.typing import NDArray
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass
-import json
-from pathlib import Path
 
 try:
-    import tensorflow as tf
+    import tensorflow as tf  # noqa: F401  (availability probe)
     from tensorflow import keras
     from tensorflow.keras import layers, models, optimizers
     TF_AVAILABLE = True
@@ -491,7 +492,7 @@ if __name__ == "__main__":
             batch_size=32
         )
 
-        print(f"\nTraining complete")
+        print("\nTraining complete")
         print(f"Final val_loss: {history['val_loss'][-1]:.6f}")
 
         # Test on mixed data
@@ -508,7 +509,7 @@ if __name__ == "__main__":
         precision = true_positives / (true_positives + false_positives) if (true_positives + false_positives) > 0 else 0
         recall = true_positives / (true_positives + false_negatives) if (true_positives + false_negatives) > 0 else 0
 
-        print(f"\nTest Results:")
+        print("\nTest Results:")
         print(f"Accuracy: {accuracy:.2%}")
         print(f"Precision: {precision:.2%}")
         print(f"Recall: {recall:.2%}")

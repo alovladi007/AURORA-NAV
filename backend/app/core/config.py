@@ -2,8 +2,9 @@
 Application configuration using Pydantic Settings.
 Loads configuration from environment variables.
 """
-from typing import List, Any
-from pydantic import PostgresDsn, field_validator
+from typing import Any, List
+
+from pydantic import PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -92,8 +93,24 @@ class Settings(BaseSettings):
 
     @property
     def database_url_sync(self) -> str:
-        """Get synchronous database URL as string."""
-        return str(self.DATABASE_URL)
+        """Synchronous database URL with an explicit driver.
+
+        SQLAlchemy 2.1 resolves a bare postgresql:// scheme to the psycopg
+        (v3) driver; this project ships psycopg2, so make it explicit.
+        """
+        url = str(self.DATABASE_URL)
+        if url.startswith("postgresql://"):
+            url = "postgresql+psycopg2://" + url[len("postgresql://"):]
+        return url
+
+    @property
+    def database_url_async(self) -> str:
+        """Async database URL (asyncpg driver), derived from DATABASE_URL."""
+        url = str(self.DATABASE_URL)
+        for prefix in ("postgresql+psycopg2://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+asyncpg://" + url[len(prefix):]
+        return url
 
 
 # Global settings instance

@@ -9,10 +9,11 @@ Implementations for common DVL units:
 Each DVL outputs bottom-track velocity (Vx, Vy, Vz) and altitude.
 """
 
-from typing import Dict, Any, Optional
-import struct
 import logging
-from .base import SerialSensorDriver, EthernetSensorDriver, SensorConfig, SensorType
+import struct
+from typing import Any, Dict, Optional
+
+from .base import EthernetSensorDriver, SensorConfig, SerialSensorDriver
 
 logger = logging.getLogger(__name__)
 
@@ -232,9 +233,10 @@ class LinkQuestDVL(SerialSensorDriver):
 
 
 # Simulated DVL for testing
-from .base import SimulatedSensor
+
 import numpy as np
-import math
+
+from .base import SimulatedSensor
 
 
 class SimulatedDVL(SimulatedSensor):

@@ -4,9 +4,9 @@ Permission checking utilities for RBAC.
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models.user import User
-from app.models.membership import Membership, MemberRole
+from app.models.membership import MemberRole, Membership
 from app.models.organization import Organization
+from app.models.user import User
 
 
 def check_org_permission(

@@ -8,18 +8,18 @@ Models a surface gateway buoy that relays communications between:
 Simulates end-to-end latency, throughput, and reliability for
 AUV → Buoy → Satellite/Shore communications chain.
 """
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
 import numpy as np
 from numpy.typing import NDArray
-from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Tuple
-from enum import Enum
-import heapq
 
 from app.sim.comms.link_budget import (
+    AcousticLinkParams,
+    RFLinkParams,
     calculate_acoustic_link_budget,
     calculate_rf_link_budget,
-    AcousticLinkParams,
-    RFLinkParams
 )
 
 

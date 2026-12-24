@@ -1,7 +1,8 @@
 """
 Common Pydantic schemas used across the API.
 """
-from typing import Generic, TypeVar, Any
+from typing import Any, Generic, TypeVar
+
 from pydantic import BaseModel, Field
 
 T = TypeVar("T")

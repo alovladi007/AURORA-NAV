@@ -13,13 +13,18 @@ Acoustic modems provide:
 - Range measurements
 """
 
-from typing import Dict, Any, Optional, Callable
-import struct
 import logging
-import time
 import threading
+import time
 from queue import Queue
-from .base import SerialSensorDriver, EthernetSensorDriver, SensorConfig, SensorType, SimulatedSensor
+from typing import Any, Callable, Dict, Optional
+
+from .base import (
+    EthernetSensorDriver,
+    SensorConfig,
+    SerialSensorDriver,
+    SimulatedSensor,
+)
 
 logger = logging.getLogger(__name__)
 

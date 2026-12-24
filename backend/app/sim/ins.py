@@ -3,14 +3,15 @@ INS (Inertial Navigation System) simulator using strapdown integration.
 
 Demonstrates unbounded position drift from IMU errors without aiding.
 """
-import numpy as np
-from typing import List, Tuple
-from numpy.typing import NDArray
 from dataclasses import dataclass
+from typing import List, Tuple
 
-from app.sim.imu import IMUSimulator, IMUConfig, compute_specific_force
+import numpy as np
+from numpy.typing import NDArray
+
+from app.sim.imu import IMUConfig, IMUSimulator, compute_specific_force
 from app.sim.motion import VehicleState
-from app.sim.utils import euler_to_dcm, dcm_to_euler, skew_symmetric
+from app.sim.utils import euler_to_dcm, skew_symmetric
 
 
 class INS:
