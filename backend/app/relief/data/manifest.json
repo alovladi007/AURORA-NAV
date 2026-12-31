@@ -1,0 +1,110 @@
+{
+  "title": "NOAA NCEI ETOPO 2022 surface elevation",
+  "doi": "10.25921/fd45-gt74",
+  "url": "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/15s/15s_surface_elev_gtif/",
+  "units": "m",
+  "tiles": [
+    {
+      "tile": "N30W090",
+      "file": "ETOPO_2022_v1_15s_N30W090_surface.tif",
+      "cells": 12960000,
+      "bytes": 19408859,
+      "sha256": "7dec8b97564d9cb940c864843f87b7ec364987a6bf9b0315cf575ad8f55c5925",
+      "retrieved_utc": "2026-12-31T02:31:36+00:00",
+      "min_m": -7363.0,
+      "max_m": 2901.46923828125,
+      "mean_m": -1498.5751698200122,
+      "negative_cells": 10683429
+    },
+    {
+      "tile": "N30W075",
+      "file": "ETOPO_2022_v1_15s_N30W075_surface.tif",
+      "cells": 12960000,
+      "bytes": 17415216,
+      "sha256": "c259b483cbb01be468395046784da8f7968320175c53006d9661b2bd4d79e7f5",
+      "retrieved_utc": "2026-12-31T02:31:28+00:00",
+      "min_m": -8639.0,
+      "max_m": 3039.2392578125,
+      "mean_m": -4445.64432446683,
+      "negative_cells": 12465179
+    },
+    {
+      "tile": "N30W060",
+      "file": "ETOPO_2022_v1_15s_N30W060_surface.tif",
+      "cells": 12960000,
+      "bytes": 19733120,
+      "sha256": "f5b8f88320b6cf447a601819dda26faed70b6936e404f8e960a2098ab960306b",
+      "retrieved_utc": "2026-12-31T02:31:48+00:00",
+      "min_m": -8199.0,
+      "max_m": -753.28369140625,
+      "mean_m": -4909.542920029873,
+      "negative_cells": 12960000
+    },
+    {
+      "tile": "N15W090",
+      "file": "ETOPO_2022_v1_15s_N15W090_surface.tif",
+      "cells": 12960000,
+      "bytes": 23311599,
+      "sha256": "2e0f33efebcbe6cc50f3a6dc7c13c78f46e04f648b5f6f3a5ca180c8a5c2f35c",
+      "retrieved_utc": "2026-12-31T02:33:11+00:00",
+      "min_m": -6059.0,
+      "max_m": 5694.4638671875,
+      "mean_m": -1663.7272864686495,
+      "negative_cells": 9694497
+    },
+    {
+      "tile": "N15W075",
+      "file": "ETOPO_2022_v1_15s_N15W075_surface.tif",
+      "cells": 12960000,
+      "bytes": 31420388,
+      "sha256": "852cef327a959a812b522b3c92ac1869a2df196009209fe0c699c428f70453b5",
+      "retrieved_utc": "2026-12-31T02:33:01+00:00",
+      "min_m": -5839.0,
+      "max_m": 5516.38330078125,
+      "mean_m": -412.15796204328063,
+      "negative_cells": 3693572
+    },
+    {
+      "tile": "N15W060",
+      "file": "ETOPO_2022_v1_15s_N15W060_surface.tif",
+      "cells": 12960000,
+      "bytes": 20491373,
+      "sha256": "ee27758ed885ed62aa5486f7023aed577e6127f129abb149ea1fa000c566766e",
+      "retrieved_utc": "2026-12-31T02:33:19+00:00",
+      "min_m": -5928.0,
+      "max_m": 1970.9501953125,
+      "mean_m": -2399.764426097149,
+      "negative_cells": 9689019
+    }
+  ],
+  "grids": {
+    "global": {
+      "north": 90,
+      "west": -180,
+      "south": -90,
+      "east": 180,
+      "rows": 720,
+      "cols": 1440,
+      "samples_per_bin": 3600,
+      "bins_per_degree": 4,
+      "tiles": 6,
+      "available": false,
+      "sha256": "cc8a33d44f6f6aa90414d5668a863642f98905e180776a2c6adac1b22b8fb899"
+    },
+    "antilles": {
+      "north": 30,
+      "west": -90,
+      "south": 0,
+      "east": -45,
+      "rows": 900,
+      "cols": 1350,
+      "samples_per_bin": 64,
+      "bins_per_degree": 30,
+      "tiles": 6,
+      "available": true,
+      "sha256": "915fd758df7ea2e505ba13711a482d99f2e8a24482610dffc7a4dadcdd9f0610"
+    }
+  },
+  "cells": 77760000,
+  "negative_cells": 59185696
+}

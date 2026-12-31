@@ -27,6 +27,8 @@ from app.api import (
 from app.core.audit import AuditMiddleware
 from app.core.config import settings
 from app.core.logging import get_logger, setup_logging
+from app.relief.api import router as relief_router
+from app.storms.api import router as storm_router
 
 # Initialize logging
 setup_logging()
@@ -176,6 +178,8 @@ def root() -> dict[str, str]:
 
 
 # Include routers
+app.include_router(relief_router, prefix=settings.API_V1_PREFIX)
+app.include_router(storm_router, prefix=settings.API_V1_PREFIX)
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(organizations.router, prefix=settings.API_V1_PREFIX)
 app.include_router(projects.router, prefix=settings.API_V1_PREFIX)

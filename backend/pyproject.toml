@@ -36,6 +36,7 @@ dependencies = [
     "celery>=5.3.4",
     "redis>=5.0.1",
     "numpy>=1.26.3",
+    "pillow>=10.3",
     "scipy>=1.11.4",
     "pandas>=2.1.4",
     "matplotlib>=3.8.2",
@@ -59,6 +60,10 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+"app.relief" = ["data/*.npz", "data/*.json"]
+"app.storms" = ["data/*.gz"]
 
 [tool.black]
 line-length = 100
