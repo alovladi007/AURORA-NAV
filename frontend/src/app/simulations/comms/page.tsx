@@ -18,8 +18,8 @@ export default function CommunicationsSimulationsPage() {
     {
       title: 'OFDM Transmission',
       path: '/simulations/comms/ofdm',
-      description: 'Orthogonal Frequency Division Multiplexing for multipath channels',
-      features: ['Subcarrier allocation', 'Cyclic prefix', 'Frequency-selective fading'],
+      description: 'Orthogonal frequency division multiplexing in a simulated noisy channel',
+      features: ['Pilot equalization', 'Cyclic prefix', 'Frequency offset'],
       category: 'Physical Layer',
     },
     {
@@ -32,8 +32,8 @@ export default function CommunicationsSimulationsPage() {
     {
       title: 'Forward Error Correction',
       path: '/simulations/comms/fec',
-      description: 'Error correction codes: Repetition, Hamming, Reed-Solomon, Convolutional',
-      features: ['Coding gain', 'BER improvement', 'Rate/performance tradeoffs'],
+      description: 'Compare repetition, Hamming and convolutional coding on the same payload',
+      features: ['Error counts', 'Payload BER', 'Code rates'],
       category: 'Data Link',
     },
     {
@@ -46,7 +46,7 @@ export default function CommunicationsSimulationsPage() {
     {
       title: 'Link Budget Calculator',
       path: '/simulations/comms/link-budget',
-      description: 'Calculate end-to-end link margins and communication range',
+      description: 'Compare acoustic, optical and RF signal levels at a chosen distance',
       features: ['TX/RX power', 'Path loss', 'SNR margins'],
       category: 'Physical Layer',
     },
@@ -67,8 +67,8 @@ export default function CommunicationsSimulationsPage() {
     {
       title: 'Relay Buoy Gateway',
       path: '/simulations/comms/relay',
-      description: 'Surface relay architecture bridging acoustic and RF networks',
-      features: ['Network topology', 'Link budget', 'Coverage analysis'],
+      description: 'Inspect one-way packet timing over an acoustic link and an RF link',
+      features: ['Propagation time', 'Serialization', 'Relay delay'],
       category: 'Network',
     },
     {
@@ -81,8 +81,8 @@ export default function CommunicationsSimulationsPage() {
     {
       title: 'Spectrum Sensing',
       path: '/simulations/comms/spectrum',
-      description: 'Cognitive radio and dynamic spectrum access',
-      features: ['PSD analysis', 'Interferer detection', 'Channel availability'],
+      description: 'Inspect the simulated power spectrum of generated signals and noise',
+      features: ['Welch spectrum', 'Threshold crossings', 'Bin occupancy'],
       category: 'Physical Layer',
     },
   ];
