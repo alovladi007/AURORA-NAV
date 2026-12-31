@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -8,8 +8,16 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Download, CheckCircle, XCircle, Activity, Clock } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import { apiGet, apiPost, handleAPIError } from '@/lib/api-config';
+import { API_ENDPOINTS, apiGet, apiPost, getAuthTokenValue, handleAPIError } from '@/lib/api-config';
 import Plot from '@/components/PlotlyChart';
+
+const extensions = { json: 'json', csv: 'csv', matlab: 'mat', hdf5: 'h5' };
+type ExportFormat = keyof typeof extensions;
+
+interface ExportStatus {
+  status: 'pending' | 'completed' | 'failed';
+  export_format: ExportFormat | null;
+}
 
 interface RunResults {
   run_id: number;
@@ -19,6 +27,8 @@ interface RunResults {
   parameters: Record<string, any>;
   results?: any;
   results_error?: string;
+  export_formats: ExportFormat[];
+  can_cancel: boolean;
 }
 
 export default function RunResultsPage() {
@@ -34,41 +44,138 @@ export default function RunResultsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
-  const basePath = `/api/v1/organizations/${orgId}/projects/${projectId}/missions/${missionId}/runs/${runId}`;
+  const [exportMessage, setExportMessage] = useState('');
+  const [actionError, setActionError] = useState('');
+  const actionRequest = useRef<AbortController | null>(null);
+  const polling = useRef<AbortController | null>(null);
+
+  const basePath = `${API_ENDPOINTS.ORGANIZATIONS.GET(orgId)}/projects/${projectId}/missions/${missionId}/runs/${runId}`;
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
+    if (authLoading) return;
+    if (!isAuthenticated) {
       router.push('/login');
       return;
     }
-    if (isAuthenticated) fetchResults();
-  }, [orgId, projectId, missionId, runId, isAuthenticated, authLoading]);
 
-  const fetchResults = async () => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    polling.current = controller;
+    let timeout: number | undefined;
+    setIsLoading(true);
+    setData(null);
+    setError(null);
+    setExporting(false);
+    setCancelling(false);
+    setActionError('');
+    setExportMessage('');
+
+    async function fetchResults() {
+      if (signal.aborted) return;
+      try {
+        const run = await apiGet<RunResults>(`${basePath}/results`, { signal });
+        if (signal.aborted) return;
+        setData(run);
+        if (run.status === 'pending' || run.status === 'running') {
+          timeout = window.setTimeout(fetchResults, 3000);
+        }
+      } catch (err) {
+        if (!signal.aborted) setError(handleAPIError(err));
+      } finally {
+        if (!signal.aborted) setIsLoading(false);
+      }
+    }
+
+    void fetchResults();
+    return () => {
+      controller.abort();
+      actionRequest.current?.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [basePath, isAuthenticated, authLoading, router]);
+
+  const handleCancel = async () => {
+    if (!data?.can_cancel || !window.confirm(`Cancel run #${data.run_id}? This cannot be undone.`)) return;
+    actionRequest.current?.abort();
+    const controller = new AbortController();
+    const { signal } = controller;
+    actionRequest.current = controller;
+    setCancelling(true);
+    setActionError('');
     try {
-      const d = await apiGet<RunResults>(`${basePath}/results`);
-      setData(d);
+      await apiPost(`${basePath}/cancel`, {}, { signal });
+      if (!signal.aborted) {
+        polling.current?.abort();
+        setData(run => run ? { ...run, status: 'cancelled', can_cancel: false } : null);
+      }
     } catch (err) {
-      setError(handleAPIError(err));
+      if (!signal.aborted) setActionError(handleAPIError(err));
     } finally {
-      setIsLoading(false);
+      if (!signal.aborted) setCancelling(false);
     }
   };
 
-  const handleExport = async (format: string) => {
+  const handleExport = async (format: ExportFormat) => {
+    actionRequest.current?.abort();
+    const controller = new AbortController();
+    const { signal } = controller;
+    actionRequest.current = controller;
     setExporting(true);
+    setActionError('');
+    setExportMessage(`Preparing ${format.toUpperCase()} export…`);
     try {
-      await apiPost(`${basePath}/export`, { export_format: format });
-      alert(`Export to ${format.toUpperCase()} queued. Check downloads when ready.`);
+      const job = await apiPost<{ task_id: string }>(
+        `${basePath}/export`, { export_format: format }, { signal },
+      );
+      const jobUrl = `${basePath}/exports/${encodeURIComponent(job.task_id)}`;
+      const deadline = Date.now() + 10 * 60 * 1000;
+      while (!signal.aborted) {
+        const progress = await apiGet<ExportStatus>(jobUrl, { signal, cache: 'no-store' });
+        if (progress.status === 'failed') throw new Error('The worker could not prepare this file.');
+        if (progress.status === 'completed') {
+          if (progress.export_format !== format) throw new Error('The returned file format was unexpected.');
+          break;
+        }
+        if (Date.now() >= deadline) throw new Error('The export timed out. Please try again.');
+        await new Promise(resolve => window.setTimeout(resolve, 2000));
+      }
+      if (signal.aborted) return;
+
+      // apiGet decodes JSON. Fetch binary data with the same bearer credential.
+      const token = getAuthTokenValue();
+      if (!token) throw new Error('Sign in again to download the file.');
+      setExportMessage('Downloading file…');
+      const response = await fetch(`${jobUrl}/download`, {
+        signal, cache: 'no-store', redirect: 'error',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        throw new Error(detail?.detail || 'The download is unavailable.');
+      }
+      const file = await response.blob();
+      if (signal.aborted) return;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = `simulation-${runId}.${extensions[format]}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      setExportMessage(`Download started for ${link.download}`);
     } catch (err) {
-      alert(`Export failed: ${handleAPIError(err)}`);
+      if (!signal.aborted) {
+        setExportMessage('');
+        setActionError(handleAPIError(err));
+      }
     } finally {
-      setExporting(false);
+      if (!signal.aborted) setExporting(false);
     }
   };
 
-  if (authLoading || isLoading) {
+  if (authLoading || !isAuthenticated || isLoading) {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
@@ -93,8 +200,6 @@ export default function RunResultsPage() {
   }
 
   const results = data.results;
-  const isFusion = data.simulation_type === 'single' &&
-    (data.parameters?.simulation_type === 'full_fusion' || results?.type === 'full_fusion');
 
   // Build trajectory chart data if available
   const trajectoryTraces: any[] = [];
@@ -114,6 +219,14 @@ export default function RunResultsPage() {
       type: 'scatter', mode: 'lines', name: 'INS-only (drift)', line: { color: '#ef4444', width: 2, dash: 'dot' },
     });
   }
+  if (results?.aided_trajectory) {
+    const t = results.aided_trajectory;
+    trajectoryTraces.push({
+      x: t.map((s: any) => s.position[1]),
+      y: t.map((s: any) => s.position[0]),
+      type: 'scatter', mode: 'lines', name: 'DVL-aided', line: { color: '#2563eb', width: 2 },
+    });
+  }
   if (results?.ekf_trajectory) {
     const t = results.ekf_trajectory;
     trajectoryTraces.push({
@@ -125,9 +238,10 @@ export default function RunResultsPage() {
 
   // Error-over-time chart
   const errorTraces: any[] = [];
-  if (results?.errors?.ins_horizontal_error_m) {
+  const insErrors = results?.errors?.ins_horizontal_error_m ?? results?.errors?.horizontal_errors;
+  if (insErrors) {
     errorTraces.push({
-      y: results.errors.ins_horizontal_error_m,
+      y: insErrors,
       type: 'scatter', mode: 'lines', name: 'INS error', line: { color: '#ef4444' },
     });
   }
@@ -166,14 +280,18 @@ export default function RunResultsPage() {
                 {data.parameters?.simulation_type || data.simulation_type}
               </p>
             </div>
-            {data.status === 'completed' && (
-              <div className="flex items-center gap-2">
-                <Button variant="outline" disabled={exporting} onClick={() => handleExport('json')}>
-                  <Download className="mr-2 h-4 w-4" /> JSON
-                </Button>
-                <Button variant="outline" disabled={exporting} onClick={() => handleExport('csv')}>
-                  <Download className="mr-2 h-4 w-4" /> CSV
-                </Button>
+            {data.can_cancel && (
+              <Button variant="outline" disabled={cancelling} onClick={handleCancel}>
+                {cancelling ? 'Cancelling…' : 'Cancel run'}
+              </Button>
+            )}
+            {data.status === 'completed' && results && (
+              <div className="flex flex-wrap items-center gap-2">
+                {data.export_formats.map(format => (
+                  <Button key={format} variant="outline" disabled={exporting} onClick={() => handleExport(format)}>
+                    <Download className="mr-2 h-4 w-4" /> {format.toUpperCase()}
+                  </Button>
+                ))}
               </div>
             )}
           </div>
@@ -181,6 +299,16 @@ export default function RunResultsPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {exportMessage && <p role="status" className="text-sm text-ink-body">{exportMessage}</p>}
+        {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
+        {data.status === 'cancelled' && (
+          <p role="status" className="text-sm text-ink-body">This run was cancelled. No results were published.</p>
+        )}
+        {(data.status === 'pending' || data.status === 'running') && (
+          <p role="status" className="text-sm text-ink-body">
+            Results will appear here automatically when the simulation finishes.
+          </p>
+        )}
         {/* Summary metrics */}
         {Object.keys(metrics).length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -240,7 +368,7 @@ export default function RunResultsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Horizontal Position Error</CardTitle>
-              <CardDescription>Error growth over the mission — fusion bounds INS drift</CardDescription>
+              <CardDescription>Horizontal error at each recorded time step</CardDescription>
             </CardHeader>
             <CardContent>
               <Plot

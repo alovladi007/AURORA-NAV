@@ -1,24 +1,14 @@
-"""
-Storage service for AURORA-NAV.
-
-Provides unified storage abstraction supporting:
-- Local filesystem storage
-- AWS S3 storage
-- Azure Blob Storage
-- Google Cloud Storage
-
-Usage:
-    storage = get_storage_service()
-    url = storage.upload_file("results/sim_123.json", data)
-    data = storage.download_file("results/sim_123.json")
-"""
+"""Local and S3 object storage for simulation results, exports and model artifacts."""
 import json
 import logging
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from tempfile import NamedTemporaryFile
 from typing import Any, BinaryIO, Dict, Optional, Union
+from uuid import uuid4
 
 from app.core.config import settings
 
@@ -95,12 +85,16 @@ class LocalStorageBackend(StorageBackend):
     """Local filesystem storage backend."""
 
     def __init__(self, base_path: str):
-        self.base_path = Path(base_path)
+        self.configured_path = Path(base_path)
+        self.base_path = Path(base_path).resolve()
         self.base_path.mkdir(parents=True, exist_ok=True)
 
     def _get_full_path(self, key: str) -> Path:
-        """Get full filesystem path for a key."""
-        return self.base_path / key
+        """Resolve a storage key without crossing the root or following symlinks."""
+        candidate = self.base_path / key
+        if not candidate.is_relative_to(self.base_path) or candidate.resolve() != candidate:
+            raise ValueError("Invalid local storage path")
+        return candidate
 
     def upload(
         self,
@@ -118,8 +112,16 @@ class LocalStorageBackend(StorageBackend):
         elif hasattr(data, "read"):
             data = data.read()
 
-        with open(full_path, "wb") as f:
-            f.write(data)
+        # A training ID can be polled while a large checkpoint is being written.
+        # Publish with one rename so readers only see the complete object.
+        temp = NamedTemporaryFile(dir=full_path.parent, delete=False)
+        staged = Path(temp.name)
+        try:
+            with temp:
+                temp.write(data)
+            staged.replace(full_path)
+        finally:
+            staged.unlink(missing_ok=True)
 
         # Store metadata if provided
         if metadata:
@@ -165,7 +167,7 @@ class LocalStorageBackend(StorageBackend):
 
     def list_files(self, prefix: str = "") -> list:
         """List files with given prefix."""
-        search_path = self.base_path / prefix if prefix else self.base_path
+        search_path = self._get_full_path(prefix)
         if not search_path.exists():
             return []
 
@@ -298,6 +300,31 @@ class StorageService:
     def __init__(self, backend: StorageBackend):
         self.backend = backend
 
+    def _location_key(self, location: str) -> str:
+        """Accept keys and older backend upload receipts without losing path components."""
+        if not location or "\\" in location or ".." in PurePosixPath(location).parts:
+            raise ValueError("Invalid storage location")
+        if location.startswith("s3://"):
+            bucket, _, key = location[5:].partition("/")
+            if not isinstance(self.backend, S3StorageBackend) or bucket != self.backend.bucket:
+                raise ValueError("Unexpected storage bucket")
+        elif isinstance(self.backend, LocalStorageBackend):
+            # Older workers persisted e.g. ./uploads/results/... or /data/results/...
+            # New workers persist results/... so containers may mount at different roots.
+            path = Path(location)
+            if path.is_relative_to(self.backend.configured_path):
+                key = path.relative_to(self.backend.configured_path).as_posix()
+            elif path.is_relative_to(self.backend.base_path):
+                key = path.relative_to(self.backend.base_path).as_posix()
+            else:
+                key = path.as_posix()
+        else:
+            key = location
+        path = PurePosixPath(key)
+        if not path.parts or path.is_absolute() or "://" in key or key != path.as_posix():
+            raise ValueError("Invalid storage key")
+        return key
+
     def store_simulation_results(
         self,
         simulation_run_id: int,
@@ -307,13 +334,14 @@ class StorageService:
         """
         Store simulation results.
 
-        Returns the storage location/URL.
+        Returns a portable object key, independent of worker mount path.
         """
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-        key = f"results/simulations/{simulation_run_id}/{timestamp}.{format}"
+        key = f"results/simulations/{simulation_run_id}/{uuid4().hex}.{format}"
 
         if format == "json":
-            data = json.dumps(results, indent=2, default=str)
+            from app.sim.export import export_to_json
+
+            data = export_to_json(results, pretty=False)
             content_type = "application/json"
         else:
             data = str(results)
@@ -325,21 +353,25 @@ class StorageService:
             "format": format
         }
 
-        return self.backend.upload(key, data, content_type, metadata)
+        self.backend.upload(key, data, content_type, metadata)
+        return key
 
-    def get_simulation_results(self, location: str) -> Dict[str, Any]:
-        """Retrieve simulation results from storage."""
-        # Extract key from URL/path
-        if location.startswith("s3://"):
-            # Parse S3 URL
-            parts = location.replace("s3://", "").split("/", 1)
-            key = parts[1] if len(parts) > 1 else ""
-        else:
-            # Local path - extract key from full path
-            key = location
+    def get_simulation_results(
+        self, location: str, *, simulation_run_id: int | None = None
+    ) -> Dict[str, Any]:
+        """Read a JSON object, optionally requiring it to belong to the authorized run."""
+        key = self._location_key(location)
+        if simulation_run_id is not None:
+            expected = rf"results/simulations/{simulation_run_id}/[\w.-]+\.json"
+            legacy_mc = rf"results/mc_run_{simulation_run_id}_\d{{8}}_\d{{6}}\.json"
+            if not (re.fullmatch(expected, key) or re.fullmatch(legacy_mc, key)):
+                raise ValueError("Stored results do not belong to this run")
 
-        data = self.backend.download(key)
-        return json.loads(data.decode("utf-8"))
+        # Some legacy numerical outputs used NaN or Infinity for undefined values.
+        data = json.loads(self.backend.download(key), parse_constant=lambda _: None)
+        if not isinstance(data, dict):
+            raise ValueError("Invalid simulation results")
+        return data
 
     def store_ml_model(
         self,
@@ -361,7 +393,7 @@ class StorageService:
 
     def get_ml_model(self, location: str) -> bytes:
         """Retrieve ML model from storage."""
-        return self.backend.download(location)
+        return self.backend.download(self._location_key(location))
 
     def store_export(
         self,
@@ -371,29 +403,38 @@ class StorageService:
         format: str
     ) -> str:
         """Store exported data (CSV, HDF5, etc.)."""
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-        key = f"exports/{export_type}/{resource_id}/{timestamp}.{format}"
+        key = f"exports/{export_type}/{resource_id}/{uuid4().hex}.{format}"
 
         content_type_map = {
             "csv": "text/csv",
             "json": "application/json",
             "hdf5": "application/x-hdf5",
+            "h5": "application/x-hdf5",
             "mat": "application/x-matlab-data",
         }
 
-        return self.backend.upload(
+        self.backend.upload(
             key,
             data,
             content_type_map.get(format, "application/octet-stream")
         )
+        return key
+
+    def get_simulation_export(self, location: str, run_id: int, extension: str) -> bytes:
+        """Only retrieve the worker's artifact within the requested run's namespace."""
+        key = self._location_key(location)
+        expected = rf"exports/simulation/{run_id}/[a-f0-9]{{32}}\.{re.escape(extension)}"
+        if not re.fullmatch(expected, key):
+            raise ValueError("Invalid simulation export")
+        return self.backend.download(key)
 
     def get_download_url(self, location: str, expires_in: int = 3600) -> str:
         """Get a download URL for a stored file."""
-        return self.backend.get_url(location, expires_in)
+        return self.backend.get_url(self._location_key(location), expires_in)
 
     def delete_file(self, location: str) -> bool:
         """Delete a file from storage."""
-        return self.backend.delete(location)
+        return self.backend.delete(self._location_key(location))
 
     def list_simulation_results(self, simulation_run_id: int) -> list:
         """List all results for a simulation run."""

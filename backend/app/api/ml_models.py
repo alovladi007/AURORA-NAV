@@ -11,28 +11,32 @@ Provides REST API for ML-enhanced navigation and communications:
 from typing import Dict, List, Optional
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from kombu.exceptions import OperationalError
 from pydantic import BaseModel, Field
+from redis.exceptions import RedisError
+from sqlalchemy.orm import Session
 
+from app.core.permissions import require_org_engineer
 from app.core.security import get_current_user, get_optional_user
+from app.core.storage import get_storage_service
+from app.db.session import get_db
+from app.ml import TF_AVAILABLE, UnderwaterChannelPredictor
+from app.ml.anomaly_detection import SensorReading
+from app.ml.ins_error_correction import INSErrorCorrectionModel
+from app.ml.training import (
+    MODEL_TYPES,
+    SensorAutoencoder,
+    bundle_key,
+    new_training_id,
+    train_and_store,
+    training_org,
+)
 from app.models.user import User
+from app.workers.celery_app import celery_app
+from app.workers.tasks import train_ml_model_task
 
-# Import ML models
-try:
-    from app.ml import TF_AVAILABLE, UnderwaterChannelPredictor, generate_synthetic_channel_data
-    from app.ml.anomaly_detection import (
-        SensorAnomalyDetector,
-        SensorReading,
-        generate_synthetic_sensor_data,
-    )
-    from app.ml.ins_error_correction import (
-        INSErrorCorrectionModel,
-        generate_synthetic_ins_training_data,
-    )
-    ML_AVAILABLE = TF_AVAILABLE
-except ImportError:
-    ML_AVAILABLE = False
-
+ML_AVAILABLE = TF_AVAILABLE
 
 router = APIRouter(prefix="/ml", tags=["Machine Learning"])
 
@@ -51,7 +55,7 @@ class ChannelPredictionRequest(BaseModel):
     """Request for channel prediction."""
     recent_measurements: List[ChannelMeasurement] = Field(
         ...,
-        min_items=1,
+        min_length=1,
         description="Recent channel measurements (at least 10 for LSTM)"
     )
 
@@ -110,7 +114,7 @@ class AnomalyDetectionResponse(BaseModel):
 # Global model instances (would be loaded at startup in production)
 _channel_predictor: Optional[UnderwaterChannelPredictor] = None
 _ins_corrector: Optional[INSErrorCorrectionModel] = None
-_anomaly_detector: Optional[SensorAnomalyDetector] = None
+_anomaly_detector: Optional[SensorAutoencoder] = None
 
 
 def get_channel_predictor():
@@ -163,7 +167,7 @@ def get_anomaly_detector():
         )
 
     if _anomaly_detector is None:
-        _anomaly_detector = SensorAnomalyDetector(latent_dim=16)
+        _anomaly_detector = SensorAutoencoder(latent_dim=16)
         # In production, load pre-trained model
         # _anomaly_detector.load("models/anomaly_detector.h5")
 
@@ -184,7 +188,7 @@ def predict_channel_state(
     Useful for adaptive modulation and coding.
     """
     # Convert measurements to dict format
-    measurements = [m.dict() for m in request.recent_measurements]
+    measurements = [m.model_dump() for m in request.recent_measurements]
 
     prediction = None
     model_status = "ml"
@@ -393,233 +397,147 @@ class TrainModelRequest(BaseModel):
     num_samples: int = Field(1000, ge=100, le=50000, description="Number of training samples")
     epochs: int = Field(50, ge=10, le=500, description="Number of training epochs")
     batch_size: int = Field(32, ge=8, le=256, description="Training batch size")
-    organization_id: Optional[int] = Field(None, description="Organization to associate model with")
+    organization_id: Optional[int] = Field(None, ge=1, le=2147483647, description="Organization to associate model with")
     async_training: bool = Field(True, description="Run training asynchronously via Celery")
+
+
+def _train(
+    model_type: str, request: TrainModelRequest, current_user: User, db: Session
+) -> dict:
+    org_id = request.organization_id or 0
+    if org_id:
+        require_org_engineer(db, current_user, org_id)
+    if not ML_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Training requires TensorFlow")
+
+    config = request.model_dump(include={"num_samples", "epochs", "batch_size"})
+    if model_type == "channel_predictor":
+        config.update(sequence_length=10, prediction_horizon=5)
+    elif model_type == "ins_correction":
+        config["sequence_length"] = 100
+
+    task_id = new_training_id(current_user.id, org_id)
+    args = (model_type, config, current_user.id, org_id)
+    if request.async_training:
+        try:
+            train_ml_model_task.apply_async(args=args, task_id=task_id)
+        except (OperationalError, RedisError) as exc:
+            raise HTTPException(status_code=503, detail="Training queue unavailable") from exc
+        return {
+            "status": "training_queued",
+            "task_id": task_id,
+            "dataset": "synthetic",
+            "message": "Use /ml/training/{task_id}/status to check progress.",
+        }
+
+    # A tenant's exercise must not replace a shared prediction model.
+    result = train_and_store(*args, training_id=task_id)
+    return {
+        "status": "success",
+        "training_id": task_id,
+        "dataset": "synthetic",
+        **result["training_history"],
+    }
 
 
 @router.post("/channel/train")
 def train_channel_predictor(
     request: TrainModelRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """
-    Train channel predictor on synthetic data.
-
-    If async_training is True, queues a Celery task and returns immediately.
-    In production, this would train on real mission data.
-    """
-    if not ML_AVAILABLE:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="ML models not available"
-        )
-
-    training_config = {
-        "num_samples": request.num_samples,
-        "epochs": request.epochs,
-        "batch_size": request.batch_size,
-        "sequence_length": 10,
-        "prediction_horizon": 5,
-    }
-
-    if request.async_training:
-        # Queue async training task
-        from app.workers.tasks import train_ml_model_task
-        task = train_ml_model_task.delay(
-            "channel_predictor",
-            training_config,
-            current_user.id,
-            request.organization_id or 0
-        )
-        return {
-            "status": "training_queued",
-            "task_id": task.id,
-            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
-        }
-
-    # Synchronous training
-    X_train, y_train = generate_synthetic_channel_data(
-        num_samples=request.num_samples,
-        sequence_length=10,
-        prediction_horizon=5
-    )
-
-    model = UnderwaterChannelPredictor()
-    history = model.train(
-        X_train, y_train,
-        validation_split=0.2,
-        epochs=request.epochs,
-        batch_size=request.batch_size
-    )
-
-    global _channel_predictor
-    _channel_predictor = model
-
-    return {
-        "status": "success",
-        "final_val_loss": float(history['val_loss'][-1]),
-        "final_val_mae": float(history['val_mae'][-1]),
-        "epochs_trained": len(history['loss'])
-    }
+    """Train a private channel predictor on synthetic data."""
+    return _train("channel_predictor", request, current_user, db)
 
 
 @router.post("/ins/train")
 def train_ins_corrector(
     request: TrainModelRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """
-    Train INS error corrector on synthetic data.
-
-    If async_training is True, queues a Celery task and returns immediately.
-    In production, this would train on real mission data with ground truth.
-    """
-    if not ML_AVAILABLE:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="ML models not available"
-        )
-
-    training_config = {
-        "num_samples": request.num_samples,
-        "epochs": request.epochs,
-        "batch_size": request.batch_size,
-        "sequence_length": 100,
-    }
-
-    if request.async_training:
-        from app.workers.tasks import train_ml_model_task
-        task = train_ml_model_task.delay(
-            "ins_correction",
-            training_config,
-            current_user.id,
-            request.organization_id or 0
-        )
-        return {
-            "status": "training_queued",
-            "task_id": task.id,
-            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
-        }
-
-    # Synchronous training
-    training_samples = generate_synthetic_ins_training_data(
-        num_samples=request.num_samples,
-        sequence_length=100
-    )
-
-    model = INSErrorCorrectionModel()
-    history = model.train(
-        training_samples,
-        validation_split=0.2,
-        epochs=request.epochs,
-        batch_size=request.batch_size
-    )
-
-    global _ins_corrector
-    _ins_corrector = model
-
-    return {
-        "status": "success",
-        "final_val_position_loss": float(history['val_position_error_loss'][-1]),
-        "final_val_velocity_loss": float(history['val_velocity_error_loss'][-1]),
-        "final_val_attitude_loss": float(history['val_attitude_error_loss'][-1]),
-        "epochs_trained": len(history['loss'])
-    }
+    """Train a private INS corrector on synthetic data."""
+    return _train("ins_correction", request, current_user, db)
 
 
 @router.post("/anomaly/train")
 def train_anomaly_detector(
     request: TrainModelRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """
-    Train anomaly detector on synthetic normal sensor data.
+    """Train a private detector using only normal synthetic observations."""
+    return _train("anomaly_detector", request, current_user, db)
 
-    If async_training is True, queues a Celery task and returns immediately.
-    In production, this would train on real mission data (normal operations only).
-    """
-    if not ML_AVAILABLE:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="ML models not available"
-        )
 
-    training_config = {
-        "num_samples": request.num_samples,
-        "epochs": request.epochs,
-        "batch_size": request.batch_size,
-    }
-
-    if request.async_training:
-        from app.workers.tasks import train_ml_model_task
-        task = train_ml_model_task.delay(
-            "anomaly_detector",
-            training_config,
-            current_user.id,
-            request.organization_id or 0
-        )
-        return {
-            "status": "training_queued",
-            "task_id": task.id,
-            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
-        }
-
-    # Synchronous training
-    normal_readings, _ = generate_synthetic_sensor_data(
-        num_normal=request.num_samples,
-        num_anomalous=0
-    )
-
-    model = SensorAnomalyDetector()
-    history = model.train(
-        normal_readings,
-        validation_split=0.2,
-        epochs=request.epochs,
-        batch_size=request.batch_size
-    )
-
-    global _anomaly_detector
-    _anomaly_detector = model
-
-    return {
-        "status": "success",
-        "final_val_loss": float(history['val_loss'][-1]),
-        "threshold": float(model.threshold),
-        "epochs_trained": len(history['loss'])
-    }
+def _authorize_training(task_id: str, current_user: User, db: Session) -> None:
+    try:
+        org_id = training_org(task_id, current_user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Training job not found") from exc
+    if org_id:
+        require_org_engineer(db, current_user, org_id)
 
 
 @router.get("/training/{task_id}/status")
 def get_training_status(
     task_id: str,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """
-    Get the status of an async training task.
-
-    Returns current status, progress, and results if complete.
-    """
-    from celery.result import AsyncResult
-
-    task_result = AsyncResult(task_id)
-
-    response = {
-        "task_id": task_id,
-        "status": task_result.status,
-    }
-
-    if task_result.status == "PENDING":
-        response["message"] = "Task is waiting to start"
-    elif task_result.status == "TRAINING":
-        if task_result.info and isinstance(task_result.info, dict):
-            response["phase"] = task_result.info.get("phase")
-            response["model_type"] = task_result.info.get("model_type")
-    elif task_result.status == "SUCCESS":
-        response["result"] = task_result.result
-    elif task_result.status == "FAILURE":
-        response["error"] = str(task_result.result) if task_result.result else "Unknown error"
-
+    """Return the owner's async progress without exposing broker errors or paths."""
+    _authorize_training(task_id, current_user, db)
+    try:
+        task = celery_app.AsyncResult(task_id)
+        state = task.status
+        info = task.info if state in {"SUCCESS", "TRAINING"} else None
+    except RedisError as exc:
+        raise HTTPException(status_code=503, detail="Training status unavailable") from exc
+    response = {"task_id": task_id, "status": state}
+    if state == "PENDING":
+        response["message"] = "Task is waiting to start or its status has expired"
+    elif state == "TRAINING" and isinstance(info, dict):
+        response.update(phase=info.get("phase"), model_type=info.get("model_type"))
+    elif state == "SUCCESS":
+        if (
+            not isinstance(info, dict)
+            or info.get("training_id") != task_id
+            or info.get("status") != "completed"
+            or info.get("model_type") not in MODEL_TYPES
+        ):
+            raise HTTPException(status_code=404, detail="Training job not found")
+        response["result"] = {
+            key: info.get(key)
+            for key in ("training_id", "status", "model_type", "dataset", "training_history")
+        }
+    elif state in {"FAILURE", "REVOKED"}:
+        response["error"] = "Training did not complete"
     return response
+
+
+@router.get("/training/{task_id}/download", response_class=Response)
+def download_training_bundle(
+    task_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Download this caller's Keras checkpoint, configuration and training summary."""
+    _authorize_training(task_id, current_user, db)
+    try:
+        data = get_storage_service().get_ml_model(bundle_key(task_id, current_user.id))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Training bundle unavailable") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Model storage unavailable") from exc
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{task_id}.zip"',
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.get("/models/status")
