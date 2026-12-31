@@ -10,10 +10,10 @@ import pytest
 
 from app.sim.comms.modulation_schemes import (
     ModulationType,
-    modulate,
-    demodulate,
     calculate_spectral_efficiency,
+    demodulate,
     get_constellation_points,
+    modulate,
 )
 
 ALL_MODS = [

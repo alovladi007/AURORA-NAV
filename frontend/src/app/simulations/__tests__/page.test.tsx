@@ -1,20 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import SimulationsPage from '../page'
 
-// Mock Next.js Link component
-jest.mock('next/link', () => {
-  return ({ children, href }: any) => {
-    return <a href={href}>{children}</a>
-  }
-})
-
 describe('Simulations Overview Page', () => {
   it('renders page title and description', () => {
     render(<SimulationsPage />)
 
     expect(screen.getByText('Interactive Simulations')).toBeInTheDocument()
     expect(
-      screen.getByText(/Explore comprehensive simulations for autonomous underwater vehicle/)
+      screen.getByText(/Explore navigation, communications and machine learning/)
     ).toBeInTheDocument()
   })
 
@@ -29,14 +22,9 @@ describe('Simulations Overview Page', () => {
   it('shows correct simulation counts for each category', () => {
     render(<SimulationsPage />)
 
-    // Navigation: 4/8 available
-    expect(screen.getByText(/4\/8 Available/)).toBeInTheDocument()
-
-    // Communications: 4/12 available
-    expect(screen.getByText(/4\/12 Available/)).toBeInTheDocument()
-
-    // Machine Learning: 3/3 available
-    expect(screen.getByText(/3\/3 Available/)).toBeInTheDocument()
+    expect(screen.getByText('8 simulations')).toBeInTheDocument()
+    expect(screen.getByText('11 simulations')).toBeInTheDocument()
+    expect(screen.getByText('5 research labs')).toBeInTheDocument()
   })
 
   it('renders navigation category description', () => {
@@ -59,15 +47,16 @@ describe('Simulations Overview Page', () => {
     render(<SimulationsPage />)
 
     expect(
-      screen.getByText(/AI-enhanced navigation, anomaly detection, and channel prediction/)
+      screen.getByText(/Buoy forecasts, Ocean AI and three synthetic vehicle experiments/)
     ).toBeInTheDocument()
   })
 
-  it('has explore buttons for all categories', () => {
+  it('has one accessible link per category without nested buttons', () => {
     render(<SimulationsPage />)
 
-    const exploreButtons = screen.getAllByText(/Explore/)
-    expect(exploreButtons).toHaveLength(3)
+    const links = screen.getAllByRole('link', {name: /^Explore /})
+    expect(links).toHaveLength(3)
+    for (const link of links) expect(link.querySelector('button')).toBeNull()
   })
 
   it('links to correct category pages', () => {
@@ -91,12 +80,11 @@ describe('Simulations Overview Page', () => {
     expect(screen.getByText('Technical Requirements')).toBeInTheDocument()
   })
 
-  it('shows all simulation categories with icons', () => {
+  it('distinguishes measured archives from synthetic vehicle experiments', () => {
     render(<SimulationsPage />)
-
-    // Check for emoji icons
-    expect(screen.getByText('🧭')).toBeInTheDocument() // Navigation
-    expect(screen.getByText('📡')).toBeInTheDocument() // Communications
-    expect(screen.getByText('🤖')).toBeInTheDocument() // Machine Learning
+    expect(screen.getByRole('link', {name: /Open GeoAntilles/})).toHaveAttribute('href', '/geoantilles')
+    expect(screen.getByText(/can run without TensorFlow/)).toBeInTheDocument()
+    expect(screen.getByText(/default port 8000/)).toBeInTheDocument()
+    expect(screen.getByText(/use controlled scenarios/)).toBeInTheDocument()
   })
 })

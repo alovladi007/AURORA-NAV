@@ -8,8 +8,9 @@ Tests:
 - Altitude constraints
 - Noise characteristics
 """
-import pytest
 import numpy as np
+import pytest
+
 from app.sim.dvl import DVL, DVLConfig, DVLMeasurement
 
 

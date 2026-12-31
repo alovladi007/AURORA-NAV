@@ -7,9 +7,10 @@ Provides:
 - Utility functions
 """
 import os
-import pytest
 import sys
 from pathlib import Path
+
+import pytest
 
 # Add parent directory to path to import app modules
 backend_path = Path(__file__).parent.parent

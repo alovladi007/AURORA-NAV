@@ -58,7 +58,7 @@ jobs:
     - name: Lint with ruff
       working-directory: ./backend
       run: |
-        ruff check app/
+        ruff check app/ tests/
 
     - name: Type check with mypy
       working-directory: ./backend
@@ -134,6 +134,10 @@ jobs:
     - name: Type check with TypeScript
       working-directory: ./frontend
       run: npx tsc --noEmit
+
+    - name: Run frontend tests
+      working-directory: ./frontend
+      run: npm test -- --runInBand
 
     - name: Build frontend
       working-directory: ./frontend

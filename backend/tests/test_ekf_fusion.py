@@ -5,7 +5,6 @@ Verifies that multi-sensor fusion (IMU + DVL + LBL + pressure) dramatically
 bounds the unbounded INS drift, and that the result structure is complete and
 stable across random seeds.
 """
-import numpy as np
 import pytest
 
 from app.sim.runner import SimulationRunner
