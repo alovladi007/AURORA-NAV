@@ -73,7 +73,11 @@ jobs:
         SECRET_KEY: test-secret-key-for-ci
         REDIS_URL: redis://localhost:6379/0
         ENVIRONMENT: test
+        AURORA_TEST_SERVICES: "1"
+        OPENBLAS_NUM_THREADS: "1"
+        OMP_NUM_THREADS: "1"
       run: |
+        alembic upgrade head
         pytest tests/ -v --cov=app --cov-report=xml --cov-report=term
 
     - name: Upload coverage to Codecov
