@@ -6,6 +6,8 @@ Models sound speed variation with depth for acoustic propagation.
 import numpy as np
 from numpy.typing import NDArray
 
+from app.hydrography.physics import mackenzie
+
 
 def compute_sound_speed(temperature: float,
                         salinity: float,
@@ -21,16 +23,7 @@ def compute_sound_speed(temperature: float,
     Returns:
         Sound speed in m/s
     """
-    T = temperature
-    S = salinity
-    D = depth
-
-    # Mackenzie equation
-    c = (1448.96 + 4.591*T - 0.05304*T**2 + 0.0002374*T**3 +
-         0.0160*D + (1.340 - 0.01025*T) * (S - 35.0) +
-         1.675e-7*D**2 - 7.139e-13*T*D**3)
-
-    return c
+    return mackenzie(temperature, salinity, depth)
 
 
 def generate_svp_profile(depths: NDArray[np.float64],
@@ -49,7 +42,7 @@ def generate_svp_profile(depths: NDArray[np.float64],
     Returns:
         Array of sound speeds (m/s)
     """
-    sound_speeds = np.zeros_like(depths)
+    sound_speeds = np.zeros_like(depths, dtype=np.float64)
 
     for i, depth in enumerate(depths):
         temp = surface_temp + temp_gradient * depth

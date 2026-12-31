@@ -1,0 +1,584 @@
+{
+  "bounds": {
+    "east": -45,
+    "north": 35,
+    "south": 0,
+    "west": -100
+  },
+  "grid_degrees": 1,
+  "schema": 1,
+  "shards": [
+    {
+      "file": "1991-2020-00-812cb11a298098ee.npz",
+      "month": 0,
+      "paired_levels": 108930,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "812cb11a298098ee5e33f5a4513f7b85ca2605f3bc34f6361ed0d70348d30745",
+      "sources": {
+        "salinity": {
+          "bytes": 4863606,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "4085efb270e8c0d723a144af6bf3a857bdb6724fa38f15b382bf4a5e67b35175",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s00an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 1245494,
+          "regional_rows": 1322,
+          "rejected_values": 0,
+          "sha256": "4c4600d68bac006f0b6ab5c8a5871a1df5795749468abf50610f3cfb9465e54d",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s00dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 7377873,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "d36db710e5a17dd7eaf73bd14318ea162a4a7bba0f7dfdcadd05914d79c751d2",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t00an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 1615679,
+          "regional_rows": 1343,
+          "rejected_values": 0,
+          "sha256": "05d46b8f51fa7fcea48346f99e7fadc376e6ccdb90ea9a3f3fbb56621385db6c",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t00dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-01-377c887f0a1d63b7.npz",
+      "month": 1,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "377c887f0a1d63b7a429d5190ea7aaba25b53ca5d0d1bf8cafb38f355e4a7383",
+      "sources": {
+        "salinity": {
+          "bytes": 3778216,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "c6c165778442bdb02fff5415e3076421cfb39b10c0920f243d4bdf54e455fcf6",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s01an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 308116,
+          "regional_rows": 1046,
+          "rejected_values": 0,
+          "sha256": "c885ec532aa2240de0e68fb67e921f78b5dba0aea1eb2ce9bb7eeb5930a529af",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s01dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5150281,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "5d65b1d0dfc2b45a5af010e6461c0bc4955f90bb73e1cf61804afbaa05dac6bb",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t01an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 400864,
+          "regional_rows": 1253,
+          "rejected_values": 0,
+          "sha256": "5be25a949e25381d5edab7bf3ddd4b8314bb62912c0433be8f66dabb0a5df4a0",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t01dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-02-269ebb5f8ecfec73.npz",
+      "month": 2,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "269ebb5f8ecfec73e8a8ba6d1f97b46e0fb3356a17750250275468e0b8b96167",
+      "sources": {
+        "salinity": {
+          "bytes": 3771933,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "06d9059887047e1e7d3af04d07eb8c9eb58e7956987afb1f1992e38ddb85ba39",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s02an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 312242,
+          "regional_rows": 1085,
+          "rejected_values": 0,
+          "sha256": "5857ef9a04edf65ba282365abb6ef0a505d62e41065c2696b5f377a914678495",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s02dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5149163,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "70c6fc3671fd64b9201f9a9f056fa661100ca1c65aa2db7cefdd02db861c9e5b",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t02an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 419482,
+          "regional_rows": 1255,
+          "rejected_values": 0,
+          "sha256": "d212ca7cd3f74a1294f730a543fa2fe2b73259a49db3d88af4c148c7a41675a6",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t02dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-03-8c514a090055b848.npz",
+      "month": 3,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "8c514a090055b8484a5a73ba6f375137dbd37a5d8216868c70e4c0b504a57545",
+      "sources": {
+        "salinity": {
+          "bytes": 3757435,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "0640353caf8f05adbe03c370822ae4e0ef01d9421834b84ecbbfdc8a28fe6e06",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s03an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 313608,
+          "regional_rows": 1092,
+          "rejected_values": 0,
+          "sha256": "980988b8b17804111882de6f60c056f4ee14d45df2f36b62b9c543009bdb7a04",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s03dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5135309,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "4250c71e092ef65ebd8403bf1a57511005770e6c2da7631a78ceaebd15a2394c",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t03an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 428837,
+          "regional_rows": 1272,
+          "rejected_values": 0,
+          "sha256": "1d69627f1e0d8f84c5cd3ba218bb7d091b8f0df5474759cbbd0d681f2136f586",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t03dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-04-5650e0423af64d27.npz",
+      "month": 4,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "5650e0423af64d27be04aff887a370af930303e54b9babfb3eccfdd37dde3b4e",
+      "sources": {
+        "salinity": {
+          "bytes": 3744109,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "e1fdb92bced299900f7b15d4ce8969e4d86fc3254d359051a8537a156b776e61",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s04an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 312841,
+          "regional_rows": 1125,
+          "rejected_values": 0,
+          "sha256": "6048a09e472daf7209d795d9ee42d47e7b0ac0721a11ac5efbfbb0cd99dea33c",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s04dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5122513,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "c864045f8cf39680fe6f8e24fa982224cf74a848e047c22c83900569410dd045",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t04an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 417754,
+          "regional_rows": 1269,
+          "rejected_values": 0,
+          "sha256": "bd16ae2939416805963004219bf577fb1d48c7c583974829b14829b2c20110f4",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t04dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-05-dfa58e63b30b62a2.npz",
+      "month": 5,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "dfa58e63b30b62a2337772cbf0f7c34b69e90bd3ac89d1dc99977d99ef82b797",
+      "sources": {
+        "salinity": {
+          "bytes": 3717481,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "dd1266bff7a3464550694cf9480bcfece84222e5ef15da11eab9a22f4d467c61",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s05an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 325944,
+          "regional_rows": 1097,
+          "rejected_values": 0,
+          "sha256": "85e72d3614f91de1aafde1eb2cdb26f6862ac539f7d65dcdc4d73dc904068bf7",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s05dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5109592,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "b1781d83591a1b4bb2bcd07aa5392314bc9e5024bcb4ae9c2847cc07aa716f0b",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t05an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 433255,
+          "regional_rows": 1266,
+          "rejected_values": 0,
+          "sha256": "09de30334252239cd7763580f7752d70dd7e9ddbe1026ced3da7da1c7cc75bc8",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t05dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-06-da9a678a151500b4.npz",
+      "month": 6,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "da9a678a151500b47e1198454ac9d08d52b97ef8087d81ddfd6203c23c873f73",
+      "sources": {
+        "salinity": {
+          "bytes": 3688568,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "ea6c8c45525eae98dc841575f80c2c7a7fb52cbb4cbf51c5ccd5ce5337868425",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s06an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 317004,
+          "regional_rows": 1072,
+          "rejected_values": 0,
+          "sha256": "0ae4f22ae4a251976f86ffaf6277dcbf10e1de34cdeac0fa17aebb4d164de3fb",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s06dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5092910,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "f8b36c4bc5b126628c69433bb46ccce74a6ba0ac93037dc3040e94cbf65eb2d7",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t06an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 422549,
+          "regional_rows": 1251,
+          "rejected_values": 0,
+          "sha256": "9f583f09104b9f9a67df303bcfe18bbaa94ded492a5b9135521b7bf348f39c59",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t06dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-07-1ec86ac9266d002e.npz",
+      "month": 7,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "1ec86ac9266d002e875a7fcf2eb6b0f2263c2fa64ddd5fb1f18051376b59d2cc",
+      "sources": {
+        "salinity": {
+          "bytes": 3667507,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "cfc35524ab5925d0052a114ccf8164d1b9d92323c16c0fb84c39421471b12db8",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s07an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 321024,
+          "regional_rows": 1060,
+          "rejected_values": 0,
+          "sha256": "d07fc3ef5db10aaef7a53116a3d0703d8d642ad612c616e36456b7434829036f",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s07dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5082688,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "957ec8e256b983563bfe9d086997c18ea680b784286c52c391e638b537670a03",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t07an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 428221,
+          "regional_rows": 1248,
+          "rejected_values": 0,
+          "sha256": "896beb5b9b87aabbffc1e50f43d452a8ce05cd1a50829b11983b8d49d4d6c374",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t07dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-08-53fade5c9c2f6d88.npz",
+      "month": 8,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "53fade5c9c2f6d88086af3d2f35b59668e505ac76723c90d9dc1d2f8763ad40c",
+      "sources": {
+        "salinity": {
+          "bytes": 3657189,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "740328299b5c248122aa6f76de3255d675ab208ce10b2a927c7a32fc58481ba0",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s08an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 327469,
+          "regional_rows": 1090,
+          "rejected_values": 0,
+          "sha256": "8204f90e8d67c26aeef9c11367c187ec485c9e256f19879f8a2152b0e8a8229d",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s08dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5083760,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "4aaa68ff9c2fe733ad8073afc93772e6719dd7a10748b56803335e04531b081f",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t08an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 434695,
+          "regional_rows": 1284,
+          "rejected_values": 0,
+          "sha256": "bdca0dd95fd2489138e2cb8df744fa6698bb0432205e5bf5500aeea3a2f957e0",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t08dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-09-2b2e489e63901907.npz",
+      "month": 9,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "2b2e489e639019079dd3dd13a9f05523a2e23c73f49abc124286b94fd806d785",
+      "sources": {
+        "salinity": {
+          "bytes": 3678612,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "3d41fe1cd22b5f512d207e95fd59708fcbf0a055306c9ca8f08b3daf30c9c32a",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s09an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 329815,
+          "regional_rows": 1093,
+          "rejected_values": 0,
+          "sha256": "45e79ca621c10e511d5762f5e00cb17b9cbde8760eda02c418846381684f2810",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s09dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5088496,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "ef711c66404ec984ef1203687d11db9fbacde57841f4737f1749f60d3dd46f83",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t09an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 429447,
+          "regional_rows": 1270,
+          "rejected_values": 0,
+          "sha256": "737e99b61ca85dcce8af94fa05ed142c735c5249a6e93f44f7d80e72b7f64071",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t09dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-10-dcae20d06f2d2180.npz",
+      "month": 10,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "dcae20d06f2d2180a7184f438b09b29cb80cfc67ddc9dad73152a1cba833d268",
+      "sources": {
+        "salinity": {
+          "bytes": 3713793,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "6c5ed3cbd2e796858d9a9b3d696a73decd6fe797d33d6d5bd0cc534f4514095d",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s10an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 323056,
+          "regional_rows": 1095,
+          "rejected_values": 0,
+          "sha256": "017ed3d0654ff97bb9adde2f05fae104c1ca5c51e93010bac9558dd21fb1ff87",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s10dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5111709,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "9e8d3a629fc8a323a7203f1e567e35dec300ca32788973db62c8beb0b16aad80",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t10an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 419358,
+          "regional_rows": 1276,
+          "rejected_values": 0,
+          "sha256": "f869098e17b3994a41953e0bf80a24e89b1809e65148debc190788a21899eba7",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t10dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-11-01868817864890ea.npz",
+      "month": 11,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "01868817864890ea2137388bb503814ac333685b8a395ee0203d5ae62f3e920e",
+      "sources": {
+        "salinity": {
+          "bytes": 3747075,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "2c29820264c8d2626d11bbfe5b391070a1123ed5a2e61812a951bcfb20d8fa1e",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s11an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 313749,
+          "regional_rows": 1075,
+          "rejected_values": 0,
+          "sha256": "ffb70f1f53ee5fa67b279f522db264a14aa16bdc021240a592ffc8047db4d1ee",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s11dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5130731,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "cdc39a858c73210f3121ba5ae5591f73d928f64333762bc1a978365e9dc91f8e",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t11an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 413925,
+          "regional_rows": 1267,
+          "rejected_values": 0,
+          "sha256": "37e4f22639ecc9a1dd55ef678875a66dc89d7e485dc7e64ac5195ebcd82ef3c3",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t11dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1991-2020-12-fd7df90527446944.npz",
+      "month": 12,
+      "paired_levels": 71456,
+      "period": "1991-2020",
+      "profiles": 1349,
+      "sha256": "fd7df905274469443d3d505339e22b4a26b164bbeb2a8c08ba65b0a96ef1054e",
+      "sources": {
+        "salinity": {
+          "bytes": 3778057,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "e190963803c628755aba8c10cbba786f4fdb964f5867fe1643250c6eeb805d16",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s12an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 301360,
+          "regional_rows": 1091,
+          "rejected_values": 0,
+          "sha256": "8e26834f7b8a859d04592132a08301de234f15e7e40d18f05d0a6fa09ff59210",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav91C0/1.00/woa23_decav91C0_s12dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 5150083,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "a9fc4c7e5abc8f81279dfd72ba7d46e98900351308cfb8b8ab163c2d82749049",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t12an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 392476,
+          "regional_rows": 1262,
+          "rejected_values": 0,
+          "sha256": "e489e1e0991d5607e82939bae7bcf93f021a2379813a816112972f1c6b01f4f5",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav91C0/1.00/woa23_decav91C0_t12dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1981-2010-00-b3d6d054c6fd22f5.npz",
+      "month": 0,
+      "paired_levels": 108930,
+      "period": "1981-2010",
+      "profiles": 1349,
+      "sha256": "b3d6d054c6fd22f54aa3077a004d48a577c5adabc7ee56ec30e3e0cce571e667",
+      "sources": {
+        "salinity": {
+          "bytes": 4932316,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "80a5c70691e4d253ef5f6a2e54d464ff7c89c2b69169626aeb0dbfa924e90f7c",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav81B0/1.00/woa23_decav81B0_s00an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 1080654,
+          "regional_rows": 1264,
+          "rejected_values": 0,
+          "sha256": "2963c753b44f454b0d86938af71271e367071bdcabb38fd92506b30a2e32eb52",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav81B0/1.00/woa23_decav81B0_s00dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 7388680,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "d55f77e898278275c49747f315331e832962fb7389e4cd7bd845d9b3081ce82d",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav81B0/1.00/woa23_decav81B0_t00an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 1559769,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "8e80b260369efff6b0ca6bf0c1c0f4b44f5859c8529f109d5a3df67b7ad1d276",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav81B0/1.00/woa23_decav81B0_t00dd01.csv.gz"
+        }
+      }
+    },
+    {
+      "file": "1971-2000-00-90e4feb99665a2d9.npz",
+      "month": 0,
+      "paired_levels": 108930,
+      "period": "1971-2000",
+      "profiles": 1349,
+      "sha256": "90e4feb99665a2d9af87bec844c2c7a3ea3ba74df518fc5fe255b91eeb555370",
+      "sources": {
+        "salinity": {
+          "bytes": 5011918,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "6d36a74335bbb4deabd6ab53ffdb6b9211681a22fc335f1fece3b798f965354e",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav71A0/1.00/woa23_decav71A0_s00an01.csv.gz"
+        },
+        "salinity_count": {
+          "bytes": 834134,
+          "regional_rows": 1275,
+          "rejected_values": 0,
+          "sha256": "6bdf58a3bcabba5a025ff9625d7cb810513ae645f847b35388dbc0cc2d1a1720",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/salinity/csv/decav71A0/1.00/woa23_decav71A0_s00dd01.csv.gz"
+        },
+        "temperature": {
+          "bytes": 7404951,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "c5c1edc302b6796081c26b27013dd02516934e4c9125e09d75612ac9155275ef",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav71A0/1.00/woa23_decav71A0_t00an01.csv.gz"
+        },
+        "temperature_count": {
+          "bytes": 1365803,
+          "regional_rows": 1349,
+          "rejected_values": 0,
+          "sha256": "6bdf12afb155183b789d09e6f9563c7b0682cf0be8c3e97031791077eb207d9b",
+          "url": "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/temperature/csv/decav71A0/1.00/woa23_decav71A0_t00dd01.csv.gz"
+        }
+      }
+    }
+  ],
+  "source_url": "https://www.ncei.noaa.gov/access/world-ocean-atlas-2023/",
+  "title": "NOAA World Ocean Atlas 2023"
+}

@@ -17,6 +17,8 @@ from typing import Any, Dict, Optional, Tuple
 import numpy as np
 from numpy.typing import NDArray
 
+from app.hydrography.physics import mackenzie
+
 
 class CurrentModel(str, Enum):
     """Ocean current model types."""
@@ -183,30 +185,17 @@ class OceanEnvironment:
         thermocline_depth = -50.0
         T_deep = 4.0
 
-        temperatures = np.where(
-            depths > thermocline_depth,
-            T_surface,
-            T_surface + (T_deep - T_surface) * (depths - thermocline_depth) / (max_depth_m - thermocline_depth)
-        )
+        if max_depth_m >= thermocline_depth:
+            temperatures = np.full_like(depths, T_surface)
+        else:
+            fraction = (depths - thermocline_depth) / (max_depth_m - thermocline_depth)
+            temperatures = T_surface + (T_deep - T_surface) * np.maximum(0.0, fraction)
 
         # Salinity (assumed constant)
         salinity = np.full_like(depths, 35.0)
 
-        # Mackenzie equation for sound speed
-        # c = 1448.96 + 4.591*T - 0.05304*T^2 + 0.0002374*T^3 + ...
-        #     + 1.340*(S - 35) + 0.0163*z + ...
-
-        T = temperatures
-        S = salinity
-        z = -depths  # Positive depth for formula
-
-        c = (1448.96 +
-             4.591 * T -
-             0.05304 * T**2 +
-             0.0002374 * T**3 +
-             1.340 * (S - 35) +
-             0.0163 * z +
-             1.675e-7 * z**2)
+        # Positions use negative elevations. The equation takes positive depth.
+        c = mackenzie(temperatures, salinity, -depths)
 
         return SoundVelocityProfile(
             depths_m=depths,
