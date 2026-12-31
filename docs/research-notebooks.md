@@ -90,4 +90,4 @@ Use only disposable local test services. This check creates a new user, organiza
 python integrations/geoantilles/notebook.py --test-fixtures
 ```
 
-The check signs in through the browser, selects a 2016 buoy month and storm, saves the four-source snapshot, reloads the page and validates the JSON download. Both URLs are restricted to HTTP on loopback. Set `AURORA_BROWSER` to an existing Chromium executable if needed.
+The check signs in through the browser, selects a 2016 buoy month and storm plus August 2005 atmospheric data, saves the five-source snapshot, reloads the page and validates the JSON download. Both URLs are restricted to HTTP on loopback. Set `AURORA_BROWSER` to an existing Chromium executable if needed.

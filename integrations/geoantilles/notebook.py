@@ -76,6 +76,7 @@ def check(pw, frontend, backend):
         page.goto(
             frontend
             + "?view=notebook&lat=18.5&lon=-74.5&station=42058&year=2016&month=10&storm=AL142016"
+            + "&air_month=8&air_year=2005&air_field=air&air_site=1"
         )
         page.locator('input[name="email"]').fill(credentials["email"])
         page.locator('input[name="password"]').fill(credentials["password"])
@@ -87,6 +88,7 @@ def check(pw, frontend, backend):
         )
         page.get_by_label("Include buoy 42058", exact=False).check()
         page.get_by_label("Include storm AL142016", exact=False).check()
+        page.get_by_label("Include atmospheric context · August 2005").check()
         page.get_by_role("button", name="Save note").click()
         page.get_by_text("Note saved", exact=True).wait_for()
         assert uid not in page.url and token not in page.url
@@ -100,10 +102,17 @@ def check(pw, frontend, backend):
         assert all(
             downloaded["snapshot"][key] for key in ("etopo", "woa23", "hurdat2", "ndbc")
         )
+        assert downloaded["snapshot"]["version"] == 2
+        assert downloaded["snapshot"]["ndbc"]["year"] == 2016
+        air = downloaded["snapshot"]["ncep"]
+        assert (air["year"], air["month"]) == (2005, 8)
+        assert (air["lat"], air["lon"]) == (17.5, -75.0)
+        assert air["air_sigma995_c"] == 28.48
+        assert set(air["source_files"]) == {"slp.2005.nc", "air.sig995.2005.nc"}
         assert len(downloaded["snapshot_sha256"]) == 64
         assert not errors, errors
         print(
-            "Verified sign-in, note creation, persistence and a four-source JSON snapshot."
+            "Verified sign-in, note creation, persistence and a five-source JSON snapshot."
         )
     finally:
         browser.close()
