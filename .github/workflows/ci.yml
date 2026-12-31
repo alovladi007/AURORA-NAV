@@ -80,6 +80,26 @@ jobs:
         alembic upgrade head
         pytest tests/ -v --cov=app --cov-report=xml --cov-report=term
 
+    - name: Verify private projects, simulations and exports with a real worker
+      working-directory: ./backend
+      env:
+        DATABASE_URL: postgresql://aurora:aurora_test@localhost:5432/aurora_nav_test
+        SECRET_KEY: test-secret-key-for-ci
+        REDIS_URL: redis://localhost:6379/0
+        ENVIRONMENT: test
+        DEBUG: "false"
+        RATE_LIMIT_ENABLED: "false"
+        OPENBLAS_NUM_THREADS: "1"
+        OMP_NUM_THREADS: "1"
+        AURORA_TEST_STACK: "1"
+      run: |
+        export UPLOAD_DIR="$RUNNER_TEMP/aurora-integration"
+        celery -A app.workers.celery_app worker --pool=solo --concurrency=1 \
+          --without-gossip --without-mingle --without-heartbeat &
+        worker=$!
+        trap 'kill -TERM "$worker" || true; wait "$worker" || true' EXIT
+        python -m pytest -o addopts= -q tests/test_connected_stack.py
+
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v4
       with:

@@ -13,6 +13,7 @@ from alembic import context
 from app.db.session import Base
 from app.core.config import settings
 import app.models  # noqa: F401 - Import all models
+import app.notebooks.models  # noqa: F401 - Register research note metadata
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

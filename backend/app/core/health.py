@@ -20,6 +20,7 @@ async def check_database() -> bool:
                 "SELECT to_regclass('users') IS NOT NULL AND "
                 "to_regclass('simulation_runs') IS NOT NULL AND "
                 "to_regclass('audit_logs') IS NOT NULL AND "
+                "to_regclass('research_notes') IS NOT NULL AND "
                 "EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = 'auditaction'::regtype "
                 "AND enumlabel = 'LOGIN')"
             )
