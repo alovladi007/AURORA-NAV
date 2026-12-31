@@ -6,52 +6,41 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Badge } from '@/components/ui/badge';
+import { adaptTan } from '@/lib/sim-adapters';
 import Plot from '@/components/PlotlyChart';
 import { apiPost, SIMULATION_API, handleAPIError } from '@/lib/api-config';
 
 export default function TANPage() {
   const [terrainResolution, setTerrainResolution] = useState(10);
   const [altimeterNoise, setAltimeterNoise] = useState(0.5);
-  const [missionDuration, setMissionDuration] = useState(600);
-  const [simulationData, setSimulationData] = useState<any>(null);
+  const [duration, setDuration] = useState('600');
+  const missionDuration = Number(duration);
+  const valid = missionDuration >= 200 && missionDuration <= 3600 && missionDuration % 10 === 0;
+  const [simulationData, setSimulationData] = useState<ReturnType<typeof adaptTan> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const clearResults = () => {
+    setSimulationData(null);
+    setError(null);
+  };
 
   const runSimulation = async () => {
+    if (!valid || isLoading) return;
+    clearResults();
     setIsLoading(true);
     try {
       const config = {
         grid_resolution: terrainResolution,
         measurement_noise: altimeterNoise,
         duration: missionDuration,
-        search_radius: 500,
       };
 
       const response = await apiPost(SIMULATION_API.TAN_CORRELATION, config);
 
-      // Parse backend response
-      const terrain = response.terrain || { x: [], y: [], z: [] };
-      const trajectory = response.trajectory || { x: [], y: [], z: [] };
-      const ins = response.ins_estimate || { x: [], y: [] };
-      const tan = response.tan_estimate || { x: [], y: [] };
-      const errors = response.errors || { ins: [], tan: [] };
-      const finalINSError = errors.ins[errors.ins.length - 1] || 0;
-      const finalTANError = errors.tan[errors.tan.length - 1] || 0;
-      const improvement = finalTANError > 0 ? finalINSError / finalTANError : 1;
-
-      setSimulationData({
-        terrain,
-        trajectory,
-        ins,
-        tan,
-        errors,
-        finalINSError,
-        finalTANError,
-        improvement,
-      });
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert(`Error running TAN simulation: ${handleAPIError(error)}`);
+      setSimulationData(adaptTan(response, missionDuration));
+    } catch (cause) {
+      setError(handleAPIError(cause));
     } finally {
       setIsLoading(false);
     }
@@ -62,7 +51,8 @@ export default function TANPage() {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Terrain-Aided Navigation (TAN)</h1>
         <p className="text-muted-foreground">
-          Simulate terrain-aided navigation for position correction using bathymetric data and altimeter measurements.
+          Explore a synthetic seafloor and a simulated depth profile sampled every ten seconds.
+          The demo uses seed 42 to repeat the measurement noise.
         </p>
       </div>
 
@@ -75,22 +65,26 @@ export default function TANPage() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="duration">Mission Duration (seconds)</Label>
+              <Label htmlFor="duration">Simulation window (s)</Label>
               <Input
                 id="duration"
                 type="number"
-                value={missionDuration}
-                onChange={(e) => setMissionDuration(parseInt(e.target.value))}
-                min={60}
+                value={duration}
+                onChange={e => { setDuration(e.target.value); clearResults(); }}
+                min={200}
                 max={3600}
+                step={10}
+                disabled={isLoading}
               />
+              {!valid && <p role="alert">Use 200 to 3,600 seconds in ten-second increments.</p>}
             </div>
 
             <div className="space-y-2">
-              <Label>Terrain Resolution (m): {terrainResolution}</Label>
+              <Label>Nominal terrain spacing (m) · {terrainResolution}</Label>
               <Slider
                 value={[terrainResolution]}
-                onValueChange={(value) => setTerrainResolution(value[0])}
+                disabled={isLoading}
+                onValueChange={value => { setTerrainResolution(value[0]); clearResults(); }}
                 min={5}
                 max={50}
                 step={5}
@@ -98,35 +92,41 @@ export default function TANPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Altimeter Noise (m): {altimeterNoise.toFixed(2)}</Label>
+              <Label>Depth noise (m) · {altimeterNoise.toFixed(2)}</Label>
               <Slider
                 value={[altimeterNoise * 10]}
-                onValueChange={(value) => setAltimeterNoise(value[0] / 10)}
+                disabled={isLoading}
+                onValueChange={value => { setAltimeterNoise(value[0] / 10); clearResults(); }}
                 min={1}
                 max={20}
                 step={1}
               />
             </div>
 
-            <Button onClick={runSimulation} disabled={isLoading} className="w-full">
+            <Button onClick={runSimulation} disabled={!valid || isLoading} className="w-full">
               {isLoading ? 'Running...' : 'Run TAN Simulation'}
             </Button>
 
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             {simulationData && (
               <div className="pt-4 border-t space-y-2">
                 <h3 className="font-semibold">Results Summary</h3>
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final INS Error:</span>
-                    <span className="text-red-700">{(simulationData?.finalINSError ?? 0).toFixed(2)}m</span>
+                    <span className="text-red-700">{simulationData.finalINSError.toFixed(2)} m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final TAN Error:</span>
-                    <span className="text-emerald-700">{(simulationData?.finalTANError ?? 0).toFixed(2)}m</span>
+                    <span className="text-emerald-700">{simulationData.finalTANError.toFixed(2)} m</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Improvement:</span>
-                    <Badge variant="default">{(simulationData?.improvement ?? 0).toFixed(1)}x</Badge>
+                    <span className="text-muted-foreground">TAN RMS error</span>
+                    <span>{simulationData.rmsError.toFixed(2)} m</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Accepted terrain fixes</span>
+                    <span>{simulationData.acceptedFixes}</span>
                   </div>
                 </div>
               </div>
@@ -135,13 +135,13 @@ export default function TANPage() {
         </Card>
 
         {/* Visualization Panel */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 min-w-0 space-y-4">
           {simulationData ? (
             <>
               <Card>
                 <CardHeader>
                   <CardTitle>3D Terrain and Trajectory</CardTitle>
-                  <CardDescription>Vehicle path over bathymetric terrain</CardDescription>
+                  <CardDescription>Reference path over the simulated seafloor</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
@@ -169,9 +169,9 @@ export default function TANPage() {
                     layout={{
                       autosize: true,
                       scene: {
-                        xaxis: { title: 'X (m)' },
-                        yaxis: { title: 'Y (m)' },
-                        zaxis: { title: 'Depth (m)' },
+                        xaxis: { title: 'East (m)' },
+                        yaxis: { title: 'North (m)' },
+                        zaxis: { title: 'Elevation (m)' },
                         camera: {
                           eye: { x: 1.5, y: 1.5, z: 1.3 },
                         },
@@ -194,7 +194,7 @@ export default function TANPage() {
                   <Plot
                     data={[
                       {
-                        x: Array.from({ length: simulationData.errors.ins.length }, (_, i) => i * 10),
+                        x: simulationData.time_s,
                         y: simulationData.errors.ins,
                         type: 'scatter',
                         mode: 'lines',
@@ -202,7 +202,7 @@ export default function TANPage() {
                         line: { color: '#ef4444', width: 2 },
                       },
                       {
-                        x: Array.from({ length: simulationData.errors.tan.length }, (_, i) => i * 10),
+                        x: simulationData.time_s,
                         y: simulationData.errors.tan,
                         type: 'scatter',
                         mode: 'lines',
@@ -258,8 +258,8 @@ export default function TANPage() {
                     ]}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X (m)' },
-                      yaxis: { title: 'Y (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'East (m)' },
+                      yaxis: { title: 'North (m)', scaleanchor: 'x' },
                       showlegend: true,
                       margin: { l: 60, r: 30, t: 30, b: 50 },
                     }}
@@ -275,7 +275,7 @@ export default function TANPage() {
                 <div className="text-center text-muted-foreground">
                   <p>Configure parameters and run simulation to see TAN results</p>
                   <p className="text-sm mt-2">
-                    TAN uses bathymetric maps and altimeter measurements to constrain navigation drift
+                    This example generates its own terrain. It uses no surveyed bathymetry.
                   </p>
                 </div>
               </CardContent>

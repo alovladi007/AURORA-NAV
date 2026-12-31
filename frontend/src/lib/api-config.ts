@@ -55,11 +55,11 @@ export const SIMULATION_API = {
   DVL_AIDING: `${API_BASE_URL}/api/v1/simulations/run/dvl-aiding`,
   LBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/lbl-positioning`,
   EKF_FUSION: `${API_BASE_URL}/api/v1/simulations/run/full-fusion`, // Backend route is 'full-fusion' not 'ekf-fusion'
-  TAN_CORRELATION: `${API_BASE_URL}/api/v1/simulations/run/tan`, // TODO: Backend route needs to be added
-  USBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/usbl`, // TODO: Backend route needs to be added
+  TAN_CORRELATION: `${API_BASE_URL}/api/v1/simulations/run/tan`,
+  USBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/usbl`,
   MONTE_CARLO: `${API_BASE_URL}/api/v1/simulations/run/monte-carlo`,
   ALLAN_VARIANCE: `${API_BASE_URL}/api/v1/simulations/analyze/allan-variance`, // Backend route is under /analyze not /run
-  IMU_CHARACTERIZATION: `${API_BASE_URL}/api/v1/simulations/run/imu-characterization`, // TODO: Backend route needs to be added
+  IMU_CHARACTERIZATION: `${API_BASE_URL}/api/v1/simulations/run/imu-characterization`,
 
   // Communications simulations
   MODULATION: `${API_BASE_URL}/api/v1/communications/modulation/simulate`, // Backend has /simulate suffix
