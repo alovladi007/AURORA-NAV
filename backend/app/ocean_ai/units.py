@@ -142,10 +142,12 @@ def collect(port, variant, directory):
             print(f"Encoded {min(j + 8, len(names))} of {len(names)} CF names", flush=True)
 
 
-def counts(labels, predictions):
+def counts(labels, predictions, classes):
+    """Give every distinct reference unit equal weight, including unseen units."""
     truth = np.asarray(labels)
-    hits = truth == predictions[:, 0]
-    covered = np.any(truth[:, None] == predictions, axis=1)
+    guesses = np.asarray(classes)[predictions]
+    hits = truth == guesses[:, 0]
+    covered = np.any(truth[:, None] == guesses, axis=1)
     recalls = [hits[truth == name].mean() for name in sorted(set(truth))]
     return dict(
         examples=len(truth),
@@ -154,7 +156,7 @@ def counts(labels, predictions):
         accuracy=float(hits.mean()),
         top3_accuracy=float(covered.mean()),
         macro_recall=float(np.mean(recalls)),
-        unseen_labels=int((truth == -1).sum()),
+        unseen_labels=int((~np.isin(truth, classes)).sum()),
     )
 
 
@@ -162,12 +164,13 @@ def rank(scores):
     return np.argsort(-scores, axis=1, kind="stable")[:, :3]
 
 
-def train(values, targets, partitions, classes):
+def train(values, labels, partitions, classes):
     """Least-squares output layer with L2 regularization chosen on validation only."""
     tr, va, te = [partitions == s for s in SPLITS]
     center = values[tr].mean(axis=0)
     x = normalized(values - center).astype(np.float64)
-    y = np.eye(len(classes))[targets[tr]]
+    index = {label: i for i, label in enumerate(classes)}
+    y = np.eye(len(classes))[[index[unit] for unit in labels[tr]]]
     bias = y.mean(axis=0)
     gram = x[tr] @ x[tr].T
     best = -1
@@ -176,7 +179,7 @@ def train(values, targets, partitions, classes):
         alpha = np.linalg.solve(gram + np.eye(len(gram)) * reg, y - bias)
         candidate = (x[tr].T @ alpha).astype(np.float32)
         preds = rank(x[va] @ candidate + bias)
-        score = counts(targets[va], preds)
+        score = counts(labels[va], preds, classes)
         sweep.append(dict(reg=reg, **score))
         if score["top1"] > best:
             best = score["top1"]
@@ -187,7 +190,7 @@ def train(values, targets, partitions, classes):
         parameters=int(weights.size + len(bias)),
         reg=selected,
         validation=sweep,
-        test=counts(targets[te], test),
+        test=counts(labels[te], test, classes),
     )
     return result, dict(center=center, weights=weights, bias=bias), test
 
@@ -197,8 +200,6 @@ def fit(directory, variant=None, port=None, cache=None):
     names, labels, splits, _ = map(np.asarray, zip(*rows))
     train_mask = splits == "train"
     classes = sorted(set(labels[train_mask].tolist()))
-    index = {label: i for i, label in enumerate(classes)}
-    targets = np.array([index.get(v, -1) for v in labels])
     vocab = lexical_names(names[train_mask])
     baseline = features(names, vocab)
     test_mask = splits == "test"
@@ -232,7 +233,7 @@ def fit(directory, variant=None, port=None, cache=None):
             training_features_sha256=sha256(dense[train_mask].tobytes()),
         )
     for label, vectors in representations.items():
-        metrics, params, top = train(vectors, targets, splits, classes)
+        metrics, params, top = train(vectors, labels, splits, classes)
         meta["models"][label] = metrics
         print(label, metrics["test"], flush=True)
         for key, value in params.items():

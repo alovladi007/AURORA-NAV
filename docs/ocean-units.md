@@ -9,8 +9,10 @@ The bundled marine subset includes 1,248 CF definitions. Of those, 1,245 have a 
 | Classifier | First choice correct | In first three | Macro recall |
 | --- | ---: | ---: | ---: |
 | Most common training unit | 17 / 131 | — | — |
-| Words and adjacent word pairs | 111 / 131 | 120 / 131 | 69.15% |
-| Frozen Qwen2.5-0.5B and a fitted output layer | 112 / 131 | 119 / 131 | 79.14% |
+| Words and adjacent word pairs | 111 / 131 | 120 / 131 | 65.41% |
+| Frozen Qwen2.5-0.5B and a fitted output layer | 112 / 131 | 119 / 131 | 74.86% |
+
+Macro recall averages first-choice recall across all 37 distinct test units. The three units absent from training (`s-2`, `mol2 kg-2` and `m-1 sr-1`) each contribute zero. An earlier calculation pooled them into one class. The corrected scores use the same saved predictions and fitted weights.
 
 The two trained models disagree on which names they classify correctly. The Qwen-based head gets seven cases right that the word model misses and loses six cases in the other direction. The one-name difference in first-choice accuracy does not establish superiority. Repeated words, closely related definitions and possible inclusion of CF materials in Qwen pretraining all limit generalization. This is a developer benchmark on one taxonomy, with no independent field validation.
 

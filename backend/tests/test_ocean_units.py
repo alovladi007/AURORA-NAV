@@ -18,6 +18,15 @@ def client():
     return TestClient(app)
 
 
+def test_macro_recall_keeps_distinct_unseen_units_separate():
+    truth = ["K", "K", "m", "s-2", "s-2", "mol2 kg-2"]
+    ranked = np.array([[0, 1], [1, 0], [1, 0], [0, 1], [1, 0], [0, 1]])
+    metrics = units.counts(truth, ranked, ["K", "m"])
+    assert metrics["macro_recall"] == pytest.approx((0.5 + 1 + 0 + 0) / 4)
+    assert metrics["unseen_labels"] == 3
+    assert metrics["top1"] == 2 and metrics["top3"] == 3
+
+
 def test_unit_model_inputs_and_held_out_counts():
     report, arrays = unit_api.artifact()
     examples = units.examples()
@@ -29,6 +38,9 @@ def test_unit_model_inputs_and_held_out_counts():
     test = [row for row in examples if row[2] == "test"]
     assert [r["name"] for r in report["held_out"]] == [row[0] for row in test]
     assert [r["unit"] for r in report["held_out"]] == [row[1] for row in test]
+    totals = Counter(r["unit"] for r in report["held_out"])
+    assert len(totals) == 37
+    assert len(set(totals) - set(report["labels"])) == 3
     for key in ("qwen", "lexical"):
         model = report["models"][key]
         weights = arrays[key + "_weights"]
@@ -38,6 +50,9 @@ def test_unit_model_inputs_and_held_out_counts():
         assert model["reg"] == max(model["validation"], key=lambda s: s["top1"])["reg"]
         assert model["test"]["top1"] == sum(r[key][0] == r["unit"] for r in report["held_out"])
         assert model["test"]["top3"] == sum(r["unit"] in r[key] for r in report["held_out"])
+        correct = Counter(r["unit"] for r in report["held_out"] if r[key][0] == r["unit"])
+        macro = sum(correct[unit] / n for unit, n in totals.items()) / len(totals)
+        assert model["test"]["macro_recall"] == pytest.approx(macro)
     assert arrays["qwen_weights"].shape[0] == report["encoder"]["width"]
     for record in report["held_out"]:
         x = units.features([record["name"]], report["vocabulary"])

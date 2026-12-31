@@ -1337,7 +1337,7 @@
         "top3": 120,
         "accuracy": 0.8473282442748091,
         "top3_accuracy": 0.916030534351145,
-        "macro_recall": 0.6915227629513344,
+        "macro_recall": 0.6541431541431542,
         "unseen_labels": 3
       }
     },
@@ -1422,7 +1422,7 @@
         "top3": 119,
         "accuracy": 0.8549618320610687,
         "top3_accuracy": 0.9083969465648855,
-        "macro_recall": 0.7913657770800627,
+        "macro_recall": 0.7485892485892486,
         "unseen_labels": 3
       }
     }
