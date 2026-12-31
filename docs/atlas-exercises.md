@@ -99,3 +99,17 @@ A small integration check prepared 130 external tasks from 32 archived fixes, 54
 - [NOAA National Hurricane Center, Atlantic HURDAT2](https://www.nhc.noaa.gov/data/) and [format definitions](https://www.nhc.noaa.gov/data/hurdat/hurdat2-format-atlantic.pdf). The exact release URL travels with each fix.
 - [NOAA National Centers for Environmental Information, ETOPO 2022 15 Arc-Second Global Relief Model](https://doi.org/10.25921/fd45-gt74), accessed December 30, 2026. The [NCEI catalog](https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ngdc.mgg.dem:etopo_2022/html) identifies the CC0-1.0 dedication.
 - [NOAA World Ocean Atlas 2023](https://doi.org/10.25921/va26-hv25) and [NOAA National Data Buoy Center](https://www.ndbc.noaa.gov/). The NHC and NOAA NDBC exercise rows use the `US-PD` designation under the [National Weather Service reuse notice](https://www.weather.gov/disclaimer). AURORA-NAV generated these exercises independently of NOAA.
+
+## Audit of the complete example build
+
+The [audit record](../backend/app/ocean_ai/data/exercises.json) lists the SHA-256 digests of the four compressed inputs, reference collection and generated SQLite database. SQLite and compression versions can affect binary digests. This run included 20,235 profile, 55,524 storm, 48,600 terrain, and 33,148 buoy tasks. Adding 469 reference questions and their 938 passage-selection tasks yielded 158,914 tasks in total.
+
+| Split | Question answering | Passage selection |
+| --- | ---: | ---: |
+| Train | 124,338 | 808 |
+| Validation | 18,779 | 58 |
+| Test | 14,859 | 72 |
+
+Run `python -m app.ocean_ai.audit "$run/combined.sqlite"` after preparation. The audit opens the database read-only, checks database integrity, split hashes, matching task and candidate partitions, duplicate questions, missing references and selection labels. All 711 groups stayed within a single partition. This result describes data preparation. The large-model adapter still requires a separate training run and independent evaluation. The two native decoders use the reference collection.
+
+Rebuild the database locally with the commands above. It is excluded from source control to avoid distributing a duplicate of the archives. Keep the audit record alongside any downstream training run.

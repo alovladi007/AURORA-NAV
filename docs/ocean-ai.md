@@ -176,3 +176,25 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m app.ocean_ai.train \
 ```
 
 To recompute test metrics from the shipped second checkpoint use `from app.ocean_ai.benchmark import benchmark, DATA` followed by `benchmark(DATA / "wide")`. The model reports include the split hashes, optimizer settings, epoch history and checkpoint digest.
+
+## Local Qwen passage-selection study
+
+The [first pass](../backend/app/ocean_ai/data/selector-initial.json) and [completed comparison](../backend/app/ocean_ai/data/selector.json) retain the candidate rankings and per-question outcomes. On 42 developer-written answerable questions, lexical search chose the expected document 41 times. With Qwen choosing among the top three passages, the result was also 41. All 22 unsupported questions failed the lexical candidate threshold before reaching the model. The study gives no estimate of the model's own rejection rate on plausible but insufficient evidence.
+
+On the first pass the local server supplied 28 valid selections and the service fell back to search on 14 requests. The completed comparison retried those fallback cases. It measures ranking after successful responses and does not measure availability. These questions overlap the domain collection and have no independent adjudication. The optional selector remains off by default.
+
+Use the [same verified Qwen GGUF and llama.cpp release as the unit experiment](ocean-units.md). Start a separate chat server without embedding mode. From a shell with `MODEL` set to the verified file, run the following.
+
+```bash
+llama-server --host 127.0.0.1 --port 18371 -t 2 -tb 2 -ngl 0 -c 2048 \
+  -b 256 -ub 256 -np 1 -m "$MODEL" -a geoantilles-0.5b --no-warmup
+```
+
+In a second shell in `backend/`, use a fresh cache for each model build. Preserve the first result before retrying.
+
+```bash
+export AURORA_OCEAN_LLM_MODEL=geoantilles-0.5b AURORA_OCEAN_LLM_PORT=18371
+run=$(mktemp -d)
+python -m app.ocean_ai.selector_study --cache "$run/cache" --output "$run/first.json"
+python -m app.ocean_ai.selector_study --cache "$run/cache" --output "$run/final.json" --retry-fallbacks
+```

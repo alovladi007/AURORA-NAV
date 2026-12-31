@@ -1,0 +1,591 @@
+{
+  "summary": {
+    "model_alias": "geoantilles-0.5b",
+    "inputs_sha256": "2a6cadfb9718487d5f4dd1dc54720d818a7df543d9bdb726cb60eee38a865c22",
+    "questions": 64,
+    "answerable": 42,
+    "lexical_correct": 41,
+    "assisted_correct": 41,
+    "selected": 28,
+    "declined": 0,
+    "fallbacks": 14,
+    "unsupported": 22,
+    "unsupported_abstained": 22,
+    "without_candidates": 22
+  },
+  "results": [
+    {
+      "index": 0,
+      "expected": "nos-current",
+      "ranking": [
+        "nos-current",
+        "nos-tidescurrents",
+        "nos-coldocean"
+      ],
+      "top": "nos-current",
+      "method": "llm"
+    },
+    {
+      "index": 1,
+      "expected": "nos-tidescurrents",
+      "ranking": [
+        "nos-tidescurrents",
+        "nos-current",
+        "nos-ripcurrent"
+      ],
+      "top": "nos-tidescurrents",
+      "method": "llm"
+    },
+    {
+      "index": 2,
+      "expected": "nos-how-hurricanes-form",
+      "ranking": [
+        "nos-how-hurricanes-form",
+        "nos-cyclone",
+        "nos-hurricanes-sea-life"
+      ],
+      "top": "nos-how-hurricanes-form",
+      "method": "llm"
+    },
+    {
+      "index": 3,
+      "expected": "nos-upwelling",
+      "ranking": [
+        "nos-upwelling",
+        "nos-satellites-ocean"
+      ],
+      "top": "nos-upwelling",
+      "method": "llm"
+    },
+    {
+      "index": 4,
+      "expected": "nos-kelvin-waves",
+      "ranking": [
+        "nos-kelvin-waves"
+      ],
+      "top": "nos-kelvin-waves",
+      "method": "llm"
+    },
+    {
+      "index": 5,
+      "expected": "nos-thermocline",
+      "ranking": [
+        "nos-thermocline",
+        "nos-sound",
+        "cf-depth_at_maximum_upward_derivative_of_sea_water_potential_temperature"
+      ],
+      "top": "nos-thermocline",
+      "method": "llm"
+    },
+    {
+      "index": 6,
+      "expected": "nos-pressure",
+      "ranking": [
+        "nos-pressure",
+        "cf-depth_of_isosurface_of_sea_water_potential_temperature",
+        "cf-depth_at_maximum_upward_derivative_of_sea_water_potential_temperature"
+      ],
+      "top": "nos-pressure",
+      "method": "llm"
+    },
+    {
+      "index": 7,
+      "expected": "nos-sound",
+      "ranking": [
+        "nos-sound"
+      ],
+      "top": "nos-sound",
+      "method": "llm"
+    },
+    {
+      "index": 8,
+      "expected": "nos-forchhammers-principle",
+      "ranking": [
+        "nos-whysalty",
+        "nos-forchhammers-principle",
+        "nos-coldocean"
+      ],
+      "top": "nos-whysalty",
+      "method": "llm"
+    },
+    {
+      "index": 9,
+      "expected": "nos-gyre",
+      "ranking": [
+        "nos-gyre"
+      ],
+      "top": "nos-gyre",
+      "method": "llm"
+    },
+    {
+      "index": 10,
+      "expected": "nos-acidification",
+      "ranking": [
+        "nos-acidification",
+        "nos-reef-resilience",
+        "nos-coralreef-climate"
+      ],
+      "top": "nos-acidification",
+      "method": "llm"
+    },
+    {
+      "index": 11,
+      "expected": "nos-coral_bleach",
+      "ranking": [
+        "nos-coral_bleach"
+      ],
+      "top": "nos-coral_bleach",
+      "method": "llm"
+    },
+    {
+      "index": 12,
+      "expected": "nos-ocean-gliders",
+      "ranking": [
+        "nos-ocean-gliders"
+      ],
+      "top": "nos-ocean-gliders",
+      "method": "llm"
+    },
+    {
+      "index": 13,
+      "expected": "nos-hydrophone",
+      "ranking": [
+        "nos-hydrophone"
+      ],
+      "top": "nos-hydrophone",
+      "method": "llm"
+    },
+    {
+      "index": 14,
+      "expected": "nos-loopcurrent",
+      "ranking": [
+        "nos-loopcurrent"
+      ],
+      "top": "nos-loopcurrent",
+      "method": "llm"
+    },
+    {
+      "index": 15,
+      "expected": "nos-amoc",
+      "ranking": [
+        "nos-amoc"
+      ],
+      "top": "nos-amoc",
+      "method": "llm"
+    },
+    {
+      "index": 16,
+      "expected": "cf-sea_water_practical_salinity",
+      "ranking": [
+        "cf-sea_water_practical_salinity",
+        "cf-practical_salinity_of_analysis_of_sea_water",
+        "cf-sea_water_practical_salinity_at_sea_floor"
+      ],
+      "top": "cf-sea_water_practical_salinity",
+      "method": "llm"
+    },
+    {
+      "index": 17,
+      "expected": "cf-sea_water_pressure",
+      "ranking": [
+        "cf-sea_water_pressure"
+      ],
+      "top": "cf-sea_water_pressure",
+      "method": "llm"
+    },
+    {
+      "index": 18,
+      "expected": "cf-sea_surface_temperature",
+      "ranking": [
+        "cf-sea_surface_temperature"
+      ],
+      "top": "cf-sea_surface_temperature",
+      "method": "llm"
+    },
+    {
+      "index": 19,
+      "expected": "cf-sea_water_potential_temperature",
+      "ranking": [
+        "cf-sea_water_potential_temperature"
+      ],
+      "top": "cf-sea_water_potential_temperature",
+      "method": "llm"
+    },
+    {
+      "index": 20,
+      "expected": "nos-whysalty",
+      "ranking": [
+        "nos-whysalty"
+      ],
+      "top": "nos-whysalty",
+      "method": "llm"
+    },
+    {
+      "index": 21,
+      "expected": "nos-gulfstreamspeed",
+      "ranking": [
+        "nos-gulfstreamspeed"
+      ],
+      "top": "nos-gulfstreamspeed",
+      "method": "llm"
+    },
+    {
+      "index": 22,
+      "expected": "nos-bathymetry",
+      "ranking": [
+        "nos-bathymetry",
+        "nos-bathyuses"
+      ],
+      "top": "nos-bathymetry",
+      "method": "llm"
+    },
+    {
+      "index": 23,
+      "expected": "nos-thermocline",
+      "ranking": [
+        "nos-thermocline",
+        "nos-sound"
+      ],
+      "top": "nos-thermocline",
+      "method": "llm"
+    },
+    {
+      "index": 24,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 25,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 26,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 27,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 28,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 29,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 30,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 31,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 32,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 33,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 34,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 35,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 36,
+      "expected": "nos-barrier-islands",
+      "ranking": [
+        "nos-barrier-islands",
+        "nos-nature-based",
+        "nos-maritime-forest"
+      ],
+      "top": "nos-barrier-islands",
+      "method": "llm"
+    },
+    {
+      "index": 37,
+      "expected": "nos-tsunami",
+      "ranking": [
+        "nos-tsunami",
+        "nos-meteotsunami",
+        "nos-nwlon"
+      ],
+      "top": "nos-tsunami",
+      "method": "llm"
+    },
+    {
+      "index": 38,
+      "expected": "nos-bluecarbon",
+      "ranking": [
+        "nos-bluecarbon"
+      ],
+      "top": "nos-bluecarbon",
+      "method": "llm"
+    },
+    {
+      "index": 39,
+      "expected": "nos-light_travel",
+      "ranking": [
+        "nos-light_travel",
+        "nos-oceanblue",
+        "nos-coralwaters"
+      ],
+      "top": "nos-light_travel",
+      "method": "llm"
+    },
+    {
+      "index": 40,
+      "expected": "nos-hydrophone",
+      "ranking": [
+        "nos-hydrophone",
+        "nos-sofar",
+        "nos-sound"
+      ],
+      "top": "nos-hydrophone",
+      "method": "extractive"
+    },
+    {
+      "index": 41,
+      "expected": "nos-moon-tide",
+      "ranking": [
+        "nos-moon-tide"
+      ],
+      "top": "nos-moon-tide",
+      "method": "extractive"
+    },
+    {
+      "index": 42,
+      "expected": "nos-amoc",
+      "ranking": [
+        "nos-amoc"
+      ],
+      "top": "nos-amoc",
+      "method": "extractive"
+    },
+    {
+      "index": 43,
+      "expected": "nos-estuary",
+      "ranking": [
+        "nos-estuary",
+        "nos-estuarychange"
+      ],
+      "top": "nos-estuary",
+      "method": "extractive"
+    },
+    {
+      "index": 44,
+      "expected": "nos-sea-surface-temperature",
+      "ranking": [
+        "nos-sea-surface-temperature",
+        "cf-sea_surface_foundation_temperature",
+        "cf-difference_between_sea_surface_subskin_temperature_and_sea_surface_temperature"
+      ],
+      "top": "nos-sea-surface-temperature",
+      "method": "extractive"
+    },
+    {
+      "index": 45,
+      "expected": "cf-sea_water_temperature",
+      "ranking": [
+        "cf-sea_water_temperature"
+      ],
+      "top": "cf-sea_water_temperature",
+      "method": "extractive"
+    },
+    {
+      "index": 46,
+      "expected": "cf-sea_water_density",
+      "ranking": [
+        "cf-sea_water_density"
+      ],
+      "top": "cf-sea_water_density",
+      "method": "extractive"
+    },
+    {
+      "index": 47,
+      "expected": "cf-northward_sea_water_velocity",
+      "ranking": [
+        "cf-northward_sea_water_velocity"
+      ],
+      "top": "cf-northward_sea_water_velocity",
+      "method": "extractive"
+    },
+    {
+      "index": 48,
+      "expected": "nos-sargassosea",
+      "ranking": [
+        "nos-sargassosea",
+        "nos-oceanorsea"
+      ],
+      "top": "nos-sargassosea",
+      "method": "extractive"
+    },
+    {
+      "index": 49,
+      "expected": "nos-bathymetry",
+      "ranking": [
+        "nos-bathymetry",
+        "nos-lidar",
+        "nos-backscatter"
+      ],
+      "top": "nos-bathymetry",
+      "method": "extractive"
+    },
+    {
+      "index": 50,
+      "expected": "nos-springtide",
+      "ranking": [
+        "nos-springtide",
+        "nos-perigean-spring-tide",
+        "nos-gltides"
+      ],
+      "top": "nos-springtide",
+      "method": "extractive"
+    },
+    {
+      "index": 51,
+      "expected": "nos-redtide",
+      "ranking": [
+        "nos-redtide",
+        "nos-plankton",
+        "nos-anchialine"
+      ],
+      "top": "nos-redtide",
+      "method": "extractive"
+    },
+    {
+      "index": 52,
+      "expected": "nos-phyto",
+      "ranking": [
+        "nos-phyto",
+        "cf-tendency_of_mole_concentration_of_particulate_organic_matter_expressed_as_carbon_in_sea_water_due_to_net_primary_production_by_calcareous_phytoplankton",
+        "cf-tendency_of_ocean_mole_content_of_elemental_nitrogen_due_to_deposition_and_fixation_and_runoff"
+      ],
+      "top": "nos-phyto",
+      "method": "extractive"
+    },
+    {
+      "index": 53,
+      "expected": "nos-oceanblue",
+      "ranking": [
+        "nos-oceanblue",
+        "nos-bluecarbon",
+        "nos-satellites-ocean"
+      ],
+      "top": "nos-oceanblue",
+      "method": "extractive"
+    },
+    {
+      "index": 54,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 55,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 56,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 57,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 58,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 59,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 60,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 61,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 62,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    },
+    {
+      "index": 63,
+      "expected": null,
+      "ranking": [],
+      "top": null,
+      "method": "no_candidates"
+    }
+  ]
+}

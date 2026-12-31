@@ -107,3 +107,27 @@ def test_serving_requires_unchanged_adapter_and_base(tmp_path):
     (base / "model.safetensors").write_bytes(b"modified")
     with pytest.raises(ValueError, match="Base model"):
         verify(base, tmp_path)
+
+
+def test_audit_checks_candidate_eligibility_and_task_partitions(tmp_path):
+    import sqlite3
+
+    from app.ocean_ai.audit import audit
+
+    target = tmp_path / "prepared.sqlite"
+    build(target, [])
+    result = audit(target)
+    assert result["tasks"] == 1407
+    assert result["records"] == 469
+    assert result["partitions"]["test"] == {"qa": 36, "selector": 72}
+    with closing(sqlite3.connect(target)) as conn:
+        conn.execute("UPDATE tasks SET split='train' WHERE split='test'")
+        conn.commit()
+    with pytest.raises(ValueError, match="Mismatched task"):
+        audit(target)
+    with closing(sqlite3.connect(target)) as conn:
+        conn.execute("UPDATE tasks SET split=(SELECT split FROM records WHERE id=record_id)")
+        conn.execute("UPDATE tasks SET candidate_ids='[]' WHERE rowid=(SELECT min(rowid) FROM tasks WHERE kind='selector')")
+        conn.commit()
+    with pytest.raises(ValueError, match="Invalid candidate"):
+        audit(target)
