@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { show } from './data';
 import s from './ocean.module.css';
@@ -69,6 +69,8 @@ export function Chart({
   xs,
 }: Options) {
   const [hover, setHover] = useState<number | null>(null);
+  // Changing year, month, or replay position supersedes an older inspection.
+  useEffect(() => setHover(null), [focus]);
   const gradient = useId().replace(/:/g, '');
   const n = labels.length;
   const values = lines

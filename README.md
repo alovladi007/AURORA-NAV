@@ -6,6 +6,10 @@ AURORA-NAV is a self-hosted research platform for underwater navigation simulati
 
 **Research use only.** The archive contains historical measurements, gridded models and climate averages. The application provides no real-time warnings, certified charts, vessel control or verified operating limits. See the [repository review](docs/platform-review.md) for implementation status, validation coverage and unresolved risks.
 
+![GeoAntilles relief map with a selected point in western Haiti, buoy locations and source measurements](docs/media/geoantilles.png)
+
+*Desktop browser check of the regional React interface with the local research API.*
+
 ## Run locally
 
 Use Docker Desktop or a Docker engine with Compose v2. Run this from the root of the checkout that contains this guide.
@@ -41,7 +45,8 @@ Stopping the stack keeps the data volumes. **`make clean` deletes local data vol
 1. Open the [atlas at 18.5° N, 74.5° W](http://localhost:3005/geoantilles?view=atlas&lat=18.5&lon=-74.5). Inspect the elevation range, zoom and switch to a cross-section. The 2-arc-minute bin has mean elevation −17 m.
 2. Open **Hydrography**. The 1° climate field has paired levels as deep as 1,900 m here. This much larger area can include deep water far from the selected bin. The profile cannot establish local depth. Change the uniform sound speed in the [travel-time lab](docs/acoustic-travel.md) to see how a constant-speed assumption affects inferred depth.
 3. Open [Matthew’s 2016 track](http://localhost:3005/geoantilles?view=storms&lat=18.5&lon=-74.5&storm=AL142016). Inspect the nearest recorded fix, move the replay by time and open a nearby buoy month. Missing measurements remain gaps.
-4. In the [field guide](http://localhost:3005/geoantilles?view=library&lat=18.5&lon=-74.5&station=42058&year=2016&month=10&storm=AL142016), select English, French or Haitian Creole. Check the location and times on every answer. Station 42058 was about 400 km from the selected position in October 2016.
+4. Inspect [July 2024 pressure south of Hispaniola](http://localhost:3005/geoantilles?view=air&lat=17.5&lon=-72.5&air_year=2024&air_month=7&air_field=slp&air_site=1). Compare the selected grid node with the six-hourly reference series. You can include this month when saving evidence to a notebook.
+5. In the [field guide](http://localhost:3005/geoantilles?view=library&lat=18.5&lon=-74.5&station=42058&year=2016&month=10&storm=AL142016), select English, French or Haitian Creole. Check the location and times on every answer. Station 42058 was about 400 km from the selected position in October 2016.
 
 ## Data and provenance
 
@@ -53,6 +58,7 @@ These quantities use different units. Adding them would give a misleading count 
 | Hydrography | 15 climate fields, 20,235 profiles and 1,184,262 paired temperature and salinity levels | [Methods](docs/hydrography.md) · [World Ocean Atlas 2023](https://doi.org/10.25921/va26-hv25) |
 | Atlantic hurricanes | 1,988 systems and 55,524 best-track positions from 1851–2025 | [Replay and format](docs/atlas.md) · [NHC HURDAT2](https://www.nhc.noaa.gov/data/#hurdat) |
 | Buoy observations | 15 stations, 268 station-years, 8,015,556 input records and 2,029,251 hourly rows during 2005–2025 | [Quality checks](docs/buoys.md) · [NOAA NDBC](https://www.ndbc.noaa.gov/) |
+| Atmospheric context | 2,058,081,408 global grid values processed into 67 complete years of paired regional pressure and air temperature, 29,331 matched storm fixes | [Results and calendar coverage](docs/atmosphere-results.md) · [NOAA PSL](https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html) |
 | Ocean references | 198 NOAA articles and 1,248 marine definitions indexed as 5,455 passages | [Corpus and rights](docs/ocean-ai.md) · [NOAA Ocean Facts](https://oceanservice.noaa.gov/facts/) · [CF v96](https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html) |
 
 ## Models and evidence
@@ -61,6 +67,7 @@ These quantities use different units. Adding them would give a misleading count 
 - **External model integration.** [The Qwen unit experiment](docs/ocean-units.md) fits an output layer on frozen Qwen2.5-0.5B features. First-choice accuracy was 112 of 131 test names versus 111 for the lexical model. After retries, the local selector and lexical search each chose the correct document for 41 of 42 supported questions. Fourteen first attempts fell back to search. The retrieval filter stopped all 22 unsupported questions before model selection, leaving model refusal behavior untested. The base language model is external. These experiments do not establish general scientific reasoning accuracy.
 - **Training data.** The [exercise builder and audit](docs/atlas-exercises.md) produced 158,914 tasks partitioned by source groups. The [adapter evaluation guide](docs/adapter-evaluation.md) explains model preparation, validation and held-out comparison. No billion-parameter foundation model has been trained from scratch in this repository.
 - **Wave estimates.** The [buoy lab](docs/buoys.md) compares station-specific ridge models to persistence on matching observed hours. The [wave Transformer](docs/wave-model.md) achieved 12.47 cm mean absolute error on 111,273 matched six-hour targets in 2025. Ridge achieved 12.58 cm and persistence 13.34 cm. Ridge performed best for waves of at least three meters.
+- **Monthly atmospheric estimates.** The [retrospective study](docs/atmosphere-results.md) compares two fitted models with climatology and persistence on 74,100 held-out node-months each. A separate [exercise audit](docs/atmosphere-exercises.md) verified 397,176 date-partitioned questions.
 - **Numerical experiments.** [Simulation controls](docs/simulation-controls.md) cover INS drift, DVL aiding and seeded Monte Carlo runs. [Worker artifacts](docs/worker-artifacts.md) describes access checks, cancellation and downloads. Some exercises use simulated sensor data. Field validation remains necessary.
 
 Use the [training CLI](docs/training-cli.md) to refit a buoy model offline. The default container omits TensorFlow and PyTorch. Build with `AURORA_INSTALL_ML=true ./start-integrated.sh` for the separate legacy neural exercises. Local language model serving and adapter training require their own dependencies and compatible weights.

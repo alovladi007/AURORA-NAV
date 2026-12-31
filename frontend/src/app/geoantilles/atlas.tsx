@@ -23,7 +23,11 @@ import { OceanMap } from './map';
 import { BLUE, Chart, Loading, Metric, Source } from './chart';
 import s from './ocean.module.css';
 
+import type { AirSelection } from './air-selection';
+
 export type Workspace = {
+  air: AirSelection;
+  setAir: (air: AirSelection) => void;
   location: Location;
   move: (p: Location) => void;
   go: (tab: Tab) => void;

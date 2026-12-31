@@ -8,6 +8,7 @@ export type Tab =
   | 'Hydrography'
   | 'Buoy lab'
   | 'Storm archive'
+  | 'Atmosphere'
   | 'Ocean AI'
   | 'Notebook';
 export type Layer = 'mean' | 'sd' | 'negative';

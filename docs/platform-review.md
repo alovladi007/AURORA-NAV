@@ -40,6 +40,15 @@ The optional TensorFlow exercises, local language-model servers, monitoring comp
 | Deployment scripts could rotate or print credentials, seed demo users, or continue after failures. Restore paths could partially apply SQL. | [Release checks](deployment-hardening.md) use existing secrets, successful migration gates and staged restore validation. Static checks do not establish the security of a live installation. Inspect existing demo users and credentials independently. |
 | The chart contained broken optional templates and omitted services required by the client. | The [new chart](../helm/aurora-nav/README.md) passed strict offline lint and rendering checks. **Upgrades require a migration plan.** Selectors, storage and secret expectations changed. No existing cluster was updated. |
 
+### Follow-up checks
+
+- [Hardware access](HARDWARE_INTEGRATION.md) distinguishes simulated drivers from sensitive controls for real equipment. The HTTP interface restricts access to shared hardware. A deployment still needs physical isolation and instrument testing.
+
+- The [Atmosphere view](reanalysis.md) adds an independent calendar to the shared location. It preserves gaps in the historical record and distinguishes unavailable years from storm fixes recorded between analysis times. The [one-month study](atmospheric-outlook.md) keeps 2001–2025 out of model fitting. Its observations are model-assisted historical estimates. They are unsuitable for real-time warnings.
+- [Wave-height comparisons](wave-model.md) use common observed targets for the neural, ridge and persistence methods. Aggregate accuracy does not describe errors on larger waves. The browser exposes separate results for waves at least three meters high.
+- [Atmospheric exercises](atmosphere-exercises.md) are deterministic calculations from regional monthly summaries. A training record contains enough information to calculate its answer. Preparing these records does not train an LLM, and a good score on them would not demonstrate forecasting ability.
+- The simulation catalog now links to the regional tools and describes the available exercises. Type checking runs during the production build, and CI runs the frontend component tests. A local pass does not establish a successful hosted build.
+
 ## Remaining engineering risks
 
 1. **Field validation.** The INS, DVL, acoustic, terrain and environmental calculations are research models. For example, the [DVL adapter](../backend/app/drivers/dvl.py) explicitly describes simplified PD0 handling. Obtain recorded instrument data and protocol fixtures, quantify calibration and timestamp error, and validate trajectories against independent reference tracks. The gridded layers cannot establish water depth or safe vessel clearance.

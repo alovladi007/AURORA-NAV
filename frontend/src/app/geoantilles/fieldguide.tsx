@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { BookMarked, MapPin, Search } from 'lucide-react';
 import { apiPost } from '@/lib/api-config';
-import { position } from './data';
+import { MONTHS, position } from './data';
 import { Source, Loading } from './chart';
 import type { Workspace } from './atlas';
 import type { Selection } from './buoy';
@@ -37,13 +37,24 @@ type Payload = {
     year: number;
     month: number;
     storm_id: string | null;
+    air_year?: number;
+    air_month?: number;
   };
   language: Locale;
 };
 const endpoint = '/api/v1/ocean-ai/field-guide';
+const months = {
+  en: MONTHS.slice(1),
+  fr: 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(
+    ' ',
+  ),
+  ht: 'janvye fevriye mas avril me jen jiyè out septanm oktòb novanm desanm'.split(' '),
+};
 const labels = {
   en: {
     heading: 'Explore this location',
+    atmosphere: 'Atmosphere',
+    includeAir: 'Include atmospheric context',
     hint: 'Choose a question to read a verified archive value.',
     ask: 'Ask the local model to choose a relevant card',
     search: 'Match question',
@@ -54,6 +65,8 @@ const labels = {
   },
   fr: {
     heading: 'Explorer ce lieu',
+    atmosphere: 'Atmosphère',
+    includeAir: 'Inclure le contexte atmosphérique',
     hint: 'Choisissez une question pour consulter les valeurs des archives.',
     ask: 'Demander au modèle local de choisir une fiche pertinente',
     search: 'Chercher',
@@ -64,6 +77,8 @@ const labels = {
   },
   ht: {
     heading: 'Eksplore zòn sa a',
+    atmosphere: 'Atmosfè',
+    includeAir: 'Mete enfòmasyon sou atmosfè a',
     hint: 'Chwazi yon kesyon pou gade valè ki nan achiv yo.',
     ask: 'Mande modèl lokal la chwazi yon fich ki gen rapò ak kesyon ou an',
     search: 'Chèche',
@@ -83,6 +98,8 @@ export function FieldGuide({
   enabled: boolean;
 }) {
   const [language, pick] = useState<Locale>('en');
+  const [includeAir, setIncludeAir] = useState(false);
+  const { air } = context;
   const payload: Payload = {
     language,
     selection: {
@@ -91,6 +108,7 @@ export function FieldGuide({
       year: selection.year,
       month: selection.month,
       storm_id: context.stormId ?? null,
+      ...(includeAir ? { air_year: air.year, air_month: air.month } : {}),
     },
   };
   const data = useQuery<Data>({
@@ -128,11 +146,22 @@ export function FieldGuide({
           <button onClick={() => context.go('Storm archive')}>
             {context.stormId || 'Select storm'} →
           </button>
+          <button lang={language} onClick={() => context.go('Atmosphere')}>
+            {msg.atmosphere} →
+          </button>
           <button onClick={() => context.go('Notebook')}>
             <BookMarked size={14} aria-hidden />
             Notebook
           </button>
         </div>
+        <label lang={language} className={s.check}>
+          <input
+            type="checkbox"
+            checked={includeAir}
+            onChange={(e) => setIncludeAir(e.target.checked)}
+          />
+          {msg.includeAir} · {months[language][air.month - 1]} {air.year}
+        </label>
         {data.data ? (
           <Questions
             key={JSON.stringify(payload)}
@@ -156,7 +185,11 @@ function Questions({
   enabled: boolean;
   payload: Payload;
 }) {
-  const [active, select] = useState(result.facts[0]?.key);
+  const [active, select] = useState(() =>
+    payload.selection.air_year && result.facts.some((fact) => fact.key === 'atmosphere')
+      ? 'atmosphere'
+      : result.facts[0]?.key,
+  );
   const [question, ask] = useState('');
   const [pending, wait] = useState(false);
   const [notice, report] = useState('');
@@ -266,6 +299,10 @@ function Questions({
           Cards use archive values and predefined wording. The optional local model can select a
           card. Its selection may be irrelevant. French and Haitian Creole translations await
           independent review.
+        </p>
+        <p className={s.note}>
+          To compare this fingerprint with a notebook snapshot, use the same location, buoy month,
+          storm selection and optional atmospheric month in both views.
         </p>
         {result.warnings.map((w) => (
           <p className={s.note} key={w}>

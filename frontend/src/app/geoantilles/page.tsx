@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Globe2, Layers, Waves, Wind, BookOpen, Link2, NotebookPen } from 'lucide-react';
+import { Globe2, Layers, Waves, Wind, CloudSun, BookOpen, Link2, NotebookPen } from 'lucide-react';
 import { Atlas, Catalog, DEFAULT, Location, Tab, useOcean } from './data';
 import { AtlasPanel, Workspace } from './atlas';
 import { Hydrography } from './hydrography';
 import { BuoyPanel, Selection } from './buoy';
+import { defaultAir, readAir, writeAir } from './air-selection';
+import { Atmosphere } from './atmosphere';
 import { StormPanel } from './storms';
 import { Notebook } from './notebook';
 import { AssistantPanel } from './assistant';
@@ -15,6 +17,7 @@ const pages = [
   ['Hydrography', 'profiles', Layers],
   ['Buoy lab', 'buoys', Waves],
   ['Storm archive', 'storms', Wind],
+  ['Atmosphere', 'air', CloudSun],
   ['Ocean AI', 'library', BookOpen],
 ] as const;
 const defaultStation = { id: '41043', year: 2025, month: 8 };
@@ -22,6 +25,7 @@ export default function GeoAntilles() {
   const [tab, setTab] = useState<Tab>('Ocean atlas');
   const [location, move] = useState<Location>(DEFAULT);
   const [selection, choose] = useState<Selection>(defaultStation);
+  const [air, setAir] = useState(defaultAir);
   const [stormId, setStormId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [share, setShare] = useState('');
@@ -30,6 +34,7 @@ export default function GeoAntilles() {
   useEffect(() => {
     function read() {
       const query = new URLSearchParams(window.location.search);
+      setAir(readAir(query));
       const storm = query.get('storm') || '';
       setStormId(/^AL[0-9]{6}$/.test(storm) ? storm : null);
       setTab(
@@ -90,13 +95,16 @@ export default function GeoAntilles() {
       year: String(selection.year),
       month: String(selection.month),
     });
+    writeAir(next, air);
     if (stormId) next.set('storm', stormId);
     const url = window.location.pathname + '?' + next.toString();
     if (query.has('view') && query.get('view') !== view) window.history.pushState(null, '', url);
     else window.history.replaceState(null, '', url);
     setShare('');
-  }, [tab, location, selection, stormId, ready]);
+  }, [tab, location, selection, stormId, air, ready]);
   const context: Workspace = {
+    air,
+    setAir,
     location,
     move,
     stormId,
@@ -128,7 +136,7 @@ export default function GeoAntilles() {
             Notebook
           </button>
           <button
-            title="Copies this view, map coordinates and station month"
+            title="Copy this view, location, station month and atmospheric selection"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(window.location.href);
@@ -172,6 +180,7 @@ export default function GeoAntilles() {
       {tab === 'Hydrography' && <Hydrography {...context} />}
       {tab === 'Buoy lab' && <BuoyPanel {...context} selection={selection} change={choose} />}
       {tab === 'Storm archive' && <StormPanel {...context} />}
+      {tab === 'Atmosphere' && <Atmosphere {...context} />}
       {tab === 'Notebook' && <Notebook context={context} selection={selection} stormId={stormId} />}
       {tab === 'Ocean AI' && <AssistantPanel context={context} selection={selection} />}
       <p className={s.disclaimer}>

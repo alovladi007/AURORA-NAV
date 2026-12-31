@@ -61,6 +61,16 @@ type Snapshot = {
         wind_kt: number | null;
       })
     | null;
+  ncep?:
+    | (Citation & {
+        year: number;
+        month: number;
+        distance_km: number;
+        slp_hpa: number;
+        air_sigma995_c: number;
+        source_files: Record<string, string>;
+      })
+    | null;
   warnings: string[];
 };
 type Note = Location & {
@@ -79,8 +89,8 @@ type Note = Location & {
   snapshot: Snapshot;
 };
 type NotePage = { items: Note[]; total: number; skip: number; limit: number; can_create: boolean };
-type Draft = { title: string; text: string; buoy: boolean; storm: boolean };
-const EMPTY: Draft = { title: '', text: '', buoy: false, storm: false };
+type Draft = { title: string; text: string; buoy: boolean; storm: boolean; atmosphere: boolean };
+const EMPTY: Draft = { title: '', text: '', buoy: false, storm: false, atmosphere: false };
 const LIMIT = 20;
 
 function date(value: string, detailed = false) {
@@ -511,6 +521,7 @@ function Editor({
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const { id, year, month } = selection;
+  const { air } = context;
   const station = context.catalog?.stations.find((st) => st.id === id && st.years.includes(year));
   const withBuoy = !!station && draft.buoy;
   const withStorm = !!stormId && draft.storm;
@@ -534,6 +545,7 @@ function Editor({
           year: withBuoy ? year : null,
           month: withBuoy ? month : null,
           storm_id: withStorm ? stormId : null,
+          ...(draft.atmosphere ? { air_year: air.year, air_month: air.month } : {}),
         },
         { signal: request.signal, cache: 'no-store' },
       );
@@ -619,6 +631,28 @@ function Editor({
               Include storm {stormId}
             </label>
           )}
+          <label className={s.check}>
+            <input
+              type="checkbox"
+              checked={draft.atmosphere}
+              onChange={(e) => edit({ ...draft, atmosphere: e.target.checked })}
+            />
+            Include atmospheric context · {MONTHS[air.month]} {air.year}
+          </label>
+          <button
+            type="button"
+            className={s.link}
+            onClick={() => {
+              if (
+                (draft.title || draft.text) &&
+                !window.confirm('Leaving the notebook discards unsaved drafts. Open Atmosphere?')
+              )
+                return;
+              context.go('Atmosphere');
+            }}
+          >
+            Choose month in Atmosphere →
+          </button>
         </fieldset>
         {error && (
           <p role="alert" className={s.notice}>
@@ -646,7 +680,7 @@ function Reader({
   expire,
   saved,
 }: Access & { note: Note; context: Workspace; path: string; saved: boolean }) {
-  const { etopo, woa23, ndbc, hurdat2, warnings } = note.snapshot;
+  const { etopo, woa23, ndbc, hurdat2, ncep, warnings } = note.snapshot;
   const station = context.catalog?.stations.find((item) => item.id === note.station_id);
   const onMap = note.lat >= 0 && note.lat <= 30 && note.lon >= -90 && note.lon <= -45;
   const sources = [
@@ -654,6 +688,7 @@ function Reader({
     ['WOA23', woa23],
     ['NDBC', ndbc],
     ['HURDAT2', hurdat2],
+    ['NCEP/NCAR Reanalysis 1', ncep],
   ] as const;
   return (
     <article className={s.card}>
@@ -723,6 +758,37 @@ function Reader({
             {MONTHS[woa23.month]} normal for {woa23.period} · nearest wet cell{' '}
             {show(woa23.distance_km, 1, ' km')} away
           </p>
+        )}
+        {ncep && (
+          <>
+            <h3>
+              Atmosphere · {MONTHS[ncep.month]} {ncep.year}
+            </h3>
+            <p className={s.note}>
+              NCEP/NCAR monthly means at {position(ncep)} · {show(ncep.distance_km, 1, ' km')}{' '}
+              from the saved location
+            </p>
+            <div className={css.metrics}>
+              <Metric name="Mean sea level pressure" value={show(ncep.slp_hpa, 2, ' hPa')} />
+              <Metric
+                name="Air temperature at sigma 0.995"
+                value={show(ncep.air_sigma995_c, 2, ' °C')}
+              />
+            </div>
+            {onMap && (
+              <button
+                className={s.link}
+                title="Load the saved coordinates and month in the shareable Atmosphere view"
+                onClick={() => {
+                  context.move({ lat: note.lat, lon: note.lon });
+                  context.setAir({ ...context.air, year: ncep.year, month: ncep.month });
+                  context.go('Atmosphere');
+                }}
+              >
+                Open atmospheric month
+              </button>
+            )}
+          </>
         )}
         {note.station_id && note.month && note.year && (
           <>
@@ -801,6 +867,13 @@ function Reader({
               <code>{ndbc.hourly_sha256}</code>
             </div>
           )}
+          {ncep &&
+            Object.entries(ncep.source_files).map(([file, digest]) => (
+              <div className={css.citation} key={file}>
+                <p>NCEP/NCAR · {file} · SHA-256</p>
+                <code>{digest}</code>
+              </div>
+            ))}
         </details>
       </div>
     </article>

@@ -117,7 +117,7 @@
   font-weight: 500;
 }
 .nav {
-  gap: 29px;
+  gap: clamp(12px, 2.1vw, 29px);
   border-bottom: 1px solid var(--border);
   margin: 0 0 20px;
   overflow: auto;

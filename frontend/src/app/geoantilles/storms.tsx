@@ -1,4 +1,5 @@
 'use client';
+import { StormPressure } from './atmosphere';
 
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -566,6 +567,7 @@ function Replay({ storm, radius, sidebar, location, move, catalog, listen }: Rep
               The chart uses elapsed time, so irregular intervals keep their spacing. Wind refers to
               the storm’s maximum sustained speed.
             </p>
+            <StormPressure id={storm.id} focus={step} jump={(i) => seek(i, true)} />
           </div>
         </article>
         <aside className={s.card}>
