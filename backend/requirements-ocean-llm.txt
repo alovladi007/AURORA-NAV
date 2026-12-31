@@ -1,0 +1,9 @@
+# Optional training / local adapter serving only. Use a dedicated virtual environment.
+torch>=2.8,<3
+transformers>=4.57.3,<5
+peft>=0.17.1,<0.19
+accelerate>=1.10,<2
+safetensors>=0.6
+httpx>=0.26
+fastapi>=0.109
+uvicorn>=0.27

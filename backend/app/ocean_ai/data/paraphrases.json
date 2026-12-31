@@ -1,0 +1,114 @@
+[
+  [
+    "What are barrier islands?",
+    "nos-barrier-islands"
+  ],
+  [
+    "How does a tsunami form?",
+    "nos-tsunami"
+  ],
+  [
+    "Can you tell me what blue carbon is?",
+    "nos-bluecarbon"
+  ],
+  [
+    "What factors control how much light gets through seawater?",
+    "nos-light_travel"
+  ],
+  [
+    "Explain an underwater hydrophone.",
+    "nos-hydrophone"
+  ],
+  [
+    "Is high tide linked to the moon being overhead?",
+    "nos-moon-tide"
+  ],
+  [
+    "Which Atlantic circulation moves warm water north and cold water south?",
+    "nos-amoc"
+  ],
+  [
+    "Is an estuary where river water meets the sea?",
+    "nos-estuary"
+  ],
+  [
+    "Why do we measure the surface temperature of the sea?",
+    "nos-sea-surface-temperature"
+  ],
+  [
+    "What is the CF unit for sea_water_temperature?",
+    "cf-sea_water_temperature"
+  ],
+  [
+    "Define sea_water_density.",
+    "cf-sea_water_density"
+  ],
+  [
+    "What is the canonical unit for northward_sea_water_velocity?",
+    "cf-northward_sea_water_velocity"
+  ],
+  [
+    "Where is the Sargasso Sea?",
+    "nos-sargassosea"
+  ],
+  [
+    "What does bathymetric mapping show?",
+    "nos-bathymetry"
+  ],
+  [
+    "How do you define a spring tide?",
+    "nos-springtide"
+  ],
+  [
+    "Tell me what red tides are.",
+    "nos-redtide"
+  ],
+  [
+    "What is the role of phytoplankton in the ocean?",
+    "nos-phyto"
+  ],
+  [
+    "Explain why the ocean appears blue.",
+    "nos-oceanblue"
+  ],
+  [
+    "What is the quietest beach in Hawaii?",
+    null
+  ],
+  [
+    "Can I safely swim in Kingston today?",
+    null
+  ],
+  [
+    "What is the nearest NOAA station to my house?",
+    null
+  ],
+  [
+    "What is the air pressure right now?",
+    null
+  ],
+  [
+    "Give the latest depth sounding for the Port of Miami.",
+    null
+  ],
+  [
+    "Which waypoints should my vehicle follow?",
+    null
+  ],
+  [
+    "What is the temperature of molten iron?",
+    null
+  ],
+  [
+    "Define sea_water_lunar_gravity_anomaly.",
+    null
+  ],
+  [
+    "Explain the difference between the internet and the ocean.",
+    null
+  ],
+  [
+    "Which fishing tournament should I enter?",
+    null
+  ]
+]
