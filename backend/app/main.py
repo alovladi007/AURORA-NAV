@@ -34,6 +34,7 @@ from app.core.logging import get_logger, setup_logging
 from app.hydrography.api import router as hydrography_router
 from app.ocean_ai.api import router as ocean_ai_router
 from app.ocean_ai.terminology import router as terminology_router
+from app.ocean_ai.unit_api import router as units_router
 from app.relief.api import router as relief_router
 from app.storms.api import router as storm_router
 
@@ -165,6 +166,7 @@ app.include_router(buoy_router, prefix=settings.API_V1_PREFIX)
 app.include_router(hydrography_router, prefix=settings.API_V1_PREFIX)
 app.include_router(ocean_ai_router, prefix=settings.API_V1_PREFIX)
 app.include_router(terminology_router, prefix=settings.API_V1_PREFIX)
+app.include_router(units_router, prefix=settings.API_V1_PREFIX)
 app.include_router(relief_router, prefix=settings.API_V1_PREFIX)
 app.include_router(storm_router, prefix=settings.API_V1_PREFIX)
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)

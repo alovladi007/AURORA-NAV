@@ -61,7 +61,7 @@ where = ["."]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-"app.ocean_ai" = ["data/*", "data/wide/*.npz", "data/wide/*.json"]
+"app.ocean_ai" = ["data/*", "data/wide/*.npz", "data/wide/*.json", "data/units/*.json", "data/units/*.npz"]
 "app.buoys" = ["data/*.npz", "data/*.json"]
 "app.hydrography" = ["data/*.npz", "data/*.json"]
 "app.relief" = ["data/*.npz", "data/*.json"]
