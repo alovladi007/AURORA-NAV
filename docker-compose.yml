@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: aurora_dev
       POSTGRES_DB: aurora_nav
     ports:
-      - "${AURORA_DB_PORT:-5434}:5432"
+      - "127.0.0.1:${AURORA_DB_PORT:-5434}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -22,7 +22,7 @@ services:
     image: redis:7-alpine
     container_name: aurora-redis
     ports:
-      - "${AURORA_REDIS_PORT:-6381}:6379"
+      - "127.0.0.1:${AURORA_REDIS_PORT:-6381}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -45,6 +45,8 @@ services:
       UPLOAD_DIR: /app/uploads
       ML_MODELS_DIR: /app/uploads/models
       ENVIRONMENT: development
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
     volumes:
       - ./backend:/app
     depends_on:
@@ -69,7 +71,7 @@ services:
       RATE_LIMIT_ENABLED: "true"
       RATE_LIMIT_PER_MINUTE: 60
     ports:
-      - "${AURORA_API_PORT:-8000}:8000"
+      - "127.0.0.1:${AURORA_API_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
       - backend_uploads:/app/uploads
@@ -134,10 +136,25 @@ services:
       NEXT_PUBLIC_WS_URL: ws://localhost:${AURORA_API_PORT:-8000}
       NODE_ENV: production
     ports:
-      - "${AURORA_FRONTEND_PORT:-3005}:3000"  # host 3005; 3000 reserved for other local projects
+      - "127.0.0.1:${AURORA_FRONTEND_PORT:-3005}:3000"  # host 3005; 3000 reserved for other local projects
     depends_on:
       backend:
         condition: service_healthy
+
+  # Only runs on explicit request. No host bind mounts or persistent database.
+  tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.test
+    environment:
+      ENVIRONMENT: test
+      DATABASE_URL: postgresql://aurora:testing@127.0.0.1/aurora_test
+      SECRET_KEY: test-image-only
+      RATE_LIMIT_ENABLED: "false"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    network_mode: none
 
 volumes:
   postgres_data:

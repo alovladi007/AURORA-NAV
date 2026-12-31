@@ -148,6 +148,15 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Verify Compose configuration
+      env:
+        GRAFANA_ADMIN_PASSWORD: config-validation-only
+      run: |
+        docker compose --profile tests config --quiet
+        docker compose -f docker-compose.yml -f monitoring/docker-compose.monitoring.yml config --quiet
+        bash -n setup.sh
+        bash -n start-integrated.sh
+
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
 

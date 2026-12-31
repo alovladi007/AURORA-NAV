@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /src/backend
+COPY backend/pyproject.toml backend/README.md ./
+RUN python -m pip install --no-cache-dir -e ".[dev]" && useradd --create-home runner
+COPY --chown=runner:runner backend/app ./app
+COPY --chown=runner:runner backend/alembic ./alembic
+COPY --chown=runner:runner backend/alembic.ini ./
+COPY --chown=runner:runner backend/tests ./tests
+COPY scripts/ /src/scripts/
+COPY deploy/gcp/deploy.sh /src/deploy/gcp/
+COPY monitoring/ /src/monitoring/
+COPY k8s/deployment.yaml /src/k8s/
+USER runner
+CMD ["python", "-m", "pytest", "-q", "-o", "addopts=", "-o", "cache_dir=/tmp/pytest-cache", "tests/"]

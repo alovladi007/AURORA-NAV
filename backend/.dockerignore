@@ -22,3 +22,11 @@ htmlcov
 .mypy_cache
 .ruff_cache
 *.log
+
+# Do not package local exports, credentials or training scratch files.
+uploads/
+models/
+.env.*
+*.sqlite*
+*.pem
+*.key
