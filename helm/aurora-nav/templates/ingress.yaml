@@ -1,0 +1,44 @@
+{{- if .Values.ingress.enabled }}
+{{- if and .Values.istio.enabled .Values.istio.gateway.enabled }}
+  {{- fail "Enable just one of ingress.enabled and istio.gateway.enabled" }}
+{{- end }}
+{{- if not (or .Values.frontend.enabled .Values.backend.enabled) }}
+  {{- fail "Ingress requires an enabled backend or frontend" }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "aurora.name" (list . "web") }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "aurora.labels" (list . "web") | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts: [{{ .Values.global.domain | quote }}]
+      secretName: {{ default (include "aurora.name" (list . "tls")) .Values.ingress.tls.secretName | quote }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.global.domain | quote }}
+      http:
+        paths:
+          {{- range $role := list "backend" "frontend" }}
+          {{- $web := index $.Values $role }}
+          {{- if $web.enabled }}
+          - path: {{ ternary "/api" "/" (eq $role "backend") }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "aurora.name" (list $ $web.name) }}
+                port:
+                  number: {{ $web.service.port }}
+          {{- end }}
+          {{- end }}
+{{- end }}

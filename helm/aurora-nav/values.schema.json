@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["global", "credentials", "backend", "frontend", "worker", "storage", "migrations"],
+  "properties": {
+    "global": {
+      "type": "object",
+      "required": ["environment", "domain", "imagePullPolicy"],
+      "properties": {
+        "environment": {"type": "string", "minLength": 1},
+        "domain": {"type": "string", "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"},
+        "imagePullPolicy": {"enum": ["Always", "Never", "IfNotPresent"]},
+        "imagePullSecrets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {"name": {"type": "string", "minLength": 1}}
+          }
+        },
+        "storageClass": {"type": "string"}
+      }
+    },
+    "credentials": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "existingSecret": {"type": "string"},
+        "revision": {"type": ["string", "integer"]}
+      }
+    },
+    "migrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "databaseKey", "activeDeadlineSeconds"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "databaseKey": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
+        "activeDeadlineSeconds": {"$ref": "#/definitions/positive"}
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "existingClaim": {"type": "string"},
+        "accessMode": {"enum": ["ReadWriteMany", "ReadWriteOnce"]},
+        "size": {"type": "string", "minLength": 1}
+      }
+    },
+    "backend": {"$ref": "#/definitions/web"},
+    "frontend": {"$ref": "#/definitions/web"},
+    "worker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "replicaCount", "concurrency"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicaCount": {"$ref": "#/definitions/positive"},
+        "concurrency": {"$ref": "#/definitions/positive"},
+        "resources": {"type": "object"}
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "className": {"type": "string"},
+        "annotations": {"type": "object", "additionalProperties": {"type": "string"}},
+        "tls": {
+          "type": "object",
+          "properties": {"enabled": {"type": "boolean"}, "secretName": {"type": "string"}}
+        }
+      }
+    },
+    "monitoring": {"$ref": "#/definitions/toggle"},
+    "istio": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "gateway": {"$ref": "#/definitions/toggle"},
+        "mtls": {"type": "object", "properties": {"mode": {"enum": ["STRICT", "PERMISSIVE"]}}}
+      }
+    },
+    "microservices": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enabled", "name", "image", "service", "replicaCount"],
+        "properties": {
+          "enabled": {"type": "boolean"},
+          "name": {"type": "string", "minLength": 1},
+          "image": {"$ref": "#/definitions/image"},
+          "service": {"$ref": "#/definitions/service"},
+          "replicaCount": {"$ref": "#/definitions/positive"},
+          "existingSecret": {"type": "string"}
+        }
+      }
+    },
+    "timescaledb": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "image": {"$ref": "#/definitions/image"},
+        "service": {"$ref": "#/definitions/service"},
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "username": {"type": "string", "minLength": 1},
+            "database": {"type": "string", "minLength": 1},
+            "existingSecret": {"type": "string"}
+          }
+        }
+      }
+    },
+    "mlops": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "feast": {"$ref": "#/definitions/toggle"},
+        "triton": {"$ref": "#/definitions/toggle"}
+      }
+    }
+  },
+  "definitions": {
+    "positive": {"type": "integer", "minimum": 1},
+    "toggle": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {"enabled": {"type": "boolean"}}
+    },
+    "image": {
+      "type": "object",
+      "required": ["repository"],
+      "properties": {
+        "repository": {"type": "string", "pattern": "^[^\\s@]+$"},
+        "tag": {"type": "string", "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$"},
+        "digest": {"type": "string", "pattern": "^(sha256:[a-f0-9]{64})?$"}
+      }
+    },
+    "service": {
+      "type": "object",
+      "required": ["port"],
+      "properties": {
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "type": {"enum": ["ClusterIP", "LoadBalancer", "NodePort"]}
+      }
+    },
+    "web": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "name", "replicaCount", "image", "service", "autoscaling", "podDisruptionBudget"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "name": {"type": "string", "minLength": 1},
+        "replicaCount": {"$ref": "#/definitions/positive"},
+        "image": {"$ref": "#/definitions/image"},
+        "service": {"$ref": "#/definitions/service"},
+        "corsOrigins": {"type": "string"},
+        "resources": {"type": "object"},
+        "autoscaling": {
+          "type": "object",
+          "required": ["enabled", "minReplicas", "maxReplicas", "targetCPUUtilizationPercentage"],
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "minReplicas": {"$ref": "#/definitions/positive"},
+            "maxReplicas": {"$ref": "#/definitions/positive"},
+            "targetCPUUtilizationPercentage": {"$ref": "#/definitions/positive"},
+            "targetMemoryUtilizationPercentage": {"$ref": "#/definitions/positive"}
+          }
+        },
+        "podDisruptionBudget": {
+          "type": "object",
+          "required": ["enabled", "minAvailable"],
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "minAvailable": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    }
+  }
+}

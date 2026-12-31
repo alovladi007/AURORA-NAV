@@ -1,0 +1,37 @@
+{{- if and .Values.backend.enabled .Values.migrations.enabled }}
+{{- $component := list . "migration" }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "aurora.name" $component }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "aurora.labels" $component | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: {{ .Values.migrations.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "aurora.selector" $component | nindent 8 }}
+        sidecar.istio.io/inject: "false"
+    spec:
+      {{- include "aurora.podSettings" . | nindent 6 }}
+      restartPolicy: Never
+      securityContext:
+        {{- include "aurora.securityContext" 1000 | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "aurora.image" .Values.backend.image }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          securityContext:
+            {{- include "aurora.containerSecurity" . | nindent 12 }}
+          command: ["alembic", "upgrade", "head"]
+          env:
+            {{- include "aurora.backendEnv" (list . "migration") | nindent 12 }}
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+{{- end }}

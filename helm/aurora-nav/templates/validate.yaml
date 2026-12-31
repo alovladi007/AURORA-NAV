@@ -1,0 +1,22 @@
+{{/* Overridden names must remain unique within this release. */}}
+{{- $names := dict }}
+{{- $services := dict "backend" .Values.backend "frontend" .Values.frontend }}
+{{- $_ := set $services "worker" (dict "name" "worker" "enabled" (and .Values.backend.enabled .Values.worker.enabled)) }}
+{{- range $key, $service := .Values.microservices }}
+  {{- if and $service.enabled (or (gt (len $key) 55) (not (regexMatch "^[a-z]([-a-z0-9]*[a-z0-9])?$" $key))) }}
+    {{- fail (printf "Invalid microservices key %q" $key) }}
+  {{- end }}
+  {{- $_ := set $services (printf "microservices.%s" $key) $service }}
+{{- end }}
+{{- range $key, $optional := dict "timescaledb" .Values.timescaledb "feast" .Values.mlops.feast "triton" .Values.mlops.triton }}
+  {{- $_ := set $services $key (dict "name" $key "enabled" $optional.enabled) }}
+{{- end }}
+{{- range $key, $service := $services }}
+  {{- if $service.enabled }}
+    {{- $name := include "aurora.name" (list $ $service.name) }}
+    {{- if hasKey $names $name }}
+      {{- fail (printf "%s and %s resolve to the same resource name %s" $key (get $names $name) $name) }}
+    {{- end }}
+    {{- $_ := set $names $name $key }}
+  {{- end }}
+{{- end }}

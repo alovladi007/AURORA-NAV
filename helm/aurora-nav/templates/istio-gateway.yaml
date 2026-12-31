@@ -1,130 +1,72 @@
 {{- if .Values.istio.enabled }}
+{{- if not (or .Values.frontend.enabled .Values.backend.enabled) }}
+  {{- fail "Istio requires an enabled backend or frontend" }}
+{{- end }}
+{{- if .Values.istio.gateway.enabled }}
+{{- $gateway := include "aurora.name" (list . "gateway") }}
 apiVersion: networking.istio.io/v1beta1
 kind: Gateway
 metadata:
-  name: {{ .Values.istio.gateway.name }}
-  namespace: {{ .Release.Namespace }}
+  name: {{ $gateway }}
+  namespace: {{ .Release.Namespace | quote }}
 spec:
   selector:
     istio: ingressgateway
   servers:
-  - port:
-      number: 80
-      name: http
-      protocol: HTTP
-    hosts:
-    - "{{ .Values.global.domain }}"
-    - "*.{{ .Values.global.domain }}"
-    tls:
-      httpsRedirect: true
-  - port:
-      number: 443
-      name: https
-      protocol: HTTPS
-    hosts:
-    - "{{ .Values.global.domain }}"
-    - "*.{{ .Values.global.domain }}"
-    tls:
-      mode: SIMPLE
-      credentialName: {{ .Release.Name }}-tls-cert
+    - port: {number: 80, name: http, protocol: HTTP}
+      hosts: [{{ .Values.global.domain | quote }}]
+      tls:
+        httpsRedirect: true
+    - port: {number: 443, name: https, protocol: HTTPS}
+      hosts: [{{ .Values.global.domain | quote }}]
+      tls:
+        mode: SIMPLE
+        credentialName: {{ default (include "aurora.name" (list . "tls")) .Values.istio.gateway.credentialName | quote }}
 ---
 apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
-  name: aurora-nav-routes
-  namespace: {{ .Release.Namespace }}
+  name: {{ include "aurora.name" (list . "routes") }}
+  namespace: {{ .Release.Namespace | quote }}
 spec:
-  hosts:
-  - "{{ .Values.global.domain }}"
-  gateways:
-  - {{ .Values.istio.gateway.name }}
+  hosts: [{{ .Values.global.domain | quote }}]
+  gateways: [{{ $gateway }}]
   http:
-  # API routes to backend
-  - match:
-    - uri:
-        prefix: /api
-    route:
-    - destination:
-        host: {{ .Values.backend.name }}
-        port:
-          number: {{ .Values.backend.service.port }}
-    timeout: 30s
-    retries:
-      attempts: 3
-      perTryTimeout: 10s
-      retryOn: 5xx,reset,connect-failure,refused-stream
-  # Frontend routes
-  - match:
-    - uri:
-        prefix: /
-    route:
-    - destination:
-        host: {{ .Values.frontend.name }}
-        port:
-          number: {{ .Values.frontend.service.port }}
+    {{- range $role := list "backend" "frontend" }}
+    {{- $web := index $.Values $role }}
+    {{- if $web.enabled }}
+    - match:
+        {{- if eq $role "backend" }}
+        - uri: {exact: /api}
+        - uri: {prefix: /api/}
+        {{- else }}
+        - uri: {prefix: /}
+        {{- end }}
+      route:
+        - destination:
+            host: {{ include "aurora.name" (list $ $web.name) }}
+            port:
+              number: {{ $web.service.port }}
+      # API requests may enqueue work or create records.
+      retries: {attempts: 0}
+    {{- end }}
+    {{- end }}
+{{- end }}
+{{- range $role := list "backend" "frontend" }}
+{{- $web := index $.Values $role }}
+{{- if $web.enabled }}
 ---
-{{- if eq .Values.istio.mtls.mode "STRICT" }}
 apiVersion: security.istio.io/v1beta1
 kind: PeerAuthentication
 metadata:
-  name: default
-  namespace: {{ .Release.Namespace }}
+  name: {{ include "aurora.name" (list $ $web.name) }}
+  namespace: {{ $.Release.Namespace | quote }}
 spec:
+  selector:
+    matchLabels:
+      {{- include "aurora.selector" (list $ $role) | nindent 6 }}
   mtls:
-    mode: STRICT
-{{- end }}
----
-apiVersion: networking.istio.io/v1beta1
-kind: DestinationRule
-metadata:
-  name: {{ .Values.backend.name }}
-  namespace: {{ .Release.Namespace }}
-spec:
-  host: {{ .Values.backend.name }}
-  trafficPolicy:
-    connectionPool:
-      tcp:
-        maxConnections: 100
-      http:
-        http1MaxPendingRequests: 50
-        http2MaxRequests: 100
-        maxRequestsPerConnection: 2
-    loadBalancer:
-      simple: LEAST_REQUEST
-    outlierDetection:
-      consecutiveErrors: 5
-      interval: 30s
-      baseEjectionTime: 30s
-      maxEjectionPercent: 50
-      minHealthPercent: 40
-  subsets:
-  - name: v1
-    labels:
-      version: {{ .Values.backend.image.tag }}
----
-{{- range $name, $service := .Values.microservices }}
-{{- if $service.enabled }}
-apiVersion: networking.istio.io/v1beta1
-kind: DestinationRule
-metadata:
-  name: {{ $service.name }}
-  namespace: {{ $.Release.Namespace }}
-spec:
-  host: {{ $service.name }}
-  trafficPolicy:
-    connectionPool:
-      tcp:
-        maxConnections: 50
-      http:
-        http1MaxPendingRequests: 25
-        http2MaxRequests: 50
-    loadBalancer:
-      simple: ROUND_ROBIN
-    outlierDetection:
-      consecutiveErrors: 3
-      interval: 10s
-      baseEjectionTime: 30s
----
+    mode: {{ $.Values.istio.mtls.mode }}
 {{- end }}
 {{- end }}
 {{- end }}

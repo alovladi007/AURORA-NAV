@@ -1,0 +1,62 @@
+{{- if and .Values.backend.enabled .Values.worker.enabled }}
+{{- $component := list . "worker" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "aurora.name" $component }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "aurora.labels" $component | nindent 4 }}
+spec:
+  replicas: {{ .Values.worker.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "aurora.selector" $component | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "aurora.selector" $component | nindent 8 }}
+      annotations:
+        aurora-nav.io/credentials-revision: {{ .Values.credentials.revision | quote }}
+    spec:
+      {{- include "aurora.podSettings" . | nindent 6 }}
+      # The application's Celery hard task limit is 600 seconds.
+      terminationGracePeriodSeconds: 620
+      securityContext:
+        {{- include "aurora.securityContext" 1000 | nindent 8 }}
+      containers:
+        - name: worker
+          image: {{ include "aurora.image" .Values.backend.image }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          securityContext:
+            {{- include "aurora.containerSecurity" . | nindent 12 }}
+          command: ["celery", "-A", "app.workers.celery_app", "worker"]
+          args:
+            - --loglevel=info
+            - --concurrency={{ .Values.worker.concurrency }}
+            - --hostname=celery@$(POD_NAME)
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+            {{- include "aurora.backendEnv" (list . "worker") | nindent 12 }}
+          # A broker outage removes readiness without restarting active tasks.
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - exec celery -A app.workers.celery_app inspect ping --destination "celery@$POD_NAME" --timeout 4
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 12
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: {{ include "aurora.claim" . | quote }}
+{{- end }}
