@@ -36,6 +36,7 @@ from app.hydrography.api import router as hydrography_router
 from app.hydrography.travel import router as travel_router
 from app.notebooks.api import router as notebook_router
 from app.ocean_ai.api import router as ocean_ai_router
+from app.ocean_ai.field_guide import router as guide_router
 from app.ocean_ai.terminology import router as terminology_router
 from app.ocean_ai.unit_api import router as units_router
 from app.relief.api import router as relief_router
@@ -140,6 +141,7 @@ app.include_router(hydrography_router, prefix=settings.API_V1_PREFIX)
 app.include_router(travel_router, prefix=settings.API_V1_PREFIX)
 app.include_router(notebook_router, prefix=settings.API_V1_PREFIX)
 app.include_router(ocean_ai_router, prefix=settings.API_V1_PREFIX)
+app.include_router(guide_router, prefix=settings.API_V1_PREFIX)
 app.include_router(terminology_router, prefix=settings.API_V1_PREFIX)
 app.include_router(units_router, prefix=settings.API_V1_PREFIX)
 app.include_router(relief_router, prefix=settings.API_V1_PREFIX)

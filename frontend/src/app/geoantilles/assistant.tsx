@@ -4,6 +4,9 @@ import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { apiPost } from '@/lib/api-config';
 import { BASE, count, show, useOcean } from './data';
 import { Terms } from './terms';
+import { FieldGuide } from './fieldguide';
+import type { Workspace } from './atlas';
+import type { Selection } from './buoy';
 import { UnitLab } from './units';
 import { Metric, Source, Loading } from './chart';
 import s from './ocean.module.css';
@@ -41,7 +44,13 @@ type Prediction = {
   context_tokens: number;
   truncated: boolean;
 };
-export function AssistantPanel() {
+export function AssistantPanel({
+  context,
+  selection,
+}: {
+  context: Workspace;
+  selection: Selection;
+}) {
   const { data, isError, refetch } = useOcean<Status>('ocean-ai/status');
   const [question, setQuestion] = useState('How does temperature affect sound in the ocean?');
   const [prompt, setPrompt] = useState('The temperature of the ocean');
@@ -268,6 +277,7 @@ export function AssistantPanel() {
           </div>
         </aside>
       </div>
+      <FieldGuide context={context} selection={selection} enabled={data.llm_enabled} />
       <div style={{ marginTop: 18 }}>
         <Terms />
       </div>

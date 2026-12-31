@@ -1,0 +1,119 @@
+.field {
+  margin-top: 18px;
+}
+.heading,
+.context,
+.lang,
+.match,
+.context button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.heading {
+  justify-content: space-between;
+  gap: 10px;
+}
+.lang {
+  gap: 3px;
+  background: var(--wash);
+  border-radius: 6px;
+  padding: 4px;
+}
+.lang button {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--sub);
+  padding: 7px 12px;
+  border-radius: 4px;
+}
+.lang button[aria-pressed='true'] {
+  color: white;
+  background: var(--dark);
+}
+.context {
+  gap: 8px;
+  margin: 18px 0;
+}
+.context button {
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  color: var(--teal);
+  font-size: 13px;
+  border-radius: 5px;
+}
+.context button:hover {
+  background: var(--wash);
+}
+.answers {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(0, 3fr);
+  gap: 18px;
+  margin: 10px 0;
+}
+.answers button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  color: var(--ink);
+  border-left: 3px solid transparent;
+  border-radius: 1px;
+}
+.answers button[aria-pressed='true'] {
+  border-color: var(--teal);
+  font-weight: 600;
+  color: var(--teal);
+  background: var(--wash);
+}
+.answers button:hover {
+  background: var(--wash);
+}
+.reading {
+  padding: 17px 21px;
+  background: var(--wash);
+  border-radius: 6px;
+}
+.reading p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 8px 0 14px;
+}
+.reading code {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.match {
+  gap: 12px;
+  align-items: end;
+}
+.match label {
+  flex: 1 1 270px;
+  font-weight: 500;
+  color: var(--sub);
+  font-size: 13px;
+}
+.match input {
+  display: block;
+  width: 100%;
+  font-size: 15px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-top: 4px;
+}
+@media (max-width: 700px) {
+  .answers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .lang button {
+    padding: 6px 9px;
+  }
+  .reading {
+    padding: 13px;
+  }
+}

@@ -173,7 +173,7 @@ export default function GeoAntilles() {
       {tab === 'Buoy lab' && <BuoyPanel {...context} selection={selection} change={choose} />}
       {tab === 'Storm archive' && <StormPanel {...context} />}
       {tab === 'Notebook' && <Notebook context={context} selection={selection} stormId={stormId} />}
-      {tab === 'Ocean AI' && <AssistantPanel />}
+      {tab === 'Ocean AI' && <AssistantPanel context={context} selection={selection} />}
       <p className={s.disclaimer}>
         Historical research and simulation only. The gridded data, storm tracks and model estimates
         are unsuitable for navigation or real-time safety decisions.
