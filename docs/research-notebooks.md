@@ -73,3 +73,13 @@ The checksum detects changes to evidence relative to a saved digest. Keep the or
 ## Local development
 
 The Alembic revision `research_notes_20261231` follows `enum_labels_20261230`. Apply migrations using the project’s normal backend setup. The notebook tests use an in-memory SQLite database, bearer tokens, a migration round trip and the packaged archives. From `backend/`, run `OPENBLAS_NUM_THREADS=1 python -m pytest -o addopts='' -q tests/test_research_notes.py`.
+
+## Verify the connected notebook in Chromium
+
+Use only disposable local test services. This check creates a new user, organization, project and note, which remain in the test database. Start the web app and migrated API with a dedicated test database. Install Playwright for Python and its Chromium browser in the test environment. Run from the repository root.
+
+```bash
+python integrations/geoantilles/notebook.py --test-fixtures
+```
+
+The check signs in through the browser, selects a 2016 buoy month and storm, saves the four-source snapshot, reloads the page and validates the JSON download. Both URLs are restricted to HTTP on loopback. Set `AURORA_BROWSER` to an existing Chromium executable if needed.

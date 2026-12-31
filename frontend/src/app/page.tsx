@@ -4,11 +4,18 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 
+const api = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const repository = 'https://github.com/alovladi007/AURORA-NAV';
+
 export default function HomePage() {
+  const [reliefError, setReliefError] = useState(false);
   const { isAuthenticated, user } = useAuth();
 
   interface Feature {
@@ -48,7 +55,7 @@ export default function HomePage() {
     },
     {
       title: 'Machine Learning',
-      description: 'AI-powered channel prediction, INS error correction, and real-time anomaly detection.',
+      description: 'Explore channel prediction, INS error correction and anomaly detection with simulation data.',
       icon: (
         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -73,55 +80,54 @@ export default function HomePage() {
   ];
 
   const capabilities = [
-    { label: 'Sensor Types', value: '8+', desc: 'IMU, DVL, LBL, USBL, Pressure, GPS, TAN, Compass' },
-    { label: 'Simulation Types', value: '22+', desc: 'Navigation, Communications, ML predictions' },
-    { label: 'CEP Accuracy', value: '<0.5%', desc: 'With multi-sensor EKF fusion' },
-    { label: 'Data Rate', value: '100 kbps', desc: 'Acoustic communications bandwidth' },
+    { label: 'Regional relief', value: '77.76M', desc: 'Source cells · NOAA ETOPO 2022' },
+    { label: 'Ocean profiles', value: '20,235', desc: 'Gridded profiles · World Ocean Atlas 2023' },
+    { label: 'Atlantic storms', value: '1,988', desc: 'Best tracks · 1851–2025' },
+    { label: 'Buoy archive', value: '15 sites', desc: 'Hourly observations · 2005–2025' },
   ];
 
   return (
     <div className="min-h-screen">
-      {/* Masthead */}
       <section className="bg-paper border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-          <div className="max-w-3xl">
-            <p className="eyebrow mb-4">ATLAS Robotics &amp; Sensors · Simulation Platform</p>
-
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 grid lg:grid-cols-2 items-center gap-9 lg:gap-14">
+          <div>
+            <p className="eyebrow mb-4">ATLAS Robotics &amp; Sensors · Ocean research</p>
             <h1 className="text-4xl md:text-5xl mb-5">AURORA-NAV</h1>
-
             <p className="text-lg md:text-xl text-ink-body mb-8">
-              Mission simulation and navigation analysis for autonomous underwater
-              vehicles — multi-sensor fusion, acoustic communications modelling,
-              and statistical mission planning.
+              Explore the Caribbean from the seafloor to the surface. Compare storm tracks
+              with buoy observations, study underwater sound and run navigation simulations.
             </p>
-
             <div className="flex flex-wrap gap-3">
-              <Link href="/simulations">
-                <Button size="lg" className="bg-accent hover:bg-accent-hover text-white px-8">
-                  Explore Simulations
-                </Button>
-              </Link>
-              {isAuthenticated ? (
-                <Link href="/orgs">
-                  <Button size="lg" variant="outline" className="border-rule-strong text-ink hover:bg-paper-alt px-8">
-                    Go to Dashboard
-                  </Button>
-                </Link>
-              ) : (
-                <Link href="/signup">
-                  <Button size="lg" variant="outline" className="border-rule-strong text-ink hover:bg-paper-alt px-8">
-                    Create an Account
-                  </Button>
-                </Link>
-              )}
+              <Button asChild size="lg" className="bg-accent hover:bg-accent-hover text-white px-6">
+                <Link href="/geoantilles">Open GeoAntilles <ArrowUpRight size={18} className="ml-2" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="border-rule-strong text-ink hover:bg-paper-alt px-6">
+                <Link href="/simulations">Explore simulations</Link>
+              </Button>
             </div>
-
-            {isAuthenticated && (
-              <p className="mt-6 text-ink-muted">
-                Signed in as <span className="font-mono text-ink-body">{user?.email}</span>
-              </p>
-            )}
+            <p className="mt-5 text-sm text-ink-muted">
+              {isAuthenticated ? <Link href="/orgs" className="underline">Dashboard for {user?.email}</Link> :
+              <>Public archives are open. <Link href="/signup" className="underline">Create an account</Link> to organize projects.</>}
+            </p>
           </div>
+          <Link href="/geoantilles" className="group block overflow-hidden rounded-xl bg-[#102b44] text-white border border-rule">
+            <div className="relative aspect-[3/2]">
+              {!reliefError ? (
+                <Image unoptimized priority fill
+                  alt="Shaded elevation of the Caribbean with dark blue ocean basins and green island relief"
+                  src={api + '/api/v1/relief/map.png?layer=mean'}
+                  onError={() => setReliefError(true)}
+                />
+              ) : (
+                <p className="absolute inset-0 flex items-center justify-center p-6">Map unavailable. Check the data service.</p>
+              )}
+              <span className="absolute left-4 top-4 rounded bg-[#0a223ae6] px-3 py-2 text-xs uppercase tracking-widest">GeoAntilles</span>
+            </div>
+            <div className="flex justify-between items-center gap-2 px-5 py-3">
+              <span className="text-sm">Caribbean relief · NOAA ETOPO 2022</span>
+              <ArrowUpRight size={18} className="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />
+            </div>
+          </Link>
         </div>
       </section>
 
@@ -145,11 +151,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-ink mb-4">
-              Complete AUV Simulation Platform
+              Simulation and project tools
             </h2>
             <p className="text-ink-body max-w-2xl mx-auto">
-              From sensor-level simulations to enterprise project management, AURORA-NAV provides
-              everything you need for underwater vehicle development.
+              Test how sensor errors, communication settings and ocean conditions influence a simulated mission.
             </p>
           </div>
 
@@ -242,7 +247,7 @@ export default function HomePage() {
               <h3 className="text-xl font-bold text-ink mb-6">Resources</h3>
               <div className="space-y-4">
                 <a
-                  href="http://localhost:5002/api/v1/docs"
+                  href={api + '/api/v1/docs'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block p-4 bg-paper rounded-lg hover:bg-paper-alt transition-colors"
@@ -480,7 +485,13 @@ export default function HomePage() {
 
             {/* Contact Form */}
             <div>
-              <form className="space-y-4">
+              <form className="space-y-4" onSubmit={event => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                const message = String(form.get('message')) + '\n\n' + String(form.get('name')) + ' · ' + String(form.get('email'));
+                window.location.href = 'mailto:support@aurora-nav.com?subject=AURORA-NAV&body=' + encodeURIComponent(message);
+              }}>
+                <p className="text-ink-muted text-sm">Review and send your message in your email app.</p>
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-ink-body mb-1">
                     Name
@@ -488,7 +499,7 @@ export default function HomePage() {
                   <input
                     type="text"
                     id="name"
-                    name="name"
+                    name="name" required
                     placeholder="Your Name"
                     className="w-full px-4 py-3 rounded-lg border border-rule bg-surface text-ink placeholder:text-ink-faint focus:ring-2 focus:ring-accent focus:border-transparent transition-colors"
                   />
@@ -501,7 +512,7 @@ export default function HomePage() {
                   <input
                     type="email"
                     id="email"
-                    name="email"
+                    name="email" required
                     placeholder="your@email.com"
                     className="w-full px-4 py-3 rounded-lg border border-rule bg-surface text-ink placeholder:text-ink-faint focus:ring-2 focus:ring-accent focus:border-transparent transition-colors"
                   />
@@ -513,7 +524,7 @@ export default function HomePage() {
                   </label>
                   <textarea
                     id="message"
-                    name="message"
+                    name="message" required
                     rows={4}
                     placeholder="Your message..."
                     className="w-full px-4 py-3 rounded-lg border border-rule bg-surface text-ink placeholder:text-ink-faint focus:ring-2 focus:ring-accent focus:border-transparent transition-colors resize-none"
@@ -521,7 +532,7 @@ export default function HomePage() {
                 </div>
 
                 <Button type="submit" className="w-full bg-accent hover:bg-accent-hover text-white py-3">
-                  Send Message
+                  Open email draft
                   <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                   </svg>
@@ -551,12 +562,12 @@ export default function HomePage() {
                 Enterprise-grade simulation platform for AUV development and mission planning.
               </p>
               <div className="flex space-x-4">
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white transition-colors">
+                <a href={repository} target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white transition-colors">
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
                   </svg>
                 </a>
-                <a href="http://localhost:5002/api/v1/docs" target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white transition-colors">
+                <a href={api + '/api/v1/docs'} target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
@@ -579,7 +590,7 @@ export default function HomePage() {
             <div>
               <h4 className="text-sm font-semibold uppercase tracking-wider text-ink-muted mb-4">Resources</h4>
               <ul className="space-y-2">
-                <li><a href="http://localhost:5002/api/v1/docs" target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white text-sm transition-colors">API Documentation</a></li>
+                <li><a href={api + '/api/v1/docs'} target="_blank" rel="noopener noreferrer" className="text-ink-muted hover:text-white text-sm transition-colors">API Documentation</a></li>
                 <li><Link href="/orgs" className="text-ink-muted hover:text-white text-sm transition-colors">Dashboard</Link></li>
                 <li><Link href="/login" className="text-ink-muted hover:text-white text-sm transition-colors">Sign In</Link></li>
                 <li><Link href="/signup" className="text-ink-muted hover:text-white text-sm transition-colors">Create Account</Link></li>
@@ -593,12 +604,8 @@ export default function HomePage() {
               &copy; {new Date().getFullYear()} AURORA-NAV. All rights reserved.
             </p>
             <div className="flex items-center space-x-6 mt-4 md:mt-0">
-              <span className="text-ink-muted text-xs">
-                Backend: <span className="text-green-400">localhost:5002</span>
-              </span>
-              <span className="text-ink-muted text-xs">
-                Frontend: <span className="text-green-400">localhost:5003</span>
-              </span>
+              <a href={api + '/health'} className="text-ink-muted text-xs hover:underline">Service health</a>
+              <Link href="/geoantilles" className="text-ink-muted text-xs hover:underline">GeoAntilles</Link>
             </div>
           </div>
         </div>

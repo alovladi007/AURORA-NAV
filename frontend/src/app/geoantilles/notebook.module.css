@@ -1,0 +1,301 @@
+.book,
+.signIn {
+  overflow-wrap: anywhere;
+}
+
+.book .picker {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 0.85fr) minmax(0, 1.05fr);
+  gap: 18px;
+}
+
+.book .picker h2,
+.signIn > div > div,
+.coords,
+.row,
+.saved,
+.submit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.book .picker h2 {
+  font-size: 21px;
+  align-self: center;
+  gap: 10px;
+}
+
+.picker svg,
+.saved,
+.coords svg {
+  color: var(--teal);
+  flex: none;
+}
+
+.layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(290px, 1fr) minmax(0, 2fr);
+  gap: 18px;
+}
+
+.signIn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 390px);
+  align-items: center;
+  gap: 32px;
+  padding: clamp(20px, 4vw, 48px);
+}
+
+.signIn > div {
+  max-width: 430px;
+}
+
+.signIn h2 {
+  margin: 12px 0;
+}
+
+.signIn form,
+.editor {
+  display: grid;
+  gap: 14px;
+}
+
+.row {
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+
+.row > button,
+.row > a,
+.row > div > button,
+.pages > div > button {
+  margin-top: 0;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--dark);
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+
+.icon:enabled:hover,
+.list button:enabled:hover {
+  background: #f4f8f7;
+}
+
+.list {
+  max-height: min(61vh, 645px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.list button {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  gap: 5px;
+  padding: 14px 18px;
+  box-shadow: inset 0 -1px 0 var(--border);
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.list button:last-child {
+  box-shadow: none;
+}
+
+.list button[aria-pressed='true'] {
+  background: var(--wash);
+  box-shadow: inset 3px 0 0 var(--teal);
+}
+
+.book .list button:focus-visible {
+  outline-offset: -3px;
+}
+
+.list strong {
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: 620;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.coords {
+  font:
+    500 12px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--sub);
+  gap: 5px;
+}
+
+.pages {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding: 12px 18px;
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.pages .row {
+  gap: 6px;
+}
+
+.pages span {
+  margin-right: auto;
+}
+
+.editor textarea {
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.counter {
+  display: block;
+  margin-top: 4px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 450;
+}
+
+.options {
+  background: var(--wash);
+  padding: 14px 16px;
+  border-radius: 6px;
+}
+
+.options legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.options p {
+  clear: both;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.book .options label {
+  margin-top: 10px;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--dark);
+  cursor: pointer;
+}
+
+.options input,
+.submit button {
+  flex: none;
+}
+
+.submit {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.submit p {
+  margin: 0;
+  max-width: 46ch;
+}
+
+.saved {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.text {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  margin: 18px 0 22px;
+  font-size: 15px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 13px 0 20px;
+}
+
+.metrics:empty {
+  display: none;
+}
+
+.book .citation {
+  margin-top: 12px;
+}
+
+.book .citation code {
+  margin-top: 4px;
+  color: var(--sub);
+}
+
+@media (max-width: 930px) {
+  .book .picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .book .picker h2 {
+    grid-column: 1 / -1;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 810px) {
+  .layout,
+  .signIn {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .list {
+    max-height: 190px;
+  }
+
+  .list button {
+    padding: 11px 14px;
+    gap: 2px;
+  }
+
+  .pages {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 530px) {
+  .book .picker {
+    grid-template-columns: 1fr;
+  }
+
+  .submit {
+    display: grid;
+    gap: 10px;
+  }
+
+  .row {
+    column-gap: 9px;
+  }
+}
