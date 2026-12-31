@@ -1,0 +1,1443 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 8720,
+      "radius_m": 0.40704448,
+      "wave": {
+        "coefficients": [
+          -0.126268704315,
+          -0.177255995949,
+          -0.097862647234,
+          0.04521546747,
+          -0.037116910553,
+          -0.039142927253,
+          0.075607931014,
+          0.016854752284,
+          0.027730354438
+        ],
+        "train_n": 96166
+      },
+      "weather": {
+        "coefficients": [
+          -0.225934889833,
+          -0.363027810523,
+          -0.09242043971,
+          0.007145398665,
+          -0.04228162863,
+          -0.046630002865,
+          0.05423899669,
+          0.014243208444,
+          0.038745127764,
+          0.300848108872,
+          0.049526462088,
+          -0.005689616869,
+          0.006026103206,
+          0.053480081706,
+          -0.008890259627
+        ],
+        "train_n": 90447
+      }
+    },
+    "24": {
+      "calibration_n": 8708,
+      "radius_m": 0.5477984,
+      "wave": {
+        "coefficients": [
+          -0.230707748792,
+          -0.323227525753,
+          -0.09920751614,
+          0.034027904027,
+          -0.000164099621,
+          0.054968996821,
+          0.03485698894,
+          0.030819027155,
+          0.049944579509
+        ],
+        "train_n": 95858
+      },
+      "weather": {
+        "coefficients": [
+          -0.324172509604,
+          -0.505328184172,
+          -0.087621595932,
+          -0.000319982773,
+          -0.015353786654,
+          0.045844841917,
+          0.012900284989,
+          0.027205752991,
+          0.060251550627,
+          0.308279580355,
+          0.016989652327,
+          -0.031682584961,
+          0.02013404907,
+          0.034815401485,
+          -0.007716102882
+        ],
+        "train_n": 90156
+      }
+    },
+    "3": {
+      "calibration_n": 8729,
+      "radius_m": 0.19441931,
+      "wave": {
+        "coefficients": [
+          -0.033082954244,
+          -0.046574106799,
+          -0.12510460749,
+          0.074520720336,
+          -0.00025310702,
+          -0.025860672207,
+          0.020881219718,
+          0.00459010286,
+          0.007246061319
+        ],
+        "train_n": 96470
+      },
+      "weather": {
+        "coefficients": [
+          -0.094119518576,
+          -0.15056418176,
+          -0.127158733945,
+          0.049628948363,
+          -0.004525168016,
+          -0.03073114858,
+          0.006881011438,
+          0.004293653051,
+          0.012714242994,
+          0.168513084062,
+          0.057335159113,
+          0.012658938398,
+          0.014699189278,
+          0.033571820261,
+          -0.000793105243
+        ],
+        "train_n": 90736
+      }
+    },
+    "6": {
+      "calibration_n": 8726,
+      "radius_m": 0.28955361,
+      "wave": {
+        "coefficients": [
+          -0.065802148195,
+          -0.092650825504,
+          -0.100932331707,
+          0.070941583824,
+          -0.019545392573,
+          -0.04154848393,
+          0.045331853147,
+          0.008979838902,
+          0.01457412993
+        ],
+        "train_n": 96360
+      },
+      "weather": {
+        "coefficients": [
+          -0.149428607319,
+          -0.24223145561,
+          -0.097211057547,
+          0.037534725086,
+          -0.029241176135,
+          -0.049772789819,
+          0.026664119024,
+          0.007587355306,
+          0.022995527213,
+          0.241373322479,
+          0.061643699129,
+          0.002539426494,
+          0.022528391599,
+          0.048728212877,
+          -0.014628969058
+        ],
+        "train_n": 90635
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 1.049536,
+        "n": 41,
+        "persistence_mae_m": 0.885366
+      },
+      "coverage_pct": 91.29,
+      "gain_interval_m": [
+        0.00751,
+        0.02159
+      ],
+      "mae_m": 0.179198,
+      "n": 8499,
+      "persistence_mae_m": 0.193717,
+      "persistence_rmse_m": 0.270732,
+      "rmse_m": 0.251047,
+      "skill_pct": 7.495
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 1.5846,
+        "n": 41,
+        "persistence_mae_m": 1.332927
+      },
+      "coverage_pct": 92.53,
+      "gain_interval_m": [
+        0.00802,
+        0.03718
+      ],
+      "mae_m": 0.243748,
+      "n": 8496,
+      "persistence_mae_m": 0.266525,
+      "persistence_rmse_m": 0.360232,
+      "rmse_m": 0.328955,
+      "skill_pct": 8.546
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.381094,
+        "n": 41,
+        "persistence_mae_m": 0.319024
+      },
+      "coverage_pct": 90.21,
+      "gain_interval_m": [
+        0.00167,
+        0.00502
+      ],
+      "mae_m": 0.087833,
+      "n": 8512,
+      "persistence_mae_m": 0.091255,
+      "persistence_rmse_m": 0.128666,
+      "rmse_m": 0.12358,
+      "skill_pct": 3.749
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.654306,
+        "n": 41,
+        "persistence_mae_m": 0.513659
+      },
+      "coverage_pct": 91.17,
+      "gain_interval_m": [
+        0.00417,
+        0.01143
+      ],
+      "mae_m": 0.128457,
+      "n": 8504,
+      "persistence_mae_m": 0.136289,
+      "persistence_rmse_m": 0.191458,
+      "rmse_m": 0.180849,
+      "skill_pct": 5.746
+    }
+  },
+  "station": {
+    "first": "2005-10-10T22:00:00Z",
+    "hourly_rows": 125221,
+    "id": "42057",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 16.975,
+    "lon": -81.578,
+    "name": "Western Caribbean - 195 NM WSW of Negril, Jamaica",
+    "provider": "NOAA NDBC",
+    "raw_rows": 399511,
+    "source_bytes": 22449192,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42057",
+    "wave_hours": 116909,
+    "wave_months": {
+      "2005": [
+        10,
+        11
+      ],
+      "2006": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        12
+      ],
+      "2007": [],
+      "2008": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "2009": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2010": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "2011": [
+        1,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "2017": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2005": {
+      "duplicate_rows": 0,
+      "first": "2005-10-10T22:00:00Z",
+      "hourly_rows": 1019,
+      "hourly_sha256": "61052209639aef9f784afdef3cdbd394a92374c24fd8bf9c4afa25b3dd657f33",
+      "id": "42057",
+      "last": "2005-11-22T10:00:00Z",
+      "lat": 14.99,
+      "lon": -79.99,
+      "name": "Western Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 1019,
+          "missing": 0,
+          "valid": 1019
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 984,
+          "missing": 35,
+          "valid": 984
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 1019,
+          "missing": 0,
+          "valid": 1019
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 984,
+          "missing": 35,
+          "valid": 984
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 1019,
+          "missing": 0,
+          "valid": 1019
+        }
+      },
+      "raw_rows": 1019,
+      "schema": 1,
+      "source_bytes": 61064,
+      "source_sha256": "bf566c8b69257ba64ff9f81c1d362c50f4976349173d2db557967b5b9eb15e6c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2005.nc",
+      "wave_hours": 984,
+      "year": 2005
+    },
+    "2006": {
+      "duplicate_rows": 0,
+      "first": "2006-06-02T12:00:00Z",
+      "hourly_rows": 4261,
+      "hourly_sha256": "03ece12d3432a8252a64b1084a48cca41a3298efc6e174708e7a49de3d9ba86c",
+      "id": "42057",
+      "last": "2006-12-31T23:00:00Z",
+      "lat": 16.834,
+      "lon": -81.501,
+      "name": "Western Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4261,
+          "missing": 0,
+          "valid": 4261
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 3915,
+          "missing": 346,
+          "valid": 3915
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4261,
+          "missing": 0,
+          "valid": 4261
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 3915,
+          "missing": 346,
+          "valid": 3915
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 4261,
+          "missing": 0,
+          "valid": 4261
+        }
+      },
+      "raw_rows": 4261,
+      "schema": 1,
+      "source_bytes": 242620,
+      "source_sha256": "d235205f14428e5cdf1835fff8ce05564f0ae99764900b77f71764199f5f28b3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2006.nc",
+      "wave_hours": 3915,
+      "year": 2006
+    },
+    "2007": {
+      "duplicate_rows": 0,
+      "first": "2007-01-01T00:00:00Z",
+      "hourly_rows": 3472,
+      "hourly_sha256": "e68022df07cfec66e1d5305fea744d714a6a0a91e7ed9e3e9f45e2a48129e19a",
+      "id": "42057",
+      "last": "2007-07-03T20:00:00Z",
+      "lat": 16.834,
+      "lon": -81.501,
+      "name": "Western Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 3406,
+          "missing": 66,
+          "valid": 3406
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 3472,
+          "valid": 0
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 3468,
+          "missing": 4,
+          "valid": 3468
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 3472,
+          "valid": 0
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 3472,
+          "missing": 0,
+          "valid": 3472
+        }
+      },
+      "raw_rows": 3472,
+      "schema": 1,
+      "source_bytes": 198436,
+      "source_sha256": "1e66cd35edd536c0dce05be44a56194743af66b1394be8aeed08c4aebbc56e92",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2007.nc",
+      "wave_hours": 0,
+      "year": 2007
+    },
+    "2008": {
+      "duplicate_rows": 0,
+      "first": "2008-04-30T23:00:00Z",
+      "hourly_rows": 5877,
+      "hourly_sha256": "7eb60a50ae344614ec7a9881c5ab07340da7c495c2bc4a0b44d09f6c638c5a91",
+      "id": "42057",
+      "last": "2008-12-31T22:00:00Z",
+      "lat": 17.003,
+      "lon": -81.501,
+      "name": "Western Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5872,
+          "missing": 5,
+          "valid": 5872
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4401,
+          "missing": 1476,
+          "valid": 4401
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5875,
+          "missing": 2,
+          "valid": 5875
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4405,
+          "missing": 1472,
+          "valid": 4405
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5877,
+          "missing": 0,
+          "valid": 5877
+        }
+      },
+      "raw_rows": 5877,
+      "schema": 1,
+      "source_bytes": 333116,
+      "source_sha256": "d0da104f11f3c8797531b0ced6efb26c414d9009cda10119268931d770c82412",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2008.nc",
+      "wave_hours": 4405,
+      "year": 2008
+    },
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-01-01T00:00:00Z",
+      "hourly_rows": 8743,
+      "hourly_sha256": "d22a86e6fcb035b3e97ca077d18abf2d3c5e76c4a80c5531008abbbe905120cb",
+      "id": "42057",
+      "last": "2009-12-31T22:00:00Z",
+      "lat": 17.003,
+      "lon": -81.501,
+      "name": "Western Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8743,
+          "missing": 0,
+          "valid": 8743
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6140,
+          "missing": 2604,
+          "valid": 6140
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8743,
+          "missing": 0,
+          "valid": 8743
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6140,
+          "missing": 2604,
+          "valid": 6140
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8743,
+          "missing": 0,
+          "valid": 8743
+        }
+      },
+      "raw_rows": 8744,
+      "schema": 1,
+      "source_bytes": 493668,
+      "source_sha256": "b24c96ff6c7f52f7a636859fc01f3245559528fe91dc382344698b16b4cb58d1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2009.nc",
+      "wave_hours": 6140,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-05-25T18:00:00Z",
+      "hourly_rows": 2798,
+      "hourly_sha256": "6ddcea230130e32d90f1472c65991a761fb2e4ad74dbf670126f6f10912cc228",
+      "id": "42057",
+      "last": "2010-09-19T07:00:00Z",
+      "lat": 17.003,
+      "lon": -81.501,
+      "name": "Western Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2798,
+          "missing": 0,
+          "valid": 2798
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2791,
+          "missing": 7,
+          "valid": 2791
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2797,
+          "missing": 1,
+          "valid": 2797
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2796,
+          "missing": 2,
+          "valid": 2796
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2798,
+          "missing": 0,
+          "valid": 2798
+        }
+      },
+      "raw_rows": 2798,
+      "schema": 1,
+      "source_bytes": 160692,
+      "source_sha256": "fec296419886f4721b36b3b04e4e8784c1ceb1ce6db95fc406ff0d1ab6cb7a73",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2010.nc",
+      "wave_hours": 2796,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 4788,
+      "hourly_sha256": "7fbc6988645a7f450ce7e00793aa887bf7bf0250c4f9d8e9a3540577535369f1",
+      "id": "42057",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 17.003,
+      "lon": -81.501,
+      "name": "Western Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 4787,
+          "missing": 1,
+          "valid": 4787
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 4732,
+          "missing": 56,
+          "valid": 4732
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 4787,
+          "missing": 1,
+          "valid": 4787
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 4779,
+          "missing": 9,
+          "valid": 4779
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 4788,
+          "missing": 0,
+          "valid": 4788
+        }
+      },
+      "raw_rows": 4789,
+      "schema": 1,
+      "source_bytes": 272188,
+      "source_sha256": "f73f8335301cfcd85464a121394887cdb6f4ae307040afab9deb406d63a2f03a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2011.nc",
+      "wave_hours": 4779,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8752,
+      "hourly_sha256": "3bbe2e900c5fd394897230fe9478bb667a10637dac73c9ab922ef4b64198af60",
+      "id": "42057",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 17.002,
+      "lon": -81.501,
+      "name": "Western Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8581,
+          "missing": 171,
+          "valid": 8581
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8734,
+          "missing": 18,
+          "valid": 8734
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8581,
+          "missing": 171,
+          "valid": 8581
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8735,
+          "missing": 17,
+          "valid": 8735
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 5236,
+          "missing": 3516,
+          "valid": 5236
+        }
+      },
+      "raw_rows": 8753,
+      "schema": 1,
+      "source_bytes": 494172,
+      "source_sha256": "b303b84fff71cd02448fd17f5acab95556a8c37c9c8a5bf0e80b44f2e7b94f59",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2012.nc",
+      "wave_hours": 8735,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8712,
+      "hourly_sha256": "5e94f78a1c68a6f008f094d7723db2ceb0d6968627cdad7514c3316de1592247",
+      "id": "42057",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 17.002,
+      "lon": -81.501,
+      "name": "Western Caribbean - 195 NM WSW of Negril Jamiaca",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8701,
+          "missing": 11,
+          "valid": 8701
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8684,
+          "missing": 28,
+          "valid": 8684
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8712,
+          "missing": 0,
+          "valid": 8712
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8684,
+          "missing": 28,
+          "valid": 8684
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6682,
+          "missing": 2031,
+          "valid": 6682
+        }
+      },
+      "raw_rows": 8713,
+      "schema": 1,
+      "source_bytes": 491960,
+      "source_sha256": "ed0f04007f676cecb140b10559d752143c6fae99c69292c4bc9d932c12d27d4f",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2013.nc",
+      "wave_hours": 8684,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8745,
+      "hourly_sha256": "3b95cf0412623ec749ea9a2604e2f493a136f03af993fc34e979fe1746893a0c",
+      "id": "42057",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 17.002,
+      "lon": -81.501,
+      "name": "Western Caribbean - 195 NM WSW of Negril Jamiaca",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8745,
+          "missing": 0,
+          "valid": 8745
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8742,
+          "missing": 3,
+          "valid": 8742
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8745,
+          "missing": 0,
+          "valid": 8745
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8742,
+          "missing": 3,
+          "valid": 8742
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8745,
+          "missing": 0,
+          "valid": 8745
+        }
+      },
+      "raw_rows": 8746,
+      "schema": 1,
+      "source_bytes": 493976,
+      "source_sha256": "adcd731ba6c137d70f08629155387852cba1014efbec7c2bca50712759be1484",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2014.nc",
+      "wave_hours": 8742,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8741,
+      "hourly_sha256": "d92a7ec49dcb4fafb4ba8ccc3639ea2f080eda1a1480abeb166f961db13afa5e",
+      "id": "42057",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 17.002,
+      "lon": -81.501,
+      "name": "Western Caribbean - 195 NM WSW of Negril Jamaica",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8741,
+          "missing": 0,
+          "valid": 8741
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8741,
+          "missing": 0,
+          "valid": 8741
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8740,
+          "missing": 1,
+          "valid": 8740
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8741,
+          "missing": 0,
+          "valid": 8741
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8741,
+          "missing": 0,
+          "valid": 8741
+        }
+      },
+      "raw_rows": 8742,
+      "schema": 1,
+      "source_bytes": 493584,
+      "source_sha256": "8df30ba859baf07bd709ee3defa2e4306434d17786f3cc9243eca7be403376c1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2015.nc",
+      "wave_hours": 8741,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 4346,
+      "hourly_sha256": "8701388cbf6ba33a0050c1fcdda8e037157c4cf320b22f5dc8e6201f155e6735",
+      "id": "42057",
+      "last": "2016-06-30T22:00:00Z",
+      "lat": 17.002,
+      "lon": -81.501,
+      "name": "Western Caribbean - 195 NM WSW of Negril Jamaica",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 4346,
+          "missing": 0,
+          "valid": 4346
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 4333,
+          "missing": 13,
+          "valid": 4333
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 4329,
+          "missing": 17,
+          "valid": 4329
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 4345,
+          "missing": 1,
+          "valid": 4345
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 4346,
+          "missing": 0,
+          "valid": 4346
+        }
+      },
+      "raw_rows": 4347,
+      "schema": 1,
+      "source_bytes": 247464,
+      "source_sha256": "9db29cc6a6990c27a77a01a21b3ec4289bd66be77dfb8b61f6975e0e90393627",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2016.nc",
+      "wave_hours": 4345,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-03-05T06:00:00Z",
+      "hourly_rows": 7216,
+      "hourly_sha256": "dd5d5464333fab93a4a3c616b28b2d060e497e03b704d171719d480e2c44196d",
+      "id": "42057",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 16.908,
+      "lon": -81.422,
+      "name": "Western Caribbean - 195 NM WSW of Negril, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7216,
+          "missing": 9,
+          "valid": 43227
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7189,
+          "missing": 36047,
+          "valid": 7189
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7216,
+          "missing": 256,
+          "valid": 42980
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7193,
+          "missing": 36043,
+          "valid": 7193
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7216,
+          "missing": 13,
+          "valid": 43223
+        }
+      },
+      "raw_rows": 43236,
+      "schema": 1,
+      "source_bytes": 2425252,
+      "source_sha256": "b7803fdfc653b43ef3d6a4ebc97a3c3083b9534f758e56a09aec22df0fc68ce7",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2017.nc",
+      "wave_hours": 7193,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 7255,
+      "hourly_sha256": "38baabd70f45917c862e11af084812c435a539091b919f4da32e5849187c7f98",
+      "id": "42057",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 16.973,
+      "lon": -81.575,
+      "name": "Western Caribbean - 195 NM WSW of Negril, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7255,
+          "missing": 3,
+          "valid": 43486
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7242,
+          "missing": 36247,
+          "valid": 7242
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4344,
+          "missing": 17602,
+          "valid": 25887
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7242,
+          "missing": 36247,
+          "valid": 7242
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7255,
+          "missing": 7,
+          "valid": 43482
+        }
+      },
+      "raw_rows": 43489,
+      "schema": 1,
+      "source_bytes": 2439420,
+      "source_sha256": "eb2d8ba1efa9ef3f7fe8890a7850c410e8b45234a20f33e58fbb287395f42368",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2018.nc",
+      "wave_hours": 7242,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8721,
+      "hourly_sha256": "2921aff4b1bf71ac4f67d99deb2dcf1222f26bee6182134289b39947c7891d36",
+      "id": "42057",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 16.908,
+      "lon": -81.422,
+      "name": "Western Caribbean - 195 NM WSW of Negril, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8709,
+          "missing": 30,
+          "valid": 52092
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8641,
+          "missing": 43481,
+          "valid": 8641
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4927,
+          "missing": 22664,
+          "valid": 29458
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8645,
+          "missing": 43477,
+          "valid": 8645
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8709,
+          "missing": 35,
+          "valid": 52087
+        }
+      },
+      "raw_rows": 52122,
+      "schema": 1,
+      "source_bytes": 2922868,
+      "source_sha256": "1d1a952d5befa91cedf4aa8ab5feb4f94865fe4892de5975ed48e72df887d23d",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2019.nc",
+      "wave_hours": 8645,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8268,
+      "hourly_sha256": "901cfb289d93bdadde023669cb30bdd2cc90a620072a5b3ddce66707cee8e18e",
+      "id": "42057",
+      "last": "2020-12-12T16:00:00Z",
+      "lat": 16.908,
+      "lon": -81.422,
+      "name": "Western Caribbean - 195 NM WSW of Negril, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8264,
+          "missing": 180,
+          "valid": 49232
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8099,
+          "missing": 41313,
+          "valid": 8099
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8265,
+          "missing": 311,
+          "valid": 49101
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8149,
+          "missing": 41263,
+          "valid": 8149
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8267,
+          "missing": 164,
+          "valid": 49248
+        }
+      },
+      "raw_rows": 49412,
+      "schema": 1,
+      "source_bytes": 2771108,
+      "source_sha256": "1173b32b16ef4994cecd155b2c2fb1fd4c31a6ca091b3f98ac47d459c51b9fe9",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2020.nc",
+      "wave_hours": 8149,
+      "year": 2020
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-04-11T12:00:00Z",
+      "hourly_rows": 5967,
+      "hourly_sha256": "843aad19ed51986d997d1ad545f0532136bedb5a885fc4adaa6ba722c79fef1a",
+      "id": "42057",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 16.973,
+      "lon": -81.575,
+      "name": "Western Caribbean - 195 NM WSW of Negril, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5967,
+          "missing": 7,
+          "valid": 35760
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5888,
+          "missing": 24035,
+          "valid": 11732
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5967,
+          "missing": 203,
+          "valid": 35564
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5961,
+          "missing": 23869,
+          "valid": 11898
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5967,
+          "missing": 15,
+          "valid": 35752
+        }
+      },
+      "raw_rows": 35767,
+      "schema": 1,
+      "source_bytes": 2006988,
+      "source_sha256": "0d62c0159e2b80a82580de6683f0fe9ced686626e7ee80533921a01fac9986c5",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2023.nc",
+      "wave_hours": 5961,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 8784,
+      "hourly_sha256": "4250c8722e57f36985953af4c4deb3e81cc10678218c23695d4dcb0c40bdb355",
+      "id": "42057",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 16.973,
+      "lon": -81.575,
+      "name": "Western Caribbean - 195 NM WSW of Negril, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 6,
+          "valid": 52697
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8751,
+          "missing": 35233,
+          "valid": 17470
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 310,
+          "valid": 52393
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8780,
+          "missing": 35164,
+          "valid": 17539
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 3615,
+          "missing": 31026,
+          "valid": 21677
+        }
+      },
+      "raw_rows": 52703,
+      "schema": 1,
+      "source_bytes": 2955404,
+      "source_sha256": "2cc7905b969299c300a99e4c946df05b21d33a04cc8d00849abc76137a49ca13",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2024.nc",
+      "wave_hours": 8780,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8756,
+      "hourly_sha256": "70eac1c60e01bcf065e9ec1277f540e094c9d44f828fb1e601ecf485cd41db6c",
+      "id": "42057",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 16.975,
+      "lon": -81.578,
+      "name": "Western Caribbean - 195 NM WSW of Negril, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8756,
+          "missing": 29,
+          "valid": 52492
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8623,
+          "missing": 35362,
+          "valid": 17159
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8756,
+          "missing": 315,
+          "valid": 52206
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8673,
+          "missing": 35237,
+          "valid": 17284
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6723,
+          "missing": 12216,
+          "valid": 40305
+        }
+      },
+      "raw_rows": 52521,
+      "schema": 1,
+      "source_bytes": 2945212,
+      "source_sha256": "35fc01e2b23ee95f8628ec5d266b10f1ae246cd6612f1bc7be521efa28e9ad54",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42057/42057h2025.nc",
+      "wave_hours": 8673,
+      "year": 2025
+    }
+  }
+}

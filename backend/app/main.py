@@ -24,6 +24,7 @@ from app.api import (
     simulations,
     websocket,
 )
+from app.buoys.api import router as buoy_router
 from app.core.audit import AuditMiddleware
 from app.core.config import settings
 from app.core.logging import get_logger, setup_logging
@@ -179,6 +180,7 @@ def root() -> dict[str, str]:
 
 
 # Include routers
+app.include_router(buoy_router, prefix=settings.API_V1_PREFIX)
 app.include_router(hydrography_router, prefix=settings.API_V1_PREFIX)
 app.include_router(relief_router, prefix=settings.API_V1_PREFIX)
 app.include_router(storm_router, prefix=settings.API_V1_PREFIX)

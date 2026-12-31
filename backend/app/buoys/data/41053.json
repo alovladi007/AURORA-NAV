@@ -1,0 +1,1298 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 8326,
+      "radius_m": 0.38248825,
+      "wave": {
+        "coefficients": [
+          -0.169030384733,
+          -0.228791912929,
+          -0.238980766743,
+          0.026534137922,
+          0.034978563418,
+          -0.067167292093,
+          0.119458270817,
+          0.017078036013,
+          0.065148266908
+        ],
+        "train_n": 101397
+      },
+      "weather": {
+        "coefficients": [
+          -0.16262185357,
+          -0.257586780068,
+          -0.241148230266,
+          0.017402290793,
+          0.04733134612,
+          -0.038078749943,
+          0.113495252375,
+          0.009563612873,
+          0.069882084304,
+          0.046996662949,
+          -0.050579918276,
+          -0.002033377712,
+          -0.065471350148,
+          0.028162595002,
+          0.012925510483
+        ],
+        "train_n": 101099
+      }
+    },
+    "24": {
+      "calibration_n": 8291,
+      "radius_m": 0.49267808,
+      "wave": {
+        "coefficients": [
+          -0.309815395838,
+          -0.4197719517,
+          -0.242978278739,
+          0.006910963055,
+          0.057302467003,
+          0.054614874505,
+          0.105601161475,
+          0.031674802653,
+          0.120045494738
+        ],
+        "train_n": 101018
+      },
+      "weather": {
+        "coefficients": [
+          -0.294543416543,
+          -0.446882790344,
+          -0.238766917907,
+          -0.000921386023,
+          0.063885437231,
+          0.05906866568,
+          0.106376612509,
+          0.02318902676,
+          0.132896817845,
+          0.060746309164,
+          -0.048709757086,
+          0.005181012756,
+          -0.030316126826,
+          0.004082403072,
+          0.025869394767
+        ],
+        "train_n": 100727
+      }
+    },
+    "3": {
+      "calibration_n": 8354,
+      "radius_m": 0.21454178,
+      "wave": {
+        "coefficients": [
+          -0.045027833691,
+          -0.060787399664,
+          -0.29208090608,
+          0.022647682683,
+          0.025549530001,
+          -0.009529207641,
+          0.026911244229,
+          0.004500404289,
+          0.017178469653
+        ],
+        "train_n": 101746
+      },
+      "weather": {
+        "coefficients": [
+          -0.048194931695,
+          -0.076866761868,
+          -0.295802132575,
+          0.001135131107,
+          0.029500253315,
+          0.003471497998,
+          0.025455003792,
+          0.001127401411,
+          0.017022640474,
+          0.043885387599,
+          0.011190675604,
+          0.053777989962,
+          -0.029555806584,
+          0.019562214948,
+          0.011901956535
+        ],
+        "train_n": 101439
+      }
+    },
+    "6": {
+      "calibration_n": 8344,
+      "radius_m": 0.28556536,
+      "wave": {
+        "coefficients": [
+          -0.088181094035,
+          -0.119306964037,
+          -0.253844601157,
+          0.025516578675,
+          0.02401919926,
+          -0.029342434842,
+          0.063400936711,
+          0.008787299477,
+          0.033911139741
+        ],
+        "train_n": 101611
+      },
+      "weather": {
+        "coefficients": [
+          -0.087794822616,
+          -0.137754756778,
+          -0.262138487213,
+          0.005477847406,
+          0.035087996575,
+          -0.004712280316,
+          0.059161835711,
+          0.004250853984,
+          0.033487630344,
+          0.031766797641,
+          -0.022526169499,
+          0.047785556668,
+          -0.050447509016,
+          0.026807124659,
+          0.030487181563
+        ],
+        "train_n": 101310
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 1.159752,
+        "n": 34,
+        "persistence_mae_m": 1.094412
+      },
+      "coverage_pct": 91.73,
+      "gain_interval_m": [
+        0.00471,
+        0.01488
+      ],
+      "mae_m": 0.174335,
+      "n": 8520,
+      "persistence_mae_m": 0.184162,
+      "persistence_rmse_m": 0.268385,
+      "rmse_m": 0.248872,
+      "skill_pct": 5.336
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 1.543525,
+        "n": 34,
+        "persistence_mae_m": 1.503235
+      },
+      "coverage_pct": 92.12,
+      "gain_interval_m": [
+        0.01433,
+        0.03614
+      ],
+      "mae_m": 0.221638,
+      "n": 8495,
+      "persistence_mae_m": 0.246919,
+      "persistence_rmse_m": 0.355902,
+      "rmse_m": 0.3119,
+      "skill_pct": 10.239
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.388526,
+        "n": 34,
+        "persistence_mae_m": 0.355588
+      },
+      "coverage_pct": 91.34,
+      "gain_interval_m": [
+        -0.00133,
+        0.00105
+      ],
+      "mae_m": 0.096635,
+      "n": 8538,
+      "persistence_mae_m": 0.096464,
+      "persistence_rmse_m": 0.140644,
+      "rmse_m": 0.134628,
+      "skill_pct": -0.177
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.613717,
+        "n": 34,
+        "persistence_mae_m": 0.527059
+      },
+      "coverage_pct": 91.21,
+      "gain_interval_m": [
+        0.00053,
+        0.00457
+      ],
+      "mae_m": 0.130942,
+      "n": 8532,
+      "persistence_mae_m": 0.133417,
+      "persistence_rmse_m": 0.194304,
+      "rmse_m": 0.184906,
+      "skill_pct": 1.855
+    }
+  },
+  "station": {
+    "first": "2010-07-26T14:00:00Z",
+    "hourly_rows": 128501,
+    "id": "41053",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 18.474,
+    "lon": -66.099,
+    "name": "San Juan, PR",
+    "provider": "CARICOOS via NOAA NDBC",
+    "raw_rows": 750914,
+    "source_bytes": 42115288,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41053",
+    "wave_hours": 123848,
+    "wave_months": {
+      "2010": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-07-26T14:00:00Z",
+      "hourly_rows": 3801,
+      "hourly_sha256": "4d3bed6eb904b76c7faa4b0a72320406fff6173202c0526b71d305f3b038d215",
+      "id": "41053",
+      "last": "2010-12-31T23:00:00Z",
+      "lat": 18.476,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 3552,
+          "missing": 1522,
+          "valid": 21092
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 3757,
+          "missing": 18857,
+          "valid": 3757
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 3798,
+          "missing": 18816,
+          "valid": 3798
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 3760,
+          "missing": 18854,
+          "valid": 3760
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 3789,
+          "missing": 56,
+          "valid": 22558
+        }
+      },
+      "raw_rows": 22614,
+      "schema": 1,
+      "source_bytes": 1270380,
+      "source_sha256": "f3297ba9b15b2f724d0d2d297f5b69c476fb42a664dd795406aa3e14c6e86294",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2010.nc",
+      "wave_hours": 3760,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 6818,
+      "hourly_sha256": "b2e1c70d6c87519a30fda950af59b7c6b705953a038dc3ec450f9415a866129a",
+      "id": "41053",
+      "last": "2011-12-31T23:00:00Z",
+      "lat": 18.476,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6817,
+          "missing": 94,
+          "valid": 40422
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 6749,
+          "missing": 33766,
+          "valid": 6749
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6810,
+          "missing": 33706,
+          "valid": 6810
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6751,
+          "missing": 33765,
+          "valid": 6751
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6816,
+          "missing": 68,
+          "valid": 40448
+        }
+      },
+      "raw_rows": 40516,
+      "schema": 1,
+      "source_bytes": 2272892,
+      "source_sha256": "9683e47e1f2acd0dc5acc36f2a1a3fda67144ac43c358bec484eb3b3e320be1e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2011.nc",
+      "wave_hours": 6751,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8113,
+      "hourly_sha256": "90e8465f08c32a508bc6a9a8a5f29a76fd709a86bf99fa36204a272f386c443d",
+      "id": "41053",
+      "last": "2012-12-31T23:00:00Z",
+      "lat": 18.476,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8111,
+          "missing": 79,
+          "valid": 47934
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8064,
+          "missing": 39949,
+          "valid": 8064
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8104,
+          "missing": 39909,
+          "valid": 8104
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8065,
+          "missing": 39948,
+          "valid": 8065
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8111,
+          "missing": 43,
+          "valid": 47970
+        }
+      },
+      "raw_rows": 48013,
+      "schema": 1,
+      "source_bytes": 2692724,
+      "source_sha256": "10eb40911907dce483458aac5e5ee5eac344bb9136da4510206791a432e073ad",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2012.nc",
+      "wave_hours": 8065,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8327,
+      "hourly_sha256": "befae82db98ac8d195e19d3524fd25bcf21ddde10dd2cf3ff3dae13a58edaaae",
+      "id": "41053",
+      "last": "2013-12-31T23:00:00Z",
+      "lat": 18.476,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8325,
+          "missing": 146,
+          "valid": 47255
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8200,
+          "missing": 39201,
+          "valid": 8200
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8313,
+          "missing": 39088,
+          "valid": 8313
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8200,
+          "missing": 39201,
+          "valid": 8200
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8325,
+          "missing": 130,
+          "valid": 47271
+        }
+      },
+      "raw_rows": 47401,
+      "schema": 1,
+      "source_bytes": 2658452,
+      "source_sha256": "24bcf9131df799092528fc02bcee627fd9a58f38f0d5d662551ad05ff57365a2",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2013.nc",
+      "wave_hours": 8200,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8252,
+      "hourly_sha256": "131c73a29155fa30ff7a345c24be694c1fd21615b21a9f588954f479c4c3abc6",
+      "id": "41053",
+      "last": "2014-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8252,
+          "missing": 109,
+          "valid": 38343
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8171,
+          "missing": 30281,
+          "valid": 8171
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8230,
+          "missing": 30222,
+          "valid": 8230
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8171,
+          "missing": 30281,
+          "valid": 8171
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8252,
+          "missing": 87,
+          "valid": 38365
+        }
+      },
+      "raw_rows": 38452,
+      "schema": 1,
+      "source_bytes": 2157476,
+      "source_sha256": "9bbf2c85bf24df071f13ac8f9260090d664ff73d19cce3b0aae965cb3d359684",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2014.nc",
+      "wave_hours": 8171,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8297,
+      "hourly_sha256": "7de4e6fb553d04da37ed985427dc5e4b08dc6901027841ab3f24e969a8a3002d",
+      "id": "41053",
+      "last": "2015-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8296,
+          "missing": 72,
+          "valid": 48291
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8226,
+          "missing": 40137,
+          "valid": 8226
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8294,
+          "missing": 40069,
+          "valid": 8294
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8226,
+          "missing": 40137,
+          "valid": 8226
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8292,
+          "missing": 86,
+          "valid": 48277
+        }
+      },
+      "raw_rows": 48363,
+      "schema": 1,
+      "source_bytes": 2712324,
+      "source_sha256": "18ce56dc221c23264ff64f6c51f50a7653549b53fce91e5c1765d83b796526de",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2015.nc",
+      "wave_hours": 8226,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 7362,
+      "hourly_sha256": "c727b2c2b3bfa882db4697201788f04855d98c0f8335ca4d9f30b62c847f126e",
+      "id": "41053",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7324,
+          "missing": 89,
+          "valid": 43449
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7267,
+          "missing": 36270,
+          "valid": 7268
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7336,
+          "missing": 36201,
+          "valid": 7337
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7267,
+          "missing": 36270,
+          "valid": 7268
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7316,
+          "missing": 113,
+          "valid": 43425
+        }
+      },
+      "raw_rows": 43538,
+      "schema": 1,
+      "source_bytes": 2442124,
+      "source_sha256": "6fddcde31d54d140b9823105fadc4706735d855c0df8a2199841a7c3e95e6c0b",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2016.nc",
+      "wave_hours": 7267,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8450,
+      "hourly_sha256": "d7858f5fbfe6f07f2ae280a49da03f40d755e9c7a401c90515d2e694215df7df",
+      "id": "41053",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8448,
+          "missing": 32,
+          "valid": 50537
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8345,
+          "missing": 42224,
+          "valid": 8345
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8442,
+          "missing": 42127,
+          "valid": 8442
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8340,
+          "missing": 42229,
+          "valid": 8340
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8448,
+          "missing": 32,
+          "valid": 50537
+        }
+      },
+      "raw_rows": 50569,
+      "schema": 1,
+      "source_bytes": 2835860,
+      "source_sha256": "3b88dfe749cb14eed946e4b3a4dd42599f965280eedf51be57c75cdbc9d837ab",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2017.nc",
+      "wave_hours": 8340,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 8384,
+      "hourly_sha256": "3a859d9d47b736ef00950d1551cc9e0d08b0a56c7e4cf90372f81f7aa512029c",
+      "id": "41053",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8384,
+          "missing": 1,
+          "valid": 50132
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7663,
+          "missing": 42470,
+          "valid": 7663
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8358,
+          "missing": 41775,
+          "valid": 8358
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7663,
+          "missing": 42470,
+          "valid": 7663
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8384,
+          "missing": 3,
+          "valid": 50130
+        }
+      },
+      "raw_rows": 50133,
+      "schema": 1,
+      "source_bytes": 2811444,
+      "source_sha256": "ed7d19a394d8efa910910d78ab831f797d101d044132c7963af9d92b2e7e85a2",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2018.nc",
+      "wave_hours": 7663,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8634,
+      "hourly_sha256": "6dffe20227681cc0b21ecab231aadaa2395a07ca7233b429934e73c22e68c2d8",
+      "id": "41053",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8634,
+          "missing": 2,
+          "valid": 51408
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8471,
+          "missing": 42939,
+          "valid": 8471
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8622,
+          "missing": 42788,
+          "valid": 8622
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8475,
+          "missing": 42935,
+          "valid": 8475
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8634,
+          "missing": 2,
+          "valid": 51408
+        }
+      },
+      "raw_rows": 51410,
+      "schema": 1,
+      "source_bytes": 2882956,
+      "source_sha256": "65bf045d2c990f2c60dc7256f26b1f826416d1457fc52ede7bdeca1a456b292c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2019.nc",
+      "wave_hours": 8475,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8774,
+      "hourly_sha256": "ad662a0e5208ff31db1be6ceb965168b80a7d9e75c850efe261d71f651033252",
+      "id": "41053",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8774,
+          "missing": 0,
+          "valid": 52451
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5930,
+          "missing": 46520,
+          "valid": 5931
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8769,
+          "missing": 43681,
+          "valid": 8770
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5931,
+          "missing": 46519,
+          "valid": 5932
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8774,
+          "missing": 0,
+          "valid": 52451
+        }
+      },
+      "raw_rows": 52451,
+      "schema": 1,
+      "source_bytes": 2941252,
+      "source_sha256": "e03481c4a23550b0b339149df1d8dade3b12b9f1522c3bb6ec53152267477d86",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2020.nc",
+      "wave_hours": 5931,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8550,
+      "hourly_sha256": "042211000bb3843f1292fcc3784507456370e5aeae6fba5a9195a837a02df8ae",
+      "id": "41053",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8550,
+          "missing": 5,
+          "valid": 50793
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8415,
+          "missing": 42383,
+          "valid": 8415
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8525,
+          "missing": 42272,
+          "valid": 8526
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8478,
+          "missing": 42320,
+          "valid": 8478
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8546,
+          "missing": 12,
+          "valid": 50786
+        }
+      },
+      "raw_rows": 50798,
+      "schema": 1,
+      "source_bytes": 2848684,
+      "source_sha256": "3bd2ea06819ca22c3a0ae08e9b3983dd677f3a08d121bfad1bb791d7a2e94202",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2021.nc",
+      "wave_hours": 8478,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8665,
+      "hourly_sha256": "7c7c2fa71989ef7fab007b91d7b6880c9181d7a6eb402b3268a8660375871bf7",
+      "id": "41053",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8665,
+          "missing": 12,
+          "valid": 51583
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8625,
+          "missing": 42969,
+          "valid": 8626
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8661,
+          "missing": 42932,
+          "valid": 8663
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8656,
+          "missing": 42939,
+          "valid": 8656
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8665,
+          "missing": 6,
+          "valid": 51589
+        }
+      },
+      "raw_rows": 51595,
+      "schema": 1,
+      "source_bytes": 2893316,
+      "source_sha256": "eb963530d624beaa39553e0adb3d63009114afc071a1a611c95945acad03a69b",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2022.nc",
+      "wave_hours": 8656,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8760,
+      "hourly_sha256": "8de2df8d3dc386383a6d9ba4b2a412448d18328a5ed3b302b27ec902965694e3",
+      "id": "41053",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8759,
+          "missing": 4,
+          "valid": 52068
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8632,
+          "missing": 43440,
+          "valid": 8632
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8748,
+          "missing": 43324,
+          "valid": 8748
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8653,
+          "missing": 43419,
+          "valid": 8653
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8759,
+          "missing": 118,
+          "valid": 51954
+        }
+      },
+      "raw_rows": 52072,
+      "schema": 1,
+      "source_bytes": 2920028,
+      "source_sha256": "4ffdaec9946bfa252473ae3b3381e849df314dd8068a120471095c4f1708f52e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2023.nc",
+      "wave_hours": 8653,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 8639,
+      "hourly_sha256": "f7b7a8bcb3896c3a0ce9c5ea0265c16120a63818e3d861e27e2ae5f1e4ac589c",
+      "id": "41053",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8639,
+          "missing": 1,
+          "valid": 51280
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8544,
+          "missing": 42736,
+          "valid": 8545
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8603,
+          "missing": 42677,
+          "valid": 8604
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8551,
+          "missing": 42730,
+          "valid": 8551
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8639,
+          "missing": 1,
+          "valid": 51280
+        }
+      },
+      "raw_rows": 51281,
+      "schema": 1,
+      "source_bytes": 2875732,
+      "source_sha256": "a03d937b2738a2b515c1976040d2eade6f3bf42451d0efd3b02cd0ca1ddbaec7",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2024.nc",
+      "wave_hours": 8551,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8675,
+      "hourly_sha256": "25711294bf8426735b70d5405158d7c2c0b3732ba39d1a6f45c465354057795e",
+      "id": "41053",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 18.474,
+      "lon": -66.099,
+      "name": "San Juan, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8672,
+          "missing": 52,
+          "valid": 51656
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8648,
+          "missing": 43059,
+          "valid": 8649
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8671,
+          "missing": 43036,
+          "valid": 8672
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8661,
+          "missing": 43046,
+          "valid": 8662
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8675,
+          "missing": 9,
+          "valid": 51699
+        }
+      },
+      "raw_rows": 51708,
+      "schema": 1,
+      "source_bytes": 2899644,
+      "source_sha256": "b53a10399fe6a384b499a235bd6ed9023df2ab9ba44b8b923988ce4bc71997a3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41053/41053h2025.nc",
+      "wave_hours": 8661,
+      "year": 2025
+    }
+  }
+}

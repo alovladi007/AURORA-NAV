@@ -1,0 +1,1441 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 4367,
+      "radius_m": 0.32791286,
+      "wave": {
+        "coefficients": [
+          -0.078859749153,
+          -0.176823150819,
+          -0.214958886183,
+          0.065962634348,
+          0.057257841743,
+          -0.052353993623,
+          0.073204295309,
+          0.028299019725,
+          0.015007254496
+        ],
+        "train_n": 112582
+      },
+      "weather": {
+        "coefficients": [
+          -0.123942648636,
+          -0.270979946756,
+          -0.213452811566,
+          0.030023596154,
+          0.056623515206,
+          -0.04763868731,
+          0.072573264794,
+          0.020469352528,
+          0.026642372191,
+          0.187925690091,
+          -0.081394322208,
+          0.073262274852,
+          -0.013102495486,
+          -0.004792713051,
+          -0.027568919832
+        ],
+        "train_n": 112401
+      }
+    },
+    "24": {
+      "calibration_n": 4355,
+      "radius_m": 0.45957123,
+      "wave": {
+        "coefficients": [
+          -0.14690083451,
+          -0.330122757037,
+          -0.212800009532,
+          0.040630943208,
+          0.063576851152,
+          0.035541673377,
+          0.052759217024,
+          0.053524628325,
+          0.027976634273
+        ],
+        "train_n": 112296
+      },
+      "weather": {
+        "coefficients": [
+          -0.20657378728,
+          -0.439989266203,
+          -0.193666892936,
+          0.008968462284,
+          0.043468080356,
+          0.014449389597,
+          0.057199920854,
+          0.044199446545,
+          0.043967114178,
+          0.223565370684,
+          -0.091578943568,
+          0.010849583122,
+          0.044773237755,
+          -0.035896693367,
+          -0.013990266207
+        ],
+        "train_n": 112108
+      }
+    },
+    "3": {
+      "calibration_n": 4376,
+      "radius_m": 0.14932555,
+      "wave": {
+        "coefficients": [
+          -0.020734029873,
+          -0.046576198561,
+          -0.227201006926,
+          0.068057930963,
+          -0.014705753369,
+          0.014948355691,
+          0.013523983538,
+          0.007391207218,
+          0.003971632201
+        ],
+        "train_n": 112854
+      },
+      "weather": {
+        "coefficients": [
+          -0.060154177175,
+          -0.119203884879,
+          -0.219506885828,
+          0.042923726792,
+          -0.01956578617,
+          0.000769154285,
+          0.008412304173,
+          0.004194740845,
+          0.008146809892,
+          0.132179756866,
+          0.013529083942,
+          0.046598027211,
+          0.019136357796,
+          0.020232934522,
+          -0.005134458876
+        ],
+        "train_n": 112665
+      }
+    },
+    "6": {
+      "calibration_n": 4373,
+      "radius_m": 0.22229188,
+      "wave": {
+        "coefficients": [
+          -0.04159024198,
+          -0.093423491666,
+          -0.192122822125,
+          0.073054992446,
+          -0.063540053985,
+          0.032250496388,
+          0.034977214298,
+          0.014890683579,
+          0.00796450661
+        ],
+        "train_n": 112755
+      },
+      "weather": {
+        "coefficients": [
+          -0.086824140457,
+          -0.183996431141,
+          -0.187781851949,
+          0.036721150242,
+          -0.067680218185,
+          0.021884629603,
+          0.031060408043,
+          0.009412489391,
+          0.015075635651,
+          0.17136018284,
+          -0.022858929114,
+          0.075644349461,
+          0.014309384012,
+          0.019891765221,
+          -0.015515276664
+        ],
+        "train_n": 112569
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 95.76,
+      "gain_interval_m": null,
+      "mae_m": 0.132307,
+      "n": 801,
+      "persistence_mae_m": 0.122097,
+      "persistence_rmse_m": 0.159011,
+      "rmse_m": 0.163906,
+      "skill_pct": -8.361
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 97.72,
+      "gain_interval_m": null,
+      "mae_m": 0.210027,
+      "n": 790,
+      "persistence_mae_m": 0.165886,
+      "persistence_rmse_m": 0.223566,
+      "rmse_m": 0.240495,
+      "skill_pct": -26.609
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 95.19,
+      "gain_interval_m": null,
+      "mae_m": 0.06084,
+      "n": 810,
+      "persistence_mae_m": 0.061259,
+      "persistence_rmse_m": 0.083412,
+      "rmse_m": 0.078564,
+      "skill_pct": 0.684
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 96.15,
+      "gain_interval_m": null,
+      "mae_m": 0.087335,
+      "n": 806,
+      "persistence_mae_m": 0.087543,
+      "persistence_rmse_m": 0.114572,
+      "rmse_m": 0.111103,
+      "skill_pct": 0.238
+    }
+  },
+  "station": {
+    "first": "2007-04-17T23:00:00Z",
+    "hourly_rows": 125186,
+    "id": "42059",
+    "last": "2025-05-09T05:00:00Z",
+    "lat": 15.285,
+    "lon": -67.567,
+    "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+    "provider": "NOAA NDBC",
+    "raw_rows": 413221,
+    "source_bytes": 23216956,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42059",
+    "wave_hours": 121396,
+    "wave_months": {
+      "2007": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2008": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2009": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "2010": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "2015": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "2019": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "2021": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "2025": [
+        4,
+        5
+      ]
+    },
+    "years": [
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2007": {
+      "duplicate_rows": 0,
+      "first": "2007-04-17T23:00:00Z",
+      "hourly_rows": 6160,
+      "hourly_sha256": "0022495f2ef96dd42b349276178f9684c72325905832c9e41e6e7d5d3a023e5f",
+      "id": "42059",
+      "last": "2007-12-31T23:00:00Z",
+      "lat": 15.006,
+      "lon": -67.496,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6158,
+          "missing": 2,
+          "valid": 6158
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6153,
+          "missing": 7,
+          "valid": 6153
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6159,
+          "missing": 1,
+          "valid": 6159
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6151,
+          "missing": 9,
+          "valid": 6151
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6160,
+          "missing": 0,
+          "valid": 6160
+        }
+      },
+      "raw_rows": 6160,
+      "schema": 1,
+      "source_bytes": 348964,
+      "source_sha256": "e2d821b2ec8e464ce864792b7c78859437f10ec772fc14fdc3391ad4dc0090a5",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2007.nc",
+      "wave_hours": 6151,
+      "year": 2007
+    },
+    "2008": {
+      "duplicate_rows": 0,
+      "first": "2008-01-01T00:00:00Z",
+      "hourly_rows": 8119,
+      "hourly_sha256": "e914bccbf6e27f658da702a2c17d3006f71af6b62f9bd64fce84b494c439b143",
+      "id": "42059",
+      "last": "2008-12-05T02:00:00Z",
+      "lat": 15.054,
+      "lon": -67.472,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8054,
+          "missing": 65,
+          "valid": 8054
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7991,
+          "missing": 128,
+          "valid": 7991
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8048,
+          "missing": 71,
+          "valid": 8048
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7985,
+          "missing": 134,
+          "valid": 7985
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8119,
+          "missing": 0,
+          "valid": 8119
+        }
+      },
+      "raw_rows": 8119,
+      "schema": 1,
+      "source_bytes": 458668,
+      "source_sha256": "a612efff11fe93c1a58de3ecee887ae5a19c78dd63395b70955d098225b2f3fe",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2008.nc",
+      "wave_hours": 7985,
+      "year": 2008
+    },
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-04-26T00:00:00Z",
+      "hourly_rows": 3071,
+      "hourly_sha256": "acc8ba8828cabb4ad9e1e2584de5eb1aad780d503eabc00521b9e90a6fca6559",
+      "id": "42059",
+      "last": "2009-08-31T22:00:00Z",
+      "lat": 15.054,
+      "lon": -67.472,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 3071,
+          "missing": 0,
+          "valid": 3071
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 3069,
+          "missing": 2,
+          "valid": 3069
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 863,
+          "missing": 2208,
+          "valid": 863
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 3068,
+          "missing": 3,
+          "valid": 3068
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 3071,
+          "missing": 0,
+          "valid": 3071
+        }
+      },
+      "raw_rows": 3071,
+      "schema": 1,
+      "source_bytes": 175980,
+      "source_sha256": "e459962a649070f2dc9f75ba29f0e6ffb5b23df2d87c746bf34d03c2a174400d",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2009.nc",
+      "wave_hours": 3068,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-01-01T00:00:00Z",
+      "hourly_rows": 8618,
+      "hourly_sha256": "f70fa526203e6f93a2c76c89778e336cf145191f9ee9c73de416918bbb88510d",
+      "id": "42059",
+      "last": "2010-12-31T22:00:00Z",
+      "lat": 15.054,
+      "lon": -67.472,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5395,
+          "missing": 3224,
+          "valid": 5395
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5744,
+          "missing": 2875,
+          "valid": 5744
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5394,
+          "missing": 3225,
+          "valid": 5394
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5394,
+          "missing": 3225,
+          "valid": 5394
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8618,
+          "missing": 0,
+          "valid": 8618
+        }
+      },
+      "raw_rows": 8619,
+      "schema": 1,
+      "source_bytes": 486668,
+      "source_sha256": "e37a0fef565e5d23af06afe6825fdd6d75acec51331242950c82f63a77edcbde",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2010.nc",
+      "wave_hours": 5394,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 8001,
+      "hourly_sha256": "7f110f38e7615c2eb9e0b9e33ead78a1db4f92d28e86d63d492b8d36616a6791",
+      "id": "42059",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 15.054,
+      "lon": -67.472,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7999,
+          "missing": 3,
+          "valid": 7999
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7982,
+          "missing": 20,
+          "valid": 7982
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7999,
+          "missing": 3,
+          "valid": 7999
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7981,
+          "missing": 21,
+          "valid": 7981
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7999,
+          "missing": 3,
+          "valid": 7999
+        }
+      },
+      "raw_rows": 8003,
+      "schema": 1,
+      "source_bytes": 452172,
+      "source_sha256": "f42e2d5f293e42a145613b25f93b2f60f23042430db8573b694752c5eca7737e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2011.nc",
+      "wave_hours": 7981,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8776,
+      "hourly_sha256": "0d9611d1fadff8ba5815928d827014567e9664388ee607fba1b86af9990ba80a",
+      "id": "42059",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 15.054,
+      "lon": -67.472,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8775,
+          "missing": 1,
+          "valid": 8775
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8771,
+          "missing": 5,
+          "valid": 8771
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8775,
+          "missing": 1,
+          "valid": 8775
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8771,
+          "missing": 5,
+          "valid": 8771
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8776,
+          "missing": 0,
+          "valid": 8776
+        }
+      },
+      "raw_rows": 8777,
+      "schema": 1,
+      "source_bytes": 495516,
+      "source_sha256": "6aed29629a9fff3922d9eaf53eaec8bc112df1d5a8dc901c4ae5c2dc78d05af2",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2012.nc",
+      "wave_hours": 8771,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8605,
+      "hourly_sha256": "b7b2421d6f5207e0f31a9183df7d563cb64d862f3da271ad3ae1b00ea60c5d2f",
+      "id": "42059",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 15.054,
+      "lon": -67.472,
+      "name": "Eastern Caribbean - 190 NM NNE of Curacao",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8605,
+          "missing": 0,
+          "valid": 8605
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8601,
+          "missing": 4,
+          "valid": 8601
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8605,
+          "missing": 0,
+          "valid": 8605
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8601,
+          "missing": 4,
+          "valid": 8601
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8605,
+          "missing": 0,
+          "valid": 8605
+        }
+      },
+      "raw_rows": 8606,
+      "schema": 1,
+      "source_bytes": 485964,
+      "source_sha256": "b669bcee65d1c09254a83c7cfefc85e07dc98c8e2ec2891da430a8ef80270e2f",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2013.nc",
+      "wave_hours": 8601,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 7957,
+      "hourly_sha256": "10f30c5133780674a574c64c3fa71236ceb3b271596f81c14b0fc0b15f5056f7",
+      "id": "42059",
+      "last": "2014-11-30T07:00:00Z",
+      "lat": 15.054,
+      "lon": -67.472,
+      "name": "Eastern Caribbean Sea",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7957,
+          "missing": 0,
+          "valid": 7957
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7774,
+          "missing": 183,
+          "valid": 7774
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7953,
+          "missing": 4,
+          "valid": 7953
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7954,
+          "missing": 3,
+          "valid": 7954
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7957,
+          "missing": 0,
+          "valid": 7957
+        }
+      },
+      "raw_rows": 7958,
+      "schema": 1,
+      "source_bytes": 449824,
+      "source_sha256": "f81d397a1ba3b970d6363d88937de7c1d1342300d937392f1ea9f5d164f42d16",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2014.nc",
+      "wave_hours": 7954,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-05-25T01:00:00Z",
+      "hourly_rows": 5273,
+      "hourly_sha256": "5392615e1e995958c55248bd857b4631000af82f0d7b09e0f9666f7bbfe6a53b",
+      "id": "42059",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 15.179,
+      "lon": -67.563,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5273,
+          "missing": 0,
+          "valid": 5273
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5273,
+          "missing": 0,
+          "valid": 5273
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5273,
+          "missing": 0,
+          "valid": 5273
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5273,
+          "missing": 0,
+          "valid": 5273
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5273,
+          "missing": 0,
+          "valid": 5273
+        }
+      },
+      "raw_rows": 5273,
+      "schema": 1,
+      "source_bytes": 299320,
+      "source_sha256": "46d3eed48601a80fb46474b7ed3698d48bd8d4b5795d919bd3e0a3e2cfa20e11",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2015.nc",
+      "wave_hours": 5273,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8345,
+      "hourly_sha256": "5306ff0734fd363378845b86064087b487fb2c6e43085f90f501fd3250244014",
+      "id": "42059",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 15.179,
+      "lon": -67.563,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8345,
+          "missing": 4,
+          "valid": 35603
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8332,
+          "missing": 27275,
+          "valid": 8332
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8345,
+          "missing": 198,
+          "valid": 35409
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8332,
+          "missing": 27275,
+          "valid": 8332
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8345,
+          "missing": 11,
+          "valid": 35596
+        }
+      },
+      "raw_rows": 35608,
+      "schema": 1,
+      "source_bytes": 1998080,
+      "source_sha256": "1428f04a26e2040af0f5d435c418256b774e504b58ac7939422efa8faff1310d",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2016.nc",
+      "wave_hours": 8332,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8731,
+      "hourly_sha256": "89734908eca753563419ca4c94e6984f4186f92e3249f2827450d0c3410fa3a1",
+      "id": "42059",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 15.299,
+      "lon": -67.495,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8731,
+          "missing": 18,
+          "valid": 52300
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8683,
+          "missing": 43635,
+          "valid": 8683
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8730,
+          "missing": 288,
+          "valid": 52030
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8683,
+          "missing": 43635,
+          "valid": 8683
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8731,
+          "missing": 13,
+          "valid": 52305
+        }
+      },
+      "raw_rows": 52318,
+      "schema": 1,
+      "source_bytes": 2933840,
+      "source_sha256": "aea086c88623aeb837e5c4395204daa5d0f403700034cfa19d087db6006ad034",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2017.nc",
+      "wave_hours": 8683,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 2016,
+      "hourly_sha256": "2b57315a886141405307087ecfe4cdd95b697e55541cffd02bd76168e8d1536d",
+      "id": "42059",
+      "last": "2018-05-28T02:00:00Z",
+      "lat": 15.3,
+      "lon": -67.483,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2016,
+          "missing": 4,
+          "valid": 12066
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2010,
+          "missing": 10060,
+          "valid": 2010
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2015,
+          "missing": 74,
+          "valid": 11996
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2010,
+          "missing": 10060,
+          "valid": 2010
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2016,
+          "missing": 8,
+          "valid": 12062
+        }
+      },
+      "raw_rows": 12070,
+      "schema": 1,
+      "source_bytes": 679952,
+      "source_sha256": "44538e7d5e8ca650d8f2c16463d783419d31d96dd3cf8e1a31e275893ef3f118",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2018.nc",
+      "wave_hours": 2010,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-04-07T03:00:00Z",
+      "hourly_rows": 6432,
+      "hourly_sha256": "4f681b6e17fa622ba185eb1de5e97731b0da348af3286e6528cbd142e64ae979",
+      "id": "42059",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 15.299,
+      "lon": -67.495,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6418,
+          "missing": 36,
+          "valid": 38388
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6371,
+          "missing": 32053,
+          "valid": 6371
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6422,
+          "missing": 25,
+          "valid": 38399
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6371,
+          "missing": 32053,
+          "valid": 6371
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6418,
+          "missing": 46,
+          "valid": 38378
+        }
+      },
+      "raw_rows": 38424,
+      "schema": 1,
+      "source_bytes": 2155776,
+      "source_sha256": "a47c382373e1e93d34d423abe2ec8449ef74db9d18b305adb67c5e3c8f9f3a07",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2019.nc",
+      "wave_hours": 6371,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 6977,
+      "hourly_sha256": "56fb66025e88fc885d552e8906b9e2869478cfe75f1af7e4e6c5a4dca2573c78",
+      "id": "42059",
+      "last": "2020-10-18T13:00:00Z",
+      "lat": 15.299,
+      "lon": -67.495,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6969,
+          "missing": 228,
+          "valid": 41445
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6859,
+          "missing": 34814,
+          "valid": 6859
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5662,
+          "missing": 8065,
+          "valid": 33608
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6859,
+          "missing": 34814,
+          "valid": 6859
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6977,
+          "missing": 97,
+          "valid": 41576
+        }
+      },
+      "raw_rows": 41673,
+      "schema": 1,
+      "source_bytes": 2337720,
+      "source_sha256": "21673b7a808249fc4034bc6ae9773302982fb48a7b5c77ee10419c824c2f83e0",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2020.nc",
+      "wave_hours": 6859,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-05-24T07:00:00Z",
+      "hourly_rows": 5320,
+      "hourly_sha256": "c9728f40799a66ac8e38976c7b6a4327fe2b8beea103faf0d247f33e04cefc62",
+      "id": "42059",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 15.287,
+      "lon": -67.477,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5320,
+          "missing": 0,
+          "valid": 31906
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5315,
+          "missing": 26591,
+          "valid": 5315
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5319,
+          "missing": 195,
+          "valid": 31711
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5315,
+          "missing": 26591,
+          "valid": 5315
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5320,
+          "missing": 5,
+          "valid": 31901
+        }
+      },
+      "raw_rows": 31906,
+      "schema": 1,
+      "source_bytes": 1790768,
+      "source_sha256": "1d71de0782e7ebb88a3057e22f8249865d83609e0c37d039fa18eddcc54a7f5a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2021.nc",
+      "wave_hours": 5315,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8758,
+      "hourly_sha256": "ff5e57cdf714d93f0cccc9308df12f2d4ba9ebb0defe044b0d2bc0579aae288c",
+      "id": "42059",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 15.287,
+      "lon": -67.477,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 84,
+          "valid": 52445
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8643,
+          "missing": 43286,
+          "valid": 9243
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8758,
+          "missing": 328,
+          "valid": 52201
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8643,
+          "missing": 43286,
+          "valid": 9243
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 9,
+          "valid": 52520
+        }
+      },
+      "raw_rows": 52529,
+      "schema": 1,
+      "source_bytes": 2945656,
+      "source_sha256": "c65ef6daeb7ba997f31228caf099e70f06b6ecff2f5d72b43747e12b76c704e1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2022.nc",
+      "wave_hours": 8643,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8751,
+      "hourly_sha256": "1804e3945d339e9f4e160e636f73441d2cc5b41116b0a922ab9ecea24e227995",
+      "id": "42059",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 15.3,
+      "lon": -67.483,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8751,
+          "missing": 10,
+          "valid": 52456
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8736,
+          "missing": 35047,
+          "valid": 17419
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2677,
+          "missing": 36527,
+          "valid": 15939
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8736,
+          "missing": 35047,
+          "valid": 17419
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8751,
+          "missing": 30,
+          "valid": 52436
+        }
+      },
+      "raw_rows": 52466,
+      "schema": 1,
+      "source_bytes": 2942128,
+      "source_sha256": "6eab76f0709d94e60d3613cdacc3f24771e5f2dae9d2ca3309dac4929468fe7d",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2023.nc",
+      "wave_hours": 8736,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 4404,
+      "hourly_sha256": "70344c53e2398c303d4e69b32a7f1905360a0a324bf627fa84577f47618fc5eb",
+      "id": "42059",
+      "last": "2024-07-02T11:00:00Z",
+      "lat": 15.3,
+      "lon": -67.483,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4404,
+          "missing": 0,
+          "valid": 26419
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4403,
+          "missing": 17630,
+          "valid": 8789
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 29,
+          "missing": 26256,
+          "valid": 163
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4403,
+          "missing": 17630,
+          "valid": 8789
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 4404,
+          "missing": 11,
+          "valid": 26408
+        }
+      },
+      "raw_rows": 26419,
+      "schema": 1,
+      "source_bytes": 1483496,
+      "source_sha256": "861b1214513c5c0a57c0ac0889f5241f5b12612bd7dc132ce94a9a7fc5b1d442",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2024.nc",
+      "wave_hours": 4403,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-04-02T22:00:00Z",
+      "hourly_rows": 872,
+      "hourly_sha256": "5966210db0ce3742dfed4eb0e89854215429b7ae5076d8eef008229c5077a77f",
+      "id": "42059",
+      "last": "2025-05-09T05:00:00Z",
+      "lat": 15.285,
+      "lon": -67.567,
+      "name": "Eastern Caribbean Sea - 180 NM SSW of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 872,
+          "missing": 6,
+          "valid": 5216
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 866,
+          "missing": 3493,
+          "valid": 1729
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 872,
+          "missing": 29,
+          "valid": 5193
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 866,
+          "missing": 3493,
+          "valid": 1729
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 872,
+          "missing": 8,
+          "valid": 5214
+        }
+      },
+      "raw_rows": 5222,
+      "schema": 1,
+      "source_bytes": 296464,
+      "source_sha256": "a02c1f8b2214bff4f06b58840a636f69831103019f9dc3e870bff24d80c45dd8",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42059/42059h2025.nc",
+      "wave_hours": 866,
+      "year": 2025
+    }
+  }
+}

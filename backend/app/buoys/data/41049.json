@@ -1,0 +1,1367 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 7376,
+      "radius_m": 0.52077424,
+      "wave": {
+        "coefficients": [
+          -0.036064226988,
+          -0.200364682448,
+          -0.260291718137,
+          0.132541461893,
+          0.117153091624,
+          0.049487739213,
+          0.049524207843,
+          0.005754884912,
+          0.111163313909
+        ],
+        "train_n": 120130
+      },
+      "weather": {
+        "coefficients": [
+          -0.011748572041,
+          -0.291214788726,
+          -0.242424529981,
+          0.101446584728,
+          0.105671539556,
+          0.039317625606,
+          0.04390000945,
+          -0.003489434351,
+          0.108949143188,
+          0.252049154496,
+          0.060139766049,
+          0.042518310131,
+          -0.001247179541,
+          0.026599266283,
+          0.023204944744
+        ],
+        "train_n": 110972
+      }
+    },
+    "24": {
+      "calibration_n": 7358,
+      "radius_m": 0.70834677,
+      "wave": {
+        "coefficients": [
+          -0.068985985971,
+          -0.38632912111,
+          -0.237476870001,
+          0.133739416221,
+          0.156377636125,
+          0.112888490499,
+          0.003707651328,
+          0.011616203409,
+          0.215648150213
+        ],
+        "train_n": 119855
+      },
+      "weather": {
+        "coefficients": [
+          -0.016712368629,
+          -0.49124964322,
+          -0.20831239105,
+          0.094984210606,
+          0.132610127255,
+          0.096608862152,
+          -0.005811442716,
+          -0.00268739291,
+          0.215131094315,
+          0.326295710757,
+          0.062354070729,
+          0.011162535635,
+          0.023577066827,
+          -0.017983554396,
+          -0.012997578645
+        ],
+        "train_n": 110743
+      }
+    },
+    "3": {
+      "calibration_n": 7397,
+      "radius_m": 0.22433632,
+      "wave": {
+        "coefficients": [
+          -0.008794897865,
+          -0.047996725617,
+          -0.303983986438,
+          0.061292304493,
+          0.084901168522,
+          0.011960021825,
+          0.020161728595,
+          0.001544543342,
+          0.026471064917
+        ],
+        "train_n": 120419
+      },
+      "weather": {
+        "coefficients": [
+          -0.014377660462,
+          -0.093190020169,
+          -0.301804732402,
+          0.050546542903,
+          0.08277301692,
+          0.008159267154,
+          0.018049282706,
+          -0.000500109827,
+          0.026210626731,
+          0.107540750909,
+          0.051052816712,
+          0.046423047159,
+          -0.003023583345,
+          0.034531789966,
+          0.010600049903
+        ],
+        "train_n": 111217
+      }
+    },
+    "6": {
+      "calibration_n": 7388,
+      "radius_m": 0.34636897,
+      "wave": {
+        "coefficients": [
+          -0.017859615337,
+          -0.098003886597,
+          -0.287607631783,
+          0.115742314963,
+          0.113719776939,
+          0.013462816465,
+          0.038810075597,
+          0.0029488868,
+          0.054195411245
+        ],
+        "train_n": 120308
+      },
+      "weather": {
+        "coefficients": [
+          -0.014251900985,
+          -0.163152606991,
+          -0.28110168704,
+          0.097700922951,
+          0.109543453414,
+          0.006781464649,
+          0.035345181349,
+          -0.001734647365,
+          0.05265252408,
+          0.16500134435,
+          0.055564865183,
+          0.04894465391,
+          -0.003557481508,
+          0.039810872532,
+          0.024206824531
+        ],
+        "train_n": 111121
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 0.712217,
+        "n": 820,
+        "persistence_mae_m": 0.772951
+      },
+      "coverage_pct": 89.35,
+      "gain_interval_m": [
+        0.00819,
+        0.03443
+      ],
+      "mae_m": 0.245438,
+      "n": 8631,
+      "persistence_mae_m": 0.265537,
+      "persistence_rmse_m": 0.421289,
+      "rmse_m": 0.380359,
+      "skill_pct": 7.569
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 1.023253,
+        "n": 819,
+        "persistence_mae_m": 1.089365
+      },
+      "coverage_pct": 87.97,
+      "gain_interval_m": [
+        0.02133,
+        0.07478
+      ],
+      "mae_m": 0.351281,
+      "n": 8619,
+      "persistence_mae_m": 0.397271,
+      "persistence_rmse_m": 0.612468,
+      "rmse_m": 0.529761,
+      "skill_pct": 11.577
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.282291,
+        "n": 820,
+        "persistence_mae_m": 0.299573
+      },
+      "coverage_pct": 89.05,
+      "gain_interval_m": [
+        0.00397,
+        0.00931
+      ],
+      "mae_m": 0.106151,
+      "n": 8646,
+      "persistence_mae_m": 0.112549,
+      "persistence_rmse_m": 0.177649,
+      "rmse_m": 0.166887,
+      "skill_pct": 5.685
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.444707,
+        "n": 820,
+        "persistence_mae_m": 0.483354
+      },
+      "coverage_pct": 89.28,
+      "gain_interval_m": [
+        0.00531,
+        0.01692
+      ],
+      "mae_m": 0.160931,
+      "n": 8640,
+      "persistence_mae_m": 0.171736,
+      "persistence_rmse_m": 0.275821,
+      "rmse_m": 0.255301,
+      "skill_pct": 6.292
+    }
+  },
+  "station": {
+    "first": "2009-05-14T16:00:00Z",
+    "hourly_rows": 142788,
+    "id": "41049",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 27.505,
+    "lon": -62.271,
+    "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+    "provider": "NOAA NDBC",
+    "raw_rows": 475625,
+    "source_bytes": 26703480,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41049",
+    "wave_hours": 141615,
+    "wave_months": {
+      "2009": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2010": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-05-14T16:00:00Z",
+      "hourly_rows": 5544,
+      "hourly_sha256": "01d1a971fe3a8824f45017d006aa99c8547f0013d66848b31087674e307c50d7",
+      "id": "41049",
+      "last": "2009-12-31T22:00:00Z",
+      "lat": 27.5,
+      "lon": -63.0,
+      "name": "Atlantic (South)",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5541,
+          "missing": 3,
+          "valid": 5541
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5517,
+          "missing": 27,
+          "valid": 5517
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5540,
+          "missing": 4,
+          "valid": 5540
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5512,
+          "missing": 32,
+          "valid": 5512
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5544,
+          "missing": 0,
+          "valid": 5544
+        }
+      },
+      "raw_rows": 5544,
+      "schema": 1,
+      "source_bytes": 314464,
+      "source_sha256": "067e8004541eca222fd3d78fbef058a2d4b8f4056f78358d4cea948115526913",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2009.nc",
+      "wave_hours": 5512,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-01-01T00:00:00Z",
+      "hourly_rows": 8744,
+      "hourly_sha256": "3674c04e215000a5bf7d94ee3317eabe812d6593750ada883036b021604d6672",
+      "id": "41049",
+      "last": "2010-12-31T22:00:00Z",
+      "lat": 27.5,
+      "lon": -63.0,
+      "name": "Atlantic (South)",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8736,
+          "missing": 9,
+          "valid": 8736
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8669,
+          "missing": 76,
+          "valid": 8669
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8731,
+          "missing": 14,
+          "valid": 8731
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8661,
+          "missing": 84,
+          "valid": 8661
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8744,
+          "missing": 1,
+          "valid": 8744
+        }
+      },
+      "raw_rows": 8746,
+      "schema": 1,
+      "source_bytes": 493776,
+      "source_sha256": "48d06aac364028bbcb040b8c987db5109bdd1e8b0669c10edcbe39f3ccb7af71",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2010.nc",
+      "wave_hours": 8661,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 7911,
+      "hourly_sha256": "33ac0dd1d74e22f9e7f8917d0d916dacf6bcd026d08213fbcd50a32391dd50d4",
+      "id": "41049",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 27.5,
+      "lon": -63.0,
+      "name": "Atlantic (South)",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7904,
+          "missing": 8,
+          "valid": 7904
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7870,
+          "missing": 42,
+          "valid": 7870
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7904,
+          "missing": 8,
+          "valid": 7904
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7864,
+          "missing": 48,
+          "valid": 7864
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 5516,
+          "missing": 2396,
+          "valid": 5516
+        }
+      },
+      "raw_rows": 7913,
+      "schema": 1,
+      "source_bytes": 447128,
+      "source_sha256": "50a9aac7a98190bfe568f1cb72a9c8bd96aa9939ce17167b2bcda4c46233a863",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2011.nc",
+      "wave_hours": 7864,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8475,
+      "hourly_sha256": "963774237c3c4c4925e8c3183145874ebe4fc2ad8b22c67355db412574bb5e12",
+      "id": "41049",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 27.5,
+      "lon": -63.0,
+      "name": "Atlantic (South)",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8475,
+          "missing": 0,
+          "valid": 8475
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8460,
+          "missing": 15,
+          "valid": 8460
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8473,
+          "missing": 2,
+          "valid": 8473
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8460,
+          "missing": 15,
+          "valid": 8460
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8455,
+          "missing": 20,
+          "valid": 8455
+        }
+      },
+      "raw_rows": 8476,
+      "schema": 1,
+      "source_bytes": 478656,
+      "source_sha256": "400d0c5aa623edc90b1a5c1d380a56ca8b7ad4276f79876a04f6688116190ef3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2012.nc",
+      "wave_hours": 8460,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8726,
+      "hourly_sha256": "bb7bb7e6494e45c68889cded45bba99cbcbe50a2b1526c2e68984ce9f50217fd",
+      "id": "41049",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 27.5,
+      "lon": -63.0,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8726,
+          "missing": 0,
+          "valid": 8726
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8722,
+          "missing": 4,
+          "valid": 8722
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8726,
+          "missing": 0,
+          "valid": 8726
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8722,
+          "missing": 4,
+          "valid": 8722
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 5912,
+          "missing": 2814,
+          "valid": 5912
+        }
+      },
+      "raw_rows": 8727,
+      "schema": 1,
+      "source_bytes": 492736,
+      "source_sha256": "8d2f2aca793d992cbef50079d1a3fd5d9f30dc4a16ce14d95109d899dcc22cb4",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2013.nc",
+      "wave_hours": 8722,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8691,
+      "hourly_sha256": "3b2f97503078591bb7a6c160e422d620bd29874fb2e3287d7d754bab84fe8f0a",
+      "id": "41049",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 27.537,
+      "lon": -62.945,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8690,
+          "missing": 1,
+          "valid": 8690
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8683,
+          "missing": 8,
+          "valid": 8683
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8689,
+          "missing": 2,
+          "valid": 8689
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8683,
+          "missing": 8,
+          "valid": 8683
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8691,
+          "missing": 0,
+          "valid": 8691
+        }
+      },
+      "raw_rows": 8692,
+      "schema": 1,
+      "source_bytes": 490944,
+      "source_sha256": "92f8c6d01b0516b9c96d2b01a2d07669afdf7709d832a858273a1612a3ff7bd0",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2014.nc",
+      "wave_hours": 8683,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8739,
+      "hourly_sha256": "f686194aee66ccc14ac79652f786165d8f6bd9d74aa869ae10015000605b8963",
+      "id": "41049",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 27.537,
+      "lon": -62.945,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8739,
+          "missing": 0,
+          "valid": 8739
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8733,
+          "missing": 6,
+          "valid": 8733
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8738,
+          "missing": 1,
+          "valid": 8738
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8733,
+          "missing": 6,
+          "valid": 8733
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8738,
+          "missing": 1,
+          "valid": 8738
+        }
+      },
+      "raw_rows": 8740,
+      "schema": 1,
+      "source_bytes": 493464,
+      "source_sha256": "9826ce10c77e057e4682e3e07f6f234bffd8a29a3f6507476c383a95316addb2",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2015.nc",
+      "wave_hours": 8733,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8711,
+      "hourly_sha256": "d7d665135db2b49e3f5c7dc6ca426126a4c76d9a5bb57c751a5d2bff38e22d5f",
+      "id": "41049",
+      "last": "2016-12-31T22:00:00Z",
+      "lat": 27.537,
+      "lon": -62.945,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8711,
+          "missing": 0,
+          "valid": 8711
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 1,
+          "valid": 8710
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8711,
+          "missing": 0,
+          "valid": 8711
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 1,
+          "valid": 8710
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8711,
+          "missing": 0,
+          "valid": 8711
+        }
+      },
+      "raw_rows": 8712,
+      "schema": 1,
+      "source_bytes": 491896,
+      "source_sha256": "d33ae6a8164a5303d5e3d177260ae00af4c91f4923fc502103296ea95fd1d88e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2016.nc",
+      "wave_hours": 8710,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8710,
+      "hourly_sha256": "a1ee4de443bba7ccf47f8e4dd7a9f78bfff52ac45ffd12c01469c7ad9f813d34",
+      "id": "41049",
+      "last": "2017-12-31T22:00:00Z",
+      "lat": 27.49,
+      "lon": -62.938,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 0,
+          "valid": 8710
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8706,
+          "missing": 4,
+          "valid": 8706
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 0,
+          "valid": 8710
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8706,
+          "missing": 4,
+          "valid": 8706
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 0,
+          "valid": 8710
+        }
+      },
+      "raw_rows": 8711,
+      "schema": 1,
+      "source_bytes": 491840,
+      "source_sha256": "6336760af8cab80ab21fc9723bfb6dfb7c5fcfd6fa37844538ef47548616f164",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2017.nc",
+      "wave_hours": 8706,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 8721,
+      "hourly_sha256": "aa0a57c3203fefb8cec45d4e90e3fccdde3966a01534497d01f8c54a97108f7f",
+      "id": "41049",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 27.545,
+      "lon": -63.012,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 7,
+          "valid": 43036
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8163,
+          "missing": 34880,
+          "valid": 8163
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8720,
+          "missing": 220,
+          "valid": 42823
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8163,
+          "missing": 34880,
+          "valid": 8163
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 18,
+          "valid": 43025
+        }
+      },
+      "raw_rows": 43044,
+      "schema": 1,
+      "source_bytes": 2414488,
+      "source_sha256": "624ebc6a92703ed88646574dff93ebab85d24f1f8e31c6067f1d8cbe09b97c8c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2018.nc",
+      "wave_hours": 8163,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8723,
+      "hourly_sha256": "dee95d56e5c9d5c6361e72a256e42680986eb56cfda2bbbbe6b56dfa08dc714d",
+      "id": "41049",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 27.49,
+      "lon": -62.938,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8698,
+          "missing": 59,
+          "valid": 52082
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8646,
+          "missing": 43495,
+          "valid": 8646
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8402,
+          "missing": 2191,
+          "valid": 49950
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8646,
+          "missing": 43495,
+          "valid": 8646
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8707,
+          "missing": 61,
+          "valid": 52080
+        }
+      },
+      "raw_rows": 52141,
+      "schema": 1,
+      "source_bytes": 2923920,
+      "source_sha256": "65a619c09f78aa046645f23d51464bc26fa311540a62c8ed548d07dbd44af9b1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2019.nc",
+      "wave_hours": 8646,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8734,
+      "hourly_sha256": "33d4d7acf0b5bfde40a6a7cac8e213ae23a6b4c71e2108a2e1477cb40eaea83c",
+      "id": "41049",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 27.49,
+      "lon": -62.938,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7923,
+          "missing": 4980,
+          "valid": 47190
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8555,
+          "missing": 43609,
+          "valid": 8561
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5244,
+          "missing": 21088,
+          "valid": 31082
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8555,
+          "missing": 43609,
+          "valid": 8561
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8666,
+          "missing": 553,
+          "valid": 51617
+        }
+      },
+      "raw_rows": 52170,
+      "schema": 1,
+      "source_bytes": 2925544,
+      "source_sha256": "7118b849728acb17524b1477e5430244a6fc51f71041f30b94903ecc48c3c4c1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2020.nc",
+      "wave_hours": 8555,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8596,
+      "hourly_sha256": "7ce4925fdbfd2d6e1f6acd833bd4f0a1d68c51dbc4695bd9ff792427e1e8cd1f",
+      "id": "41049",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 27.49,
+      "lon": -62.938,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5081,
+          "missing": 21038,
+          "valid": 30471
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8568,
+          "missing": 42941,
+          "valid": 8568
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8595,
+          "missing": 313,
+          "valid": 51196
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8568,
+          "missing": 42941,
+          "valid": 8568
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8596,
+          "missing": 36,
+          "valid": 51473
+        }
+      },
+      "raw_rows": 51509,
+      "schema": 1,
+      "source_bytes": 2888528,
+      "source_sha256": "fbd06c4f4a95111b58d32b4d0b484fc1f7333297641650a26451d11e2ff14035",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2021.nc",
+      "wave_hours": 8568,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8758,
+      "hourly_sha256": "dfdc57e778aa21b4654fab646bf411a4769b98860de103e8399ae297e9fed275",
+      "id": "41049",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 27.49,
+      "lon": -62.938,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 79,
+          "valid": 52453
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8656,
+          "missing": 43607,
+          "valid": 8925
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8758,
+          "missing": 318,
+          "valid": 52214
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8656,
+          "missing": 43607,
+          "valid": 8925
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 38,
+          "valid": 52494
+        }
+      },
+      "raw_rows": 52532,
+      "schema": 1,
+      "source_bytes": 2945816,
+      "source_sha256": "79f7a0e6e12e3453885c8a83c218eaa22723ab991e98f122571799fceb0fdfb7",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2022.nc",
+      "wave_hours": 8656,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8747,
+      "hourly_sha256": "a2c29a3f7186108d164f38b341c77b9441e73bbbb88282e4f8e8664abff40b01",
+      "id": "41049",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 27.545,
+      "lon": -63.012,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8747,
+          "missing": 9,
+          "valid": 52431
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8738,
+          "missing": 34999,
+          "valid": 17441
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8747,
+          "missing": 310,
+          "valid": 52130
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8738,
+          "missing": 34999,
+          "valid": 17441
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8747,
+          "missing": 21,
+          "valid": 52419
+        }
+      },
+      "raw_rows": 52440,
+      "schema": 1,
+      "source_bytes": 2940664,
+      "source_sha256": "738fe5cd7249e9f3d58916f9a386158e31a049c444e2b6f253763b04dcca6e08",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2023.nc",
+      "wave_hours": 8738,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 7498,
+      "hourly_sha256": "f6fb8bb08d58c4252454272c35cde55391192803ebff4b3013bee9118cbf6198",
+      "id": "41049",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 27.545,
+      "lon": -63.012,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7498,
+          "missing": 0,
+          "valid": 44981
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7495,
+          "missing": 30017,
+          "valid": 14964
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7498,
+          "missing": 276,
+          "valid": 44705
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7495,
+          "missing": 30017,
+          "valid": 14964
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7498,
+          "missing": 14,
+          "valid": 44967
+        }
+      },
+      "raw_rows": 44981,
+      "schema": 1,
+      "source_bytes": 2522960,
+      "source_sha256": "7854f451d777921104bc4c9f030450b147cd1e8d0a41c9f35c938f56ca2b2a9b",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2024.nc",
+      "wave_hours": 7495,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8760,
+      "hourly_sha256": "402f7aba2e8202d1532eeb5ac6af67771d18076fd30a8ced02d775a269fbc067",
+      "id": "41049",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 27.505,
+      "lon": -62.271,
+      "name": "SOUTH BERMUDA - 300 NM SSE of Bermuda",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 16,
+          "valid": 52531
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8743,
+          "missing": 35089,
+          "valid": 17458
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 304,
+          "valid": 52243
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8743,
+          "missing": 35089,
+          "valid": 17458
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 33,
+          "valid": 52514
+        }
+      },
+      "raw_rows": 52547,
+      "schema": 1,
+      "source_bytes": 2946656,
+      "source_sha256": "a42e9d51c0b18f13732facad61de56868592f1f3e17873018f8857c7aed2364d",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41049/41049h2025.nc",
+      "wave_hours": 8743,
+      "year": 2025
+    }
+  }
+}

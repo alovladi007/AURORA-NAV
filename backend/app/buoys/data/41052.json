@@ -1,0 +1,1232 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 6355,
+      "radius_m": 0.26379537,
+      "wave": {
+        "coefficients": [
+          -0.159969376235,
+          -0.169920536886,
+          -0.198717092688,
+          0.002595290952,
+          0.009835888414,
+          -0.116768781609,
+          0.104251598951,
+          0.012148949166,
+          -0.003301981595
+        ],
+        "train_n": 92542
+      },
+      "weather": {
+        "coefficients": [
+          -0.342126433942,
+          -0.400895999255,
+          -0.157069754273,
+          -0.03337465245,
+          -0.012093286804,
+          -0.095418376134,
+          0.071281127605,
+          0.008335666091,
+          -0.000468722786,
+          0.316014067612,
+          0.052093628417,
+          0.051982195278,
+          -0.018096681977,
+          0.004642649175,
+          -0.028921802087
+        ],
+        "train_n": 87273
+      }
+    },
+    "24": {
+      "calibration_n": 6362,
+      "radius_m": 0.35340532,
+      "wave": {
+        "coefficients": [
+          -0.286797148309,
+          -0.304597997597,
+          -0.201387000265,
+          -0.036678342615,
+          0.019566889095,
+          0.017953280595,
+          0.076758170141,
+          0.022373734593,
+          -0.006099719249
+        ],
+        "train_n": 92193
+      },
+      "weather": {
+        "coefficients": [
+          -0.482476890302,
+          -0.560458440113,
+          -0.141466520329,
+          -0.059979527641,
+          -0.001082107592,
+          0.035325408676,
+          0.045854255592,
+          0.016465487744,
+          -0.000350009528,
+          0.324234366187,
+          -0.024938814953,
+          -0.014474707044,
+          -0.016211771771,
+          -0.002965954008,
+          -0.008996332353
+        ],
+        "train_n": 86947
+      }
+    },
+    "3": {
+      "calibration_n": 6370,
+      "radius_m": 0.14121949,
+      "wave": {
+        "coefficients": [
+          -0.042529382708,
+          -0.045262522866,
+          -0.228532420026,
+          0.022647003802,
+          0.011956795861,
+          -0.021689762021,
+          0.018413820744,
+          0.003045377986,
+          -0.00087367615
+        ],
+        "train_n": 92875
+      },
+      "weather": {
+        "coefficients": [
+          -0.174640251376,
+          -0.200778962984,
+          -0.196817826203,
+          -0.020752442368,
+          -0.020353136765,
+          -0.02786924335,
+          -0.007967824368,
+          0.002041876323,
+          -0.001534855221,
+          0.241107912599,
+          0.124960581468,
+          0.036861249298,
+          0.02918591373,
+          0.002010703484,
+          0.010664950398
+        ],
+        "train_n": 87580
+      }
+    },
+    "6": {
+      "calibration_n": 6345,
+      "radius_m": 0.18847293,
+      "wave": {
+        "coefficients": [
+          -0.084523770508,
+          -0.08989492556,
+          -0.197141536881,
+          0.024172946771,
+          -0.012055547197,
+          -0.044735901256,
+          0.050696660033,
+          0.006302568819,
+          -0.001646407511
+        ],
+        "train_n": 92758
+      },
+      "weather": {
+        "coefficients": [
+          -0.251894078768,
+          -0.291549286475,
+          -0.156386360054,
+          -0.025155063795,
+          -0.052695480881,
+          -0.05000915893,
+          0.018948428275,
+          0.004277577605,
+          -0.00150195162,
+          0.301842605696,
+          0.126193088748,
+          0.043479242902,
+          0.033438716732,
+          0.003318876187,
+          -0.006097419785
+        ],
+        "train_n": 87473
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 4.451892,
+        "n": 1,
+        "persistence_mae_m": 4.55
+      },
+      "coverage_pct": 87.88,
+      "gain_interval_m": [
+        -0.00093,
+        0.00861
+      ],
+      "mae_m": 0.135936,
+      "n": 8377,
+      "persistence_mae_m": 0.139863,
+      "persistence_rmse_m": 0.199958,
+      "rmse_m": 0.183787,
+      "skill_pct": 2.807
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 4.552438,
+        "n": 1,
+        "persistence_mae_m": 4.65
+      },
+      "coverage_pct": 88.21,
+      "gain_interval_m": [
+        -0.00033,
+        0.017
+      ],
+      "mae_m": 0.180652,
+      "n": 8340,
+      "persistence_mae_m": 0.189273,
+      "persistence_rmse_m": 0.261002,
+      "rmse_m": 0.240576,
+      "skill_pct": 4.555
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 86.81,
+      "gain_interval_m": [
+        -0.0005,
+        0.00434
+      ],
+      "mae_m": 0.074455,
+      "n": 8406,
+      "persistence_mae_m": 0.076363,
+      "persistence_rmse_m": 0.110328,
+      "rmse_m": 0.099971,
+      "skill_pct": 2.499
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 86.85,
+      "gain_interval_m": [
+        -0.0002,
+        0.00656
+      ],
+      "mae_m": 0.1,
+      "n": 8394,
+      "persistence_mae_m": 0.103115,
+      "persistence_rmse_m": 0.14579,
+      "rmse_m": 0.132536,
+      "skill_pct": 3.021
+    }
+  },
+  "station": {
+    "first": "2011-04-15T16:00:00Z",
+    "hourly_rows": 120870,
+    "id": "41052",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 18.249,
+    "lon": -64.763,
+    "name": "South of St. John, VI",
+    "provider": "CARICOOS via NOAA NDBC",
+    "raw_rows": 681101,
+    "source_bytes": 38202016,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41052",
+    "wave_hours": 111784,
+    "wave_months": {
+      "2011": [
+        4,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-04-15T16:00:00Z",
+      "hourly_rows": 4759,
+      "hourly_sha256": "06b071415511d87b761969bec3c55abed91083be4188845ed808032db86920d3",
+      "id": "41052",
+      "last": "2011-12-31T23:00:00Z",
+      "lat": 18.251,
+      "lon": -64.763,
+      "name": "South of St. John, Virgin Islands",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4755,
+          "missing": 123,
+          "valid": 27483
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4213,
+          "missing": 23393,
+          "valid": 4213
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4751,
+          "missing": 22855,
+          "valid": 4751
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4214,
+          "missing": 23392,
+          "valid": 4214
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 4755,
+          "missing": 67,
+          "valid": 27539
+        }
+      },
+      "raw_rows": 27606,
+      "schema": 1,
+      "source_bytes": 1549956,
+      "source_sha256": "96290e5581bb802261c20f60f15ca1c33523d206bf0255a29b95929addbe5fda",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2011.nc",
+      "wave_hours": 4214,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8711,
+      "hourly_sha256": "d7ef496265f9c9106c63ca79ba308c45dee9f8ff0e38cbd593b61675c6e76a61",
+      "id": "41052",
+      "last": "2012-12-31T23:00:00Z",
+      "lat": 18.251,
+      "lon": -64.763,
+      "name": "South of St. John, Virgin Islands",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8707,
+          "missing": 77,
+          "valid": 51132
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5852,
+          "missing": 45357,
+          "valid": 5852
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8702,
+          "missing": 42507,
+          "valid": 8702
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5853,
+          "missing": 45356,
+          "valid": 5853
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8709,
+          "missing": 105,
+          "valid": 51104
+        }
+      },
+      "raw_rows": 51209,
+      "schema": 1,
+      "source_bytes": 2871724,
+      "source_sha256": "d784b2a1eec051020c723fc8cc1ac16b585af17f1efb6d19399c43421fb72dc1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2012.nc",
+      "wave_hours": 5853,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8611,
+      "hourly_sha256": "7e92f2fb34b4713f72e3c7972e0591b0654996f0583c0904cb4ef19b53ae0e60",
+      "id": "41052",
+      "last": "2013-12-31T23:00:00Z",
+      "lat": 18.251,
+      "lon": -64.763,
+      "name": "South of St. John, Virgin Islands",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6948,
+          "missing": 9986,
+          "valid": 41316
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8287,
+          "missing": 43015,
+          "valid": 8287
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8584,
+          "missing": 42718,
+          "valid": 8584
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8284,
+          "missing": 43018,
+          "valid": 8284
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8611,
+          "missing": 12,
+          "valid": 51290
+        }
+      },
+      "raw_rows": 51302,
+      "schema": 1,
+      "source_bytes": 2876932,
+      "source_sha256": "89ae66abe84da859a8e05478ddb48d0ab236ebae37a5e78aef4074765159fb87",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2013.nc",
+      "wave_hours": 8284,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8631,
+      "hourly_sha256": "5965f4de257fb636d5e65b0ebb8591bf6804a43f16761798f74cbf7af8907a53",
+      "id": "41052",
+      "last": "2014-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, Virgin Islands",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8629,
+          "missing": 13,
+          "valid": 42565
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8168,
+          "missing": 34410,
+          "valid": 8168
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8612,
+          "missing": 33966,
+          "valid": 8612
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8167,
+          "missing": 34411,
+          "valid": 8167
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8625,
+          "missing": 1210,
+          "valid": 41368
+        }
+      },
+      "raw_rows": 42578,
+      "schema": 1,
+      "source_bytes": 2388556,
+      "source_sha256": "c4beb22f62e71a5dec9b285dfeaa78ba9fc55efa3785c9f091cc4b4165aa0893",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2014.nc",
+      "wave_hours": 8167,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8632,
+      "hourly_sha256": "c8e5ce3902d5b3314e29fd5aefb043585096ff51d19b55a877387110bbd8e574",
+      "id": "41052",
+      "last": "2015-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, Virgin Islands",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8630,
+          "missing": 37,
+          "valid": 47984
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8083,
+          "missing": 39938,
+          "valid": 8083
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8621,
+          "missing": 39400,
+          "valid": 8621
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8083,
+          "missing": 39938,
+          "valid": 8083
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8629,
+          "missing": 1219,
+          "valid": 46802
+        }
+      },
+      "raw_rows": 48021,
+      "schema": 1,
+      "source_bytes": 2693196,
+      "source_sha256": "861d770793dea6857c8bebb1d4a8498cdeef62b4c3c2bfdd7c9a94212792e728",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2015.nc",
+      "wave_hours": 8083,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8638,
+      "hourly_sha256": "82457371f8c1d1170c7986f4e137cb3a2724e5523dc27df153274741bee9a412",
+      "id": "41052",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, Virgin Islands",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8638,
+          "missing": 6,
+          "valid": 44971
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8503,
+          "missing": 36473,
+          "valid": 8504
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8628,
+          "missing": 36348,
+          "valid": 8629
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8519,
+          "missing": 36457,
+          "valid": 8520
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8638,
+          "missing": 5,
+          "valid": 44972
+        }
+      },
+      "raw_rows": 44977,
+      "schema": 1,
+      "source_bytes": 2522732,
+      "source_sha256": "d92f365cb39f7305b8d8925ebddcc689ccdb4c786dbc37ad0077edfee0e38287",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2016.nc",
+      "wave_hours": 8519,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8641,
+      "hourly_sha256": "38070ae852075b138a77cf14b60101f7f39c354673ebb78167e4dd704856ee15",
+      "id": "41052",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8634,
+          "missing": 153,
+          "valid": 48464
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7908,
+          "missing": 40709,
+          "valid": 7908
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5935,
+          "missing": 42682,
+          "valid": 5935
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7911,
+          "missing": 40706,
+          "valid": 7911
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8640,
+          "missing": 13,
+          "valid": 48604
+        }
+      },
+      "raw_rows": 48617,
+      "schema": 1,
+      "source_bytes": 2726560,
+      "source_sha256": "748ea0814e6b493600b128d7e2946236f953361e3eb7e730654353a27741b5be",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2017.nc",
+      "wave_hours": 7911,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 7365,
+      "hourly_sha256": "3d4192f59b5a91e7679c35e52e0d0f09c18dc962e1cb2baef593348752c22b24",
+      "id": "41052",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7365,
+          "missing": 35,
+          "valid": 40587
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4513,
+          "missing": 36109,
+          "valid": 4513
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 3258,
+          "missing": 37364,
+          "valid": 3258
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4518,
+          "missing": 36104,
+          "valid": 4518
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7365,
+          "missing": 26,
+          "valid": 40596
+        }
+      },
+      "raw_rows": 40622,
+      "schema": 1,
+      "source_bytes": 2278840,
+      "source_sha256": "237f4f72a163c9d78533cc355c991afa1cd26f3211b73dc52f6b93c33cb97ec9",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2018.nc",
+      "wave_hours": 4518,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 7721,
+      "hourly_sha256": "b517f770a3e430c949dc1c40319fdde8b2d3419d514813f701daae135c782535",
+      "id": "41052",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7721,
+          "missing": 1,
+          "valid": 46159
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7586,
+          "missing": 38574,
+          "valid": 7586
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7703,
+          "missing": 38457,
+          "valid": 7703
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7600,
+          "missing": 38560,
+          "valid": 7600
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7721,
+          "missing": 1,
+          "valid": 46159
+        }
+      },
+      "raw_rows": 46160,
+      "schema": 1,
+      "source_bytes": 2588968,
+      "source_sha256": "6b28b350835444fb5d2ad6c459a72015f202317ac0c42655fd8a4a12edaf5b87",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2019.nc",
+      "wave_hours": 7600,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 7219,
+      "hourly_sha256": "e4d4c119d69eeed19ce0dfb24481d51d8679e8374d4a8202d6621923fd99eaac",
+      "id": "41052",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7167,
+          "missing": 495,
+          "valid": 30613
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7200,
+          "missing": 23908,
+          "valid": 7200
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7199,
+          "missing": 23909,
+          "valid": 7199
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7209,
+          "missing": 23899,
+          "valid": 7209
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7218,
+          "missing": 1,
+          "valid": 31107
+        }
+      },
+      "raw_rows": 31108,
+      "schema": 1,
+      "source_bytes": 1746056,
+      "source_sha256": "441cd94f8f79308e657cbee4fe3d7f15e68cda4fd4e7671a872988809fd934c5",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2020.nc",
+      "wave_hours": 7209,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8750,
+      "hourly_sha256": "f52e2928b8de427bf813ed20d7e94d2c0e2ada0c7c50235dc27a8f37047bad79",
+      "id": "41052",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8750,
+          "missing": 9,
+          "valid": 52128
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8728,
+          "missing": 43408,
+          "valid": 8729
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8739,
+          "missing": 43397,
+          "valid": 8740
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8737,
+          "missing": 43399,
+          "valid": 8738
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8750,
+          "missing": 3,
+          "valid": 52134
+        }
+      },
+      "raw_rows": 52137,
+      "schema": 1,
+      "source_bytes": 2923680,
+      "source_sha256": "88e6bc171f64f388b54747ee1c1f7cc479e7d78ef5784f8241f4f77a1450ea04",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2021.nc",
+      "wave_hours": 8737,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8759,
+      "hourly_sha256": "d0e3ff3c04f46fd02729994061cd0bf1d4933f2e3a646adf228b90782c17283a",
+      "id": "41052",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6591,
+          "missing": 12948,
+          "valid": 38803
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8732,
+          "missing": 43015,
+          "valid": 8736
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8756,
+          "missing": 42990,
+          "valid": 8761
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8736,
+          "missing": 43013,
+          "valid": 8738
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8759,
+          "missing": 20,
+          "valid": 51731
+        }
+      },
+      "raw_rows": 51751,
+      "schema": 1,
+      "source_bytes": 2902064,
+      "source_sha256": "0253744e5535f1a3535e2c38898164a4d6150590d2801be83e9948e9055066b2",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2022.nc",
+      "wave_hours": 8736,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8401,
+      "hourly_sha256": "5497c598600f54cd36b52ad3b3ce938e536f0e2816cf9c1f6d405df57248a1c4",
+      "id": "41052",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6994,
+          "missing": 8768,
+          "valid": 41346
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8330,
+          "missing": 41782,
+          "valid": 8332
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8358,
+          "missing": 41755,
+          "valid": 8359
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8350,
+          "missing": 41762,
+          "valid": 8352
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8401,
+          "missing": 5,
+          "valid": 50109
+        }
+      },
+      "raw_rows": 50114,
+      "schema": 1,
+      "source_bytes": 2810392,
+      "source_sha256": "da6018377c345639c06ee8a347c98d6937ae0ee83045a6e8ed72efd3df2ca228",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2023.nc",
+      "wave_hours": 8350,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 7357,
+      "hourly_sha256": "4b3cff0b091ddc046dbfbc4441a2a8713b7654fd7f020bfe3cd72a6b11bde37e",
+      "id": "41052",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7351,
+          "missing": 425,
+          "valid": 42957
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6968,
+          "missing": 36414,
+          "valid": 6968
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7261,
+          "missing": 36121,
+          "valid": 7261
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6991,
+          "missing": 36391,
+          "valid": 6991
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7355,
+          "missing": 37,
+          "valid": 43345
+        }
+      },
+      "raw_rows": 43382,
+      "schema": 1,
+      "source_bytes": 2433400,
+      "source_sha256": "72971f3e380197cfc994219fea1f31da37dc04fe663837f50e74c0442f5ee8fb",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2024.nc",
+      "wave_hours": 6991,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8675,
+      "hourly_sha256": "d56e41ad845c1829bf6a571bb669010be143fc49f309534098b34dac1486dba9",
+      "id": "41052",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 18.249,
+      "lon": -64.763,
+      "name": "South of St. John, VI",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8670,
+          "missing": 109,
+          "valid": 51408
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8606,
+          "missing": 42909,
+          "valid": 8608
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8666,
+          "missing": 42848,
+          "valid": 8669
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8612,
+          "missing": 42903,
+          "valid": 8614
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8675,
+          "missing": 8,
+          "valid": 51509
+        }
+      },
+      "raw_rows": 51517,
+      "schema": 1,
+      "source_bytes": 2888960,
+      "source_sha256": "77e8a6f6944981bd7de2dbb448153be08d507d39f25f18ece59dc3f14365697f",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41052/41052h2025.nc",
+      "wave_hours": 8612,
+      "year": 2025
+    }
+  }
+}

@@ -1,0 +1,1368 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 8727,
+      "radius_m": 0.43924406,
+      "wave": {
+        "coefficients": [
+          -0.034321250171,
+          -0.230681378862,
+          -0.317742004712,
+          0.098501121922,
+          0.161392440767,
+          0.046559972903,
+          0.065129197575,
+          0.01369356586,
+          0.085311835183
+        ],
+        "train_n": 115612
+      },
+      "weather": {
+        "coefficients": [
+          -0.021958764855,
+          -0.291422781062,
+          -0.300759376281,
+          0.085643755765,
+          0.151447517319,
+          0.048215439207,
+          0.069424950049,
+          0.014399389317,
+          0.095189403164,
+          0.136379700531,
+          -0.028332245521,
+          0.040577332946,
+          -0.006148365769,
+          0.043085199372,
+          -0.004360503242
+        ],
+        "train_n": 115437
+      }
+    },
+    "24": {
+      "calibration_n": 8715,
+      "radius_m": 0.62786098,
+      "wave": {
+        "coefficients": [
+          -0.065516229951,
+          -0.445530140585,
+          -0.268986527442,
+          0.103538733654,
+          0.163636200522,
+          0.127753218636,
+          0.029902196081,
+          0.024557796846,
+          0.16482274462
+        ],
+        "train_n": 115296
+      },
+      "weather": {
+        "coefficients": [
+          -0.039869224927,
+          -0.520903203064,
+          -0.240554997867,
+          0.0901737554,
+          0.143907309201,
+          0.116363052538,
+          0.037078211981,
+          0.026580189021,
+          0.183547985303,
+          0.186198263726,
+          -0.025408366955,
+          0.002239707211,
+          0.047436837244,
+          0.020855005959,
+          0.009878681944
+        ],
+        "train_n": 115122
+      }
+    },
+    "3": {
+      "calibration_n": 8736,
+      "radius_m": 0.19934173,
+      "wave": {
+        "coefficients": [
+          -0.008408240383,
+          -0.056392575734,
+          -0.34391507373,
+          0.015025423715,
+          0.094046420973,
+          0.024015579182,
+          0.020646706591,
+          0.003528797454,
+          0.021068095959
+        ],
+        "train_n": 115977
+      },
+      "weather": {
+        "coefficients": [
+          -0.012457022393,
+          -0.088333801529,
+          -0.33466746337,
+          0.007230169133,
+          0.088731758372,
+          0.023588457286,
+          0.020593707728,
+          0.003861011078,
+          0.022513491549,
+          0.064962612264,
+          0.007202702585,
+          0.046605077488,
+          0.000286169527,
+          0.036703959136,
+          -0.00165904947
+        ],
+        "train_n": 115797
+      }
+    },
+    "6": {
+      "calibration_n": 8733,
+      "radius_m": 0.29016864,
+      "wave": {
+        "coefficients": [
+          -0.016687061832,
+          -0.112499018267,
+          -0.328304892616,
+          0.064711583324,
+          0.12609763813,
+          0.035891767389,
+          0.039008856183,
+          0.007010206835,
+          0.041843077152
+        ],
+        "train_n": 115847
+      },
+      "weather": {
+        "coefficients": [
+          -0.015136895721,
+          -0.154764260949,
+          -0.317647966999,
+          0.053907683041,
+          0.118841290399,
+          0.037406348934,
+          0.040771797248,
+          0.007108155502,
+          0.045133329877,
+          0.08843834502,
+          -0.014236200353,
+          0.053193421151,
+          -0.003196462661,
+          0.045907350003,
+          -0.006775551909
+        ],
+        "train_n": 115670
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 0.751746,
+        "n": 340,
+        "persistence_mae_m": 0.772912
+      },
+      "coverage_pct": 91.91,
+      "gain_interval_m": [
+        0.01437,
+        0.03456
+      ],
+      "mae_m": 0.193118,
+      "n": 8618,
+      "persistence_mae_m": 0.217564,
+      "persistence_rmse_m": 0.328418,
+      "rmse_m": 0.294815,
+      "skill_pct": 11.237
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 1.181344,
+        "n": 342,
+        "persistence_mae_m": 1.153538
+      },
+      "coverage_pct": 91.85,
+      "gain_interval_m": [
+        0.03068,
+        0.07356
+      ],
+      "mae_m": 0.278867,
+      "n": 8609,
+      "persistence_mae_m": 0.330596,
+      "persistence_rmse_m": 0.484804,
+      "rmse_m": 0.407133,
+      "skill_pct": 15.647
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.284146,
+        "n": 336,
+        "persistence_mae_m": 0.294405
+      },
+      "coverage_pct": 90.39,
+      "gain_interval_m": [
+        0.00519,
+        0.00895
+      ],
+      "mae_m": 0.092582,
+      "n": 8638,
+      "persistence_mae_m": 0.099599,
+      "persistence_rmse_m": 0.145285,
+      "rmse_m": 0.137365,
+      "skill_pct": 7.046
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.458608,
+        "n": 339,
+        "persistence_mae_m": 0.475192
+      },
+      "coverage_pct": 91.1,
+      "gain_interval_m": [
+        0.00673,
+        0.01568
+      ],
+      "mae_m": 0.133151,
+      "n": 8628,
+      "persistence_mae_m": 0.144168,
+      "persistence_rmse_m": 0.217512,
+      "rmse_m": 0.202355,
+      "skill_pct": 7.642
+    }
+  },
+  "station": {
+    "first": "2009-05-12T03:00:00Z",
+    "hourly_rows": 142441,
+    "id": "41044",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 21.582,
+    "lon": -58.63,
+    "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+    "provider": "NOAA NDBC",
+    "raw_rows": 562718,
+    "source_bytes": 31580688,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41044",
+    "wave_hours": 140608,
+    "wave_months": {
+      "2009": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2010": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-05-12T03:00:00Z",
+      "hourly_rows": 5611,
+      "hourly_sha256": "1d4674006c444422e711ac1ab99a94a7a7d1ef2f584108f97b43bb4173764321",
+      "id": "41044",
+      "last": "2009-12-31T22:00:00Z",
+      "lat": 21.652,
+      "lon": -58.695,
+      "name": "South Atlantic",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5607,
+          "missing": 4,
+          "valid": 5607
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5585,
+          "missing": 26,
+          "valid": 5585
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5604,
+          "missing": 7,
+          "valid": 5604
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5580,
+          "missing": 31,
+          "valid": 5580
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5611,
+          "missing": 0,
+          "valid": 5611
+        }
+      },
+      "raw_rows": 5611,
+      "schema": 1,
+      "source_bytes": 318216,
+      "source_sha256": "1771499309808ed2a6506891347db8047c85b191e26a90d3481042e23d9aed9a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2009.nc",
+      "wave_hours": 5580,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-01-01T00:00:00Z",
+      "hourly_rows": 8114,
+      "hourly_sha256": "f28c76526f8ec88a7bc66d169df860916efd686f27741008572cca8562479245",
+      "id": "41044",
+      "last": "2010-12-31T22:00:00Z",
+      "lat": 21.652,
+      "lon": -58.695,
+      "name": "South Atlantic",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7970,
+          "missing": 154,
+          "valid": 7970
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7269,
+          "missing": 855,
+          "valid": 7269
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7924,
+          "missing": 200,
+          "valid": 7924
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7166,
+          "missing": 958,
+          "valid": 7166
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8111,
+          "missing": 13,
+          "valid": 8111
+        }
+      },
+      "raw_rows": 8125,
+      "schema": 1,
+      "source_bytes": 459000,
+      "source_sha256": "5f65cf20ec8fc19f4af2977120a3b481f1090a9686bc4216917b7f62532bf4a4",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2010.nc",
+      "wave_hours": 7166,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 7959,
+      "hourly_sha256": "3806173496de3dc27f68fd28b4db5c451776c5c7e96c14e0460f35063873efed",
+      "id": "41044",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 21.652,
+      "lon": -58.695,
+      "name": "South Atlantic",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7913,
+          "missing": 47,
+          "valid": 7913
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7697,
+          "missing": 263,
+          "valid": 7697
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7900,
+          "missing": 60,
+          "valid": 7900
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7663,
+          "missing": 297,
+          "valid": 7663
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7959,
+          "missing": 1,
+          "valid": 7959
+        }
+      },
+      "raw_rows": 7961,
+      "schema": 1,
+      "source_bytes": 449816,
+      "source_sha256": "ef7967ec1e4f0bdbca5457e7b79dd16143ed8cdb433f4f3a27c2afa14e1d9a04",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2011.nc",
+      "wave_hours": 7663,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8766,
+      "hourly_sha256": "c01d68fb0b08f93c90e9023fee201ed1e4c7689830ad2c09b53ce775b4b53cb3",
+      "id": "41044",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 21.652,
+      "lon": -58.695,
+      "name": "South Atlantic",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8750,
+          "missing": 17,
+          "valid": 8750
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8613,
+          "missing": 154,
+          "valid": 8613
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8742,
+          "missing": 25,
+          "valid": 8742
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8603,
+          "missing": 164,
+          "valid": 8603
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8766,
+          "missing": 1,
+          "valid": 8766
+        }
+      },
+      "raw_rows": 8768,
+      "schema": 1,
+      "source_bytes": 495008,
+      "source_sha256": "5b3d91654997980a07c196876037d9a1f139861004e69f7f1fb9705589a8c541",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2012.nc",
+      "wave_hours": 8603,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8193,
+      "hourly_sha256": "28cc793ed83bf0c94e80ec1df42cac344bc28a90e50f7600dcdb332e3c5cbfd9",
+      "id": "41044",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 21.639,
+      "lon": -58.614,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8191,
+          "missing": 2,
+          "valid": 8191
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8183,
+          "missing": 10,
+          "valid": 8183
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8188,
+          "missing": 5,
+          "valid": 8188
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8183,
+          "missing": 10,
+          "valid": 8183
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8193,
+          "missing": 0,
+          "valid": 8193
+        }
+      },
+      "raw_rows": 8194,
+      "schema": 1,
+      "source_bytes": 462888,
+      "source_sha256": "7f3a09eba221e21a61395a11a93113e3efaea301c4d5bfcc4fe64cf0e37663b9",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2013.nc",
+      "wave_hours": 8183,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8705,
+      "hourly_sha256": "3e95e47b28ec07c3272156ffb5e0929c8429dbb852c9047a4e30bb99bdc4ef2a",
+      "id": "41044",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 21.562,
+      "lon": -58.644,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8705,
+          "missing": 0,
+          "valid": 8705
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 1,
+          "valid": 8704
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8705,
+          "missing": 0,
+          "valid": 8705
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 1,
+          "valid": 8704
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8705,
+          "missing": 0,
+          "valid": 8705
+        }
+      },
+      "raw_rows": 8706,
+      "schema": 1,
+      "source_bytes": 491728,
+      "source_sha256": "4076f1d8f5e9fc532c79cbab6ea2a9a73f3f58bbf706c69491673d17caad276e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2014.nc",
+      "wave_hours": 8704,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8012,
+      "hourly_sha256": "9195d9648a401fdfcd1c185c1c5872191e6451a16f025b5aaf045cfd00dc0ef4",
+      "id": "41044",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 21.575,
+      "lon": -58.625,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8012,
+          "missing": 0,
+          "valid": 8012
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8005,
+          "missing": 7,
+          "valid": 8005
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8009,
+          "missing": 3,
+          "valid": 8009
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8005,
+          "missing": 7,
+          "valid": 8005
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8008,
+          "missing": 4,
+          "valid": 8008
+        }
+      },
+      "raw_rows": 8013,
+      "schema": 1,
+      "source_bytes": 452752,
+      "source_sha256": "21f3de381ec8865ca8c7a287ce05cd4e47ae7883a58297677ade7ad4da9128c9",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2015.nc",
+      "wave_hours": 8005,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8508,
+      "hourly_sha256": "a8367e7ea073983308016f58238c7b8717c317407feeb1612a346a37a8c4f98a",
+      "id": "41044",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 21.575,
+      "lon": -58.625,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8508,
+          "missing": 2,
+          "valid": 36606
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8495,
+          "missing": 28113,
+          "valid": 8495
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8508,
+          "missing": 6,
+          "valid": 36602
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8495,
+          "missing": 28113,
+          "valid": 8495
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8508,
+          "missing": 14,
+          "valid": 36594
+        }
+      },
+      "raw_rows": 36609,
+      "schema": 1,
+      "source_bytes": 2054128,
+      "source_sha256": "b5767e193dad73d6ff702c525763b965e2d78770f52ebfde1db876d8e569b6c6",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2016.nc",
+      "wave_hours": 8495,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8734,
+      "hourly_sha256": "2ad73833b8b6495bb0e9406823485dedba323b3955956ca2c714de2b62c04fe5",
+      "id": "41044",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8734,
+          "missing": 6,
+          "valid": 52324
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8707,
+          "missing": 43623,
+          "valid": 8707
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2237,
+          "missing": 38935,
+          "valid": 13395
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8707,
+          "missing": 43623,
+          "valid": 8707
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8734,
+          "missing": 11,
+          "valid": 52319
+        }
+      },
+      "raw_rows": 52330,
+      "schema": 1,
+      "source_bytes": 2934504,
+      "source_sha256": "61218db4708f373700a5e1267bdb04bda53b27ad88aab02cc48a8709571edc89",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2017.nc",
+      "wave_hours": 8707,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 8731,
+      "hourly_sha256": "131fe48cf6ab73746c14f79e0f5d237ed887d11a356fc5c8f5c0cd210a9d0d1c",
+      "id": "41044",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8708,
+          "missing": 138,
+          "valid": 52190
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8711,
+          "missing": 43617,
+          "valid": 8711
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6741,
+          "missing": 12142,
+          "valid": 40186
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8711,
+          "missing": 43617,
+          "valid": 8711
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8731,
+          "missing": 10,
+          "valid": 52318
+        }
+      },
+      "raw_rows": 52328,
+      "schema": 1,
+      "source_bytes": 2934392,
+      "source_sha256": "88f0223dea76029cf71ad61fd2c63ac8b8de4a9efcfc34936c959a49246e6300",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2018.nc",
+      "wave_hours": 8711,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8724,
+      "hourly_sha256": "9c584b908e0c4de153320d73e6758d4b1deacdb1eff6251195f9dbdd8c1a717f",
+      "id": "41044",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8698,
+          "missing": 53,
+          "valid": 52081
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8659,
+          "missing": 43475,
+          "valid": 8659
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7127,
+          "missing": 9757,
+          "valid": 42377
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8659,
+          "missing": 43475,
+          "valid": 8659
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8705,
+          "missing": 39,
+          "valid": 52095
+        }
+      },
+      "raw_rows": 52134,
+      "schema": 1,
+      "source_bytes": 2923528,
+      "source_sha256": "2f5835c1b2a266419d7869b3365a007193f8f882492c9b0fd4669f543410773f",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2019.nc",
+      "wave_hours": 8659,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8735,
+      "hourly_sha256": "d6cbf1f03a741e31b7d38814233d128b2eb84037763e245840a07bae92eab862",
+      "id": "41044",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8561,
+          "missing": 1179,
+          "valid": 51012
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8621,
+          "missing": 43570,
+          "valid": 8621
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5297,
+          "missing": 20791,
+          "valid": 31400
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8621,
+          "missing": 43570,
+          "valid": 8621
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8735,
+          "missing": 129,
+          "valid": 52062
+        }
+      },
+      "raw_rows": 52191,
+      "schema": 1,
+      "source_bytes": 2926720,
+      "source_sha256": "4cf7345afba0068d395764bc709081b1598639072de07f40817eb4226046e129",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2020.nc",
+      "wave_hours": 8621,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8603,
+      "hourly_sha256": "c96e09ebf404832f5351addbbd34e56e1523f54cb5dacc6d21ca78bf9cd2d39b",
+      "id": "41044",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8603,
+          "missing": 25,
+          "valid": 51530
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8585,
+          "missing": 42970,
+          "valid": 8585
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8602,
+          "missing": 319,
+          "valid": 51236
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8585,
+          "missing": 42970,
+          "valid": 8585
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8603,
+          "missing": 35,
+          "valid": 51520
+        }
+      },
+      "raw_rows": 51555,
+      "schema": 1,
+      "source_bytes": 2891104,
+      "source_sha256": "ef96e3836522a6f41697ff5a79d46121e313e132f62d78f54cb7778ac6fb86dc",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2021.nc",
+      "wave_hours": 8585,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8758,
+      "hourly_sha256": "15d470b9e0014e94d95cc5bf27a3e0f60a3eb0185b3232f28ce8294f3276232b",
+      "id": "41044",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 96,
+          "valid": 52432
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8664,
+          "missing": 43428,
+          "valid": 9100
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8758,
+          "missing": 336,
+          "valid": 52192
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8664,
+          "missing": 43428,
+          "valid": 9100
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 108,
+          "valid": 52420
+        }
+      },
+      "raw_rows": 52528,
+      "schema": 1,
+      "source_bytes": 2945592,
+      "source_sha256": "3cd403c2aae08ec6ee28fa392a32499911ae920e361691ce9da2d44e07718cb8",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2022.nc",
+      "wave_hours": 8664,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8752,
+      "hourly_sha256": "4eb74c3a907274db63a3946474fee09d2547dd2d7c80d3d08d45d38445d9b9ca",
+      "id": "41044",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 15,
+          "valid": 52456
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8742,
+          "missing": 35019,
+          "valid": 17452
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 282,
+          "valid": 52189
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8742,
+          "missing": 35019,
+          "valid": 17452
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 22,
+          "valid": 52449
+        }
+      },
+      "raw_rows": 52471,
+      "schema": 1,
+      "source_bytes": 2942400,
+      "source_sha256": "7580cb0525a02ae18b7725d1ff51e48a19e825b1a5fa86bf95ad1472ede912ea",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2023.nc",
+      "wave_hours": 8742,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 8784,
+      "hourly_sha256": "a8765c81b11745979f4400e00d15884ba56b04e62764596eef4ea2faa733dfa7",
+      "id": "41044",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 4,
+          "valid": 52699
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8781,
+          "missing": 35158,
+          "valid": 17545
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 275,
+          "valid": 52428
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8781,
+          "missing": 35158,
+          "valid": 17545
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 8,
+          "valid": 52695
+        }
+      },
+      "raw_rows": 52703,
+      "schema": 1,
+      "source_bytes": 2955392,
+      "source_sha256": "8a4a8020f848ea88cf4367a473da72139ba006c7dcf3114cc20f2b78432c31ff",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2024.nc",
+      "wave_hours": 8781,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8752,
+      "hourly_sha256": "f703bfbaba2208a57ff2af2cf3549a9a54a507e086aa65a93998ce89d1ca75d1",
+      "id": "41044",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 21.582,
+      "lon": -58.63,
+      "name": "NE ST MARTIN - 330 NM NE St Martin Is",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 21,
+          "valid": 52470
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8739,
+          "missing": 35049,
+          "valid": 17442
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 312,
+          "valid": 52179
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8739,
+          "missing": 35049,
+          "valid": 17442
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 27,
+          "valid": 52464
+        }
+      },
+      "raw_rows": 52491,
+      "schema": 1,
+      "source_bytes": 2943520,
+      "source_sha256": "248ee45ef8dbb4070681855c1f80b7c160359f00612ed401b51e98879ee1a4ef",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41044/41044h2025.nc",
+      "wave_hours": 8739,
+      "year": 2025
+    }
+  }
+}

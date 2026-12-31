@@ -1,0 +1,1349 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 6955,
+      "radius_m": 0.27989254,
+      "wave": {
+        "coefficients": [
+          -0.194298163442,
+          -0.191188915216,
+          -0.116899181867,
+          0.021308609422,
+          -0.058684111105,
+          -0.333665289298,
+          0.191812545218,
+          0.018901507281,
+          -0.008704302421
+        ],
+        "train_n": 72400
+      },
+      "weather": {
+        "coefficients": [
+          -0.266517074981,
+          -0.308718945148,
+          -0.137753578931,
+          -0.00301572963,
+          -0.010507628893,
+          -0.201462960271,
+          0.14509935547,
+          0.013842542122,
+          -0.002349974126,
+          0.116018151219,
+          -0.074717283797,
+          0.046138431106,
+          -0.131799309332,
+          0.018339067604,
+          0.013084895114
+        ],
+        "train_n": 71586
+      }
+    },
+    "24": {
+      "calibration_n": 6934,
+      "radius_m": 0.33742899,
+      "wave": {
+        "coefficients": [
+          -0.303407470485,
+          -0.297607224288,
+          -0.191629572397,
+          -0.069451693498,
+          0.014044021244,
+          0.021599866623,
+          0.048348214293,
+          0.030126546381,
+          -0.014875654258
+        ],
+        "train_n": 72258
+      },
+      "weather": {
+        "coefficients": [
+          -0.397226295104,
+          -0.440579189593,
+          -0.164081547066,
+          -0.076397086148,
+          0.010234815379,
+          0.000636670279,
+          0.053167800582,
+          0.02393587418,
+          -0.005484046332,
+          0.14439314243,
+          -0.094826088425,
+          -0.004019318998,
+          -0.021797536182,
+          0.001335642954,
+          -0.007208521307
+        ],
+        "train_n": 71457
+      }
+    },
+    "3": {
+      "calibration_n": 6975,
+      "radius_m": 0.18691793,
+      "wave": {
+        "coefficients": [
+          -0.061950758462,
+          -0.060964304735,
+          -0.107498230474,
+          0.072016259076,
+          -0.054717142945,
+          -0.056513962268,
+          0.012490113052,
+          0.005362358996,
+          -0.003011547676
+        ],
+        "train_n": 72665
+      },
+      "weather": {
+        "coefficients": [
+          -0.11070413892,
+          -0.136550153686,
+          -0.134999241571,
+          0.017482472842,
+          -0.062840357903,
+          -0.045244058648,
+          0.013586064103,
+          0.002084758436,
+          0.000616003423,
+          0.100174665647,
+          0.013175653985,
+          0.094199527154,
+          -0.026053163186,
+          0.025019758017,
+          0.003181957852
+        ],
+        "train_n": 71861
+      }
+    },
+    "6": {
+      "calibration_n": 6967,
+      "radius_m": 0.24121991,
+      "wave": {
+        "coefficients": [
+          -0.119721619794,
+          -0.118035450599,
+          -0.064517085165,
+          0.041823981232,
+          -0.113279795735,
+          -0.142593901612,
+          0.086483878366,
+          0.010973138855,
+          -0.005631095111
+        ],
+        "train_n": 72531
+      },
+      "weather": {
+        "coefficients": [
+          -0.169789060683,
+          -0.204631135443,
+          -0.109631324183,
+          -0.017324463645,
+          -0.097696203219,
+          -0.080022385688,
+          0.067505722329,
+          0.006626237724,
+          -0.001625750218,
+          0.101861960068,
+          -0.01756013428,
+          0.122565312687,
+          -0.066369686897,
+          0.033477887343,
+          0.047383694244
+        ],
+        "train_n": 71719
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 90.82,
+      "gain_interval_m": [
+        0.01279,
+        0.02606
+      ],
+      "mae_m": 0.135551,
+      "n": 7820,
+      "persistence_mae_m": 0.15467,
+      "persistence_rmse_m": 0.202796,
+      "rmse_m": 0.17446,
+      "skill_pct": 12.361
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 91.24,
+      "gain_interval_m": [
+        -0.00239,
+        0.0137
+      ],
+      "mae_m": 0.161865,
+      "n": 7799,
+      "persistence_mae_m": 0.16797,
+      "persistence_rmse_m": 0.225009,
+      "rmse_m": 0.207749,
+      "skill_pct": 3.634
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 89.91,
+      "gain_interval_m": [
+        -0.00064,
+        0.00288
+      ],
+      "mae_m": 0.089692,
+      "n": 7829,
+      "persistence_mae_m": 0.090874,
+      "persistence_rmse_m": 0.124419,
+      "rmse_m": 0.115187,
+      "skill_pct": 1.3
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 89.73,
+      "gain_interval_m": [
+        0.00518,
+        0.01198
+      ],
+      "mae_m": 0.119044,
+      "n": 7820,
+      "persistence_mae_m": 0.127646,
+      "persistence_rmse_m": 0.170461,
+      "rmse_m": 0.152623,
+      "skill_pct": 6.739
+    }
+  },
+  "station": {
+    "first": "2009-08-01T00:00:00Z",
+    "hourly_rows": 134057,
+    "id": "42085",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 17.87,
+    "lon": -66.537,
+    "name": "Southeast of Ponce, PR",
+    "provider": "CARICOOS via NOAA NDBC",
+    "raw_rows": 708970,
+    "source_bytes": 39770624,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42085",
+    "wave_hours": 113565,
+    "wave_months": {
+      "2009": [
+        8,
+        9,
+        10
+      ],
+      "2010": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "2018": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-08-01T00:00:00Z",
+      "hourly_rows": 3668,
+      "hourly_sha256": "22b17c6e6d9b20c5f8455721166c8b9d18dbb9b9cdd3cbdc78cd3080a16edb47",
+      "id": "42085",
+      "last": "2009-12-31T23:00:00Z",
+      "lat": 17.86,
+      "lon": -66.524,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 3657,
+          "missing": 351,
+          "valid": 20069
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 1743,
+          "missing": 18677,
+          "valid": 1743
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 1376,
+          "missing": 19044,
+          "valid": 1376
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 1741,
+          "missing": 18679,
+          "valid": 1741
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 3665,
+          "missing": 48,
+          "valid": 20372
+        }
+      },
+      "raw_rows": 20420,
+      "schema": 1,
+      "source_bytes": 1147528,
+      "source_sha256": "d7b4483d6dc75bdb46c1e8a2e922b9df92b94a81c4de9cfc248c6a68a5697cc0",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2009.nc",
+      "wave_hours": 1741,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-01-01T00:00:00Z",
+      "hourly_rows": 8658,
+      "hourly_sha256": "abeef19896f51bc666b3e7240b545893dee636722c6fcfc73c95b9106ece144d",
+      "id": "42085",
+      "last": "2010-12-31T23:00:00Z",
+      "lat": 17.86,
+      "lon": -66.524,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8420,
+          "missing": 2043,
+          "valid": 48566
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5619,
+          "missing": 43515,
+          "valid": 7094
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5753,
+          "missing": 44856,
+          "valid": 5753
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5643,
+          "missing": 43491,
+          "valid": 7118
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8651,
+          "missing": 430,
+          "valid": 50179
+        }
+      },
+      "raw_rows": 50609,
+      "schema": 1,
+      "source_bytes": 2838112,
+      "source_sha256": "79d1209fc7d0b147a9f41179182d57c6c243997ade4a708d4cbebef4924dbafa",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2010.nc",
+      "wave_hours": 5643,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 7679,
+      "hourly_sha256": "76de43aa44df11f427acfa6f343f2242d6019b8445376279bc74ea7387c80038",
+      "id": "42085",
+      "last": "2011-12-31T23:00:00Z",
+      "lat": 17.86,
+      "lon": -66.524,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7646,
+          "missing": 699,
+          "valid": 42353
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7243,
+          "missing": 35809,
+          "valid": 7243
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7667,
+          "missing": 35384,
+          "valid": 7668
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7306,
+          "missing": 35746,
+          "valid": 7306
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7664,
+          "missing": 377,
+          "valid": 42675
+        }
+      },
+      "raw_rows": 43052,
+      "schema": 1,
+      "source_bytes": 2414920,
+      "source_sha256": "4483ac9bb7e3442898cf888b578e04919a589c44e6e7758dc4db5465e0012506",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2011.nc",
+      "wave_hours": 7306,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 5627,
+      "hourly_sha256": "15997d4d0d05fd4bc794d5746383e6c3e1d1650b93141090c01035e8806d039c",
+      "id": "42085",
+      "last": "2012-12-31T23:00:00Z",
+      "lat": 17.86,
+      "lon": -66.524,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5618,
+          "missing": 260,
+          "valid": 30981
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5463,
+          "missing": 25778,
+          "valid": 5463
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5623,
+          "missing": 25618,
+          "valid": 5623
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5476,
+          "missing": 25765,
+          "valid": 5476
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5622,
+          "missing": 127,
+          "valid": 31114
+        }
+      },
+      "raw_rows": 31241,
+      "schema": 1,
+      "source_bytes": 1753504,
+      "source_sha256": "11923d52eece68652e58c5d39952a80d6e27cdded33f90161f93c94be5762dae",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2012.nc",
+      "wave_hours": 5476,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8230,
+      "hourly_sha256": "b684a4030b088ae6ff13a5d53e16227d9f912aec5fb3e399b80809dfaa25c2d1",
+      "id": "42085",
+      "last": "2013-12-31T23:00:00Z",
+      "lat": 17.86,
+      "lon": -66.524,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8227,
+          "missing": 185,
+          "valid": 47263
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7994,
+          "missing": 39454,
+          "valid": 7994
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8223,
+          "missing": 39225,
+          "valid": 8223
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8005,
+          "missing": 39443,
+          "valid": 8005
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8228,
+          "missing": 137,
+          "valid": 47311
+        }
+      },
+      "raw_rows": 47448,
+      "schema": 1,
+      "source_bytes": 2661096,
+      "source_sha256": "8ee9e3c9916d569988aa78c856c9daa289399ee3c691420671544a9b4c113c6f",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2013.nc",
+      "wave_hours": 8005,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 7075,
+      "hourly_sha256": "e36f37814b197ea675bed4a2d461f1db08c8a71724b36ede2bd70fd18b9a325b",
+      "id": "42085",
+      "last": "2014-11-07T07:00:00Z",
+      "lat": 17.86,
+      "lon": -66.524,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6860,
+          "missing": 490,
+          "valid": 31163
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6851,
+          "missing": 24802,
+          "valid": 6851
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7061,
+          "missing": 24592,
+          "valid": 7061
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6854,
+          "missing": 24799,
+          "valid": 6854
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6849,
+          "missing": 2041,
+          "valid": 29612
+        }
+      },
+      "raw_rows": 31653,
+      "schema": 1,
+      "source_bytes": 1776744,
+      "source_sha256": "5d6919bb49970aec05e90e88b43b24a4902a75e75d0d157b5a15497fbdb35278",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2014.nc",
+      "wave_hours": 6854,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-17T13:00:00Z",
+      "hourly_rows": 8362,
+      "hourly_sha256": "fe325df684e328025356342cb6c6e3be54ca5512e88973638786cba6b0eec723",
+      "id": "42085",
+      "last": "2015-12-31T23:00:00Z",
+      "lat": 17.86,
+      "lon": -66.524,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8357,
+          "missing": 512,
+          "valid": 45804
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8052,
+          "missing": 38264,
+          "valid": 8052
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8335,
+          "missing": 37980,
+          "valid": 8336
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8057,
+          "missing": 38259,
+          "valid": 8057
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8362,
+          "missing": 227,
+          "valid": 46089
+        }
+      },
+      "raw_rows": 46316,
+      "schema": 1,
+      "source_bytes": 2597704,
+      "source_sha256": "438c10cb611b23919a912995568ac7328ef9a178bac2fb931f846f8a559a1c68",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2015.nc",
+      "wave_hours": 8057,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8612,
+      "hourly_sha256": "73465e7c9159fbb5cb9828bb1c1029f43ec4e1616e9053db47444257cb02a24f",
+      "id": "42085",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 17.86,
+      "lon": -66.524,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8611,
+          "missing": 408,
+          "valid": 47158
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8106,
+          "missing": 39460,
+          "valid": 8106
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8585,
+          "missing": 38981,
+          "valid": 8585
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8216,
+          "missing": 39350,
+          "valid": 8216
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8611,
+          "missing": 224,
+          "valid": 47342
+        }
+      },
+      "raw_rows": 47566,
+      "schema": 1,
+      "source_bytes": 2667704,
+      "source_sha256": "36e8a0a4ed52af04b0a6c0433e82e52202229b14274b29c956bcd0ad945d9b9e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2016.nc",
+      "wave_hours": 8216,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8015,
+      "hourly_sha256": "b587b8ba56397191430772661f251ce9931977b9ce36a9e62aca07cea512db35",
+      "id": "42085",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 17.869,
+      "lon": -66.532,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8011,
+          "missing": 166,
+          "valid": 39073
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6196,
+          "missing": 33043,
+          "valid": 6196
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7946,
+          "missing": 31293,
+          "valid": 7946
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4473,
+          "missing": 34766,
+          "valid": 4473
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8013,
+          "missing": 532,
+          "valid": 38707
+        }
+      },
+      "raw_rows": 39239,
+      "schema": 1,
+      "source_bytes": 2201392,
+      "source_sha256": "572146b2d78f02629fdf2c0a6b38b5ac951456f3d095bf1c790bef1be7f6727e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2017.nc",
+      "wave_hours": 4473,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 8211,
+      "hourly_sha256": "fcc9dac5f52732b5523305a4ff0ef4282cf427152168fcf0138f0ea4d1d26e04",
+      "id": "42085",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 17.87,
+      "lon": -66.537,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8162,
+          "missing": 49,
+          "valid": 26983
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4802,
+          "missing": 22230,
+          "valid": 4802
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7962,
+          "missing": 19070,
+          "valid": 7962
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2742,
+          "missing": 24290,
+          "valid": 2742
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8183,
+          "missing": 1985,
+          "valid": 25047
+        }
+      },
+      "raw_rows": 27032,
+      "schema": 1,
+      "source_bytes": 1517800,
+      "source_sha256": "a279134822f82c31f7ebcc3c4c9586a676d6cdb6e7c3b411e850506c03ffaafb",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2018.nc",
+      "wave_hours": 2742,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8627,
+      "hourly_sha256": "f7bf79dfb30d4ce1737ce5e5155f5d8a044a8788b521a78158e4b6610bf7218c",
+      "id": "42085",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 17.869,
+      "lon": -66.532,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8627,
+          "missing": 319,
+          "valid": 42776
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6207,
+          "missing": 36888,
+          "valid": 6207
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8614,
+          "missing": 34481,
+          "valid": 8614
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6207,
+          "missing": 36888,
+          "valid": 6207
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8620,
+          "missing": 2064,
+          "valid": 41031
+        }
+      },
+      "raw_rows": 43095,
+      "schema": 1,
+      "source_bytes": 2417328,
+      "source_sha256": "fd13a0f8346dfa0cd0f4e579c1e413ce1729b286eca5d43a387280d25873f22d",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2019.nc",
+      "wave_hours": 6207,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8774,
+      "hourly_sha256": "56e715da75ebdde11aad03198bab751e5b4b8bc59a1935c619ddee2defc66211",
+      "id": "42085",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 17.869,
+      "lon": -66.532,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8774,
+          "missing": 369,
+          "valid": 51639
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8574,
+          "missing": 43434,
+          "valid": 8574
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8762,
+          "missing": 43246,
+          "valid": 8762
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8574,
+          "missing": 43434,
+          "valid": 8574
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8774,
+          "missing": 464,
+          "valid": 51544
+        }
+      },
+      "raw_rows": 52008,
+      "schema": 1,
+      "source_bytes": 2916456,
+      "source_sha256": "1d41f466d7b71ce1377504a5d9950eb66b6d5752626c971937f25af208f4a62d",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2020.nc",
+      "wave_hours": 8574,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8337,
+      "hourly_sha256": "bdc6be3e8bce418dfa462f25dcfd99838c12ac00028dda6b32a6806bd7fdcc6f",
+      "id": "42085",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 17.869,
+      "lon": -66.532,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8335,
+          "missing": 204,
+          "valid": 48440
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8202,
+          "missing": 40441,
+          "valid": 8203
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4252,
+          "missing": 44392,
+          "valid": 4252
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8202,
+          "missing": 40440,
+          "valid": 8204
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8337,
+          "missing": 84,
+          "valid": 48560
+        }
+      },
+      "raw_rows": 48644,
+      "schema": 1,
+      "source_bytes": 2728072,
+      "source_sha256": "6a58bb5f47f1dd8a60f67b33a5682f5d6f6d0023ecfa20cf78f2fb9117cd8276",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2021.nc",
+      "wave_hours": 8202,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8500,
+      "hourly_sha256": "7bd17477180341f09eabd73993cfccf2600ef492d00da59766a2d02237b72c9c",
+      "id": "42085",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 17.869,
+      "lon": -66.532,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8458,
+          "missing": 610,
+          "valid": 42894
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6977,
+          "missing": 36527,
+          "valid": 6977
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 3730,
+          "missing": 39774,
+          "valid": 3730
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6978,
+          "missing": 36526,
+          "valid": 6978
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8469,
+          "missing": 189,
+          "valid": 43315
+        }
+      },
+      "raw_rows": 43504,
+      "schema": 1,
+      "source_bytes": 2440232,
+      "source_sha256": "17944ba7e5e7af9b689e0ca66aeeea75c27c2488b4a47131abbdfa323f4153f3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2022.nc",
+      "wave_hours": 6978,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8756,
+      "hourly_sha256": "1b412a45b5e600b309807317b53623ae2599b5e31d14830ed583c5ad34fbdb17",
+      "id": "42085",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 17.87,
+      "lon": -66.537,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8747,
+          "missing": 841,
+          "valid": 40868
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8493,
+          "missing": 33215,
+          "valid": 8494
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8728,
+          "missing": 32980,
+          "valid": 8729
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8493,
+          "missing": 33215,
+          "valid": 8494
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8755,
+          "missing": 644,
+          "valid": 41065
+        }
+      },
+      "raw_rows": 41709,
+      "schema": 1,
+      "source_bytes": 2339712,
+      "source_sha256": "f8b8f3cddb5567834cc9de3fa6a63f24ac474e678ebcf47583bf0aeaf04ed57e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2023.nc",
+      "wave_hours": 8493,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 8256,
+      "hourly_sha256": "17f88c26e365f8f941d1c3ecee6b5fb7d5f242aefc7dd4e045e41eb015b55e90",
+      "id": "42085",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 17.87,
+      "lon": -66.537,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8236,
+          "missing": 716,
+          "valid": 43332
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8058,
+          "missing": 35990,
+          "valid": 8058
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8225,
+          "missing": 35822,
+          "valid": 8226
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8058,
+          "missing": 35990,
+          "valid": 8058
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8252,
+          "missing": 161,
+          "valid": 43887
+        }
+      },
+      "raw_rows": 44048,
+      "schema": 1,
+      "source_bytes": 2470696,
+      "source_sha256": "134fa1b7064302c16f09c5d29f33bbb382d8850a2f5ff89100fbcc5b1c6add04",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2024.nc",
+      "wave_hours": 8058,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8670,
+      "hourly_sha256": "c1f22a6ca0ecbaa2618a7707fec6a4674b8d52fd256933f8796bf148ad3f7fd2",
+      "id": "42085",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 17.87,
+      "lon": -66.537,
+      "name": "Southeast of Ponce, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8665,
+          "missing": 205,
+          "valid": 51181
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8540,
+          "missing": 42844,
+          "valid": 8542
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8659,
+          "missing": 42724,
+          "valid": 8662
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8540,
+          "missing": 42844,
+          "valid": 8542
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8666,
+          "missing": 361,
+          "valid": 51025
+        }
+      },
+      "raw_rows": 51386,
+      "schema": 1,
+      "source_bytes": 2881624,
+      "source_sha256": "8117768687ad1b0b4c92dd91d3a9e6b6f62855231423ffc0070ce69d4a29c8ea",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42085/42085h2025.nc",
+      "wave_hours": 8540,
+      "year": 2025
+    }
+  }
+}

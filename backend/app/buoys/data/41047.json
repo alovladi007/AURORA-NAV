@@ -1,0 +1,1474 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 6762,
+      "radius_m": 0.51400586,
+      "wave": {
+        "coefficients": [
+          -0.063383396538,
+          -0.197943994077,
+          -0.247729596358,
+          0.168204132211,
+          0.108334507674,
+          0.041672508008,
+          0.049986955677,
+          0.005199539227,
+          0.096916911567
+        ],
+        "train_n": 121816
+      },
+      "weather": {
+        "coefficients": [
+          -0.069573178317,
+          -0.298629790362,
+          -0.209145668857,
+          0.126669545045,
+          0.071318707636,
+          0.013798969739,
+          0.039738513522,
+          -0.000469775492,
+          0.084595707259,
+          0.244350487072,
+          0.06158907408,
+          0.048562943051,
+          0.030475215637,
+          0.045286636059,
+          0.014748036778
+        ],
+        "train_n": 121814
+      }
+    },
+    "24": {
+      "calibration_n": 6750,
+      "radius_m": 0.6805192,
+      "wave": {
+        "coefficients": [
+          -0.123496001137,
+          -0.386330498561,
+          -0.206901796279,
+          0.147996588922,
+          0.140701048411,
+          0.09305347423,
+          0.025494765977,
+          0.008464521215,
+          0.189683286203
+        ],
+        "train_n": 121474
+      },
+      "weather": {
+        "coefficients": [
+          -0.11797902109,
+          -0.485367221593,
+          -0.159620618374,
+          0.098126279577,
+          0.083209650596,
+          0.047596767509,
+          0.018196149563,
+          0.001102937532,
+          0.173861063617,
+          0.265879754637,
+          0.054068336679,
+          0.034869708535,
+          0.087321120917,
+          0.024842470008,
+          -0.044207554603
+        ],
+        "train_n": 121472
+      }
+    },
+    "3": {
+      "calibration_n": 6771,
+      "radius_m": 0.2236397,
+      "wave": {
+        "coefficients": [
+          -0.014591497001,
+          -0.045588378463,
+          -0.295694539892,
+          0.091711864783,
+          0.077961759275,
+          0.013814358512,
+          0.016239103484,
+          0.000998767634,
+          0.022445721266
+        ],
+        "train_n": 122119
+      },
+      "weather": {
+        "coefficients": [
+          -0.029062298233,
+          -0.093753156335,
+          -0.281439354023,
+          0.068243822461,
+          0.063207804674,
+          0.003140931922,
+          0.011767308547,
+          9.9212137e-05,
+          0.018628483293,
+          0.106455980948,
+          0.050982269962,
+          0.054060770519,
+          0.005647226231,
+          0.029290367455,
+          0.014906723717
+        ],
+        "train_n": 122117
+      }
+    },
+    "6": {
+      "calibration_n": 6768,
+      "radius_m": 0.34180809,
+      "wave": {
+        "coefficients": [
+          -0.030406117098,
+          -0.094872102069,
+          -0.267607922935,
+          0.141855504919,
+          0.097377810409,
+          0.018515822691,
+          0.03352759884,
+          0.002318524698,
+          0.046509347722
+        ],
+        "train_n": 122009
+      },
+      "weather": {
+        "coefficients": [
+          -0.044535700036,
+          -0.168453337891,
+          -0.24347163925,
+          0.109534325534,
+          0.074381036427,
+          0.001150046774,
+          0.026193398686,
+          -0.00033478527,
+          0.039384790607,
+          0.168821992932,
+          0.061948698073,
+          0.057850168812,
+          0.011738398409,
+          0.040287584428,
+          0.019170037799
+        ],
+        "train_n": 122007
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 1.280409,
+        "n": 247,
+        "persistence_mae_m": 1.251984
+      },
+      "coverage_pct": 92.69,
+      "gain_interval_m": [
+        -0.01621,
+        0.02928
+      ],
+      "mae_m": 0.209208,
+      "n": 4156,
+      "persistence_mae_m": 0.213778,
+      "persistence_rmse_m": 0.475598,
+      "rmse_m": 0.463607,
+      "skill_pct": 2.138
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 1.837925,
+        "n": 244,
+        "persistence_mae_m": 1.84918
+      },
+      "coverage_pct": 93.3,
+      "gain_interval_m": [
+        -0.01787,
+        0.06777
+      ],
+      "mae_m": 0.295367,
+      "n": 4132,
+      "persistence_mae_m": 0.314298,
+      "persistence_rmse_m": 0.696083,
+      "rmse_m": 0.66258,
+      "skill_pct": 6.023
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.469273,
+        "n": 252,
+        "persistence_mae_m": 0.486111
+      },
+      "coverage_pct": 92.09,
+      "gain_interval_m": [
+        0.00035,
+        0.00875
+      ],
+      "mae_m": 0.090939,
+      "n": 4174,
+      "persistence_mae_m": 0.094703,
+      "persistence_rmse_m": 0.210754,
+      "rmse_m": 0.201988,
+      "skill_pct": 3.974
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.798921,
+        "n": 249,
+        "persistence_mae_m": 0.80498
+      },
+      "coverage_pct": 92.01,
+      "gain_interval_m": [
+        -0.00618,
+        0.01423
+      ],
+      "mae_m": 0.139621,
+      "n": 4168,
+      "persistence_mae_m": 0.142579,
+      "persistence_rmse_m": 0.319788,
+      "rmse_m": 0.307486,
+      "skill_pct": 2.075
+    }
+  },
+  "station": {
+    "first": "2007-09-21T06:00:00Z",
+    "hourly_rows": 139093,
+    "id": "41047",
+    "last": "2025-10-30T14:00:00Z",
+    "lat": 27.557,
+    "lon": -71.48,
+    "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+    "provider": "NOAA NDBC",
+    "raw_rows": 513490,
+    "source_bytes": 28831948,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41047",
+    "wave_hours": 137564,
+    "wave_months": {
+      "2007": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "2008": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "2009": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2010": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "2025": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "years": [
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2007": {
+      "duplicate_rows": 0,
+      "first": "2007-09-21T06:00:00Z",
+      "hourly_rows": 2431,
+      "hourly_sha256": "98c0786bc361d3aee1f8e292b597b1c99fb14c3b7da81399e0706399a577a474",
+      "id": "41047",
+      "last": "2007-12-31T23:00:00Z",
+      "lat": 27.469,
+      "lon": -71.491,
+      "name": "NE Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2431,
+          "missing": 0,
+          "valid": 2431
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2424,
+          "missing": 7,
+          "valid": 2424
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2430,
+          "missing": 1,
+          "valid": 2430
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2424,
+          "missing": 7,
+          "valid": 2424
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2431,
+          "missing": 0,
+          "valid": 2431
+        }
+      },
+      "raw_rows": 2431,
+      "schema": 1,
+      "source_bytes": 140132,
+      "source_sha256": "5635c418e60c209348940e833437b16f945c5480f65d1d6b783ceb15ec4d4757",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2007.nc",
+      "wave_hours": 2424,
+      "year": 2007
+    },
+    "2008": {
+      "duplicate_rows": 0,
+      "first": "2008-01-01T00:00:00Z",
+      "hourly_rows": 7028,
+      "hourly_sha256": "f47683a28339bd422eb686b1985712b7639eaa32bc75d118ec498040560e5df2",
+      "id": "41047",
+      "last": "2008-11-10T11:00:00Z",
+      "lat": 27.469,
+      "lon": -71.491,
+      "name": "NE Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7007,
+          "missing": 21,
+          "valid": 7008
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6826,
+          "missing": 202,
+          "valid": 6827
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6990,
+          "missing": 38,
+          "valid": 6991
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6826,
+          "missing": 202,
+          "valid": 6827
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7028,
+          "missing": 0,
+          "valid": 7029
+        }
+      },
+      "raw_rows": 7029,
+      "schema": 1,
+      "source_bytes": 397620,
+      "source_sha256": "4d99894981af43e9676918075e2855584ad7aecefa09dce3e0db5d64ffc0c69d",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2008.nc",
+      "wave_hours": 6826,
+      "year": 2008
+    },
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-05-24T14:00:00Z",
+      "hourly_rows": 5308,
+      "hourly_sha256": "eea13ac7e779e0bffb1462c35c4e90faa024d7da8e162e1eea9a4e179e7330d1",
+      "id": "41047",
+      "last": "2009-12-31T22:00:00Z",
+      "lat": 27.469,
+      "lon": -71.491,
+      "name": "NE Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5304,
+          "missing": 4,
+          "valid": 5304
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5234,
+          "missing": 74,
+          "valid": 5234
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5304,
+          "missing": 4,
+          "valid": 5304
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5234,
+          "missing": 74,
+          "valid": 5234
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5308,
+          "missing": 0,
+          "valid": 5308
+        }
+      },
+      "raw_rows": 5308,
+      "schema": 1,
+      "source_bytes": 301244,
+      "source_sha256": "ac5aaf47ad37de791bafbbbd50fdc640efaee43b263e2e7710be0789c8e5a85b",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2009.nc",
+      "wave_hours": 5234,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-01-01T00:00:00Z",
+      "hourly_rows": 4106,
+      "hourly_sha256": "4b98e7ed8a50a07cf61d1cf01e2d588fcc61a78ef34863e60e5d9227ae0f86da",
+      "id": "41047",
+      "last": "2010-07-17T16:00:00Z",
+      "lat": 27.469,
+      "lon": -71.491,
+      "name": "NE Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 3955,
+          "missing": 151,
+          "valid": 3955
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 3948,
+          "missing": 158,
+          "valid": 3948
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 3951,
+          "missing": 155,
+          "valid": 3951
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 3948,
+          "missing": 158,
+          "valid": 3948
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 4106,
+          "missing": 0,
+          "valid": 4106
+        }
+      },
+      "raw_rows": 4107,
+      "schema": 1,
+      "source_bytes": 233988,
+      "source_sha256": "d98fa58b05e89b8a4c9028c81bcbab2a0e60c89f4fd0a7189564207160048706",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2010.nc",
+      "wave_hours": 3948,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 7428,
+      "hourly_sha256": "5910cf9354169994d2c56765293e0695774183264e26a0df3932d4f5c15e5799",
+      "id": "41047",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 27.469,
+      "lon": -71.491,
+      "name": "NE Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7428,
+          "missing": 0,
+          "valid": 7428
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7420,
+          "missing": 8,
+          "valid": 7420
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7428,
+          "missing": 0,
+          "valid": 7428
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7420,
+          "missing": 8,
+          "valid": 7420
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7428,
+          "missing": 0,
+          "valid": 7428
+        }
+      },
+      "raw_rows": 7429,
+      "schema": 1,
+      "source_bytes": 420020,
+      "source_sha256": "8b95d7a1a396cda8d03df94cfa9f4255c7dd21ce0c4a2f580b5fac7289075fec",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2011.nc",
+      "wave_hours": 7420,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8769,
+      "hourly_sha256": "027b195a23042ddb6bf61876ce34c3c35936b398c81beff70c05f24668ee203b",
+      "id": "41047",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 27.469,
+      "lon": -71.491,
+      "name": "NE Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8767,
+          "missing": 3,
+          "valid": 8767
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8390,
+          "missing": 380,
+          "valid": 8390
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8766,
+          "missing": 4,
+          "valid": 8766
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8390,
+          "missing": 380,
+          "valid": 8390
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8769,
+          "missing": 1,
+          "valid": 8769
+        }
+      },
+      "raw_rows": 8771,
+      "schema": 1,
+      "source_bytes": 495172,
+      "source_sha256": "505c20af09db84c978cd38c9dbd2b15640f2397ecede4bd72312282f1637955a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2012.nc",
+      "wave_hours": 8390,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8670,
+      "hourly_sha256": "468cdee8bf150f56c7e1e7d861f06ff7f27c39cde62febd8c145a6362bc13d63",
+      "id": "41047",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 27.469,
+      "lon": -71.491,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8670,
+          "missing": 0,
+          "valid": 8670
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8662,
+          "missing": 8,
+          "valid": 8662
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8666,
+          "missing": 4,
+          "valid": 8666
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8662,
+          "missing": 8,
+          "valid": 8662
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8670,
+          "missing": 0,
+          "valid": 8670
+        }
+      },
+      "raw_rows": 8671,
+      "schema": 1,
+      "source_bytes": 489604,
+      "source_sha256": "4060c7d7349c4735a83d0d65615bd39a87fadfa20698a224258f71bcb2ba0f48",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2013.nc",
+      "wave_hours": 8662,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8710,
+      "hourly_sha256": "6aae6bc8cae9df65cd915417d5bc077776cf85b41eaca0e3d88b13766a2a2a54",
+      "id": "41047",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 27.517,
+      "lon": -71.483,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 0,
+          "valid": 8710
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 0,
+          "valid": 8710
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 0,
+          "valid": 8710
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 0,
+          "valid": 8710
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8710,
+          "missing": 0,
+          "valid": 8710
+        }
+      },
+      "raw_rows": 8711,
+      "schema": 1,
+      "source_bytes": 492012,
+      "source_sha256": "6783d022821ce89fd1933ed484ff063514609ec5302dd386a04c4439601a1829",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2014.nc",
+      "wave_hours": 8710,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8727,
+      "hourly_sha256": "e52a197dfe12bf97faabd8512109d7a39bbf8036cf638af1562eda14be382681",
+      "id": "41047",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 27.517,
+      "lon": -71.483,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8726,
+          "missing": 1,
+          "valid": 8726
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8718,
+          "missing": 9,
+          "valid": 8718
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8723,
+          "missing": 4,
+          "valid": 8723
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8718,
+          "missing": 9,
+          "valid": 8718
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8724,
+          "missing": 3,
+          "valid": 8724
+        }
+      },
+      "raw_rows": 8728,
+      "schema": 1,
+      "source_bytes": 492796,
+      "source_sha256": "ceee4133979831bf6160c5989726b80fff6466b8cc68f311ca31949e00bec01c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2015.nc",
+      "wave_hours": 8718,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8658,
+      "hourly_sha256": "daa6c7b0e04381c0c58b565955608fffae81b09b106b3510d1525be8e18996c4",
+      "id": "41047",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 27.517,
+      "lon": -71.483,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8658,
+          "missing": 5,
+          "valid": 37471
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8636,
+          "missing": 28840,
+          "valid": 8636
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8658,
+          "missing": 4,
+          "valid": 37472
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8636,
+          "missing": 28840,
+          "valid": 8636
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8658,
+          "missing": 9,
+          "valid": 37467
+        }
+      },
+      "raw_rows": 37477,
+      "schema": 1,
+      "source_bytes": 2102740,
+      "source_sha256": "dd625ab864695efd6178b5f28702e528176a895091eedc4981ca664f1fefb224",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2016.nc",
+      "wave_hours": 8636,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8727,
+      "hourly_sha256": "1d6edfc63b30cd41a127eb9f31005569f5dbf8d50f5604fec6cc86302d98b9bc",
+      "id": "41047",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 27.514,
+      "lon": -71.494,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8727,
+          "missing": 12,
+          "valid": 52282
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8693,
+          "missing": 43601,
+          "valid": 8693
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7554,
+          "missing": 7039,
+          "valid": 45255
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8693,
+          "missing": 43601,
+          "valid": 8693
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8727,
+          "missing": 25,
+          "valid": 52269
+        }
+      },
+      "raw_rows": 52294,
+      "schema": 1,
+      "source_bytes": 2932492,
+      "source_sha256": "58263b71ebb36445dce7974fc663ecfc34b4d9f460b1c06111133434013c776f",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2017.nc",
+      "wave_hours": 8693,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 8743,
+      "hourly_sha256": "90ac3bc062c8e73cc1e48a2c56120a8a400e527c02da713fc526462baa17b37d",
+      "id": "41047",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 27.465,
+      "lon": -71.452,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8743,
+          "missing": 4,
+          "valid": 52391
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8703,
+          "missing": 43692,
+          "valid": 8703
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 52395,
+          "valid": 0
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8703,
+          "missing": 43692,
+          "valid": 8703
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8743,
+          "missing": 15,
+          "valid": 52380
+        }
+      },
+      "raw_rows": 52395,
+      "schema": 1,
+      "source_bytes": 2938148,
+      "source_sha256": "5371253ffacbbaa3475251cee9ccc1a59630e9e04c067229def73f1007ccbe30",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2018.nc",
+      "wave_hours": 8703,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8703,
+      "hourly_sha256": "fbc785bd2e52f796f871a6acee46bfdbc00ef4d9ece74c298c38d8cbf8cdf5e5",
+      "id": "41047",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 27.151,
+      "lon": -71.462,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8692,
+          "missing": 28,
+          "valid": 51990
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8618,
+          "missing": 43400,
+          "valid": 8618
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5873,
+          "missing": 16918,
+          "valid": 35100
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8618,
+          "missing": 43400,
+          "valid": 8618
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8692,
+          "missing": 54,
+          "valid": 51964
+        }
+      },
+      "raw_rows": 52018,
+      "schema": 1,
+      "source_bytes": 2917036,
+      "source_sha256": "c56f304bc55f97905e68692c1d1a5d917f855876448ac1529fdf39d5f2049591",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2019.nc",
+      "wave_hours": 8618,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8740,
+      "hourly_sha256": "689bc83faec11c9143e4917ccf58f3adb730355e7cfe45515ef89e247e37a2b3",
+      "id": "41047",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 27.151,
+      "lon": -71.462,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8740,
+          "missing": 22,
+          "valid": 52111
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8616,
+          "missing": 43517,
+          "valid": 8616
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2306,
+          "missing": 38416,
+          "valid": 13717
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8616,
+          "missing": 43517,
+          "valid": 8616
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8740,
+          "missing": 39,
+          "valid": 52094
+        }
+      },
+      "raw_rows": 52133,
+      "schema": 1,
+      "source_bytes": 2923476,
+      "source_sha256": "6cf9431eccb4f74e295809ce622cf6408f6a3c17275dc38b09c34ef59079bc25",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2020.nc",
+      "wave_hours": 8616,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 5500,
+      "hourly_sha256": "637603e39980799b3a9870a8645e27f446d58c23ba1af706160abccdffd590a2",
+      "id": "41047",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 27.463,
+      "lon": -71.466,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5500,
+          "missing": 7,
+          "valid": 32978
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5491,
+          "missing": 27494,
+          "valid": 5491
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5012,
+          "missing": 3128,
+          "valid": 29857
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5491,
+          "missing": 27494,
+          "valid": 5491
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5500,
+          "missing": 19,
+          "valid": 32966
+        }
+      },
+      "raw_rows": 32985,
+      "schema": 1,
+      "source_bytes": 1851188,
+      "source_sha256": "8d9afc96a41508375513e73f16a8a057ffd5b82e8b90a3917afe021928807820",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2021.nc",
+      "wave_hours": 5491,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8758,
+      "hourly_sha256": "f4a0e7ed302a7cd30a416795204cf0d65ab3813ff746674a72156b5cabe0d79c",
+      "id": "41047",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 27.463,
+      "lon": -71.466,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 83,
+          "valid": 52447
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8672,
+          "missing": 43593,
+          "valid": 8937
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8758,
+          "missing": 326,
+          "valid": 52204
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8672,
+          "missing": 43593,
+          "valid": 8937
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 21,
+          "valid": 52509
+        }
+      },
+      "raw_rows": 52530,
+      "schema": 1,
+      "source_bytes": 2945708,
+      "source_sha256": "1d811a63a189130c7cf322d00b1d7aa4388ed0663033f5321e80fa6516136555",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2022.nc",
+      "wave_hours": 8672,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8753,
+      "hourly_sha256": "658db5bcf1841683573836ef6fbcb28c53f82993b8f4effe9881c36691bb7406",
+      "id": "41047",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 27.465,
+      "lon": -71.452,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8753,
+          "missing": 7,
+          "valid": 52473
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8747,
+          "missing": 35026,
+          "valid": 17454
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8753,
+          "missing": 312,
+          "valid": 52168
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8747,
+          "missing": 35026,
+          "valid": 17454
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8753,
+          "missing": 19,
+          "valid": 52461
+        }
+      },
+      "raw_rows": 52480,
+      "schema": 1,
+      "source_bytes": 2942908,
+      "source_sha256": "159804ba731650e1f8a757367f899d80bd10bd0a7b7ce0f359ed38b6098c61ef",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2023.nc",
+      "wave_hours": 8747,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 6826,
+      "hourly_sha256": "0ed884a376443bf2aa823dbbf55f368e5a8d6213d0b52108d2dd7fa78f25b66e",
+      "id": "41047",
+      "last": "2024-10-11T09:00:00Z",
+      "lat": 27.465,
+      "lon": -71.452,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6826,
+          "missing": 1,
+          "valid": 40953
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6822,
+          "missing": 27329,
+          "valid": 13625
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6826,
+          "missing": 230,
+          "valid": 40724
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6822,
+          "missing": 27329,
+          "valid": 13625
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6826,
+          "missing": 8,
+          "valid": 40946
+        }
+      },
+      "raw_rows": 40954,
+      "schema": 1,
+      "source_bytes": 2297452,
+      "source_sha256": "842158aad8e0b401eac347525191a19aea8bc57d57353cd0a378c44b23bda71a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2024.nc",
+      "wave_hours": 6822,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-04-25T19:00:00Z",
+      "hourly_rows": 4508,
+      "hourly_sha256": "19565584a875cc780354c858fd875d55bc3aa36b29f70ca5a587447a11dd7b67",
+      "id": "41047",
+      "last": "2025-10-30T14:00:00Z",
+      "lat": 27.557,
+      "lon": -71.48,
+      "name": "NE BAHAMAS - 350 NM ENE of Nassau, Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4508,
+          "missing": 2,
+          "valid": 27037
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4234,
+          "missing": 18593,
+          "valid": 8446
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4237,
+          "missing": 1775,
+          "valid": 25264
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4234,
+          "missing": 18593,
+          "valid": 8446
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2789,
+          "missing": 10326,
+          "valid": 16713
+        }
+      },
+      "raw_rows": 27039,
+      "schema": 1,
+      "source_bytes": 1518212,
+      "source_sha256": "ea313f7a79c99a679c5e66fb1a02cc0fbed00a5abf9e2bad0f20e1d2e9806af1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41047/41047h2025.nc",
+      "wave_hours": 4234,
+      "year": 2025
+    }
+  }
+}

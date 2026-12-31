@@ -62,6 +62,7 @@ where = ["."]
 include = ["app*"]
 
 [tool.setuptools.package-data]
+"app.buoys" = ["data/*.npz", "data/*.json"]
 "app.hydrography" = ["data/*.npz", "data/*.json"]
 "app.relief" = ["data/*.npz", "data/*.json"]
 "app.storms" = ["data/*.gz"]

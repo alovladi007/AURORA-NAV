@@ -1,0 +1,1345 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 8734,
+      "radius_m": 0.31645731,
+      "wave": {
+        "coefficients": [
+          -0.13748044197,
+          -0.201535613357,
+          -0.094027061313,
+          0.065959817733,
+          -0.044274575426,
+          -0.191185259143,
+          0.143947673815,
+          0.018329780934,
+          0.013720268248
+        ],
+        "train_n": 100745
+      },
+      "weather": {
+        "coefficients": [
+          -0.208674268302,
+          -0.321078961285,
+          -0.112445615676,
+          0.022990153475,
+          -0.033074509728,
+          -0.140985991773,
+          0.130720464061,
+          0.016812057144,
+          0.01839475562,
+          0.158895108457,
+          -0.003919730147,
+          0.080157410637,
+          -0.071915012623,
+          0.012545974175,
+          -0.053797142879
+        ],
+        "train_n": 100674
+      }
+    },
+    "24": {
+      "calibration_n": 8722,
+      "radius_m": 0.41981037,
+      "wave": {
+        "coefficients": [
+          -0.231162845943,
+          -0.338771099037,
+          -0.133971847316,
+          0.011549984092,
+          0.011238085621,
+          0.031197464639,
+          0.055856406909,
+          0.030599547068,
+          0.023230135433
+        ],
+        "train_n": 100473
+      },
+      "weather": {
+        "coefficients": [
+          -0.293608914843,
+          -0.445546621025,
+          -0.131195204669,
+          -0.025041441841,
+          -0.007150018006,
+          0.005815892471,
+          0.063744638056,
+          0.028368675106,
+          0.032568331275,
+          0.134543025364,
+          -0.041724416713,
+          0.021590342144,
+          0.025728320773,
+          -0.016009660193,
+          -0.005404613153
+        ],
+        "train_n": 100414
+      }
+    },
+    "3": {
+      "calibration_n": 8743,
+      "radius_m": 0.14915323,
+      "wave": {
+        "coefficients": [
+          -0.038303943837,
+          -0.056096097366,
+          -0.098186238816,
+          0.12104152327,
+          -0.04426964715,
+          -0.034723097502,
+          0.025800704638,
+          0.005215708705,
+          0.003715119923
+        ],
+        "train_n": 101013
+      },
+      "weather": {
+        "coefficients": [
+          -0.099843969898,
+          -0.143648128102,
+          -0.127978659052,
+          0.040640820721,
+          -0.040884626064,
+          -0.048561817466,
+          0.023105102918,
+          0.005034941655,
+          0.004831675102,
+          0.125063285891,
+          0.056106841615,
+          0.087064325336,
+          0.010650131965,
+          0.013326518746,
+          0.026875275229
+        ],
+        "train_n": 100934
+      }
+    },
+    "6": {
+      "calibration_n": 8740,
+      "radius_m": 0.22854326,
+      "wave": {
+        "coefficients": [
+          -0.078271962373,
+          -0.114486431387,
+          -0.063077204551,
+          0.086064953981,
+          -0.080692985317,
+          -0.086686834308,
+          0.074587805639,
+          0.010476998799,
+          0.007654368839
+        ],
+        "train_n": 100936
+      },
+      "weather": {
+        "coefficients": [
+          -0.141981350158,
+          -0.213438474271,
+          -0.09451440851,
+          0.010583066512,
+          -0.085569443115,
+          -0.084018640063,
+          0.069244339297,
+          0.009650493191,
+          0.009114521138,
+          0.140767255266,
+          0.035133393405,
+          0.112279720942,
+          -0.002623901754,
+          0.01883572779,
+          -0.029187823054
+        ],
+        "train_n": 100859
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 89.78,
+      "gain_interval_m": [
+        0.00719,
+        0.01492
+      ],
+      "mae_m": 0.158665,
+      "n": 8297,
+      "persistence_mae_m": 0.169823,
+      "persistence_rmse_m": 0.216509,
+      "rmse_m": 0.199009,
+      "skill_pct": 6.57
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 90.96,
+      "gain_interval_m": [
+        0.00597,
+        0.02096
+      ],
+      "mae_m": 0.199827,
+      "n": 8273,
+      "persistence_mae_m": 0.213716,
+      "persistence_rmse_m": 0.275039,
+      "rmse_m": 0.254275,
+      "skill_pct": 6.499
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 86.92,
+      "gain_interval_m": [
+        0.00593,
+        0.00915
+      ],
+      "mae_m": 0.078859,
+      "n": 8321,
+      "persistence_mae_m": 0.086372,
+      "persistence_rmse_m": 0.113943,
+      "rmse_m": 0.103386,
+      "skill_pct": 8.699
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 88.3,
+      "gain_interval_m": [
+        0.00673,
+        0.01172
+      ],
+      "mae_m": 0.118621,
+      "n": 8311,
+      "persistence_mae_m": 0.12795,
+      "persistence_rmse_m": 0.165165,
+      "rmse_m": 0.15127,
+      "skill_pct": 7.291
+    }
+  },
+  "station": {
+    "first": "2009-04-28T02:00:00Z",
+    "hourly_rows": 125054,
+    "id": "42060",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 16.434,
+    "lon": -63.329,
+    "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+    "provider": "NOAA NDBC",
+    "raw_rows": 465463,
+    "source_bytes": 26134508,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42060",
+    "wave_hours": 123515,
+    "wave_months": {
+      "2009": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2010": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "2017": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "2018": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "2020": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-04-28T02:00:00Z",
+      "hourly_rows": 5946,
+      "hourly_sha256": "8024ab36bce399898d42bb5401d4dc2c207b5085a99c318b95443c2c2a757b7a",
+      "id": "42060",
+      "last": "2009-12-31T22:00:00Z",
+      "lat": 16.333,
+      "lon": -63.5,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5941,
+          "missing": 5,
+          "valid": 5941
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5892,
+          "missing": 54,
+          "valid": 5892
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5938,
+          "missing": 8,
+          "valid": 5938
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5884,
+          "missing": 62,
+          "valid": 5884
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5946,
+          "missing": 0,
+          "valid": 5946
+        }
+      },
+      "raw_rows": 5946,
+      "schema": 1,
+      "source_bytes": 336980,
+      "source_sha256": "308440996bb65faddc72a4c7567f829374388ca4d8afb6fa825ff13dbe1c0c6e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2009.nc",
+      "wave_hours": 5884,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-05-19T20:00:00Z",
+      "hourly_rows": 5423,
+      "hourly_sha256": "05d03abbe56385d3d1f340dbe78423f8c2e45ee9647e32a7064cb68d6d4d3e01",
+      "id": "42060",
+      "last": "2010-12-31T22:00:00Z",
+      "lat": 16.333,
+      "lon": -63.5,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5421,
+          "missing": 2,
+          "valid": 5421
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5387,
+          "missing": 36,
+          "valid": 5387
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5419,
+          "missing": 4,
+          "valid": 5419
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5383,
+          "missing": 40,
+          "valid": 5383
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5423,
+          "missing": 0,
+          "valid": 5423
+        }
+      },
+      "raw_rows": 5423,
+      "schema": 1,
+      "source_bytes": 307692,
+      "source_sha256": "4733d5f51b72a53aa19dd4574bee07c7ff5646f180059463b8e42f0e286ab5c3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2010.nc",
+      "wave_hours": 5383,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 7981,
+      "hourly_sha256": "7b8acea3248bc2a0f6a38fe14aed59b1fbe19faa9ae59d180caf897a6c914ff8",
+      "id": "42060",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 16.333,
+      "lon": -63.5,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7975,
+          "missing": 6,
+          "valid": 7975
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7945,
+          "missing": 36,
+          "valid": 7945
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7974,
+          "missing": 7,
+          "valid": 7974
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7940,
+          "missing": 41,
+          "valid": 7940
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7981,
+          "missing": 0,
+          "valid": 7981
+        }
+      },
+      "raw_rows": 7982,
+      "schema": 1,
+      "source_bytes": 450996,
+      "source_sha256": "6a10b4a02b8cea604402af81a49701f9cf7c18689ace97f90a5de775deb5f380",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2011.nc",
+      "wave_hours": 7940,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8771,
+      "hourly_sha256": "e0e10b6fbe4d7e18fb5f399f7d68e0ce6a97e489c561c7bc9de73986bbba26e9",
+      "id": "42060",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 16.333,
+      "lon": -63.5,
+      "name": "Eastern Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8765,
+          "missing": 6,
+          "valid": 8765
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8713,
+          "missing": 58,
+          "valid": 8713
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8761,
+          "missing": 10,
+          "valid": 8761
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8709,
+          "missing": 62,
+          "valid": 8709
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8771,
+          "missing": 0,
+          "valid": 8771
+        }
+      },
+      "raw_rows": 8772,
+      "schema": 1,
+      "source_bytes": 495236,
+      "source_sha256": "8d438271908c4ac312a6e7b1a722f6e73aca5dd698018ceeba11e2df6ada3c20",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2012.nc",
+      "wave_hours": 8709,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8530,
+      "hourly_sha256": "9e1706b64c4f6b221b937a5cbea7eb202e476fe0a4702c4fb1d81ebc03ea3040",
+      "id": "42060",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 16.333,
+      "lon": -63.5,
+      "name": "Caribbean Valley - 76 NM SSW of Plymouth, Montserrat",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8524,
+          "missing": 6,
+          "valid": 8524
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8470,
+          "missing": 60,
+          "valid": 8470
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8525,
+          "missing": 5,
+          "valid": 8525
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8470,
+          "missing": 60,
+          "valid": 8470
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8530,
+          "missing": 0,
+          "valid": 8530
+        }
+      },
+      "raw_rows": 8531,
+      "schema": 1,
+      "source_bytes": 481772,
+      "source_sha256": "7be6c8a02d21cbde3a3c0b98b900dd20931dab8ab9c88e1b87ce72184c9a03b6",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2013.nc",
+      "wave_hours": 8470,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8617,
+      "hourly_sha256": "1a71ffca32de22ed19c24f6283920e23837ad686e2465838230f7e400adeb609",
+      "id": "42060",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 16.332,
+      "lon": -63.24,
+      "name": "Caribbean Valley - 63 NM WSW of Plymouth, Montserrat",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8617,
+          "missing": 0,
+          "valid": 8617
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8612,
+          "missing": 5,
+          "valid": 8612
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8617,
+          "missing": 0,
+          "valid": 8617
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8612,
+          "missing": 5,
+          "valid": 8612
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8617,
+          "missing": 0,
+          "valid": 8617
+        }
+      },
+      "raw_rows": 8618,
+      "schema": 1,
+      "source_bytes": 486812,
+      "source_sha256": "ee31bdf53b8073f7ad798941f46f960461ac8bdaca3cfcec62a05cbf735e0c80",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2014.nc",
+      "wave_hours": 8612,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8691,
+      "hourly_sha256": "bbaddb1321899ffee2575708c1364726e5626542f7613a21d524ed4f857f7c50",
+      "id": "42060",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 16.332,
+      "lon": -63.24,
+      "name": "Caribbean Valley - 63 NM WSW of Plymouth, Montserrat",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8691,
+          "missing": 0,
+          "valid": 8691
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8681,
+          "missing": 10,
+          "valid": 8681
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8691,
+          "missing": 0,
+          "valid": 8691
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8681,
+          "missing": 10,
+          "valid": 8681
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8691,
+          "missing": 0,
+          "valid": 8691
+        }
+      },
+      "raw_rows": 8692,
+      "schema": 1,
+      "source_bytes": 490788,
+      "source_sha256": "7476268aea710a5c7f05ac39fceff88ffd24090c5acd659d1d33d6d8dd0b2931",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2015.nc",
+      "wave_hours": 8681,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 4708,
+      "hourly_sha256": "b9f71d1aed41ff60d8f03b3deec966201021712c9841982eb30b1918bf0d2ae4",
+      "id": "42060",
+      "last": "2016-07-15T16:00:00Z",
+      "lat": 16.332,
+      "lon": -63.24,
+      "name": "Caribbean Valley - 63 NM WSW of Plymouth, Montserrat",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 4707,
+          "missing": 1,
+          "valid": 13761
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 4699,
+          "missing": 9063,
+          "valid": 4699
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 4708,
+          "missing": 46,
+          "valid": 13716
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 4699,
+          "missing": 9063,
+          "valid": 4699
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 4708,
+          "missing": 7,
+          "valid": 13755
+        }
+      },
+      "raw_rows": 13763,
+      "schema": 1,
+      "source_bytes": 774764,
+      "source_sha256": "a706208905310c610d0ab1b14b0c22a24be5ce9e042cef876e0bfe21c759212f",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2016.nc",
+      "wave_hours": 4699,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-03-15T18:00:00Z",
+      "hourly_rows": 4756,
+      "hourly_sha256": "afa1365ce27c7c50f75e6af5f692f98e6a4df52c7fdd0fee30f928a98691b1a2",
+      "id": "42060",
+      "last": "2017-09-30T23:00:00Z",
+      "lat": 16.433,
+      "lon": -63.331,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4756,
+          "missing": 13,
+          "valid": 28473
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4738,
+          "missing": 23748,
+          "valid": 4738
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4162,
+          "missing": 3574,
+          "valid": 24912
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4738,
+          "missing": 23748,
+          "valid": 4738
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 4756,
+          "missing": 13,
+          "valid": 28473
+        }
+      },
+      "raw_rows": 28486,
+      "schema": 1,
+      "source_bytes": 1599244,
+      "source_sha256": "65f06550ac1f1a62ebb54c7b024829a24d559674d797ab9fa9cc66503dd75e81",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2017.nc",
+      "wave_hours": 4738,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-03-28T19:00:00Z",
+      "hourly_rows": 6660,
+      "hourly_sha256": "6bb4258dae98fd36b52e4bd71e707e440480ffb8d9241111be0ac7389b64f063",
+      "id": "42060",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 16.434,
+      "lon": -63.329,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6660,
+          "missing": 10,
+          "valid": 39909
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6636,
+          "missing": 33283,
+          "valid": 6636
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6659,
+          "missing": 208,
+          "valid": 39711
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6636,
+          "missing": 33283,
+          "valid": 6636
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6660,
+          "missing": 25,
+          "valid": 39894
+        }
+      },
+      "raw_rows": 39919,
+      "schema": 1,
+      "source_bytes": 2239492,
+      "source_sha256": "30123bc857077751e18cb0537d67aeadb873aaef4af5a9d2f75b8b19906b7ce6",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2018.nc",
+      "wave_hours": 6636,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 5048,
+      "hourly_sha256": "c4196add2ca916acfc22e5892048b44b35fafeacfb346398eb76c98142929f16",
+      "id": "42060",
+      "last": "2019-07-31T23:00:00Z",
+      "lat": 16.433,
+      "lon": -63.331,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4332,
+          "missing": 4207,
+          "valid": 25881
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4363,
+          "missing": 25725,
+          "valid": 4363
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4337,
+          "missing": 4371,
+          "valid": 25717
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4392,
+          "missing": 25696,
+          "valid": 4392
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5036,
+          "missing": 32,
+          "valid": 30056
+        }
+      },
+      "raw_rows": 30088,
+      "schema": 1,
+      "source_bytes": 1688956,
+      "source_sha256": "419e68f26fefa19fea0c90d924880a5587dc301d5e3c1ef8c477aee0dbf0d364",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2019.nc",
+      "wave_hours": 4392,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-04-13T05:00:00Z",
+      "hourly_rows": 6265,
+      "hourly_sha256": "7ce0336ca65ca70521f1356da75f786d3c123444d51c3a4bcf2784cd57aae8dd",
+      "id": "42060",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 16.433,
+      "lon": -63.331,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6254,
+          "missing": 192,
+          "valid": 37243
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6172,
+          "missing": 31263,
+          "valid": 6172
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6264,
+          "missing": 268,
+          "valid": 37167
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6172,
+          "missing": 31263,
+          "valid": 6172
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6263,
+          "missing": 119,
+          "valid": 37316
+        }
+      },
+      "raw_rows": 37435,
+      "schema": 1,
+      "source_bytes": 2100388,
+      "source_sha256": "5f4a1c3723f6033dfef3325a20c484ac6ffd2b41172ba966573257c9904022a9",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2020.nc",
+      "wave_hours": 6172,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8604,
+      "hourly_sha256": "66701c6c3d4d8575f25e1fee50de607110f23a057534fd0cda76ffbb17e4877a",
+      "id": "42060",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 16.433,
+      "lon": -63.331,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8604,
+          "missing": 23,
+          "valid": 51534
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8577,
+          "missing": 42980,
+          "valid": 8577
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5106,
+          "missing": 21821,
+          "valid": 29736
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8577,
+          "missing": 42980,
+          "valid": 8577
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8604,
+          "missing": 34,
+          "valid": 51523
+        }
+      },
+      "raw_rows": 51557,
+      "schema": 1,
+      "source_bytes": 2891220,
+      "source_sha256": "c3f85b209095f651b83d8af832a11f895e2c49d44f0f3d3c6f337feb4811e847",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2021.nc",
+      "wave_hours": 8577,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8758,
+      "hourly_sha256": "b066725111a51103bec9938aa637889f1e349fdd0efcf616ee7a4b411ccff446",
+      "id": "42060",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 16.433,
+      "lon": -63.331,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8743,
+          "missing": 1437,
+          "valid": 51085
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8655,
+          "missing": 43867,
+          "valid": 8655
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 52522,
+          "valid": 0
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8655,
+          "missing": 43867,
+          "valid": 8655
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8758,
+          "missing": 26,
+          "valid": 52496
+        }
+      },
+      "raw_rows": 52522,
+      "schema": 1,
+      "source_bytes": 2945260,
+      "source_sha256": "639c1245e683d3422ae5c22be94223a9a93c90a2a963e5723ddc2fab6a9987b3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2022.nc",
+      "wave_hours": 8655,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8752,
+      "hourly_sha256": "f55928a59f8dfad3e9b0c35eee3552bc53b595596c36fb4621ac803c95af1eba",
+      "id": "42060",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 16.434,
+      "lon": -63.329,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 12,
+          "valid": 52463
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8741,
+          "missing": 37592,
+          "valid": 14883
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6180,
+          "missing": 15682,
+          "valid": 36793
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8741,
+          "missing": 37592,
+          "valid": 14883
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 27,
+          "valid": 52448
+        }
+      },
+      "raw_rows": 52475,
+      "schema": 1,
+      "source_bytes": 2942628,
+      "source_sha256": "b1d83a1bb0f4bdf2bb587137c09b14d9b3f9184b8e6f2c4e4f383a7d6f571895",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2023.nc",
+      "wave_hours": 8741,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 8784,
+      "hourly_sha256": "5c21e6b61cabdc8bca3445a2888287bd67241bda2f1f0c6157c25ca470244ef6",
+      "id": "42060",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 16.434,
+      "lon": -63.329,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 4,
+          "valid": 52698
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8782,
+          "missing": 35168,
+          "valid": 17534
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 294,
+          "valid": 52408
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8782,
+          "missing": 35168,
+          "valid": 17534
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 17,
+          "valid": 52685
+        }
+      },
+      "raw_rows": 52702,
+      "schema": 1,
+      "source_bytes": 2955340,
+      "source_sha256": "59598ed40a79b6043c7e6a2a4b516df950d323df08591334f546d3dc696c4e0b",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2024.nc",
+      "wave_hours": 8782,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8760,
+      "hourly_sha256": "f6ed4031b7406da331f52933a0e2330abb8b15b05b5f76d2aba62d01e5484099",
+      "id": "42060",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 16.434,
+      "lon": -63.329,
+      "name": "Caribbean Valley - 63 NM WSW of Montserrat",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 7,
+          "valid": 52545
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8444,
+          "missing": 35702,
+          "valid": 16850
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 300,
+          "valid": 52252
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8444,
+          "missing": 35702,
+          "valid": 16850
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 26,
+          "valid": 52526
+        }
+      },
+      "raw_rows": 52552,
+      "schema": 1,
+      "source_bytes": 2946940,
+      "source_sha256": "c0eaee8e01e1f793d2b86b10136cf2a514339adc7a2b9b30b3e2143465753d03",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42060/42060h2025.nc",
+      "wave_hours": 8444,
+      "year": 2025
+    }
+  }
+}
