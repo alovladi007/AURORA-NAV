@@ -140,7 +140,9 @@ class LBLSimulator:
             seed: Random seed for reproducibility
         """
         self.config = config
+        # Keep the original range stream intact when generating solver guesses.
         self.rng = np.random.default_rng(seed)
+        self.guess_rng = self.rng.spawn(1)[0]
 
         if len(config.transponders) < 3:
             raise ValueError("LBL requires at least 3 transponders")
@@ -315,7 +317,7 @@ def simulate_lbl_trajectory(true_states: list,
         # Compute position
         position_est, gdop = lbl_simulator.compute_position(
             ranges,
-            initial_guess=state.position + np.random.normal(0, 10, 3)
+            initial_guess=state.position + lbl_simulator.guess_rng.normal(0, 10, 3)
         )
 
         if position_est is not None:
@@ -384,13 +386,15 @@ class LBLArray:
     Wrapper around LBLSimulator.
     """
 
-    def __init__(self, config: 'LBLConfig', transponder_positions: List[NDArray[np.float64]]):
+    def __init__(self, config: LBLConfig | SimpleLBLConfig, transponder_positions: List[NDArray[np.float64]],
+                 seed: Optional[int] = None):
         """
         Initialize LBL array.
 
         Args:
             config: LBL configuration (used for num_transponders, range_noise_std_m)
             transponder_positions: List of transponder positions
+            seed: Optional seed for the range measurements
         """
         self.transponder_positions = transponder_positions
 
@@ -404,8 +408,8 @@ class LBLArray:
                 range_noise_std=range_noise
             ))
 
-        self.config = LBLConfig(transponders=transponders)
-        self.simulator = LBLSimulator(self.config)
+        self.config = LBLConfig(transponders=transponders, range_noise_std=range_noise)
+        self.simulator = LBLSimulator(self.config, seed=seed)
 
     def measure_ranges(self, vehicle_position: NDArray[np.float64]) -> dict:
         """
@@ -415,9 +419,11 @@ class LBLArray:
             Dictionary with 'ranges' list
         """
         measurements = self.simulator.measure_ranges(vehicle_position)
-        # Extract just the range values for valid measurements
-        ranges = [r for _, r, valid in measurements if valid]
-        return {'ranges': ranges}
+        # A missing measurement must not shift subsequent ranges to a different beacon.
+        return {
+            "ranges": [r for _, r, valid in measurements if valid],
+            "indices": [i for i, (_, _, valid) in enumerate(measurements) if valid],
+        }
 
 
 def compute_lbl_position(transponder_positions: List[NDArray[np.float64]],

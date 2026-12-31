@@ -487,10 +487,11 @@ class MonteCarloSimulator(MonteCarloEngine):
         # Handle the alternative config format from tasks.py
         if hasattr(config, 'num_runs'):
             # Old-style config with num_runs
+            seed = getattr(config, 'seed', None)
             super().__init__(MonteCarloConfig(
                 n_runs=getattr(config, 'num_runs', 100),
                 parallel=getattr(config, 'parallel', False),
-                seed_base=getattr(config, 'seed', 42) or 42
+                seed_base=42 if seed is None else seed
             ))
             self.base_config = getattr(config, 'base_config', {})
         else:

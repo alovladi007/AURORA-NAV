@@ -41,10 +41,10 @@ class SimulationRunner:
 
         Args:
             config: Simulation configuration dictionary
-            seed: Random seed for reproducibility
+            seed: Override the optional seed in config
         """
         self.config = config
-        self.seed = seed
+        self.seed = config.get('seed') if seed is None else seed
 
     def _apply_imu_overrides(self, imu_config):
         """Apply Monte-Carlo per-run randomization from config['imu_config'].
@@ -622,9 +622,7 @@ def run_simulation(config: Dict[str, Any]) -> Dict[str, Any]:
         Results dictionary
     """
     sim_type = config.get('simulation_type', 'ins_drift')
-    seed = config.get('seed', None)
-
-    runner = SimulationRunner(config, seed=seed)
+    runner = SimulationRunner(config)
 
     if sim_type == 'ins_drift':
         return runner.run_ins_drift_demo()

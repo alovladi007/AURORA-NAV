@@ -28,6 +28,20 @@ from app.sim.usbl import simulate_usbl_positioning
 router = APIRouter(prefix="/simulations", tags=["Simulations"])
 
 
+def _optional_seed(config: Dict[str, Any]) -> int | None:
+    """Apply the same seed constraints as DemoInputs to the dictionary-based routes."""
+    seed = config.get("seed")
+    if seed is not None and (type(seed) is not int or seed < 0):
+        raise HTTPException(status_code=422, detail="seed must be a nonnegative integer")
+    return seed
+
+
+def _demo_seed(config: Dict[str, Any]) -> int:
+    """Keep the original default for the repeatable sensor demos."""
+    seed = _optional_seed(config)
+    return 42 if seed is None else seed
+
+
 @router.post("/run/ins-drift", response_model=Dict[str, Any])
 def run_ins_drift_simulation(
     config: Dict[str, Any] = Body(...),
@@ -111,19 +125,19 @@ def run_lbl_positioning_simulation(
     """
     Run LBL positioning demonstration.
 
-    Shows acoustic positioning with GDOP analysis and typical < 2m CEP.
+    Runs a circular trajectory with a fixed square array. An optional
+    nonnegative integer seed controls range noise and initial position guesses.
 
     Example config:
     ```json
     {
-        "transponder_array": "square"
+        "seed": 42
     }
     ```
     """
+    seed = _optional_seed(config)
     try:
-        config['simulation_type'] = 'lbl_positioning'
-        results = run_simulation(config)
-        return results
+        return run_simulation({**config, 'simulation_type': 'lbl_positioning', 'seed': seed})
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -142,10 +156,9 @@ def run_full_fusion_simulation(
 
     Combines INS, DVL, LBL, pressure in 15-state EKF.
     """
+    seed = _optional_seed(config)
     try:
-        config['simulation_type'] = 'full_fusion'
-        results = run_simulation(config)
-        return results
+        return run_simulation({**config, 'simulation_type': 'full_fusion', 'seed': seed})
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -182,7 +195,7 @@ def list_available_demos(
                 "name": "LBL Acoustic Positioning",
                 "description": "Long Baseline positioning with GDOP analysis",
                 "expected_accuracy": "< 2m CEP",
-                "configurable": ["transponder_array", "trajectory"]
+                "configurable": ["seed"]
             },
             {
                 "type": "full_fusion",
@@ -262,7 +275,7 @@ def analyze_allan_variance(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
     """
-    Perform Allan variance analysis on IMU data.
+    Perform Allan variance analysis on IMU data. The optional seed defaults to 42.
 
     Example config:
     ```json
@@ -273,6 +286,7 @@ def analyze_allan_variance(
     }
     ```
     """
+    seed = _demo_seed(config)
     try:
         duration = config.get('duration_hours', 2.0)
         rate_hz = config.get('rate_hz', 100.0)
@@ -293,12 +307,13 @@ def analyze_allan_variance(
         gyro_data = np.zeros((3, int(duration * 3600 * rate_hz)))
         accel_data = np.zeros((3, int(duration * 3600 * rate_hz)))
 
+        # Preserve the historical default streams (42–44 and 100–102).
         for i in range(3):
             gyro_data[i] = generate_imu_sample_data(
-                duration, rate_hz, bias_inst, random_walk, 'gyro', seed=42+i
+                duration, rate_hz, bias_inst, random_walk, 'gyro', seed=seed + i
             )
             accel_data[i] = generate_imu_sample_data(
-                duration, rate_hz, bias_inst * 10, random_walk * 10, 'accel', seed=100+i
+                duration, rate_hz, bias_inst * 10, random_walk * 10, 'accel', seed=seed + 58 + i
             )
 
         # Characterize
@@ -493,7 +508,7 @@ def simulate_ins_drift(
     current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
-    Simulate INS drift without aiding.
+    Simulate INS drift without aiding. Supply a nonnegative integer seed to repeat the noise.
 
     Body params:
     - duration_s: Simulation duration
@@ -516,7 +531,7 @@ def simulate_ins_drift(
     )
 
     # Initialize INS
-    ins = INS(imu_config=imu_config)
+    ins = INS(imu_config=imu_config, seed=_optional_seed(config))
 
     # Simulate
     time_steps = []
@@ -563,6 +578,7 @@ def simulate_dvl_aiding(
 ):
     """
     Compare INS-only vs DVL-aided navigation.
+    A nonnegative integer seed matches IMU noise across both runs and repeats DVL noise.
 
     Body params:
     - duration_s: Simulation duration
@@ -591,10 +607,12 @@ def simulate_dvl_aiding(
         max_altitude_m=500.0
     )
 
-    # Two INS instances
-    ins_only = INS(imu_config=imu_config)
-    ins_aided = INS(imu_config=imu_config)
-    dvl = DVL(dvl_config)
+    # With an explicit seed, compare the same IMU noise against a separate DVL stream.
+    seed = _optional_seed(config)
+    imu_seed = None if seed is None else np.random.SeedSequence(seed).spawn(1)[0]
+    ins_only = INS(imu_config=imu_config, seed=imu_seed)
+    ins_aided = INS(imu_config=imu_config, seed=imu_seed)
+    dvl = DVL(dvl_config, seed=0 if seed is None else seed)
 
     # Simulate
     time_steps = []
@@ -655,6 +673,7 @@ def simulate_lbl_positioning(
 ):
     """
     Simulate LBL positioning with GDOP analysis.
+    A nonnegative integer seed repeats range noise on the fixed test track.
 
     Body params:
     - num_transponders: Number of transponders
@@ -669,6 +688,15 @@ def simulate_lbl_positioning(
     range_noise = config.get("range_noise_m", 0.5)
     baseline = config.get("baseline_length_m", 1000.0)
     num_positions = config.get("num_positions", 100)
+
+    if type(num_transponders) is not int or not 3 <= num_transponders <= 64:
+        raise HTTPException(status_code=422, detail="Choose 3 to 64 transponders")
+    if type(num_positions) is not int or not 1 <= num_positions <= 10000:
+        raise HTTPException(status_code=422, detail="Choose 1 to 10000 test positions")
+    if type(range_noise) not in (int, float) or not 0 <= range_noise <= 10000:
+        raise HTTPException(status_code=422, detail="Range noise must be 0 to 10000 meters")
+    if type(baseline) not in (int, float) or not 0 < baseline <= 20000:
+        raise HTTPException(status_code=422, detail="Choose a baseline above 0 up to 20000 meters")
 
     # Create LBL array (square pattern)
     lbl_config = LBLConfig(
@@ -693,9 +721,9 @@ def simulate_lbl_positioning(
                 np.array([baseline * np.cos(angle), baseline * np.sin(angle), 0.0])
             )
 
-    lbl_array = LBLArray(lbl_config, transponder_positions)
+    lbl_array = LBLArray(lbl_config, transponder_positions, seed=_optional_seed(config))
 
-    # Test positions (random within array)
+    # Use the same test positions across runs to isolate changes in range noise.
     rng = np.random.RandomState(42)
     true_positions = []
     estimated_positions = []
@@ -712,11 +740,13 @@ def simulate_lbl_positioning(
         # Measure ranges
         ranges = lbl_array.measure_ranges(true_pos)
 
-        # Estimate position
-        est_pos = compute_lbl_position(transponder_positions, ranges['ranges'], initial_guess=np.array([0.0, 0.0, -50.0]))
-
-        # Compute GDOP
-        gdop = compute_gdop(transponder_positions, true_pos)
+        available = [transponder_positions[i] for i in ranges["indices"]]
+        if len(available) < 3:
+            raise HTTPException(status_code=422, detail="Fewer than three transponders in range")
+        est_pos = compute_lbl_position(
+            available, ranges["ranges"], initial_guess=np.array([0.0, 0.0, -50.0])
+        )
+        gdop = compute_gdop(available, true_pos)
 
         true_positions.append(true_pos.tolist())
         estimated_positions.append(est_pos.tolist())
@@ -763,7 +793,7 @@ def run_tan_simulation(
     """
     Run Terrain-Aided Navigation (TAN) simulation.
 
-    Uses bathymetric map correlation for position estimation.
+    Uses bathymetric map correlation for position estimation. The noise seed defaults to 42.
     """
 
     # Parse config
@@ -783,6 +813,7 @@ def run_tan_simulation(
         duration=duration,
         initial_position=np.array(initial_position),
         velocity=np.array(velocity),
+        seed=_demo_seed(config),
     )
 
     return {
@@ -801,7 +832,7 @@ def run_usbl_simulation(
     """
     Run Ultra-Short Baseline (USBL) positioning simulation.
 
-    Simulates acoustic positioning with range and bearing measurements.
+    Simulates acoustic positioning with range and bearing measurements. The noise seed defaults to 42.
     """
 
     # Parse config
@@ -816,6 +847,7 @@ def run_usbl_simulation(
         baseline_length=baseline_length,
         range_noise=range_noise,
         bearing_noise_deg=bearing_noise_deg,
+        seed=_demo_seed(config),
     )
 
     return {
@@ -834,7 +866,7 @@ def run_imu_characterization(
     """
     Run IMU characterization simulation.
 
-    Generates IMU measurements and characterizes noise properties.
+    Generates IMU measurements and characterizes noise properties. The noise seed defaults to 42.
     """
 
     # Parse config
@@ -849,6 +881,7 @@ def run_imu_characterization(
         sample_rate=sample_rate,
         accel_noise=accel_noise,
         gyro_noise=gyro_noise,
+        seed=_demo_seed(config),
     )
 
     return {

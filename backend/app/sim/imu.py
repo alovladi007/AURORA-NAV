@@ -101,7 +101,9 @@ class IMUSimulator:
             seed: Random seed for reproducibility
         """
         self.config = config
+        # Toggling initial misalignment must leave the recorded sensor noise unchanged.
         self.rng = np.random.default_rng(seed)
+        self.alignment_rng = self.rng.spawn(1)[0]
 
         # Time step
         self.dt = 1.0 / config.rate_hz
