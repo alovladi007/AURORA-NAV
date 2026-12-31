@@ -1,104 +1,80 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Plus, Search, FolderGit2, Calendar, Users, Trash2, Edit } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import { API_ENDPOINTS, apiGet, apiDelete } from '@/lib/api-config';
+import { API_ENDPOINTS, apiGet, apiDelete, handleAPIError } from '@/lib/api-config';
 
 interface Project {
   id: number;
   name: string;
-  description: string;
+  description: string | null;
   created_at: string;
   updated_at: string;
   mission_count: number;
   simulation_count: number;
-  status: 'active' | 'archived' | 'completed';
 }
 
+const PAGE_SIZE = 20;
+
 export default function ProjectsPage() {
-  const params = useParams();
+  const { user, isLoading, sessionError } = useAuth();
+  const { orgId } = useParams<{ orgId: string }>();
+  if (isLoading) return <p role="status" className="py-20 text-center text-ink-muted">Checking your account…</p>;
+  if (!user) return (
+    <div className="mx-auto max-w-lg px-4 py-16">
+      <Card className="p-6">
+        <h1 className="text-xl font-bold text-ink">Projects</h1>
+        {sessionError && <p className="mt-2 text-red-700" role="alert">{sessionError}</p>}
+        <p className="mt-2 mb-5 text-ink-body">Sign in to view projects for this organization.</p>
+        <Button asChild><Link href="/login">Sign In</Link></Button>
+      </Card>
+    </div>
+  );
+  return <ProjectList key={`${user.id}-${orgId}`} userId={user.id} orgId={orgId} />;
+}
+
+function ProjectList({ userId, orgId }: { userId: number; orgId: string }) {
   const router = useRouter();
-  const orgId = params.orgId as string;
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
-
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
+  const client = useQueryClient();
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const query = useQuery({
+    queryKey: ['account', userId, 'organization', orgId, 'projects', page],
+    queryFn: ({ signal }) => apiGet<Project[]>(
+      `${API_ENDPOINTS.PROJECTS.LIST(orgId)}?skip=${page * PAGE_SIZE}&limit=${PAGE_SIZE + 1}`,
+      { signal, cache: 'no-store' },
+    ),
+    staleTime: 0,
+    retry: false,
+  });
+  const projects = query.data?.slice(0, PAGE_SIZE) ?? [];
+  const hasNext = (query.data?.length ?? 0) > PAGE_SIZE;
+  const paginated = page > 0 || hasNext;
+  const term = searchQuery.trim().toLowerCase();
+  const filteredProjects = projects.filter(project =>
+    project.name.toLowerCase().includes(term) || (project.description ?? '').toLowerCase().includes(term)
+  );
 
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      router.push('/login');
-      return;
-    }
-    if (isAuthenticated) {
-      fetchProjects();
-    }
-  }, [orgId, isAuthenticated, authLoading, router]);
+  const remove = useMutation({
+    mutationFn: (projectId: number) => apiDelete(API_ENDPOINTS.PROJECTS.DELETE(orgId, projectId)),
+    retry: false,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['account', userId] }),
+  });
 
-  useEffect(() => {
-    if (searchQuery.trim() === '') {
-      setFilteredProjects(projects);
-    } else {
-      const filtered = projects.filter(
-        (project) =>
-          project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          project.description.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setFilteredProjects(filtered);
-    }
-  }, [searchQuery, projects]);
-
-  const fetchProjects = async () => {
-    try {
-      const data = await apiGet<Project[]>(`/api/v1/organizations/${orgId}/projects`);
-      setProjects(data);
-      setFilteredProjects(data);
-    } catch (err) {
-      console.error('Error fetching projects:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load projects');
-    } finally {
-      setIsLoading(false);
+  const handleDeleteProject = (projectId: number) => {
+    if (confirm('Delete this project and all its missions and runs? This cannot be undone.')) {
+      remove.mutate(projectId);
     }
   };
 
-  const handleDeleteProject = async (projectId: number) => {
-    if (!confirm('Are you sure you want to delete this project? This action cannot be undone.')) {
-      return;
-    }
-
-    try {
-      await apiDelete(API_ENDPOINTS.PROJECTS.DELETE(orgId, projectId));
-
-      fetchProjects();
-    } catch (err) {
-      console.error('Error deleting project:', err);
-      alert('Failed to delete project');
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-green-500/20';
-      case 'completed':
-        return 'bg-accent-soft text-accent border border-rule hover:bg-accent/20';
-      case 'archived':
-        return 'bg-paper-alt text-ink-muted border border-rule hover:bg-ink-muted/20';
-      default:
-        return 'bg-paper-alt text-ink-muted border border-rule hover:bg-ink-muted/20';
-    }
-  };
-
-  if (authLoading || isLoading) {
+  if (query.isPending) {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center">
         <div className="text-center">
@@ -109,7 +85,7 @@ export default function ProjectsPage() {
     );
   }
 
-  if (error) {
+  if (query.isError) {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center">
         <Card className="max-w-md">
@@ -120,7 +96,8 @@ export default function ProjectsPage() {
               </svg>
             </div>
             <h3 className="text-lg font-medium text-ink mb-2">Error Loading Projects</h3>
-            <p className="text-ink-muted mb-4">{error}</p>
+            <p className="text-ink-muted mb-4" role="alert">{handleAPIError(query.error)}</p>
+            <Button variant="outline" className="m-1" onClick={() => void query.refetch()}>Try Again</Button>
             <Button onClick={() => router.push(`/orgs/${orgId}/dashboard`)}>Back to Dashboard</Button>
           </CardContent>
         </Card>
@@ -136,7 +113,7 @@ export default function ProjectsPage() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <Link href={`/orgs/${orgId}/dashboard`} className="text-ink-muted hover:text-ink-body">
+                <Link href={`/orgs/${orgId}/dashboard`} aria-label="Back to dashboard" className="text-ink-muted hover:text-ink-body">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
@@ -165,13 +142,15 @@ export default function ProjectsPage() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search projects..."
+            aria-label="Search projects"
+            placeholder={paginated ? 'Filter projects on this page…' : 'Search projects…'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
           />
         </div>
 
+        {remove.isError && <p role="alert" className="text-sm text-red-700">{handleAPIError(remove.error)}</p>}
         {/* Projects Grid */}
         {filteredProjects.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -180,12 +159,9 @@ export default function ProjectsPage() {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <FolderGit2 className="h-8 w-8 text-primary" />
-                    <Badge className={getStatusColor(project.status)}>
-                      {project.status}
-                    </Badge>
                   </div>
-                  <CardTitle className="mt-4">{project.name}</CardTitle>
-                  <CardDescription className="line-clamp-2">
+                  <CardTitle className="mt-4 break-words">{project.name}</CardTitle>
+                  <CardDescription className="line-clamp-2 break-words">
                     {project.description || 'No description provided'}
                   </CardDescription>
                 </CardHeader>
@@ -214,6 +190,7 @@ export default function ProjectsPage() {
                   <Button
                     variant="outline"
                     size="icon"
+                    aria-label={`Edit ${project.name}`}
                     onClick={() => router.push(`/orgs/${orgId}/projects/${project.id}/edit`)}
                   >
                     <Edit className="h-4 w-4" />
@@ -221,6 +198,8 @@ export default function ProjectsPage() {
                   <Button
                     variant="outline"
                     size="icon"
+                    aria-label={`Delete ${project.name}`}
+                    disabled={remove.isPending}
                     onClick={() => handleDeleteProject(project.id)}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -234,14 +213,14 @@ export default function ProjectsPage() {
             <CardContent className="flex flex-col items-center justify-center py-16">
               <FolderGit2 className="h-16 w-16 text-muted-foreground/20 mb-4" />
               <h3 className="text-lg font-semibold mb-2">
-                {searchQuery ? 'No projects found' : 'No projects yet'}
+                {term ? 'No projects found' : page ? 'No more projects' : 'No projects yet'}
               </h3>
               <p className="text-muted-foreground text-center mb-6 max-w-sm">
-                {searchQuery
-                  ? `No projects match "${searchQuery}". Try a different search term.`
-                  : 'Get started by creating your first project for AUV navigation or communications simulation.'}
+                {term
+                  ? `No matches${paginated ? ' on this page' : ''}. Try another search term.`
+                  : page ? 'Return to the previous page.' : 'Create a project to organize missions and simulation runs.'}
               </p>
-              {!searchQuery && (
+              {!term && page === 0 && (
                 <Button onClick={() => router.push(`/orgs/${orgId}/projects/new`)}>
                   <Plus className="mr-2 h-4 w-4" />
                   Create Your First Project
@@ -251,23 +230,20 @@ export default function ProjectsPage() {
           </Card>
         )}
 
-        {/* Statistics Footer */}
-        {filteredProjects.length > 0 && (
-          <div className="flex items-center justify-between text-sm text-ink-muted border-t border-rule pt-4">
-            <div>
-              Showing {filteredProjects.length} of {projects.length} projects
-            </div>
-            <div className="flex gap-4">
-              <span>
-                {projects.filter((p) => p.status === 'active').length} active
-              </span>
-              <span>
-                {projects.filter((p) => p.status === 'completed').length} completed
-              </span>
-              <span>
-                {projects.filter((p) => p.status === 'archived').length} archived
-              </span>
-            </div>
+        {(projects.length > 0 || paginated) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted border-t border-rule pt-4">
+            <span>Showing {filteredProjects.length} of {projects.length} projects{paginated ? ' on this page' : ''}</span>
+            {paginated && (
+              <nav aria-label="Project pages" className="flex flex-wrap items-center gap-3">
+                <Button variant="outline" disabled={page === 0 || query.isFetching} onClick={() => setPage(page - 1)}>
+                  Previous
+                </Button>
+                Page {page + 1}
+                <Button variant="outline" disabled={!hasNext || query.isFetching} onClick={() => setPage(page + 1)}>
+                  Next
+                </Button>
+              </nav>
+            )}
           </div>
         )}
       </div>
