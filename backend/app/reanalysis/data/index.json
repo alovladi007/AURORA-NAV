@@ -5,18 +5,18 @@
   "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
   "variables": {
     "slp": {
-      "sha256": "98a7862b7ecae6e801becab7711d41f30575f23e514e3666cc318835e25e0998",
+      "sha256": "36ac6c094902e64bcf4eebe1db862ed26218e1b37b0c421ddd6bd32fba91477c",
       "unit": "hPa",
       "name": "Mean sea level pressure",
-      "track_matches": 29331,
-      "snapshots": 97892
+      "track_matches": 33574,
+      "snapshots": 113960
     },
     "air": {
-      "sha256": "1ca4455ac4d2fdd4157459111283c7cba9b71163595ec35034ba8c30ebc21036",
+      "sha256": "82b60eacad2f93521af43793a2e2b5893950007cbea1e2528ceb3641baa01949",
       "unit": "\u00b0C",
       "name": "Air temperature at sigma 0.995",
-      "track_matches": 29331,
-      "snapshots": 97892
+      "track_matches": 33574,
+      "snapshots": 113960
     }
   },
   "stats": [
@@ -97,6 +97,42 @@
     {
       "version": 1,
       "field": "slp",
+      "year": 1951,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1951.nc",
+      "source_sha256": "cb9a27d576ebdca253ee5dd80228483c04cb19966767ada462fdbf125ba3783e",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19297858,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 409
+    },
+    {
+      "version": 1,
+      "field": "slp",
+      "year": 1952,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1952.nc",
+      "source_sha256": "c26159afc12bba744c67abb8b137cc54b7d7edd87abc6848194b2211fdcee599",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19368491,
+      "time_steps": 1464,
+      "cells": 15389568,
+      "track_matches": 305
+    },
+    {
+      "version": 1,
+      "field": "slp",
+      "year": 1953,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1953.nc",
+      "source_sha256": "2cb81a3fe938f2d909fc20ecf9296fef153041674acdc15d68b1fa933f74c904",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19318115,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 379
+    },
+    {
+      "version": 1,
+      "field": "slp",
       "year": 1954,
       "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1954.nc",
       "source_sha256": "a40e5b142d300816e21e548ff6566ee405504826e8c245bde3e2b9c41597d1c4",
@@ -109,6 +145,18 @@
     {
       "version": 1,
       "field": "slp",
+      "year": 1955,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1955.nc",
+      "source_sha256": "539b3f0f35168664f441dd0e552d90802058ae0cce7a13011e314733b6d25f48",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19366596,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 464
+    },
+    {
+      "version": 1,
+      "field": "slp",
       "year": 1956,
       "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1956.nc",
       "source_sha256": "b220be463f85d90192cb3e1603342fea1e59d0f4625ea11b6249165b457aea40",
@@ -117,6 +165,18 @@
       "time_steps": 1464,
       "cells": 15389568,
       "track_matches": 270
+    },
+    {
+      "version": 1,
+      "field": "slp",
+      "year": 1957,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1957.nc",
+      "source_sha256": "283f434dde987cf9d9ede25ec9fab4109de49e2756297cca066aaa5f762fb8ab",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19320199,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 232
     },
     {
       "version": 1,
@@ -277,6 +337,30 @@
     {
       "version": 1,
       "field": "slp",
+      "year": 1971,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1971.nc",
+      "source_sha256": "39f47bc9bb78474e4811b910fef7483a15e78322890c178d4f3f0f251932c60b",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19305472,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 566
+    },
+    {
+      "version": 1,
+      "field": "slp",
+      "year": 1972,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1972.nc",
+      "source_sha256": "36b016ff06d8812920590de729b01c6a669782a470738909b3a44f8947896f0d",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19354986,
+      "time_steps": 1464,
+      "cells": 15389568,
+      "track_matches": 347
+    },
+    {
+      "version": 1,
+      "field": "slp",
       "year": 1973,
       "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1973.nc",
       "source_sha256": "0cb8cb3cba52bbdce7c04a19281b7d527caf3cd6f9ad49d60353f30bfe58445b",
@@ -433,6 +517,30 @@
     {
       "version": 1,
       "field": "slp",
+      "year": 1986,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1986.nc",
+      "source_sha256": "2d9a0056b6454e0edcdf2d1c73113edd4cc181b0cc41c5a5f71c39b6a3273dec",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19327296,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 230
+    },
+    {
+      "version": 1,
+      "field": "slp",
+      "year": 1987,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1987.nc",
+      "source_sha256": "a966418317466d78104c6f62c1adc22122ff16245d50143253212983211ac5f9",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19310733,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 367
+    },
+    {
+      "version": 1,
+      "field": "slp",
       "year": 1988,
       "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1988.nc",
       "source_sha256": "fc9be0152056377e4f83d646929c7f042a2069434fe743bf8b03c89375a67bcf",
@@ -441,6 +549,30 @@
       "time_steps": 1464,
       "cells": 15389568,
       "track_matches": 420
+    },
+    {
+      "version": 1,
+      "field": "slp",
+      "year": 1989,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1989.nc",
+      "source_sha256": "0bd496d665fa74711a065877d0942efd8701496156c92aeffb6f52ca7da1351e",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19337733,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 443
+    },
+    {
+      "version": 1,
+      "field": "slp",
+      "year": 1990,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/slp.1990.nc",
+      "source_sha256": "58d02968e89b93604234ee10409922076891d1507e3f6d0ee12b680322f41d34",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 19356572,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 501
     },
     {
       "version": 1,
@@ -901,6 +1033,42 @@
     {
       "version": 1,
       "field": "air",
+      "year": 1951,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1951.nc",
+      "source_sha256": "8153214de012ab43eff3851d83a68ccd195632e5537770757cbcd58b7d62b5b8",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22133052,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 409
+    },
+    {
+      "version": 1,
+      "field": "air",
+      "year": 1952,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1952.nc",
+      "source_sha256": "c2070884cc04375d008a43aa39dd3bb85561746a3de96cc9460c6eca5b6d602f",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22180307,
+      "time_steps": 1464,
+      "cells": 15389568,
+      "track_matches": 305
+    },
+    {
+      "version": 1,
+      "field": "air",
+      "year": 1953,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1953.nc",
+      "source_sha256": "2e2b274d0c893710ede59f86c8410c9a6766a320ee3bca3ccaf78761ced2d8e6",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22116081,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 379
+    },
+    {
+      "version": 1,
+      "field": "air",
       "year": 1954,
       "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1954.nc",
       "source_sha256": "b92d9605ab99280a10e78ea99b41c8201e90eea0693e1e0730e257cae2c34bd4",
@@ -913,6 +1081,18 @@
     {
       "version": 1,
       "field": "air",
+      "year": 1955,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1955.nc",
+      "source_sha256": "d9ebdeef4a2c8f6139a8b7aba7e3b6ae5c7e53cefdab9861eca8ecd705cef4ce",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22140079,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 464
+    },
+    {
+      "version": 1,
+      "field": "air",
       "year": 1956,
       "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1956.nc",
       "source_sha256": "0d4142c9597304b6bb4415eac80adc79aa2c6225bfbb7f675ce83d02bfd42080",
@@ -921,6 +1101,18 @@
       "time_steps": 1464,
       "cells": 15389568,
       "track_matches": 270
+    },
+    {
+      "version": 1,
+      "field": "air",
+      "year": 1957,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1957.nc",
+      "source_sha256": "99152f53dac56b530d26598ed529b0d3ec865a788363235b283f9d66172bda9a",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22140331,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 232
     },
     {
       "version": 1,
@@ -1081,6 +1273,30 @@
     {
       "version": 1,
       "field": "air",
+      "year": 1971,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1971.nc",
+      "source_sha256": "09b185bf57857cc9c9a1fbfdb9a55c7da50ef71a7cdd9e1161b8c0802e0c19b8",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22133589,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 566
+    },
+    {
+      "version": 1,
+      "field": "air",
+      "year": 1972,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1972.nc",
+      "source_sha256": "419884f0e2f2a24661e877c665e5a428ef0785bbe8da3d47b18b4f9731acc434",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22235294,
+      "time_steps": 1464,
+      "cells": 15389568,
+      "track_matches": 347
+    },
+    {
+      "version": 1,
+      "field": "air",
       "year": 1973,
       "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1973.nc",
       "source_sha256": "4583d037b021455bb96f036eb7771d5255a963d80f0ee1d11969d43f2439d6a0",
@@ -1237,6 +1453,30 @@
     {
       "version": 1,
       "field": "air",
+      "year": 1986,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1986.nc",
+      "source_sha256": "1928db953737dd70cb1d4412186608c69c9c3752f874c208d43e5aa52850e715",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22519207,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 230
+    },
+    {
+      "version": 1,
+      "field": "air",
+      "year": 1987,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1987.nc",
+      "source_sha256": "b37fac58804493e8694f187aecfc5348aea640f828356c96edf6eb3720b70317",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22384290,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 367
+    },
+    {
+      "version": 1,
+      "field": "air",
       "year": 1988,
       "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1988.nc",
       "source_sha256": "603fc462ccb040a6b4588db84431f43164fd2260ed5e70c7fb383fa74cb9a4f8",
@@ -1245,6 +1485,30 @@
       "time_steps": 1464,
       "cells": 15389568,
       "track_matches": 420
+    },
+    {
+      "version": 1,
+      "field": "air",
+      "year": 1989,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1989.nc",
+      "source_sha256": "48f57b64c845c2ef4272cf61668e11689a3e50c536fed5510e91d5be630d01de",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22146211,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 443
+    },
+    {
+      "version": 1,
+      "field": "air",
+      "year": 1990,
+      "source_url": "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/surface/air.sig995.1990.nc",
+      "source_sha256": "dc516f9263ab9ac1ff0f631f8a577c83d8dca3cd66311f26123b04a47e7e0804",
+      "track_sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "bytes": 22134275,
+      "time_steps": 1460,
+      "cells": 15347520,
+      "track_matches": 501
     },
     {
       "version": 1,
@@ -1667,74 +1931,5 @@
       "track_matches": 369
     }
   ],
-  "cells": 2058081408,
-  "years": [
-    1948,
-    1949,
-    1950,
-    1954,
-    1956,
-    1958,
-    1959,
-    1960,
-    1961,
-    1962,
-    1963,
-    1964,
-    1965,
-    1966,
-    1967,
-    1968,
-    1969,
-    1970,
-    1973,
-    1974,
-    1975,
-    1976,
-    1977,
-    1978,
-    1979,
-    1980,
-    1981,
-    1982,
-    1983,
-    1984,
-    1985,
-    1988,
-    1991,
-    1992,
-    1993,
-    1994,
-    1995,
-    1996,
-    1997,
-    1998,
-    1999,
-    2000,
-    2001,
-    2002,
-    2003,
-    2004,
-    2005,
-    2006,
-    2007,
-    2008,
-    2009,
-    2010,
-    2011,
-    2012,
-    2013,
-    2014,
-    2015,
-    2016,
-    2017,
-    2018,
-    2019,
-    2020,
-    2021,
-    2022,
-    2023,
-    2024,
-    2025
-  ]
+  "cells": 2395895040
 }

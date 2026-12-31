@@ -19,8 +19,8 @@
   "reanalysis": {
     "name": "NCEP/NCAR Reanalysis 1, provided by NOAA PSL, Boulder, Colorado, USA",
     "url": "https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html",
-    "index_sha256": "416410427d88697a5e9469ce70c54b4b5c29456f0ff3b96650d3cb3e023b1463",
-    "slp_sha256": "98a7862b7ecae6e801becab7711d41f30575f23e514e3666cc318835e25e0998"
+    "index_sha256": "f76b8c0556e4febc00111ae855232f2684857751d43aad1209e775c12559f827",
+    "slp_sha256": "36ac6c094902e64bcf4eebe1db862ed26218e1b37b0c421ddd6bd32fba91477c"
   },
   "station_years": 268,
   "pooled": {
