@@ -4,9 +4,11 @@ Pydantic schemas for SimulationRun model.
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from app.models.simulation_run import SimulationStatus, SimulationType
+from app.sim.demo_inputs import DemoInputs
+from app.sim.monte_carlo import MonteCarloConfig
 
 
 class SimulationRunBase(BaseModel):
@@ -19,6 +21,19 @@ class SimulationRunCreate(SimulationRunBase):
     """Schema for creating a new simulation run."""
 
     parameters: dict[str, Any] | None = None
+
+    @model_validator(mode="after")
+    def validate_demo_parameters(self) -> "SimulationRunCreate":
+        """Catch invalid demo requests before the API persists or queues them."""
+        parameters = self.parameters or {}
+        engine = parameters.get("simulation_type", "ins_drift")
+        if self.simulation_type == SimulationType.MONTE_CARLO:
+            batch = MonteCarloConfig.from_request(parameters, queued=True)
+            # The synchronous API accepts n_runs. The Celery dispatcher reads num_runs.
+            self.parameters = {**parameters, "num_runs": batch.n_runs}
+        elif engine in ("ins_drift", "dvl_aiding"):
+            DemoInputs.parse(parameters, dvl=engine == "dvl_aiding")
+        return self
 
 
 class SimulationRunUpdate(BaseModel):

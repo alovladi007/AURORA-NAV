@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
-import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { SIMULATION_API, apiPost, handleAPIError } from '@/lib/api-config';
 import { adaptDvlAiding } from '@/lib/sim-adapters';
 
 export default function DVLAidingPage() {
@@ -16,9 +16,14 @@ export default function DVLAidingPage() {
   const [altitude, setAltitude] = useState(50);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = Number.isInteger(duration) && duration >= 60 && duration <= 3600 &&
+    altitude >= 10 && altitude <= 500;
 
   const runSimulation = async () => {
     setIsLoading(true);
+    setSimulationData(null);
+    setError(null);
     try {
       const data = await apiPost(SIMULATION_API.DVL_AIDING, {
         duration_s: duration,
@@ -28,8 +33,7 @@ export default function DVLAidingPage() {
       });
       setSimulationData(adaptDvlAiding(data));
     } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running simulation. Make sure the backend is running.');
+      setError(handleAPIError(error));
     } finally {
       setIsLoading(false);
     }
@@ -48,7 +52,7 @@ export default function DVLAidingPage() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Configuration</CardTitle>
-            <CardDescription>DVL parameters</CardDescription>
+            <CardDescription>One sample per second on a straight path. Noise is the per-axis standard deviation.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
@@ -56,8 +60,8 @@ export default function DVLAidingPage() {
               <Input
                 id="duration"
                 type="number"
-                value={duration}
-                onChange={(e) => setDuration(parseInt(e.target.value))}
+                value={Number.isFinite(duration) ? duration : ''}
+                onChange={(e) => setDuration(e.target.valueAsNumber)}
                 min={60}
                 max={3600}
               />
@@ -75,19 +79,24 @@ export default function DVLAidingPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="altitude">Altitude (m)</Label>
+              <Label htmlFor="altitude">Height above seafloor (m)</Label>
               <Input
                 id="altitude"
                 type="number"
-                value={altitude}
-                onChange={(e) => setAltitude(parseFloat(e.target.value))}
+                value={Number.isFinite(altitude) ? altitude : ''}
+                onChange={(e) => setAltitude(e.target.valueAsNumber)}
                 min={10}
                 max={500}
                 step={10}
               />
+              <p className="text-sm text-muted-foreground">
+                The simulated DVL loses bottom lock above 200 m.
+              </p>
             </div>
 
-            <Button onClick={runSimulation} disabled={isLoading} className="w-full">
+            {!valid && <p role="alert">Enter 60–3600 whole seconds and a height of 10–500 m.</p>}
+            {error && <p role="alert">{error}</p>}
+            <Button onClick={runSimulation} disabled={isLoading || !valid} className="w-full">
               {isLoading ? 'Running...' : 'Run Simulation'}
             </Button>
 
@@ -95,6 +104,15 @@ export default function DVLAidingPage() {
               <div className="pt-4 border-t space-y-2">
                 <h3 className="font-semibold">Results Summary</h3>
                 <div className="text-sm space-y-1">
+                  <p>
+                    {simulationData.duration_s} s at {simulationData.dvl_config.altitude_m} m above the seafloor
+                  </p>
+                  <p>
+                    {simulationData.measurement_counts.dvl_updates} of {simulationData.measurement_counts.dvl_attempts} DVL samples received
+                  </p>
+                  {simulationData.measurement_counts.dvl_updates === 0 && (
+                    <p role="status">No bottom lock. Both estimates use INS alone.</p>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">INS-Only Error:</span>
                     <span className="font-medium text-red-700">
@@ -110,7 +128,7 @@ export default function DVLAidingPage() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Improvement:</span>
                     <span className="font-medium">
-                      {(simulationData?.improvement_factor ?? 0).toFixed(1)}x
+                      {simulationData.improvement_factor === null ? 'Undefined' : `${simulationData.improvement_factor.toFixed(1)}×`}
                     </span>
                   </div>
                 </div>
@@ -163,7 +181,7 @@ export default function DVLAidingPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>2D Trajectory Comparison</CardTitle>
-                  <CardDescription>Horizontal drift comparison</CardDescription>
+                  <CardDescription>Estimated horizontal positions</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
@@ -195,8 +213,8 @@ export default function DVLAidingPage() {
                     ]}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X Error (m)' },
-                      yaxis: { title: 'Y Error (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'East (m)' },
+                      yaxis: { title: 'North (m)', scaleanchor: 'x' },
                       showlegend: true,
                       margin: { l: 50, r: 30, t: 30, b: 50 },
                     }}
@@ -209,16 +227,16 @@ export default function DVLAidingPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>DVL Measurements</CardTitle>
-                  <CardDescription>Velocity measurements over time</CardDescription>
+                  <CardDescription>Measured speed over time. Gaps indicate unavailable samples.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Plot
+                  {simulationData.measurement_counts.dvl_updates === 0 ? (
+                    <p>No measured speeds are available for this run.</p>
+                  ) : <Plot
                     data={[
                       {
                         x: simulationData.time_s,
-                        y: simulationData.dvl_velocities.map((v: number[]) =>
-                          Math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2)
-                        ),
+                        y: simulationData.dvl_speed_m_s,
                         type: 'scatter',
                         mode: 'lines',
                         name: 'Measured Speed',
@@ -233,7 +251,7 @@ export default function DVLAidingPage() {
                     }}
                     useResizeHandler={true}
                     style={{ width: '100%', height: '300px' }}
-                  />
+                  />}
                 </CardContent>
               </Card>
             </>

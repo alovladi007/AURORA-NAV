@@ -5,18 +5,23 @@
  * the actual API.
  */
 
-/** /simulations/run/ins-drift → INS page / Monte-Carlo page / EKF page shape */
+/** /simulations/run/ins-drift → INS page shape */
 export function adaptInsDrift(resp: any) {
   const errors = resp?.errors ?? {};
   const traj: any[] = resp?.true_trajectory ?? [];
   const posErr: number[][] = errors.position_errors ?? [];
   const attErr: number[][] = errors.attitude_errors ?? [];
   const velErr: number[][] = errors.velocity_errors ?? [];
+  if (!traj.length || ![posErr, attErr, velErr].every((rows) => rows.length === traj.length) ||
+      !Number.isFinite(errors.final_horizontal_error_m) ||
+      !Number.isFinite(errors.final_attitude_error_deg?.[2])) {
+    throw new Error('The INS simulation returned incomplete error measurements.');
+  }
 
-  const lastVel = velErr[velErr.length - 1] ?? [0, 0, 0];
-  const finalAtt: number[] = errors.final_attitude_error_deg ?? [0, 0, 0];
-  const duration = traj.length ? traj[traj.length - 1].time : 0;
-  const finalErr = errors.final_horizontal_error_m ?? 0;
+  const lastVel = velErr[velErr.length - 1];
+  const finalAtt: number[] = errors.final_attitude_error_deg;
+  const duration = traj[traj.length - 1].time;
+  const finalErr = errors.final_horizontal_error_m;
 
   return {
     ...resp,
@@ -24,12 +29,12 @@ export function adaptInsDrift(resp: any) {
     position_error_m: posErr,
     attitude_error_deg: attErr.map((a) => a.map((rad: number) => (rad * 180) / Math.PI)),
     final_position_error_m: finalErr,
-    final_velocity_error_ms: Math.hypot(lastVel[0] ?? 0, lastVel[1] ?? 0, lastVel[2] ?? 0),
-    final_attitude_error_deg: Math.abs(finalAtt[2] ?? 0),
+    final_velocity_error_ms: Math.hypot(...lastVel),
+    final_attitude_error_deg: Math.abs(finalAtt[2]),
     duration_s: duration,
-    num_steps: traj.length,
+    num_steps: Math.max(0, traj.length - 1),
     drift_percent: errors.drift_percent ?? 0,
-    drift_rate_m_per_h: duration > 0 ? (finalErr / duration) * 3600 : 1.0,
+    drift_rate_m_per_h: duration > 0 ? (finalErr / duration) * 3600 : null,
   };
 }
 
@@ -39,6 +44,12 @@ export function adaptDvlAiding(resp: any) {
   const trueTraj: any[] = resp?.true_trajectory ?? [];
   const insTraj: any[] = resp?.ins_trajectory ?? [];
   const aidedTraj: any[] = resp?.aided_trajectory ?? [];
+  const measurements: (number[] | null)[] = resp?.dvl_velocities ?? [];
+  if (!trueTraj.length || insTraj.length !== trueTraj.length || aidedTraj.length !== trueTraj.length ||
+      measurements.length !== trueTraj.length || !resp?.measurement_counts || !resp?.dvl_config ||
+      !Number.isFinite(impr.ins_only_final_error_m) || !Number.isFinite(impr.dvl_aided_final_error_m)) {
+    throw new Error('The DVL simulation returned incomplete measurements or trajectories.');
+  }
 
   const pair = (s: any) => [s.position?.[1] ?? 0, s.position?.[0] ?? 0]; // [east, north]
   const horizErr = (est: any[], i: number) => {
@@ -60,12 +71,12 @@ export function adaptDvlAiding(resp: any) {
     dvl_aided_trajectory: aidedTraj.map(pair),
     ins_only_error_m: insTraj.map((_: any, i: number) => horizErr(insTraj, i)),
     dvl_aided_error_m: aidedTraj.map((_: any, i: number) => horizErr(aidedTraj, i)),
-    dvl_velocities: aidedTraj.map((s: any) =>
-      Math.hypot(s.velocity?.[0] ?? 0, s.velocity?.[1] ?? 0)
-    ),
-    ins_only_final_error_m: impr.ins_only_final_error_m ?? 0,
-    dvl_aided_final_error_m: impr.dvl_aided_final_error_m ?? 0,
-    improvement_factor: Number.isFinite(improvement) ? improvement : 0,
+    // Only real bottom-lock measurements belong on this chart. The aided
+    // estimate still has a velocity when the DVL drops out.
+    dvl_speed_m_s: measurements.map((v) => v === null ? null : Math.hypot(...v)),
+    ins_only_final_error_m: impr.ins_only_final_error_m,
+    dvl_aided_final_error_m: impr.dvl_aided_final_error_m,
+    improvement_factor: Number.isFinite(improvement) ? improvement : null,
   };
 }
 
@@ -143,26 +154,33 @@ export function adaptMonteCarlo(resp: any) {
   const finalVectors: number[][] = resp?.results?.final_errors ?? [];
   const driftPercents: number[] = resp?.results?.drift_percentages ?? [];
   const samples: any[] = resp?.sample_trajectories ?? [];
+  if (!finalVectors.length || finalVectors.length !== driftPercents.length ||
+      !finalVectors.every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite)) ||
+      !driftPercents.every(Number.isFinite) ||
+      ![stats.final_error_mean_m, stats.final_error_std_m, stats.cep_50_m,
+        stats.r95_m, stats.drift_mean_percent].every(Number.isFinite)) {
+    throw new Error('The Monte Carlo simulation returned incomplete error statistics.');
+  }
 
   const runs = finalVectors.map((e, i) => ({
     // Backend vectors are [north, east, down]; page plots x=east, y=north
-    finalX: e?.[1] ?? 0,
-    finalY: e?.[0] ?? 0,
-    finalError: Math.hypot(e?.[0] ?? 0, e?.[1] ?? 0),
-    driftPercent: driftPercents[i] ?? 0,
-    trajectory: samples[i] ?? { x: [], y: [] },
+    finalX: e[1],
+    finalY: e[0],
+    finalError: Math.hypot(e[0], e[1]),
+    driftPercent: driftPercents[i],
   }));
 
   return {
     runs,
+    samples,
     finalErrors: runs.map((r) => r.finalError),
     driftPercents,
     stats: {
-      meanError: stats.final_error_mean_m ?? 0,
-      stdError: stats.final_error_std_m ?? 0,
-      cep50: stats.cep_50_m ?? 0,
-      cep95: stats.r95_m ?? 0,
-      meanDrift: stats.drift_mean_percent ?? 0,
+      meanError: stats.final_error_mean_m,
+      stdError: stats.final_error_std_m,
+      cep50: stats.cep_50_m,
+      cep95: stats.r95_m,
+      meanDrift: stats.drift_mean_percent,
     },
   };
 }

@@ -17,9 +17,9 @@ from app.sim.export import export_to_csv, export_to_json, export_to_matlab
 from app.sim.imu import simulate_imu_measurements
 from app.sim.monte_carlo import (
     MonteCarloConfig,
+    UnsupportedMonteCarloType,
     generate_monte_carlo_report,
-    run_monte_carlo_dvl_aiding,
-    run_monte_carlo_ins_drift,
+    run_monte_carlo,
 )
 from app.sim.runner import run_simulation
 from app.sim.tan import TANConfig, simulate_tan_navigation
@@ -37,7 +37,9 @@ def run_ins_drift_simulation(
     """
     Run INS drift demonstration.
 
-    Shows unbounded position drift from IMU errors without corrections.
+    Use duration_s and dt for a timed straight line, or supply a trajectory
+    with endpoints. Optional gyro_noise_rad_s and accel_noise_m_s2 set the
+    per-sample standard deviations. A seed makes the run reproducible.
 
     Example config:
     ```json
@@ -55,9 +57,9 @@ def run_ins_drift_simulation(
     Possible imu_grade values: "consumer", "tactical", "navigation"
     """
     try:
-        config['simulation_type'] = 'ins_drift'
-        results = run_simulation(config)
-        return results
+        return run_simulation({**config, 'simulation_type': 'ins_drift'})
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -74,21 +76,25 @@ def run_dvl_aiding_simulation(
     """
     Run DVL aiding demonstration.
 
-    Shows drift reduction from ~1-2% (INS-only) to < 0.2% (INS+DVL).
+    A timed straight line uses duration_s and dt. Omit duration_s and
+    trajectory.end to use the original survey pattern. dvl_noise_ms is a
+    per-sample velocity standard deviation in m/s. Out-of-range altitude_m
+    gives no measurements. Missing samples appear as null in dvl_velocities.
 
     Example config:
     ```json
     {
-        "trajectory": {
-            "dt": 0.1
-        }
+        "duration_s": 60,
+        "dt": 1.0,
+        "altitude_m": 50,
+        "dvl_noise_ms": 0.005
     }
     ```
     """
     try:
-        config['simulation_type'] = 'dvl_aiding'
-        results = run_simulation(config)
-        return results
+        return run_simulation({**config, 'simulation_type': 'dvl_aiding'})
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -162,15 +168,14 @@ def list_available_demos(
                 "type": "ins_drift",
                 "name": "INS Drift Simulator",
                 "description": "Demonstrates unbounded drift from IMU errors without corrections",
-                "expected_drift": "1-2% of distance traveled",
-                "configurable": ["imu_grade", "trajectory"]
+                "configurable": ["imu_grade", "trajectory", "duration_s", "dt",
+                                 "gyro_noise_rad_s", "accel_noise_m_s2", "seed"]
             },
             {
                 "type": "dvl_aiding",
                 "name": "DVL Aiding Demo",
-                "description": "Shows drift reduction with Doppler Velocity Log aiding",
-                "expected_drift": "< 0.2% of distance traveled",
-                "configurable": ["trajectory"]
+                "description": "Compares simulated INS errors with and without Doppler Velocity Log aiding",
+                "configurable": ["trajectory", "duration_s", "dt", "altitude_m", "dvl_noise_ms", "seed"]
             },
             {
                 "type": "lbl_positioning",
@@ -190,7 +195,8 @@ def list_available_demos(
                 "type": "monte_carlo",
                 "name": "Monte Carlo Analysis",
                 "description": "Statistical performance analysis with batch simulations",
-                "configurable": ["n_runs", "randomization_options"]
+                "configurable": ["simulation_type", "n_runs", "seed", "parallel",
+                                 "randomize_biases", "randomize_noise", "sample_trajectories"]
             },
             {
                 "type": "allan_variance",
@@ -228,74 +234,20 @@ def run_monte_carlo_simulation(
     ```
     """
     try:
-        # Extract Monte Carlo config
-        mc_config = MonteCarloConfig(
-            n_runs=config.get('n_runs', 100),
-            randomize_biases=config.get('randomize_biases', True),
-            randomize_noise=config.get('randomize_noise', True),
-            randomize_initial_conditions=config.get('randomize_initial_conditions', True),
-            parallel=config.get('parallel', True),
-            seed_base=config.get('seed', 42)
-        )
-
-        # Base simulation config - keep trajectory nested as expected by runner
-        base_config = {
-            'trajectory': config.get('trajectory', {
-                'start': [0.0, 0.0],
-                'end': [1000.0, 0.0],
-                'speed': 2.0,
-                'dt': 0.1
-            }),
-            'imu_grade': config.get('imu_grade', 'tactical')
-        }
-
-        # Run Monte Carlo
-        sim_type = config.get('simulation_type', 'ins_drift')
-
-        if sim_type == 'ins_drift':
-            results = run_monte_carlo_ins_drift(mc_config, base_config)
-        elif sim_type == 'dvl_aiding':
-            results = run_monte_carlo_dvl_aiding(mc_config, base_config)
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Unsupported simulation type for Monte Carlo: {sim_type}"
-            )
-
-        # Generate report
-        report = generate_monte_carlo_report(results)
-
-        # A handful of genuine per-run error trajectories for visualization
-        # (the batch engine stores only per-run summaries). Each is a real
-        # single simulation with a distinct seed, decimated for transfer.
-        sample_trajectories = []
-        n_samples = min(int(config.get('sample_trajectories', 10)), 20)
-        for k in range(n_samples):
-            try:
-                single = run_simulation({
-                    **{key: value for key, value in config.items()
-                       if key not in ('n_runs', 'simulation_type', 'sample_trajectories')},
-                    'simulation_type': 'ins_drift' if sim_type != 'dvl_aiding' else 'dvl_aiding',
-                    'seed': int(config.get('seed', 42)) + k,
-                })
-                perr = single.get('errors', {}).get('position_errors', [])
-                stride = max(len(perr) // 200, 1)
-                sample_trajectories.append({
-                    'x': [p[1] for p in perr[::stride]],
-                    'y': [p[0] for p in perr[::stride]],
-                })
-            except Exception:
-                break  # sampling is best-effort; the batch stats stand alone
-
+        mc_config = MonteCarloConfig.from_request(config)
+        results = run_monte_carlo(mc_config, config)
         return {
             'type': 'monte_carlo',
-            'simulation_type': sim_type,
+            'simulation_type': config.get('simulation_type', 'ins_drift'),
             'config': mc_config.__dict__,
             'results': results.to_dict(),
-            'report': report,
-            'sample_trajectories': sample_trajectories,
+            'report': generate_monte_carlo_report(results),
+            'sample_trajectories': results.sample_trajectories,
         }
-
+    except UnsupportedMonteCarloType as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

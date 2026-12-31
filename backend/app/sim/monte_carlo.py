@@ -5,11 +5,14 @@ Runs multiple randomized simulations to compute CEP, drift statistics, and confi
 """
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass
+from copy import deepcopy
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Dict, List, Optional
 
 import numpy as np
 from numpy.typing import NDArray
+
+from app.sim.demo_inputs import DemoInputs
 
 
 @dataclass
@@ -25,7 +28,8 @@ class MonteCarloConfig:
         randomize_environment: Whether to randomize environmental parameters
         seed_base: Base seed for reproducibility
         parallel: Whether to run in parallel
-        n_workers: Number of parallel workers (None = use CPU count)
+        n_workers: Number of parallel workers (default up to four)
+        sample_trajectories: First runs for which to retain a decimated error trace
     """
     n_runs: int = 100
     randomize_biases: bool = True
@@ -35,6 +39,38 @@ class MonteCarloConfig:
     seed_base: int = 42
     parallel: bool = True
     n_workers: Optional[int] = None
+    sample_trajectories: int = 0
+
+    def __post_init__(self) -> None:
+        if type(self.n_runs) is not int or self.n_runs < 1:
+            raise ValueError("n_runs must be a positive integer")
+        if type(self.seed_base) is not int or self.seed_base < 0:
+            raise ValueError("seed must be a nonnegative integer")
+        if type(self.sample_trajectories) is not int or self.sample_trajectories < 0:
+            raise ValueError("sample_trajectories must be a nonnegative integer")
+        self.sample_trajectories = min(self.sample_trajectories, self.n_runs, 20)
+        for option in ("parallel", "randomize_biases", "randomize_noise",
+                       "randomize_initial_conditions", "randomize_environment"):
+            if type(getattr(self, option)) is not bool:
+                raise ValueError(f"{option} must be a boolean")
+
+    @classmethod
+    def from_request(cls, config: dict, *, queued: bool = False) -> "MonteCarloConfig":
+        """Validate the shared API contract before starting a pool or scheduling a job."""
+        sim_type = config.get("simulation_type", "ins_drift")
+        _simulation_function(sim_type)
+        DemoInputs.parse(config, dvl=sim_type == "dvl_aiding")
+        if "n_runs" in config and "num_runs" in config and config["n_runs"] != config["num_runs"]:
+            raise ValueError("Conflicting n_runs and num_runs")
+        return cls(
+            n_runs=config.get("n_runs", config.get("num_runs", 100)),
+            randomize_biases=config.get("randomize_biases", True),
+            randomize_noise=config.get("randomize_noise", True),
+            randomize_initial_conditions=config.get("randomize_initial_conditions", True),
+            parallel=False if queued else config.get("parallel", True),
+            seed_base=config.get("seed", 42),
+            sample_trajectories=0 if queued else config.get("sample_trajectories", 10),
+        )
 
 
 @dataclass
@@ -46,7 +82,7 @@ class MonteCarloResults:
         n_runs: Number of runs completed
         final_errors: Array of final position errors (N, 3) - [north, east, down]
         drift_percentages: Array of drift percentages (N,)
-        cep_values: Array of CEP values (N,)
+        cep_values: Horizontal error radii used for the sample CEP (N,)
         summary_statistics: Dictionary with statistical summaries
         individual_results: List of individual run results (optional)
     """
@@ -56,6 +92,7 @@ class MonteCarloResults:
     cep_values: NDArray[np.float64]
     summary_statistics: Dict[str, float]
     individual_results: Optional[List[Dict]] = None
+    sample_trajectories: List[Dict] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for JSON serialization."""
@@ -104,27 +141,24 @@ class MonteCarloEngine:
         else:
             results = self._run_sequential(simulation_function, base_config, progress_callback)
 
-        # Compute statistics
-        summary_stats = self._compute_summary_statistics(results)
-
-        # Extract key metrics
-        final_errors = np.array([r['final_horizontal_error_m'] for r in results])
-        drift_percentages = np.array([r.get('drift_percent', 0.0) for r in results])
-        cep_values = np.array([r.get('cep_m', 0.0) for r in results])
-
-        # Build final errors array
-        final_errors_3d = np.zeros((len(results), 3))
-        for i, r in enumerate(results):
-            if 'final_position_error' in r:
-                final_errors_3d[i] = r['final_position_error']
+        # A missing metric cannot stand for a perfect simulation. Fail the
+        # batch explicitly instead of exporting invented zeros or JSON NaNs.
+        final_errors = np.asarray([r['final_horizontal_error_m'] for r in results], dtype=float)
+        drift_percentages = np.asarray([r['drift_percent'] for r in results], dtype=float)
+        final_errors_3d = np.asarray([r['final_position_error'] for r in results], dtype=float)
+        if final_errors_3d.shape != (len(results), 3) or not all(
+            np.isfinite(a).all() for a in (final_errors, drift_percentages, final_errors_3d)
+        ):
+            raise RuntimeError("Simulation returned incomplete or non-finite errors")
 
         return MonteCarloResults(
             n_runs=len(results),
             final_errors=final_errors_3d,
             drift_percentages=drift_percentages,
-            cep_values=cep_values,
-            summary_statistics=summary_stats,
-            individual_results=results if len(results) < 50 else None  # Don't store all if many
+            cep_values=final_errors,
+            summary_statistics=self._compute_summary_statistics(final_errors, drift_percentages),
+            individual_results=results if len(results) < 50 else None,
+            sample_trajectories=[r["sample"] for r in results if "sample" in r],
         )
 
     def _run_sequential(self,
@@ -155,9 +189,9 @@ class MonteCarloEngine:
                       base_config: Dict[str, Any],
                       progress_callback: Optional[Callable]) -> List[Dict]:
         """Run simulations in parallel."""
-        n_workers = self.config.n_workers or multiprocessing.cpu_count()
+        n_workers = min(self.config.n_runs, self.config.n_workers or min(4, multiprocessing.cpu_count()))
 
-        results = []
+        results = [{} for _ in range(self.config.n_runs)]
         completed = 0
 
         with ProcessPoolExecutor(max_workers=n_workers) as executor:
@@ -168,24 +202,12 @@ class MonteCarloEngine:
                 future = executor.submit(simulation_function, run_config)
                 futures[future] = run_idx
 
-            # Collect results as they complete
+            # Report completion promptly, but preserve seed order for charts.
             for future in as_completed(futures):
-                try:
-                    result = future.result()
-                    results.append(result)
-
-                    completed += 1
-                    if progress_callback:
-                        progress_callback(completed, self.config.n_runs)
-
-                except Exception as e:
-                    print(f"Run {futures[future]} failed: {e}")
-                    # Add placeholder result for failed run
-                    results.append({
-                        'error': str(e),
-                        'final_horizontal_error_m': np.nan,
-                        'drift_percent': np.nan,
-                    })
+                results[futures[future]] = future.result()
+                completed += 1
+                if progress_callback:
+                    progress_callback(completed, self.config.n_runs)
 
         return results
 
@@ -205,30 +227,26 @@ class MonteCarloEngine:
             Configuration for this run
         """
         # Copy base config
-        run_config = base_config.copy()
+        run_config = deepcopy(base_config)
 
         # Set seed
         run_config['seed'] = self.config.seed_base + run_idx
         run_config['run_index'] = run_idx
+        run_config['_include_sample'] = run_idx < self.config.sample_trajectories
 
         # Randomize parameters
         rng = np.random.default_rng(self.config.seed_base + run_idx)
 
-        if self.config.randomize_biases:
-            # Per-run bias randomization happens inside IMUSimulator: with a
-            # distinct seed per run, initial biases are drawn from the IMU
-            # grade's own bias-instability spec. The previous hardcoded
-            # sigma (0.01 m/s^2 accel, 0.001 rad/s gyro) was ~100x a
-            # tactical-grade spec and blew final errors up to hundreds of km.
-            pass
+        if not self.config.randomize_biases:
+            # IMUSimulator draws grade-specific initial biases when omitted.
+            imu = run_config.setdefault('imu_config', {})
+            imu.setdefault('accel_bias_init', [0.0, 0.0, 0.0])
+            imu.setdefault('gyro_bias_init', [0.0, 0.0, 0.0])
 
         if self.config.randomize_noise:
             # Slight variations in noise levels (±20%)
-            if 'imu_config' not in run_config:
-                run_config['imu_config'] = {}
-
-            noise_factor = rng.uniform(0.8, 1.2)
-            run_config['imu_config']['noise_factor'] = noise_factor
+            imu = run_config.setdefault('imu_config', {})
+            imu['noise_factor'] = imu.get('noise_factor', 1.0) * rng.uniform(0.8, 1.2)
 
         if self.config.randomize_initial_conditions:
             # Random initial heading, small position offset
@@ -248,30 +266,12 @@ class MonteCarloEngine:
 
         return run_config
 
-    def _compute_summary_statistics(self, results: List[Dict]) -> Dict[str, float]:
-        """
-        Compute summary statistics from Monte Carlo results.
-
-        Args:
-            results: List of individual run results
-
-        Returns:
-            Dictionary with summary statistics
-        """
-        # Filter out failed runs (NaN values)
-        valid_results = [r for r in results if not np.isnan(r.get('final_horizontal_error_m', np.nan))]
-
-        if len(valid_results) == 0:
-            return {'error': 'All runs failed'}
-
-        # Extract metrics
-        final_errors = np.array([r['final_horizontal_error_m'] for r in valid_results])
-        drift_percentages = np.array([r.get('drift_percent', 0.0) for r in valid_results])
-
-        # Compute statistics
+    @staticmethod
+    def _compute_summary_statistics(final_errors: np.ndarray, drift_percentages: np.ndarray) -> Dict[str, float]:
+        """Compute statistics only after every run has returned valid errors."""
         stats = {
-            'n_valid_runs': len(valid_results),
-            'n_failed_runs': len(results) - len(valid_results),
+            'n_valid_runs': len(final_errors),
+            'n_failed_runs': 0,
 
             # Final error statistics
             'final_error_mean_m': np.mean(final_errors),
@@ -292,13 +292,29 @@ class MonteCarloEngine:
             'drift_max_percent': np.max(drift_percentages),
 
             # Success rate (< 2% drift)
-            'success_rate_2pct': np.sum(drift_percentages < 2.0) / len(valid_results) * 100,
+            'success_rate_2pct': np.mean(drift_percentages < 2.0) * 100,
 
             # Success rate (< 0.5% drift)
-            'success_rate_0.5pct': np.sum(drift_percentages < 0.5) / len(valid_results) * 100,
+            'success_rate_0.5pct': np.mean(drift_percentages < 0.5) * 100,
         }
 
         return stats
+
+
+def _position_errors(result: dict, estimate: str, sample: bool) -> dict:
+    """Keep the actual final vector and, optionally, up to 200 points including both endpoints."""
+    truth = result['true_trajectory']
+    estimated = result[estimate]
+    if not truth or len(truth) != len(estimated):
+        raise RuntimeError("Simulation returned incomplete trajectories")
+    indices = np.linspace(0, len(truth) - 1, min(200, len(truth)), dtype=int) if sample else [-1]
+    vectors = np.array([estimated[i]['position'] for i in indices]) - np.array(
+        [truth[i]['position'] for i in indices]
+    )
+    metrics = {'final_position_error': vectors[-1].tolist()}
+    if sample:
+        metrics['sample'] = {'x': vectors[:, 1].tolist(), 'y': vectors[:, 0].tolist()}
+    return metrics
 
 
 def _ins_drift_run(run_config: Dict[str, Any]) -> Dict[str, Any]:
@@ -307,13 +323,12 @@ def _ins_drift_run(run_config: Dict[str, Any]) -> Dict[str, Any]:
 
     run_config['simulation_type'] = 'ins_drift'
     result = run_simulation(run_config)
-    position_errors = result['errors'].get('position_errors') or [[0.0, 0.0, 0.0]]
     return {
         'final_horizontal_error_m': result['errors']['final_horizontal_error_m'],
         'drift_percent': result['errors']['drift_percent'],
         'distance_traveled_m': result['errors']['distance_traveled_m'],
         'rms_horizontal_error_m': result['errors']['rms_horizontal_error_m'],
-        'final_position_error': list(position_errors[-1]),
+        **_position_errors(result, 'ins_trajectory', run_config.get('_include_sample', False)),
     }
 
 
@@ -323,19 +338,35 @@ def _dvl_aiding_run(run_config: Dict[str, Any]) -> Dict[str, Any]:
 
     run_config['simulation_type'] = 'dvl_aiding'
     result = run_simulation(run_config)
-    try:
-        aided_last = result['aided_trajectory'][-1]['position']
-        true_last = result['true_trajectory'][-1]['position']
-        final_vec = [aided_last[i] - true_last[i] for i in range(3)]
-    except (KeyError, IndexError):
-        final_vec = [0.0, 0.0, 0.0]
     return {
         'final_horizontal_error_m': result['improvement']['dvl_aided_final_error_m'],
         'drift_percent': result['improvement']['dvl_aided_drift_percent'],
         'improvement_factor': result['improvement']['improvement_factor'],
         'distance_traveled_m': result['improvement']['distance_traveled_m'],
-        'final_position_error': final_vec,
+        **_position_errors(result, 'aided_trajectory', run_config.get('_include_sample', False)),
     }
+
+
+class UnsupportedMonteCarloType(ValueError):
+    """The specified simulation has no Monte Carlo metric extractor."""
+
+
+def _simulation_function(sim_type: str) -> Callable:
+    if sim_type == 'ins_drift':
+        return _ins_drift_run
+    if sim_type == 'dvl_aiding':
+        return _dvl_aiding_run
+    raise UnsupportedMonteCarloType(f"Unsupported simulation type for Monte Carlo: {sim_type}")
+
+
+def run_monte_carlo(
+    config: MonteCarloConfig,
+    base_config: Dict[str, Any],
+    progress_callback: Optional[Callable] = None,
+) -> MonteCarloResults:
+    """Use the same engine-specific metrics for direct and queued requests."""
+    simulation = _simulation_function(base_config.get("simulation_type", "ins_drift"))
+    return MonteCarloEngine(config).run_batch(simulation, base_config, progress_callback)
 
 
 def run_monte_carlo_ins_drift(config: MonteCarloConfig,
@@ -381,9 +412,9 @@ def _compute_safe_histograms(final_errors: np.ndarray, drift_percentages: np.nda
     Returns:
         Dictionary with histogram data
     """
-    # Filter out NaN values for final errors
-    errors_flat = final_errors[:, 0:2].flatten()
-    valid_errors = errors_flat[~np.isnan(errors_flat)]
+    # The distribution uses one horizontal error radius per run.
+    radii = np.linalg.norm(final_errors[:, :2], axis=1)
+    valid_errors = radii[np.isfinite(radii)]
 
     # Filter out NaN values for drift
     valid_drift = drift_percentages[~np.isnan(drift_percentages)]
@@ -476,18 +507,16 @@ class MonteCarloSimulator(MonteCarloEngine):
         Returns:
             Dictionary with analysis results
         """
-        from app.sim.runner import run_simulation
-
-        def simulation_function(run_config: Dict[str, Any]) -> Dict[str, Any]:
-            """Single simulation run."""
-            result = run_simulation(run_config)
-            return {
-                'final_horizontal_error_m': result.get('errors', {}).get('final_horizontal_error_m', 0),
-                'drift_percent': result.get('errors', {}).get('drift_percent', 0),
-                'distance_traveled_m': result.get('errors', {}).get('distance_traveled_m', 0),
-            }
-
-        results = self.run_batch(simulation_function, self.base_config, progress_callback)
+        # Workers supply the run count and execution mode separately. Respect
+        # the request's seed (including zero) and randomization options too.
+        config = replace(
+            self.config,
+            seed_base=self.base_config.get('seed', self.config.seed_base),
+            **{key: self.base_config[key] for key in (
+                'randomize_biases', 'randomize_noise', 'randomize_initial_conditions'
+            ) if key in self.base_config},
+        )
+        results = run_monte_carlo(config, self.base_config, progress_callback)
 
         # Convert results to dictionary format expected by tasks
         return {
