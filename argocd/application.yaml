@@ -1,140 +1,138 @@
+# Templates only. See README.md before reconciling an older installation.
+# Copy one document and pin its reviewed commit and both image digests.
+# Manual sync only. No automated pruning, cascading finalizers or namespace creation.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: aurora-nav-production
+  name: geoantilles-production
   namespace: argocd
-  # Finalizer to ensure proper cleanup
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
 spec:
-  # Project the application belongs to
-  project: default
-
-  # Source repository
+  project: geoantilles
   source:
     repoURL: https://github.com/alovladi007/AURORA-NAV.git
-    targetRevision: main
+    targetRevision: REPLACE_WITH_REVIEWED_COMMIT_SHA
     path: helm/aurora-nav
     helm:
-      # Helm values for production
+      releaseName: geoantilles-production
       valueFiles:
         - values-production.yaml
-      parameters:
-        - name: global.environment
-          value: production
-        - name: global.domain
-          value: aurora-nav.company.com
-        - name: backend.replicaCount
-          value: "5"
-        - name: istio.enabled
-          value: "true"
-        - name: monitoring.enabled
-          value: "true"
-
-  # Destination cluster and namespace
+      values: |
+        global:
+          domain: REPLACE_WITH_PUBLIC_DOMAIN
+          imagePullPolicy: IfNotPresent
+        credentials:
+          existingSecret: geoantilles-production-credentials
+        storage:
+          existingClaim: geoantilles-production-uploads
+        backend:
+          image:
+            repository: ghcr.io/alovladi007/aurora-nav/backend
+            digest: "sha256:REPLACE_WITH_BACKEND_HEX"
+        frontend:
+          image:
+            repository: ghcr.io/alovladi007/aurora-nav/frontend
+            digest: "sha256:REPLACE_WITH_FRONTEND_HEX"
   destination:
     server: https://kubernetes.default.svc
-    namespace: aurora-nav-prod
-
-  # Sync policy
+    namespace: geoantilles-prod
   syncPolicy:
-    automated:
-      prune: true      # Remove resources that are no longer in git
-      selfHeal: true   # Auto-sync when cluster state deviates
-      allowEmpty: false
     syncOptions:
-      - CreateNamespace=true
-      - PrunePropagationPolicy=foreground
-      - PruneLast=true
-    retry:
-      limit: 5
-      backoff:
-        duration: 5s
-        factor: 2
-        maxDuration: 3m
-
-  # Health check and sync timeout
-  revisionHistoryLimit: 10
-
-  # Ignore differences in certain fields
+      - FailOnSharedResource=true
+      - RespectIgnoreDifferences=true
+  # Only these two Deployments have HPAs. Worker replicas stay under Git control.
   ignoreDifferences:
     - group: apps
       kind: Deployment
-      jsonPointers:
-        - /spec/replicas  # Ignore replicas if using HPA
-
+      name: geoantilles-production-backend-integrated
+      jsonPointers: [/spec/replicas]
+    - group: apps
+      kind: Deployment
+      name: geoantilles-production-frontend
+      jsonPointers: [/spec/replicas]
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: aurora-nav-staging
+  name: geoantilles-staging
   namespace: argocd
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
-
+  project: geoantilles
   source:
     repoURL: https://github.com/alovladi007/AURORA-NAV.git
-    targetRevision: develop
+    targetRevision: REPLACE_WITH_REVIEWED_COMMIT_SHA
     path: helm/aurora-nav
     helm:
+      releaseName: geoantilles-staging
       valueFiles:
         - values-staging.yaml
-      parameters:
-        - name: global.environment
-          value: staging
-        - name: global.domain
-          value: staging.aurora-nav.company.com
-        - name: backend.replicaCount
-          value: "2"
-
+      values: |
+        global:
+          domain: REPLACE_WITH_PUBLIC_DOMAIN
+          imagePullPolicy: IfNotPresent
+        credentials:
+          existingSecret: geoantilles-staging-credentials
+        storage:
+          existingClaim: geoantilles-staging-uploads
+        backend:
+          image:
+            repository: ghcr.io/alovladi007/aurora-nav/backend
+            digest: "sha256:REPLACE_WITH_BACKEND_HEX"
+        frontend:
+          image:
+            repository: ghcr.io/alovladi007/aurora-nav/frontend
+            digest: "sha256:REPLACE_WITH_FRONTEND_HEX"
   destination:
     server: https://kubernetes.default.svc
-    namespace: aurora-nav-staging
-
+    namespace: geoantilles-staging
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
     syncOptions:
-      - CreateNamespace=true
-
+      - FailOnSharedResource=true
+      - RespectIgnoreDifferences=true
+  # Only these two Deployments have HPAs. Worker replicas stay under Git control.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: geoantilles-staging-backend-integrated
+      jsonPointers: [/spec/replicas]
+    - group: apps
+      kind: Deployment
+      name: geoantilles-staging-frontend
+      jsonPointers: [/spec/replicas]
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: aurora-nav-development
+  name: geoantilles-development
   namespace: argocd
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
-
+  project: geoantilles
   source:
     repoURL: https://github.com/alovladi007/AURORA-NAV.git
-    targetRevision: develop
+    targetRevision: REPLACE_WITH_REVIEWED_COMMIT_SHA
     path: helm/aurora-nav
     helm:
+      releaseName: geoantilles-development
       valueFiles:
         - values-dev.yaml
-      parameters:
-        - name: global.environment
-          value: development
-        - name: backend.replicaCount
-          value: "1"
-        - name: istio.enabled
-          value: "false"
-        - name: mlops.triton.enabled
-          value: "false"
-
+      values: |
+        global:
+          domain: localhost
+          imagePullPolicy: IfNotPresent
+        credentials:
+          existingSecret: geoantilles-development-credentials
+        storage:
+          existingClaim: geoantilles-development-uploads
+        backend:
+          image:
+            repository: ghcr.io/alovladi007/aurora-nav/backend
+            digest: "sha256:REPLACE_WITH_BACKEND_HEX"
+        frontend:
+          image:
+            repository: ghcr.io/alovladi007/aurora-nav/frontend
+            digest: "sha256:REPLACE_WITH_FRONTEND_HEX"
   destination:
     server: https://kubernetes.default.svc
-    namespace: aurora-nav-dev
-
+    namespace: geoantilles-dev
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
     syncOptions:
-      - CreateNamespace=true
+      - FailOnSharedResource=true
