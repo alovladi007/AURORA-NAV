@@ -1,0 +1,91 @@
+# Offline Prometheus rule tests. All fixtures are counter or gauge values.
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="aurora-backend",instance="api:8000"}'
+        values: '1+0x80'
+      - series: 'http_requests_total{job="aurora-backend",instance="api:8000",method="GET",endpoint="/catalog",status="200"}'
+        values: '0+18x80'
+      - series: 'http_requests_total{job="aurora-backend",instance="api:8000",method="GET",endpoint="/catalog",status="500"}'
+        values: '0+2x80'
+      # This probe traffic would hide the 10% error ratio if included.
+      - series: 'http_requests_total{job="aurora-backend",instance="api:8000",method="GET",endpoint="/ready",status="200"}'
+        values: '0+100x80'
+      - series: 'http_request_duration_seconds_bucket{job="aurora-backend",instance="api:8000",method="GET",endpoint="/catalog",le="2"}'
+        values: '0+10x80'
+      - series: 'http_request_duration_seconds_bucket{job="aurora-backend",instance="api:8000",method="GET",endpoint="/catalog",le="5"}'
+        values: '0+20x80'
+      - series: 'http_request_duration_seconds_bucket{job="aurora-backend",instance="api:8000",method="GET",endpoint="/catalog",le="+Inf"}'
+        values: '0+20x80'
+      # Fewer than 50 requests per five minutes. Never page for this series.
+      - series: 'http_requests_total{job="aurora-backend",instance="quiet:8000",method="POST",endpoint="/submit",status="500"}'
+        values: '0+1x80'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HighErrorRate
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels:
+              job: aurora-backend
+              instance: api:8000
+              severity: warning
+            exp_annotations:
+              summary: 'More than 5% of API requests returned server errors'
+              description: 'Inspect five-minute responses by route on api:8000.'
+      - eval_time: 12m
+        alertname: SlowAPIResponse
+        exp_alerts:
+          - exp_labels:
+              job: aurora-backend
+              instance: api:8000
+              severity: warning
+            exp_annotations:
+              summary: 'API 95th percentile response time exceeds two seconds'
+              description: 'Inspect request duration by route on api:8000.'
+
+  - interval: 15s
+    input_series:
+      - series: 'up{job="aurora-backend",instance="api:8000"}'
+        values: '1+0x48'
+      - series: 'aurora_ready{job="aurora-backend",instance="api:8000"}'
+        values: '0+0x48'
+      - series: 'aurora_ready_last_check_timestamp_seconds{job="aurora-backend",instance="api:8000"}'
+        values: '0+15x8 120+0x39'
+      - series: 'redis_memory_used_bytes{job="redis",instance="redis-exporter:9121"}'
+        values: '150000+0x48'
+      - series: 'redis_memory_max_bytes{job="redis",instance="redis-exporter:9121"}'
+        values: '0+0x48'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: BackendNotReady
+        exp_alerts:
+          - exp_labels:
+              job: aurora-backend
+              instance: api:8000
+              severity: critical
+            exp_annotations:
+              summary: 'The API responds but its readiness check failed'
+              description: 'Check /ready for database and broker status.'
+      - eval_time: 8m
+        alertname: BackendNotReady
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: ReadinessProbeStale
+        exp_alerts:
+          - exp_labels:
+              job: aurora-backend
+              instance: api:8000
+              severity: warning
+            exp_annotations:
+              summary: 'No recent API readiness probe'
+              description: 'Check the Compose healthcheck or configure a periodic GET /ready.'
+      - eval_time: 8m
+        alertname: RedisHighMemory
+        exp_alerts: []

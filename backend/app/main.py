@@ -6,8 +6,7 @@ import asyncio
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -31,6 +30,8 @@ from app.core import health
 from app.core.audit import AuditMiddleware
 from app.core.config import settings
 from app.core.logging import get_logger, setup_logging
+from app.core.metrics import install_metrics
+from app.db.session import engine
 from app.hydrography.api import router as hydrography_router
 from app.notebooks.api import router as notebook_router
 from app.ocean_ai.api import router as ocean_ai_router
@@ -42,26 +43,6 @@ from app.storms.api import router as storm_router
 # Initialize logging
 setup_logging()
 logger = get_logger(__name__)
-
-# Initialize Prometheus metrics
-REQUEST_COUNT = Counter(
-    'http_requests_total',
-    'Total HTTP requests',
-    ['method', 'endpoint', 'status']
-)
-REQUEST_LATENCY = Histogram(
-    'http_request_duration_seconds',
-    'HTTP request latency',
-    ['method', 'endpoint']
-)
-ACTIVE_SIMULATIONS = Gauge(
-    'active_simulations',
-    'Number of currently active simulations'
-)
-DB_CONNECTIONS = Gauge(
-    'database_connections_total',
-    'Total database connections'
-)
 
 # Initialize rate limiter
 limiter = Limiter(
@@ -138,16 +119,6 @@ async def health_check() -> dict:
     }
 
 
-# Prometheus metrics endpoint
-@app.get("/metrics", tags=["Monitoring"])
-async def metrics() -> Response:
-    """
-    Prometheus metrics endpoint.
-    Exposes application metrics in Prometheus format.
-    """
-    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
-
-
 # Root endpoint
 @app.get("/", tags=["Root"])
 def root() -> dict[str, str]:
@@ -183,6 +154,8 @@ app.include_router(websocket.router, prefix=settings.API_V1_PREFIX, tags=["WebSo
 app.include_router(audit.router, prefix=settings.API_V1_PREFIX)
 app.include_router(presets.router, prefix=settings.API_V1_PREFIX, tags=["System Presets"])
 app.include_router(hardware.router, prefix=settings.API_V1_PREFIX, tags=["Hardware Sensors"])
+
+install_metrics(app, pool=engine.pool, api_prefix=settings.API_V1_PREFIX)
 
 
 # Global exception handler

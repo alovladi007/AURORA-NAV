@@ -1,147 +1,151 @@
-# Prometheus Alert Rules for AURORA-NAV
-
 groups:
   - name: aurora_backend
-    interval: 30s
+    interval: 15s
     rules:
-      # High error rate
-      - alert: HighErrorRate
-        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High error rate detected"
-          description: "Error rate is {{ $value }} errors/sec for {{ $labels.instance }}"
+      # Aggregate before computing ratios or quantiles. Exclude probes and
+      # unmatched traffic from user-facing request statistics.
+      - record: aurora:http_requests:rate5m
+        expr: |
+          sum by (job, instance) (
+            rate(http_requests_total{job="aurora-backend",endpoint!~"/(live|health|ready)|unmatched"}[5m])
+          )
+      - record: aurora:http_5xx:ratio5m
+        expr: |
+          (
+            sum by (job, instance) (
+              rate(http_requests_total{job="aurora-backend",endpoint!~"/(live|health|ready)|unmatched",status=~"5.."}[5m])
+            )
+            or (0 * aurora:http_requests:rate5m)
+          ) / (aurora:http_requests:rate5m > 0)
+      - record: aurora:http_duration:p95_5m
+        expr: |
+          histogram_quantile(0.95, sum by (job, instance, le) (
+            rate(http_request_duration_seconds_bucket{job="aurora-backend",endpoint!~"/(live|health|ready)|unmatched"}[5m])
+          ))
 
-      # API response time
-      - alert: SlowAPIResponse
-        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
-        for: 10m
-        labels:
-          severity: warning
-        annotations:
-          summary: "API response time is slow"
-          description: "95th percentile response time is {{ $value }}s for {{ $labels.instance }}"
-
-      # Backend service down
       - alert: BackendDown
-        expr: up{job="aurora-backend"} == 0
+        expr: up{job="aurora-backend"} == 0 or absent(up{job="aurora-backend"})
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "Backend service is down"
-          description: "Backend instance {{ $labels.instance }} is down"
+          summary: 'Prometheus cannot scrape the Aurora API'
+          description: 'Inspect the backend container, network and /metrics endpoint.'
 
-  - name: database
-    interval: 30s
-    rules:
-      # Database connection pool exhaustion
-      - alert: DatabaseConnectionPoolHigh
-        expr: sqlalchemy_pool_connections_total / sqlalchemy_pool_size > 0.9
+      - alert: BackendNotReady
+        expr: |
+          (aurora_ready{job="aurora-backend"} == 0)
+          and (time() - aurora_ready_last_check_timestamp_seconds{job="aurora-backend"} < 120)
+          and (up{job="aurora-backend"} == 1)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'The API responds but its readiness check failed'
+          description: 'Check /ready for database and broker status.'
+
+      - alert: ReadinessProbeStale
+        expr: |
+          (time() - aurora_ready_last_check_timestamp_seconds{job="aurora-backend"} > 120)
+          and (up{job="aurora-backend"} == 1)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'No recent API readiness probe'
+          description: 'Check the Compose healthcheck or configure a periodic GET /ready.'
+
+      - alert: HighErrorRate
+        expr: |
+          (aurora:http_5xx:ratio5m > 0.05)
+          and (aurora:http_requests:rate5m >= 50 / 300)
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "Database connection pool nearly exhausted"
-          description: "Connection pool usage is at {{ $value | humanizePercentage }}"
+          summary: 'More than 5% of API requests returned server errors'
+          description: 'Inspect five-minute responses by route on {{ $labels.instance }}.'
 
-      # Database down
+      - alert: SlowAPIResponse
+        expr: |
+          (aurora:http_duration:p95_5m > 2)
+          and (aurora:http_requests:rate5m >= 50 / 300)
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'API 95th percentile response time exceeds two seconds'
+          description: 'Inspect request duration by route on {{ $labels.instance }}.'
+
+      - alert: DatabasePoolOverflow
+        expr: |
+          database_connections_checked_out{job="aurora-backend"}
+          > (database_pool_size{job="aurora-backend"} > 0)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'API checkouts exceed the configured base pool'
+          description: 'Check connection hold times and the configured overflow limit.'
+
+  - name: aurora_services
+    rules:
+      - alert: ExporterDown
+        expr: up{job=~"postgres|redis|celery|node"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Metrics target {{ $labels.job }} cannot be scraped'
+          description: 'Inspect exporter {{ $labels.instance }} before diagnosing the service.'
+
       - alert: DatabaseDown
-        expr: up{job="postgres"} == 0
+        expr: (pg_up{job="postgres"} == 0) and on(job, instance) (up{job="postgres"} == 1)
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "Database is down"
-          description: "PostgreSQL instance is unreachable"
+          summary: 'PostgreSQL exporter cannot reach the database'
 
-      # Slow queries
-      - alert: SlowDatabaseQueries
-        expr: rate(pg_stat_statements_mean_exec_time[5m]) > 1000
-        for: 10m
-        labels:
-          severity: warning
-        annotations:
-          summary: "Database queries are slow"
-          description: "Average query execution time is {{ $value }}ms"
-
-  - name: redis
-    interval: 30s
-    rules:
-      # Redis down
       - alert: RedisDown
-        expr: up{job="redis"} == 0
+        expr: (redis_up{job="redis"} == 0) and on(job, instance) (up{job="redis"} == 1)
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "Redis is down"
-          description: "Redis instance is unreachable"
+          summary: 'Redis exporter cannot reach the broker'
 
-      # High memory usage
       - alert: RedisHighMemory
-        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        expr: redis_memory_used_bytes{job="redis"} / (redis_memory_max_bytes{job="redis"} > 0) > 0.90
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "Redis memory usage is high"
-          description: "Redis memory usage is at {{ $value | humanizePercentage }}"
+          summary: 'Redis memory usage exceeds 90% of its configured limit'
 
-  - name: celery
-    interval: 30s
-    rules:
-      # No active workers
-      - alert: NoActiveWorkers
-        expr: celery_workers_active == 0
+      - alert: NoWorkerHeartbeats
+        expr: |
+          ((sum(flower_worker_online{job="celery"}) == 0) or absent(flower_worker_online{job="celery"}))
+          and on() (max(up{job="celery"}) == 1)
         for: 5m
-        labels:
-          severity: critical
-        annotations:
-          summary: "No active Celery workers"
-          description: "No Celery workers are processing tasks"
-
-      # High task failure rate
-      - alert: HighTaskFailureRate
-        expr: rate(celery_tasks_failed_total[5m]) > 0.1
-        for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "High Celery task failure rate"
-          description: "Task failure rate is {{ $value }} failures/sec"
+          summary: 'Flower reports no online worker'
+          description: 'Verify the worker process, broker and Celery events.'
 
-  - name: system
-    interval: 30s
-    rules:
-      # High CPU usage
       - alert: HighCPUUsage
-        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[5m])) > 0.80
         for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "High CPU usage detected"
-          description: "CPU usage is {{ $value }}% on {{ $labels.instance }}"
+          summary: 'CPU utilization visible to the node exporter exceeds 80%'
 
-      # High memory usage
       - alert: HighMemoryUsage
-        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        expr: 1 - node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"} > 0.85
         for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "High memory usage detected"
-          description: "Memory usage is {{ $value }}% on {{ $labels.instance }}"
-
-      # Low disk space
-      - alert: LowDiskSpace
-        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 85
-        for: 10m
-        labels:
-          severity: warning
-        annotations:
-          summary: "Low disk space"
-          description: "Disk usage is {{ $value }}% on {{ $labels.instance }} for {{ $labels.mountpoint }}"
+          summary: 'Memory utilization visible to the node exporter exceeds 85%'

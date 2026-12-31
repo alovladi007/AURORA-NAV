@@ -1,48 +1,40 @@
-# Prometheus Configuration for AURORA-NAV
 global:
   scrape_interval: 15s
+  scrape_timeout: 5s
   evaluation_interval: 15s
   external_labels:
-    cluster: 'aurora-nav'
-    environment: 'production'
+    cluster: aurora-nav
+    environment: local
 
-# Alertmanager configuration
 alerting:
   alertmanagers:
     - static_configs:
-        - targets:
-          - alertmanager:9093
+        - targets: ["alertmanager:9093"]
 
-# Load rules once and periodically evaluate them
 rule_files:
-  - "alerts.yml"
+  - alerts.yml
 
-# Scrape configurations
 scrape_configs:
-  # FastAPI backend metrics
-  - job_name: 'aurora-backend'
-    static_configs:
-      - targets: ['backend:8000']
-    metrics_path: '/api/v1/metrics'
+  - job_name: aurora-backend
+    metrics_path: /metrics
     scrape_interval: 10s
-
-  # PostgreSQL metrics
-  - job_name: 'postgres'
     static_configs:
-      - targets: ['postgres-exporter:9187']
-
-  # Redis metrics
-  - job_name: 'redis'
+      - targets: ["backend:8000"]
+  - job_name: postgres
     static_configs:
-      - targets: ['redis-exporter:9121']
-
-  # Node exporter for system metrics
-  - job_name: 'node'
+      - targets: ["postgres-exporter:9187"]
+  - job_name: redis
     static_configs:
-      - targets: ['node-exporter:9100']
-
-  # Celery metrics (via flower)
-  - job_name: 'celery'
+      - targets: ["redis-exporter:9121"]
+  - job_name: node
     static_configs:
-      - targets: ['flower:5555']
-    metrics_path: '/metrics'
+      - targets: ["node-exporter:9100"]
+  - job_name: celery
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["flower:5555"]
+    # Keep worker presence and concurrency only. No task-specific labels.
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'flower_worker_online|flower_worker_number_of_currently_executing_tasks'
+        action: keep

@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: Aurora
+    orgId: 1
+    folder: GeoAntilles
+    type: file
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/aurora-dashboards
