@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>GeoAntilles · Caribbean atmosphere</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #102e3b;
+        --blue: #16577a;
+        --teal: #006d67;
+        --muted: #506774;
+        --line: #cfdbdc;
+        --copper: #b34b26;
+        --bg: #f4f6f3;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header,
+      footer {
+        width: min(1280px, 93%);
+        margin: auto;
+      }
+      header,
+      .flex,
+      .actions,
+      .tabs,
+      .legend,
+      nav,
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      .bar {
+        justify-content: space-between;
+      }
+      header {
+        padding: 23px 0 24px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 4vw, 48px);
+        letter-spacing: -0.055em;
+        line-height: 1.07;
+        font-weight: 720;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.035em;
+        line-height: 1.3;
+      }
+      h3 {
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      .kicker {
+        font:
+          700 11px/1.5 ui-monospace,
+          'Courier New',
+          monospace;
+        text-transform: uppercase;
+        color: var(--teal);
+        letter-spacing: 0.11em;
+      }
+      header .kicker {
+        margin-bottom: 6px;
+      }
+      section,
+      .panel {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 12px;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .pad {
+        padding: 20px 22px;
+      }
+      .flex,
+      .actions,
+      .legend {
+        gap: 9px;
+      }
+      .bar {
+        gap: 10px;
+      }
+      .actions {
+        justify-content: space-between;
+        padding: 12px 16px;
+      }
+      button,
+      select {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        padding: 9px 12px;
+        background: white;
+        border: 1px solid #c4d5d5;
+        border-radius: 6px;
+        cursor: pointer;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 41px;
+      }
+      button:hover,
+      select:hover,
+      summary:hover {
+        color: var(--teal);
+        border-color: #629691;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid #d78a14;
+        outline-offset: 2px;
+      }
+      button[disabled] {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .tabs {
+        gap: 1px;
+        padding: 3px;
+        border-radius: 8px;
+        background: #edf2f2;
+      }
+      .tabs button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        min-height: 34px;
+        font-size: 13px;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: var(--ink);
+        color: white;
+      }
+      button.primary {
+        color: white;
+        background: var(--teal);
+        border-color: var(--teal);
+      }
+      button.primary:hover {
+        background: #005952;
+      }
+      strong.num {
+        display: block;
+        font-size: clamp(29px, 3vw, 40px);
+        letter-spacing: -0.045em;
+        line-height: 1.24;
+        margin: 3px 0;
+      }
+      .muted,
+      small,
+      footer,
+      .legend {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      small {
+        display: block;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+        margin-top: 10px;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .status:before {
+        content: '';
+        display: block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #16877a;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(325px, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .study {
+        width: 100%;
+        margin-bottom: 16px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 17px 0;
+        padding: 15px 0;
+        border-block: 1px solid var(--line);
+      }
+      .stats b {
+        font-size: 22px;
+        letter-spacing: -0.04em;
+      }
+      .position {
+        position: relative;
+        isolation: isolate;
+        cursor: crosshair;
+        overflow: hidden;
+        background: #184868;
+      }
+      .position img,
+      .position svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .position svg {
+        position: absolute;
+        inset: 0;
+      }
+      .maptext {
+        font:
+          600 14px system-ui,
+          sans-serif;
+        paint-order: stroke;
+        stroke-width: 3;
+        stroke: #122e3a9e;
+        stroke-linejoin: round;
+        fill: white;
+        pointer-events: none;
+      }
+      #marker {
+        stroke: white;
+        stroke-width: 2.5;
+        fill: #fc7a35;
+        pointer-events: none;
+      }
+      .mapBadge {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        background: #082b39e8;
+        color: white;
+        border-radius: 5px;
+        padding: 5px 9px;
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+        pointer-events: none;
+      }
+      .legendline {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .scale {
+        display: block;
+        width: 96px;
+        height: 8px;
+        background: linear-gradient(90deg, #21598b, #fcf8f0, #ba4922);
+        border-radius: 2px;
+      }
+      #gridCells {
+        pointer-events: none;
+      }
+      a,
+      .link {
+        color: var(--teal);
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      .link {
+        border: 0;
+        padding: 4px 0;
+        min-height: 30px;
+      }
+      #overlay {
+        accent-color: var(--teal);
+      }
+      .time input {
+        width: 100%;
+        accent-color: var(--teal);
+        margin: 10px 0;
+        cursor: ew-resize;
+      }
+      .time {
+        padding-top: 15px;
+      }
+      .scaleends {
+        display: flex;
+        justify-content: space-between;
+      }
+      main > section + section,
+      .second {
+        margin-top: 16px;
+      }
+      section .bar + small {
+        margin-top: 8px;
+      }
+      .chart {
+        width: 100%;
+        display: block;
+        overflow: hidden;
+      }
+      #history {
+        height: 235px;
+        cursor: crosshair;
+        touch-action: pan-y;
+      }
+      #predictions {
+        height: 230px;
+        cursor: crosshair;
+      }
+      .legend {
+        gap: 15px;
+        margin-top: 9px;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 17px;
+        background: currentColor;
+        height: 3px;
+        border-radius: 2px;
+      }
+      .legend i.dot {
+        height: 9px;
+        width: 9px;
+        border-radius: 50%;
+      }
+      .negative {
+        color: #21598b;
+      }
+      .positive {
+        color: #a34126;
+      }
+      .inspector {
+        border-top: 1px solid var(--line);
+        padding-top: 13px;
+        margin-top: 8px;
+      }
+      .inspector output {
+        font-weight: 600;
+      }
+      .modelgrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+        gap: 20px;
+        margin-top: 20px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: right;
+        font-size: 14px;
+      }
+      td,
+      th {
+        padding: 10px 6px;
+        border-bottom: 1px solid #e3ebeb;
+        white-space: nowrap;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      thead th {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .tableWrap {
+        overflow: auto;
+        margin: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details {
+        margin-top: 12px;
+      }
+      details p,
+      footer p {
+        margin: 10px 0;
+        max-width: 96ch;
+      }
+      code {
+        display: block;
+        color: #394f59;
+        overflow-wrap: anywhere;
+        margin-bottom: 13px;
+        font-size: 12px;
+      }
+      footer {
+        padding: 14px 0 34px;
+      }
+      footer .kicker {
+        margin-top: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 950px) {
+        .hero,
+        .modelgrid {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 22px;
+        }
+        header {
+          gap: 18px;
+        }
+        .sidebar .time {
+          padding-top: 0;
+        }
+        .stats {
+          margin-bottom: 0;
+        }
+        .modelgrid {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 620px) {
+        .pad {
+          padding: 15px;
+        }
+        .actions {
+          padding: 10px 12px;
+        }
+        .sidebar {
+          display: block;
+        }
+        .sidebar .time {
+          padding-top: 14px;
+        }
+        header {
+          padding: 18px 0 16px;
+        }
+        header .muted {
+          font-size: 12px;
+        }
+        .legend {
+          font-size: 12px;
+          gap: 10px;
+        }
+        .tabs button {
+          padding: 7px 10px;
+        }
+        .mapBadge {
+          font-size: 11px;
+          bottom: 6px;
+          left: 6px;
+        }
+        .modelgrid {
+          margin-top: 14px;
+        }
+        select {
+          font-size: 16px;
+        }
+        .maptext {
+          font-size: 22px;
+        }
+        main,
+        header,
+        footer {
+          width: 94%;
+        }
+        .stats b {
+          font-size: 20px;
+        }
+        .mapLabels {
+          display: none;
+        }
+        #history {
+          height: 220px;
+        }
+        #predictions {
+          height: 205px;
+        }
+        #seriesLabel {
+          font-size: 13px;
+        }
+        .scale {
+          width: 82px;
+        }
+      }
+      @media print {
+        button,
+        input,
+        .actions select {
+          display: none;
+        }
+        section,
+        .panel {
+          break-inside: avoid;
+        }
+        body {
+          background: white;
+        }
+        .hero {
+          display: block;
+        }
+        .position {
+          max-width: 650px;
+        }
+        .kicker {
+          color: black;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="kicker">AURORA-NAV &nbsp; / &nbsp; Caribbean atmosphere</div>
+        <h1>GeoAntilles</h1>
+      </div>
+      <div class="flex">
+        <div class="muted">
+          <b class="status">Offline research edition</b><span id="coverage"></span>
+        </div>
+        <button type="button" id="reset">Reset view</button>
+      </div>
+    </header>
+    <noscript
+      >Open this saved HTML file in a browser with JavaScript enabled to explore the embedded
+      data.</noscript
+    >
+    <main>
+      <div class="hero">
+        <section>
+          <div class="actions">
+            <div class="tabs" aria-label="Atmospheric field">
+              <button id="pressure" aria-pressed="true">Pressure</button>
+              <button id="temperature" aria-pressed="false">Air temperature</button>
+            </div>
+            <div class="flex">
+              <select id="month" aria-label="Calendar month"></select>
+              <select id="year" aria-label="Calendar year"></select>
+            </div>
+          </div>
+          <div
+            id="map"
+            class="position"
+            role="group"
+            tabindex="0"
+            aria-label="Select a grid node on the map with the pointer or arrow keys"
+          >
+            <img
+              width="1350"
+              height="900"
+              alt="Shaded NOAA relief across the Caribbean"
+              src="__AURORA_MAP__"
+            />
+            <svg viewBox="0 0 900 600" aria-hidden="true">
+              <g id="gridCells"></g>
+              <g fill="none" stroke="#fff" stroke-dasharray="2 6" stroke-opacity=".4">
+                <path d="M0 200H900M0 400H900M200 0V600M400 0V600M600 0V600M800 0V600" />
+              </g>
+              <g class="maptext">
+                <text x="211" y="167">Cuba</text>
+                <text x="360" y="215">Haiti</text>
+                <text x="462" y="244">Puerto Rico</text>
+                <text x="225" y="261">Jamaica</text>
+                <text x="349" y="340" style="font-style: italic; letter-spacing: 0.11em">
+                  Caribbean Sea
+                </text>
+                <g class="mapLabels">
+                  <text x="12" y="195">20°N</text>
+                  <text x="12" y="395">10°N</text>
+                  <text x="186" y="23">80°W</text>
+                  <text x="386" y="23">70°W</text>
+                  <text x="586" y="23">60°W</text>
+                </g>
+              </g>
+              <g id="sites"></g>
+              <g id="marker">
+                <circle r="16" stroke="#0b3040" stroke-width="3" fill="none" />
+                <circle r="13" fill="none" />
+                <path d="M-21 0H21M0-21V21" />
+                <circle r="6" />
+              </g></svg
+            ><span class="mapBadge" id="coordinates"></span>
+          </div>
+          <div class="actions">
+            <label class="flex"><input type="checkbox" id="overlay" checked /> Anomaly layer</label>
+            <div class="legendline" id="ramp">
+              <span id="low"></span><i class="scale"></i><span id="high"></span>
+            </div>
+            <button class="link" id="gridDownload">Grid CSV ↓</button>
+          </div>
+        </section>
+        <section class="pad sidebar">
+          <div>
+            <label for="node" class="kicker">Study area</label>
+            <select id="node" class="study"></select>
+            <div aria-live="polite">
+              <small id="dateLabel"></small><strong class="num" id="mean"></strong>
+              <div id="comparison"></div>
+            </div>
+            <div class="stats">
+              <div><small>1991–2020 mean</small><b id="normal"></b></div>
+              <div><small>Monthly anomaly</small><b id="anomaly"></b></div>
+              <div><small>Global anomaly</small><b id="global"></b></div>
+              <div><small>0–30°N anomaly</small><b id="belt"></b></div>
+            </div>
+          </div>
+          <div class="time">
+            <div class="bar">
+              <label for="scrub"><b id="scrubLabel"></b></label>
+              <div class="flex">
+                <button aria-label="Previous available year" id="previous">←</button
+                ><button aria-label="Next available year" id="next">→</button>
+              </div>
+            </div>
+            <input id="scrub" type="range" min="0" step="1" aria-label="Browse complete years" />
+            <div class="scaleends muted"><span id="first"></span><span id="last"></span></div>
+            <p class="note">
+              Select a point on the map or choose a reference site. Each 2.5° grid node represents a
+              broad area that can include both land and sea.
+            </p>
+            <p class="note" id="fieldDetail"></p>
+          </div>
+        </section>
+      </div>
+      <section class="pad second">
+        <div class="bar">
+          <div>
+            <div class="kicker">Monthly history</div>
+            <h2 id="historyTitle"></h2>
+          </div>
+          <button class="primary" id="historyDownload">Download history CSV ↓</button>
+        </div>
+        <div class="legend">
+          <span><i style="color: #b34b26"></i>Above normal</span
+          ><span><i style="color: #21598b"></i>Below normal</span
+          ><span><i style="color: #0f343a"></i>Global anomaly</span>
+        </div>
+        <svg
+          id="history"
+          class="chart"
+          role="img"
+          aria-label="One monthly anomaly for every available year"
+        ></svg>
+        <div class="bar inspector">
+          <output id="seriesLabel"></output><small>Choose a bar to change year.</small>
+        </div>
+        <p class="note" id="missing"></p>
+      </section>
+      <section class="pad">
+        <div class="bar">
+          <div>
+            <div class="kicker">Prediction experiment &nbsp; / &nbsp; 2001–2025</div>
+            <h2>One month ahead</h2>
+          </div>
+          <div class="flex">
+            <select id="forecastSite" aria-label="Test site"></select
+            ><select id="forecastYear" aria-label="Test year"></select>
+          </div>
+        </div>
+        <p class="note">
+          This comparison uses six fixed sites. The historical estimate uses only information through the
+          previous month. Select a site here to update the map.
+        </p>
+        <div class="modelgrid">
+          <div>
+            <div class="legend">
+              <span><i style="color: #102e3b"></i>Archived mean</span
+              ><span><i style="color: #007e72"></i>Ridge estimate</span
+              ><span><i style="color: #bc6229"></i>Persistence</span>
+            </div>
+            <svg
+              id="predictions"
+              class="chart"
+              role="img"
+              aria-label="Monthly reanalysis and one-month estimates"
+            ></svg>
+            <output class="muted" id="forecastLabel"></output>
+          </div>
+          <div>
+            <h3>Mean absolute error</h3>
+            <div class="tableWrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th id="placeYear">Site</th>
+                    <th>Entire test</th>
+                  </tr>
+                </thead>
+                <tbody id="metrics"></tbody>
+              </table>
+            </div>
+            <small id="denominator"></small>
+            <button class="link" id="testDownload">Comparison CSV ↓</button>
+          </div>
+        </div>
+        <p class="note">
+          The fitted model uses global, latitude-belt and local anomalies. Its baselines use available
+          training years through 1990. The map and history use a later 1991–2020 normal. These estimates
+          describe historical model fields and do not provide operational forecasts.
+        </p>
+      </section>
+      <section class="pad">
+        <div class="bar">
+          <div>
+            <div class="kicker">Data record</div>
+            <h2>Sources and coverage</h2>
+          </div>
+          <button id="sourcesDownload">Source manifest CSV ↓</button>
+        </div>
+        <p class="note" id="counts"></p>
+        <details>
+          <summary>Check the selected file and archive fingerprints</summary>
+          <p><a id="source" target="_blank" rel="noopener noreferrer"></a></p>
+          <code id="sha"></code><small>Local archive index · SHA-256</small><code id="indexSHA"></code>
+          <p>
+            Means and anomalies use hundredths of the displayed unit. The exporter rounds chart values to
+            two decimal places. The regional scores use the original study precision. Calendar months use
+            UTC. A blank cell in an exported series indicates a missing year.
+          </p>
+        </details>
+        <p class="note">
+          NCEP/NCAR Reanalysis 1 data provided by the
+          <a
+            href="https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            >NOAA Physical Sciences Laboratory</a
+          >, Boulder, Colorado, USA. The base map uses a regional reduction of
+          <a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener noreferrer"
+            >NOAA ETOPO 2022</a
+          >. Source links require internet access. The calculations and downloads run locally.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <div class="kicker">GeoAntilles &nbsp; / &nbsp; AURORA-NAV</div>
+      <p>
+        Historical research and teaching only. Gridded estimates combine a model with observations. This
+        offline edition is unsuitable for navigation, live warnings or operational decisions.
+      </p>
+    </footer>
+    <script type="application/json" id="payload">
+      __AURORA_DATA__
+    </script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const data = JSON.parse($('payload').textContent);
+      const { years, sites, nodes, first, last } = data;
+      const months = [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ];
+      const range = (n) => Array.from({ length: n }, (_, k) => k);
+      const calendar = range(last - first + 1).map((i) => first + i);
+      const indexFor = (point) => nodes.findIndex((p) => p.lat === point.lat && p.lon === point.lon);
+      const siteIndices = sites.map(indexFor);
+      const fmt = (n) => n.toLocaleString('en-US');
+      const position = ({ lat, lon }) => lat.toFixed(1) + '°N  ' + Math.abs(lon).toFixed(1) + '°W';
+      const put = (id, value) => {
+        $(id).textContent = value;
+      };
+      const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, hi));
+      function option(id, value, label) {
+        $(id).add(new Option(label, String(value)));
+      }
+      months.forEach((m, i) => option('month', i, m));
+      years
+        .slice()
+        .reverse()
+        .forEach((y) => option('year', y, y));
+      range(25)
+        .map((i) => 2025 - i)
+        .forEach((y) => option('forecastYear', y, y));
+      sites.forEach((p, i) => {
+        option('node', siteIndices[i], p.name);
+        option('forecastSite', i, p.name);
+      });
+      const allNodes = document.createElement('optgroup');
+      allNodes.label = 'Regional grid';
+      nodes.forEach((p, i) => {
+        if (!siteIndices.includes(i)) allNodes.append(new Option(position(p), String(i)));
+      });
+      $('node').append(allNodes);
+      $('scrub').max = years.length - 1;
+      put('first', years[0]);
+      put('last', years[years.length - 1]);
+      put('coverage', years.length + ' complete years · ' + nodes.length + ' nodes');
+      put(
+        'counts',
+        fmt(data.cells) +
+          ' global grid values were reduced to regional summaries. This edition includes ' +
+          fmt(years.length * 12) +
+          ' months, ' +
+          nodes.length +
+          ' regional grid nodes and ' +
+          sites.length +
+          ' comparison sites. The underlying study also matched ' +
+          fmt(data.fixes) +
+          ' historical Atlantic storm fixes to exact analysis times.',
+      );
+      const omitted = calendar.filter((y) => !years.includes(y));
+      put(
+        'missing',
+        omitted.length
+          ? 'Missing years appear as gaps. The year controls skip ' + omitted.join(', ') + '.'
+          : 'All calendar years in this window have both fields.',
+      );
+      put('indexSHA', data.index_sha256);
+      function svg(parent, kind, attributes, label) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', kind);
+        for (const [k, v] of Object.entries(attributes)) el.setAttribute(k, v);
+        if (label !== undefined) el.textContent = String(label);
+        parent.appendChild(el);
+        return el;
+      }
+      const cells = nodes.map((p) =>
+        svg($('gridCells'), 'rect', {
+          x: (p.lon + 90) * 20 - 25,
+          y: (30 - p.lat) * 20 - 25,
+          width: 50,
+          height: 50,
+        }),
+      );
+      sites.forEach((p) =>
+        svg($('sites'), 'circle', {
+          cx: (p.lon + 90) * 20,
+          cy: (30 - p.lat) * 20,
+          r: 5.4,
+          fill: '#086159',
+          stroke: 'white',
+          'stroke-width': 2.4,
+        }),
+      );
+      let field = 'slp',
+        year = 2024,
+        m = 6,
+        node = siteIndices[1],
+        testYear = 2024,
+        site = 1,
+        monthFocus = 6;
+      const current = () => data.fields[field];
+      const row = (y, month) => years.indexOf(y) * 12 + month;
+      const anomaly = (y, month, j) => current().means[row(y, month)][j] - current().normal[month][j];
+      const unit = () => current().unit;
+      function show(v, signed = false) {
+        return (signed && v > 0 ? '+' : '') + (v / current().scale).toFixed(2) + ' ' + unit();
+      }
+      function color(v, limit) {
+        const end = v > 0 ? [186, 72, 32] : [20, 77, 145],
+          t = Math.min(1, Math.abs(v) / limit);
+        return (
+          'rgb(' + end.map((c, i) => Math.round([248, 245, 230][i] * (1 - t) + c * t)).join(',') + ')'
+        );
+      }
+      function chooseNode(n) {
+        node = clamp(n, 0, nodes.length - 1);
+        const j = siteIndices.indexOf(node);
+        if (j >= 0) site = j;
+        render();
+      }
+      function chooseYear(y) {
+        if (!years.includes(y)) return;
+        year = y;
+        if (y >= 2001) testYear = y;
+        render();
+      }
+      function mapClick(event) {
+        const r = $('map').getBoundingClientRect();
+        const col = clamp(Math.round((18 * (event.clientX - r.left)) / r.width), 0, 18);
+        const line = clamp(Math.round((12 * (event.clientY - r.top)) / r.height), 0, 12);
+        chooseNode(line * 19 + col);
+      }
+      function render() {
+        $('month').value = m;
+        $('year').value = year;
+        $('node').value = node;
+        $('pressure').setAttribute('aria-pressed', field === 'slp');
+        $('temperature').setAttribute('aria-pressed', field === 'air');
+        $('forecastYear').value = testYear;
+        $('forecastSite').value = site;
+        const f = current(),
+          i = row(year, m),
+          p = nodes[node],
+          d = anomaly(year, m, node);
+        const title = field === 'air' ? 'Air temperature' : 'Mean sea level pressure';
+        put('dateLabel', months[m] + ' ' + year + ' · ' + title);
+        put('mean', show(f.means[i][node]));
+        put('normal', show(f.normal[m][node]));
+        put('anomaly', show(d, true));
+        put('global', show(f.global_anomaly[i], true));
+        put('belt', show(f.belt_anomaly[i], true));
+        put(
+          'comparison',
+          d === 0
+            ? 'Equal to the monthly normal at display precision.'
+            : show(Math.abs(d)) + (d > 0 ? ' above' : ' below') + ' the ' + months[m] + ' normal.',
+        );
+        $('comparison').className = d === 0 ? 'muted' : d > 0 ? 'positive' : 'negative';
+        put(
+          'fieldDetail',
+          field === 'air'
+            ? 'The sigma 0.995 air level is near the surface. Its height varies. For water temperatures, use the ocean atlas.'
+            : 'Pressure is reduced to mean sea level. This coarse field cannot resolve the eyewall of a hurricane.',
+        );
+        $('marker').setAttribute(
+          'transform',
+          'translate(' + (p.lon + 90) * 20 + ' ' + (30 - p.lat) * 20 + ')',
+        );
+        put('coordinates', position(p));
+        const spread = Math.max(
+          50,
+          50 * Math.ceil(Math.max(...nodes.map((_, j) => Math.abs(anomaly(year, m, j)))) / 50),
+        );
+        cells.forEach((cell, j) => {
+          cell.setAttribute('fill', color(anomaly(year, m, j), spread));
+          cell.setAttribute('fill-opacity', '0.48');
+        });
+        $('gridCells').style.display = $('overlay').checked ? '' : 'none';
+        $('ramp').hidden = !$('overlay').checked;
+        put('low', '−' + (spread / 100).toFixed(1));
+        put('high', '+' + (spread / 100).toFixed(1) + ' ' + unit());
+        $('scrub').value = years.indexOf(year);
+        $('scrub').setAttribute('aria-valuetext', String(year));
+        $('previous').disabled = year === years[0];
+        $('next').disabled = year === years[years.length - 1];
+        put('scrubLabel', months[m] + ' ' + year);
+        put(
+          'historyTitle',
+          months[m] +
+            ' anomalies · ' +
+            (siteIndices.includes(node) ? sites[siteIndices.indexOf(node)].name : position(p)),
+        );
+        const src = data.sources.find((s) => s.year === year && s.field === field);
+        if (/^https:\/\/downloads\.psl\.noaa\.gov\//.test(src.url)) $('source').href = src.url;
+        put('source', src.url.split('/').pop());
+        put('sha', src.sha256);
+        historyChart();
+        modelChart();
+      }
+      function axes(id, lo, hi, count, labels, zero) {
+        const panel = $(id);
+        panel.replaceChildren();
+        const box = panel.getBoundingClientRect();
+        const width = Math.max(220, Math.round(box.width)),
+          height = Math.round(box.height);
+        panel.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+        const left = lo > 900 ? 55 : 44,
+          right = 18,
+          top = 14,
+          bottom = 27;
+        const stride = (width - left - right) / count;
+        const x = (i) => left + (i + 0.5) * stride;
+        const y = (v) => top + ((height - bottom - top) * (hi - v)) / (hi - lo);
+        for (let i = 0; i <= 4; i++) {
+          const v = lo + ((hi - lo) * i) / 4;
+          svg(panel, 'line', {
+            x1: left,
+            x2: width - right,
+            y1: y(v),
+            y2: y(v),
+            stroke: zero && i === 2 ? '#a2b8be' : '#e6ebea',
+          });
+          svg(
+            panel,
+            'text',
+            { x: left - 6, y: y(v) + 4, 'text-anchor': 'end', fill: '#506774', 'font-size': 11 },
+            v.toFixed(hi - lo < 1.6 ? 2 : 1),
+          );
+        }
+        labels.forEach(([i, t]) =>
+          svg(
+            panel,
+            'text',
+            { x: x(i), y: height - 6, 'text-anchor': 'middle', fill: '#506774', 'font-size': 11 },
+            t,
+          ),
+        );
+        const nearest = (e) =>
+          clamp(
+            Math.floor((e.clientX - panel.getBoundingClientRect().left - left) / stride),
+            0,
+            count - 1,
+          );
+        function trace(values, stroke, thickness) {
+          let path = '';
+          values.forEach((v, j) => {
+            if (v !== null) path += (j === 0 || values[j - 1] === null ? 'M' : 'L') + x(j) + ' ' + y(v);
+          });
+          svg(panel, 'path', {
+            d: path,
+            fill: 'none',
+            stroke,
+            'stroke-width': thickness,
+            'stroke-linejoin': 'round',
+          });
+        }
+        return { panel, x, y, stride, nearest, trace };
+      }
+      function describe(y) {
+        if (!years.includes(y)) {
+          put('seriesLabel', y + ' · No paired record');
+          return;
+        }
+        put(
+          'seriesLabel',
+          months[m] +
+            ' ' +
+            y +
+            ' · ' +
+            show(current().means[row(y, m)][node]) +
+            ' · Local ' +
+            show(anomaly(y, m, node), true) +
+            ' · Global ' +
+            show(current().global_anomaly[row(y, m)], true),
+        );
+      }
+      function historyChart() {
+        const values = calendar.map((y) => (years.includes(y) ? anomaly(y, m, node) / 100 : null));
+        const global = calendar.map((y) =>
+          years.includes(y) ? current().global_anomaly[row(y, m)] / 100 : null,
+        );
+        const span = Math.max(
+          0.5,
+          Math.ceil(Math.max(...values.concat(global).map((v) => Math.abs(v ?? 0))) * 2) / 2,
+        );
+        const ticks = $('history').clientWidth < 500 ? 4 : 8;
+        const labels = range(ticks)
+          .map((i) => Math.round(((calendar.length - 1) * i) / (ticks - 1)))
+          .map((i) => [i, calendar[i]]);
+        const { panel, x, y, stride, nearest, trace } = axes(
+          'history',
+          -span,
+          span,
+          calendar.length,
+          labels,
+          true,
+        );
+        const active = year - first;
+        svg(panel, 'line', {
+          x1: x(active),
+          x2: x(active),
+          y1: y(-span),
+          y2: y(span),
+          stroke: '#132e38',
+          'stroke-width': 1,
+          'stroke-dasharray': '3 3',
+        });
+        values.forEach((v, i) => {
+          if (v === null) return;
+          const w = Math.max(1, stride * 0.72);
+          svg(panel, 'rect', {
+            x: x(i) - w / 2,
+            y: y(Math.max(v, 0)),
+            width: w,
+            height: Math.max(0.6, Math.abs(y(v) - y(0))),
+            fill: v >= 0 ? '#b34b26' : '#21598b',
+            opacity: i === active ? 1 : 0.82,
+          });
+        });
+        trace(global, '#0f343a', 1.7);
+        svg(panel, 'circle', {
+          cx: x(active),
+          cy: y(values[active]),
+          r: 4,
+          fill: '#09232e',
+          stroke: 'white',
+          'stroke-width': 1.5,
+        });
+        panel.onpointermove = (e) => describe(calendar[nearest(e)]);
+        panel.onpointerleave = () => describe(year);
+        panel.onclick = (e) => {
+          const selected = calendar[nearest(e)];
+          if (years.includes(selected)) chooseYear(selected);
+          else describe(selected);
+        };
+        describe(year);
+      }
+      function forecasts() {
+        const a = data.outlook[field],
+          idx = siteIndices[site];
+        return range(12).map((k) => {
+          const i = (testYear - 2001) * 12 + k;
+          return {
+            actual: current().means[row(testYear, k)][idx],
+            ridge: a.ridge[i][site],
+            persistence: a.persistence[i][site],
+            climatology: a.climatology[i][site],
+          };
+        });
+      }
+      function modelChart() {
+        const rows = forecasts(),
+          scores = data.outlook[field].scores,
+          all = rows.flatMap((r) => [r.actual / 100, r.ridge / 100, r.persistence / 100]);
+        const lo = Math.min(...all),
+          hi = Math.max(...all),
+          pad = Math.max(0.12, (hi - lo) * 0.12);
+        const ticks = $('predictions').clientWidth < 425 ? [0, 2, 4, 6, 8, 11] : range(12);
+        const { panel, x, y, nearest, trace } = axes(
+          'predictions',
+          lo - pad,
+          hi + pad,
+          12,
+          ticks.map((i) => [i, months[i].slice(0, 3)]),
+          false,
+        );
+        for (const [key, color] of [
+          ['persistence', '#bc6229'],
+          ['ridge', '#007e72'],
+          ['actual', '#102e3b'],
+        ]) {
+          trace(
+            rows.map((r) => r[key] / 100),
+            color,
+            key === 'actual' ? 2.8 : 2,
+          );
+          rows.forEach((r, i) =>
+            svg(panel, 'circle', {
+              cx: x(i),
+              cy: y(r[key] / 100),
+              fill: color,
+              stroke: 'white',
+              'stroke-width': 1.1,
+              r: i === monthFocus ? 5 : 3,
+            }),
+          );
+        }
+        const info = (k) =>
+          put(
+            'forecastLabel',
+            months[k] +
+              ' ' +
+              testYear +
+              ' · Archive ' +
+              show(rows[k].actual) +
+              ' · Ridge ' +
+              show(rows[k].ridge) +
+              ' · Persistence ' +
+              show(rows[k].persistence),
+          );
+        panel.onpointermove = (e) => info(nearest(e));
+        panel.onpointerleave = () => info(monthFocus);
+        panel.onclick = (e) => {
+          monthFocus = nearest(e);
+          modelChart();
+        };
+        info(monthFocus);
+        put('placeYear', testYear + ' site');
+        $('metrics').replaceChildren();
+        for (const [key, label] of [
+          ['ridge', 'Ridge'],
+          ['persistence', 'Persistence'],
+          ['climatology', 'Climatology'],
+        ]) {
+          const tr = document.createElement('tr');
+          const local = rows.reduce((sum, r) => sum + Math.abs(r.actual - r[key]), 0) / 1200;
+          for (const v of [label, local.toFixed(2), scores[key].mae.toFixed(3)]) {
+            const td = document.createElement('td');
+            td.textContent = v;
+            tr.appendChild(td);
+          }
+          $('metrics').appendChild(tr);
+        }
+        put(
+          'denominator',
+          'Error in ' +
+            unit() +
+            ' · 12 months at ' +
+            sites[site].name +
+            ' versus ' +
+            fmt(scores.n) +
+            ' node-months across the whole grid.',
+        );
+      }
+      function download(name, rows) {
+        const escape = (v) => '"' + String(v).replaceAll('"', '""') + '"';
+        const csv = rows.map((r) => r.map(escape).join(',')).join('\r\n') + '\r\n';
+        const href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = href;
+        link.download = 'geoantilles-' + name + '.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(href), 2000);
+      }
+      const value = (n) => (n / 100).toFixed(2);
+      const keys = [
+        'year',
+        'month',
+        'lat',
+        'lon',
+        'field',
+        'unit',
+        'mean',
+        'normal_1991_2020',
+        'anomaly',
+      ];
+      function record(y, j) {
+        const p = nodes[j],
+          f = current(),
+          meta = [y, m + 1, p.lat, p.lon, field, unit()];
+        return years.includes(y)
+          ? [...meta, value(f.means[row(y, m)][j]), value(f.normal[m][j]), value(anomaly(y, m, j))]
+          : [...meta, '', value(f.normal[m][j]), ''];
+      }
+      $('historyDownload').onclick = () =>
+        download(field + '-node-' + node + '-month-' + (m + 1), [
+          [...keys, 'global_anomaly', 'belt_anomaly'],
+          ...calendar.map((y) => [
+            ...record(y, node),
+            ...(years.includes(y)
+              ? [value(current().global_anomaly[row(y, m)]), value(current().belt_anomaly[row(y, m)])]
+              : ['', '']),
+          ]),
+        ]);
+      $('gridDownload').onclick = () =>
+        download(field + '-' + year + '-' + (m + 1), [keys, ...nodes.map((_, j) => record(year, j))]);
+      $('testDownload').onclick = () =>
+        download(field + '-comparison-' + testYear + '-site-' + site, [
+          [
+            'year',
+            'month',
+            'lat',
+            'lon',
+            'field',
+            'unit',
+            'reanalysis',
+            'ridge',
+            'persistence',
+            'training_climatology',
+          ],
+          ...forecasts().map((r, k) => [
+            testYear,
+            k + 1,
+            sites[site].lat,
+            sites[site].lon,
+            field,
+            unit(),
+            value(r.actual),
+            value(r.ridge),
+            value(r.persistence),
+            value(r.climatology),
+          ]),
+        ]);
+      $('sourcesDownload').onclick = () =>
+        download('sources', [
+          ['year', 'field', 'url', 'sha256', 'index_sha256'],
+          ...data.sources.map((s) => [s.year, s.field, s.url, s.sha256, data.index_sha256]),
+        ]);
+      $('map').onclick = mapClick;
+      $('map').onkeydown = (e) => {
+        const k = e.key;
+        if (!['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].includes(k)) return;
+        e.preventDefault();
+        const x = node % 19,
+          y = Math.floor(node / 19);
+        chooseNode(
+          clamp(y + (k === 'ArrowDown') - (k === 'ArrowUp'), 0, 12) * 19 +
+            clamp(x + (k === 'ArrowRight') - (k === 'ArrowLeft'), 0, 18),
+        );
+      };
+      $('month').onchange = (e) => {
+        monthFocus = m = Number(e.target.value);
+        render();
+      };
+      $('year').onchange = (e) => chooseYear(Number(e.target.value));
+      $('node').onchange = (e) => chooseNode(Number(e.target.value));
+      $('scrub').oninput = (e) => chooseYear(years[Number(e.target.value)]);
+      $('previous').onclick = () => chooseYear(years[years.indexOf(year) - 1]);
+      $('next').onclick = () => chooseYear(years[years.indexOf(year) + 1]);
+      $('overlay').onchange = render;
+      $('pressure').onclick = () => {
+        field = 'slp';
+        render();
+      };
+      $('temperature').onclick = () => {
+        field = 'air';
+        render();
+      };
+      $('forecastSite').onchange = (e) => chooseNode(siteIndices[Number(e.target.value)]);
+      $('forecastYear').onchange = (e) => chooseYear(Number(e.target.value));
+      $('reset').onclick = () => {
+        field = 'slp';
+        year = testYear = 2024;
+        m = monthFocus = 6;
+        site = 1;
+        node = siteIndices[site];
+        $('overlay').checked = true;
+        render();
+        window.scrollTo(0, 0);
+      };
+      window.addEventListener('resize', () => {
+        historyChart();
+        modelChart();
+      });
+      render();
+    </script>
+  </body>
+</html>

@@ -40,6 +40,17 @@ docker compose down
 
 Stopping the stack keeps the data volumes. **`make clean` deletes local data volumes.** For Python 3.11 or later and Node 20 or later on the host, use [setup.sh](setup.sh). It installs dependencies, starts the local database and broker in containers and prints commands for separate terminals.
 
+## Take the atmospheric explorer offline
+
+From a Python environment with the backend installed, create an interactive file that opens without a running database, API or internet connection.
+
+```bash
+cd backend
+python -m app.reanalysis.desk --output GeoAntilles-Explorer.html
+```
+
+Open the saved file in a browser. Choose a map node, inspect a monthly anomaly, compare the regional models at a reference site and export the data to CSV. The [offline guide](docs/offline-explorer.md) explains what is embedded, how the date controls work and how to verify a release.
+
 ## Explore western Haiti
 
 1. Open the [atlas at 18.5° N, 74.5° W](http://localhost:3005/geoantilles?view=atlas&lat=18.5&lon=-74.5). Inspect the elevation range, zoom and switch to a cross-section. The 2-arc-minute bin has mean elevation −17 m.
