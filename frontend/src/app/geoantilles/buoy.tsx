@@ -1,4 +1,5 @@
 'use client';
+import { WaveStudy } from './wave';
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { BASE, MONTHS, Observations, Station, count, show, useOcean, position } from './data';
@@ -283,6 +284,9 @@ export function BuoyPanel({ catalog, selection, change, go, move }: Props) {
               </div>
             </article>
           </div>
+          {variable === 'wave_m' && horizon === 6 && year === catalog?.test_year && metrics && (
+            <WaveStudy {...selection} />
+          )}
           <div className={s.footnote}>
             <Source url={data.source_url}>NOAA source file</Source>
             <Source url={data.station.station_url}>Station details</Source>

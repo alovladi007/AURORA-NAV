@@ -30,3 +30,33 @@ python -m app.wave_model.train --output "$run/fit" --epochs 18 --seed 519
 If interrupted after a completed epoch, run the same command with `--resume`. The checkpoint records the optimizer state, epoch, seed and digest of the training archive. Use a single writer. Keep the code, runtime and archives fixed. The training pair count varies slightly with window alignment. Repeated epochs reuse observations.
 
 To check gradient calculations, short sequences, missing observations, temporal isolation and the paired evaluation, run `python -m pytest -o addopts= -q tests/test_wave_model.py`. Comparisons with the packaged checkpoint and scientific validity are separate questions. The model is unsuitable for operational navigation or marine safety decisions.
+
+## Held-out results from the packaged checkpoint
+
+The run used seed 519 and stopped after epoch 14. Epoch 10 had the lowest 2024 validation loss. There were 23,286,819 training pairs across the 14 passes, with repeated observations. The [run report](../backend/app/wave_model/data/report.json) contains the full validation history. The [manifest](../backend/app/wave_model/data/manifest.json) records artifact, archive and source digests together with paired comparisons.
+
+| 2025 sample | Shared station-hours | Transformer MAE | Ridge MAE | Persistence MAE | Neural band coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All 15 stations | 111,273 | 0.1247 m | 0.1258 m | 0.1334 m | 91.95% |
+| Observed height ≥3 m | 2,914 | 0.4731 m | 0.4533 m | 0.4669 m | 78.90% |
+
+The network reduced mean absolute error by 6.52% relative to persistence overall. Its advantage over ridge was about **1.13 mm** on average, with a week-block 95% interval from 0.06 to 2.17 mm. Ridge had lower root mean squared error (0.1927 vs 0.1962 m). The network beat ridge by mean absolute error at nine of 15 stations.
+
+**During the larger waves, ridge gave the lowest absolute error.** The network's mean error exceeded ridge by 1.98 cm (95% block interval 0.65 to 3.18 cm). Of 53 observed changes beyond the model’s ±2 m range, 52 had target heights of at least 3 m. Undercoverage and the change limit both warrant further work. Do not infer a switching rule based on the future observed height.
+
+The paired table uses the released five-decimal predictions. Full precision training metrics can differ in the last reported digit. To inspect the comparison, open [the buoy lab](http://localhost:3005/geoantilles?view=buoys&station=41043&year=2025&month=8), select significant wave height, a six-hour lead and test year 2025. Toggle the pooled and higher-wave samples, then expand the hourly chart. Its time range always follows the selected station and month.
+
+| Route under `/api/v1` | Contents |
+| --- | --- |
+| `GET /wave-model/status` | Training history, metrics, digest and scope warnings |
+| `GET /wave-model/41043?month=8` | Hourly estimates and observations, source identity, four comparison groups |
+| `GET /wave-model/41043/export.csv?month=8` | UTC timestamps, blanks for gaps, paired indicator, source and checkpoint hashes |
+
+### Reproduce the release
+
+Use the same NumPy environment as the training run. The release command recalculates test predictions from the selected weights, checks every saved station matrix, recalculates the paired results and publishes into an unused directory. It requires exact agreement. CPU or library changes can affect numerical reproducibility. The bundled regression test also reruns a full station with a small absolute tolerance.
+
+```bash
+python -m app.wave_model.release --run "$run/fit" --output "$run/verified"
+python -m pytest -o addopts= -q tests/test_wave_model.py tests/test_wave_release.py
+```

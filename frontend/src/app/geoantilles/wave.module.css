@@ -1,0 +1,49 @@
+.study {
+  margin-top: 18px;
+}
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0;
+}
+.views button {
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 550;
+  border: 1px solid var(--border);
+  padding: 8px 13px;
+  border-radius: 5px;
+}
+.views button:hover {
+  background: var(--wash);
+}
+.views button[aria-pressed='true'] {
+  background: var(--dark);
+  color: white;
+  border-color: var(--dark);
+}
+.detail {
+  margin: 20px 0 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 13px;
+}
+.detail summary {
+  font-weight: 550;
+  font-size: 14px;
+  color: var(--teal);
+  cursor: pointer;
+}
+.detail[open] summary {
+  margin-bottom: 12px;
+}
+@media (max-width: 560px) {
+  .views {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .views button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
