@@ -45,6 +45,15 @@ spec:
             secretKeyRef:
               name: aurora-secrets
               key: database-url
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: aurora-secrets
+              key: jwt-secret
+        - name: ENVIRONMENT
+          value: {{ .Values.global.environment | quote }}
+        - name: DEBUG
+          value: "false"
         - name: REDIS_URL
           value: {{ .Values.backend.env.REDIS_URL }}
         - name: KAFKA_BOOTSTRAP_SERVERS
@@ -64,7 +73,7 @@ spec:
           value: "http://{{ .Values.microservices.analytics.name }}:{{ .Values.microservices.analytics.service.port }}"
         livenessProbe:
           httpGet:
-            path: /health
+            path: /live
             port: http
           initialDelaySeconds: 30
           periodSeconds: 10

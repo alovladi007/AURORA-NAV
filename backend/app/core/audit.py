@@ -338,7 +338,7 @@ class AuditMiddleware(BaseHTTPMiddleware):
     """
 
     # Endpoints to skip auditing (health checks, static files, etc.)
-    SKIP_PATHS = {"/health", "/", "/api/v1/docs", "/api/v1/redoc", "/api/v1/openapi.json"}
+    SKIP_PATHS = {"/health", "/live", "/ready", "/metrics", "/", "/api/v1/docs", "/api/v1/redoc", "/api/v1/openapi.json"}
 
     # Sensitive paths that should have detailed logging
     SENSITIVE_PATHS = {"/api/v1/auth", "/api/v1/organizations"}

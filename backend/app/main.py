@@ -2,6 +2,8 @@
 Main FastAPI application.
 Initializes the application, configures middleware, and includes routers.
 """
+import asyncio
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -25,6 +27,7 @@ from app.api import (
     websocket,
 )
 from app.buoys.api import router as buoy_router
+from app.core import health
 from app.core.audit import AuditMiddleware
 from app.core.config import settings
 from app.core.logging import get_logger, setup_logging
@@ -94,66 +97,42 @@ app.add_middleware(AuditMiddleware)
 logger.info(f"Application starting: {settings.PROJECT_NAME} v0.1.0 ({settings.ENVIRONMENT})")
 
 
-# Health check endpoint
+@app.get("/live", tags=["Health"])
+async def liveness() -> dict:
+    """Process liveness stays independent of databases and queues."""
+    return {"status": "alive"}
+
+
+@app.get("/ready", tags=["Health"], responses={503: {"description": "Dependency unavailable"}})
+async def readiness() -> JSONResponse:
+    """Traffic gate for a provisioned PostgreSQL database and the Redis broker."""
+    checks = await health.dependency_status()
+    ready = all(value == "healthy" for value in checks.values())
+    return JSONResponse(
+        {"status": "ready" if ready else "unavailable", "checks": checks},
+        status_code=200 if ready else 503,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @app.get("/health", tags=["Health"])
 async def health_check() -> dict:
-    """
-    Comprehensive health check endpoint.
-    Checks database, Redis, and Celery connectivity.
-    """
-    import redis
-    from sqlalchemy import text
-
-    from app.db.session import SessionLocal
-
-    health_status = {
-        "status": "healthy",
+    """Diagnostics include the optional worker pool, outside the readiness gate."""
+    checks = await health.dependency_status()
+    if checks["redis"] == "healthy":
+        try:
+            async with asyncio.timeout(2):
+                checks["celery"] = "healthy" if await asyncio.to_thread(health.workers_online) else "no workers"
+        except Exception:
+            checks["celery"] = "unavailable"
+    else:
+        checks["celery"] = "unavailable"
+    return {
+        "status": "healthy" if all(x == "healthy" for x in checks.values()) else "degraded",
         "environment": settings.ENVIRONMENT,
-        "version": "0.1.0",
-        "checks": {
-            "database": "unknown",
-            "redis": "unknown",
-            "celery": "unknown"
-        }
+        "version": app.version,
+        "checks": checks,
     }
-
-    # Check database
-    try:
-        db = SessionLocal()
-        db.execute(text("SELECT 1"))
-        db.close()
-        health_status["checks"]["database"] = "healthy"
-    except Exception as e:
-        logger.error(f"Database health check failed: {e}")
-        health_status["checks"]["database"] = f"unhealthy: {str(e)}"
-        health_status["status"] = "degraded"
-
-    # Check Redis
-    try:
-        redis_client = redis.from_url(settings.REDIS_URL, socket_connect_timeout=2)
-        redis_client.ping()
-        health_status["checks"]["redis"] = "healthy"
-    except Exception as e:
-        logger.error(f"Redis health check failed: {e}")
-        health_status["checks"]["redis"] = f"unhealthy: {str(e)}"
-        health_status["status"] = "degraded"
-
-    # Check Celery (optional - just ping Redis for broker)
-    try:
-        from celery import Celery
-        celery_app = Celery(broker=settings.REDIS_URL)
-        inspect = celery_app.control.inspect(timeout=2)
-        active = inspect.active()
-        if active:
-            health_status["checks"]["celery"] = "healthy"
-        else:
-            health_status["checks"]["celery"] = "no workers"
-            health_status["status"] = "degraded"
-    except Exception as e:
-        logger.warning(f"Celery health check failed: {e}")
-        health_status["checks"]["celery"] = f"unavailable: {str(e)}"
-
-    return health_status
 
 
 # Prometheus metrics endpoint

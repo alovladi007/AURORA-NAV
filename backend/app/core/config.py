@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     # CORS - stored as comma-separated string, use cors_origins_list property for list
-    CORS_ORIGINS: str = "http://localhost:3000"
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:3005,http://127.0.0.1:3005"
 
     @property
     def cors_origins_list(self) -> List[str]:

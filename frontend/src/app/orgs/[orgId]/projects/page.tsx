@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Search, FolderGit2, Calendar, Users, Trash2, Edit } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
-import { apiGet, apiDelete } from '@/lib/api-config';
+import { API_ENDPOINTS, apiGet, apiDelete } from '@/lib/api-config';
 
 interface Project {
   id: number;
@@ -76,7 +76,7 @@ export default function ProjectsPage() {
     }
 
     try {
-      await apiDelete(`/api/v1/projects/${projectId}`);
+      await apiDelete(API_ENDPOINTS.PROJECTS.DELETE(orgId, projectId));
 
       fetchProjects();
     } catch (err) {

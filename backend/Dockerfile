@@ -15,14 +15,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy dependency files
-COPY pyproject.toml ./
+COPY pyproject.toml README.md ./
 
 # Create virtual environment and install dependencies
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-RUN pip install --upgrade pip setuptools wheel && \
-    pip install -e "."
+ARG AURORA_INSTALL_ML=false
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
+    if [ "$AURORA_INSTALL_ML" = "true" ]; then \
+      pip install --no-cache-dir -e ".[ml]"; \
+    else pip install --no-cache-dir -e "."; fi
 
 # Stage 2: Runtime
 FROM python:3.11-slim
@@ -61,7 +64,7 @@ EXPOSE 8000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD curl -f http://localhost:8000/live || exit 1
 
 # Run with production-optimized settings
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4", "--loop", "uvloop", "--http", "httptools"]

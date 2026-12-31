@@ -19,7 +19,7 @@ import app.models  # noqa: F401 - Import all models
 config = context.config
 
 # Override sqlalchemy.url with our settings
-config.set_main_option("sqlalchemy.url", settings.database_url_sync)
+config.set_main_option("sqlalchemy.url", settings.database_url_sync.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
