@@ -1,6 +1,6 @@
 # GeoAntilles hydrography
 
-At 18.5° N, 74.5° W off western Haiti, the 1991–2020 annual surface field gives 28.079 °C and practical salinity 35.675. The local temperature and salinity counts are 100 and 17 respectively. By 1,050 m the estimated sound speed reaches its minimum in this sampled column. The last paired level is 1,900 m. The seafloor could be deeper.
+At 18.5° N, 74.5° W off western Haiti, the 1991–2020 annual surface field gives 28.079 °C and practical salinity 35.675. The local temperature and salinity counts are 100 and 17 respectively. By 1,050 m the estimated sound speed reaches its minimum in this sampled column. The last paired level is 1,900 m. The 1° climate cell covers many depths. At that coordinate the much finer [ETOPO bin](atlas.md) has mean elevation −17 m, so the profile cannot establish local water depth.
 
 Use these historical climate normals for research and simulator comparisons. The grid cannot resolve a coastal channel or current conditions. It provides no navigational clearance, forecast or vessel command.
 
