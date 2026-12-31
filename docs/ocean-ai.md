@@ -155,3 +155,24 @@ Only `POST /ask` requests with `"use_llm": true` send the question and candidate
 - [Transformers training interface](https://huggingface.co/docs/transformers/v4.57.1/en/main_classes/trainer)
 - [Chat template format](https://huggingface.co/docs/transformers/v4.57.1/en/chat_templating)
 - [PEFT low-rank adapter reference](https://huggingface.co/docs/peft/en/developer_guides/lora)
+
+## Comparing the native decoders
+
+The model lab loads the compact checkpoint by default. Send `"checkpoint":"wide"` in the JSON body for `POST /api/v1/ocean-ai/predict` to inspect the five-layer experiment. Both checkpoints use the same 1,280-token vocabulary and document partitions. Sequence lengths and padding boundaries differ. The validation minimum selects the epoch within each run.
+
+| Configuration | Weights | Context | Best epoch | Validation perplexity | Test perplexity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 layers, width 64, 4 heads | 249,856 | 64 | 8 | 17.55 | 18.71 |
+| 5 layers, width 192, 6 heads | 2,359,296 | 128 | 6 | 20.27 | 21.63 |
+
+Each run used 164,993 training targets, 16,902 validation targets and 16,169 test targets. The larger decoder's training perplexity continued to fall through epoch 12, while its validation perplexity climbed to 29.41. The compact decoder performed better on validation. These scores concern next-token prediction on a small reference collection. They provide no evidence of reasoning accuracy or suitability for operational use.
+
+To reproduce the second run from the backend directory, specify a new output directory.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m app.ocean_ai.train \
+  --output /tmp/ocean-wide --width 192 --heads 6 --layers 5 --context 128 \
+  --vocab 1280 --epochs 12 --batch-size 4 --rate 0.001 --seed 1717
+```
+
+To recompute test metrics from the shipped second checkpoint use `from app.ocean_ai.benchmark import benchmark, DATA` followed by `benchmark(DATA / "wide")`. The model reports include the split hashes, optimizer settings, epoch history and checkpoint digest.

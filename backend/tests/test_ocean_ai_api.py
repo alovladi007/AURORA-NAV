@@ -154,3 +154,16 @@ def test_selector_is_opt_in_and_never_returns_generated_prose(client, monkeypatc
         assert result["answer"] == plain["answer"]
     monkeypatch.setenv("AURORA_OCEAN_LLM_PORT", "99999")
     assert local.configuration() is None
+
+
+def test_query_both_ocean_decoder_checkpoints(client):
+    data = client.get("status").json()
+    assert data["model"]["parameters"] < data["comparison"]["parameters"]
+    query = {"text": "The density of seawater increases with", "top_k": 4}
+    compact = client.post("predict", json=query).json()
+    wide = client.post("predict", json={**query, "checkpoint": "wide"}).json()
+    assert compact["checkpoint"] == "compact"
+    assert wide["checkpoint"] == "wide"
+    assert len(wide["predictions"]) == 4
+    assert compact["predictions"] != wide["predictions"]
+    assert client.post("predict", json={**query, "checkpoint": "missing"}).status_code == 422

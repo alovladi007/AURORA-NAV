@@ -64,8 +64,8 @@ def questions(engine, path):
     return {"sha256": sha256(path.read_bytes()), "summary": summary, "misses": failed}
 
 
-def benchmark():
-    model, tokenizer, report = load_model()
+def benchmark(directory=DATA):
+    model, tokenizer, report = load_model(directory)
     splits = datasets()
     for key, texts in splits.items():
         if sha256(json.dumps(texts).encode()) != report["split_sha256"][key]:

@@ -176,13 +176,14 @@ class Decoder:
         return softmax(hidden[0, -1] @ self.params["out"])
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
 def load_model(directory: Path = DATA):
     report = json.loads((directory / "model.json").read_text(encoding="utf-8"))
     path = directory / "weights.npz"
     if sha256(path.read_bytes()) != report["weights_sha256"]:
         raise ValueError("Unexpected ocean model artifact.")
-    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    corpus = DATA if directory == DATA / "wide" else directory
+    manifest = json.loads((corpus / "manifest.json").read_text(encoding="utf-8"))
     if manifest["corpus_sha256"] != report["corpus_sha256"]:
         raise ValueError("Ocean model and text snapshot are inconsistent.")
     with np.load(path, allow_pickle=False) as weights:

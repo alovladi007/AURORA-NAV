@@ -101,3 +101,17 @@ def test_native_resume_is_deterministic(tmp_path, monkeypatch):
     args.seed += 1
     with pytest.raises(ValueError, match="differ"):
         train.train(args)
+
+
+def test_wide_artifact_and_identical_holdout():
+    _, small_tokenizer, small = load_model()
+    model, tokenizer, report = load_model(DATA / "wide")
+    assert report["split_sha256"] == small["split_sha256"]
+    assert tokenizer.vocab == small_tokenizer.vocab
+    assert report["parameters"] == sum(w.size for w in model.params.values()) == 2_359_296
+    assert model.shape.context == 128
+    assert report["best_epoch"] == min(report["history"], key=lambda e: e["validation"])["epoch"]
+    assert report["perplexity"] > small["perplexity"]
+    inputs = train.blocks(datasets()["test"], tokenizer, model.shape.context)
+    assert np.count_nonzero(inputs[:, 1:]) == report["test_tokens"] == small["test_tokens"]
+    assert train.evaluate(model, inputs, 4) == pytest.approx(report["test_perplexity"], rel=1e-4)

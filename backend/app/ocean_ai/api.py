@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import local
+from .catalog import DATA
 from .evidence import index
 from .language import load_model
 
@@ -51,6 +52,7 @@ class Result(BaseModel):
 
 
 class Prompt(Input):
+    checkpoint: Literal["compact", "wide"] = "compact"
     text: str = Field(min_length=1, max_length=400)
     top_k: int = Field(default=5, ge=1, le=10)
 
@@ -78,6 +80,7 @@ class Status(BaseModel):
     sources: list[str]
     example_questions: list[str]
     model: ModelStatus
+    comparison: ModelStatus
     llm_enabled: bool
 
 
@@ -94,6 +97,7 @@ def status() -> Status:
         sources=sorted({doc.source for doc in evidence.records}),
         example_questions=EXAMPLES,
         model=ModelStatus.model_validate(report),
+        comparison=ModelStatus.model_validate(load_model(DATA / "wide")[2]),
         llm_enabled=bool(local.configuration()),
     )
 
@@ -151,13 +155,16 @@ def ask(payload: Question) -> Result:
 @router.post("/predict")
 def predict(payload: Prompt) -> dict:
     """Inspect the locally trained decoder's next-token probabilities for a short phrase."""
-    model, tokenizer, report = load_model()
+    model, tokenizer, report = (
+        load_model() if payload.checkpoint == "compact" else load_model(DATA / "wide")
+    )
     tokens = tokenizer.encode(payload.text)
     if not tokens:
         raise HTTPException(422, "The prompt contains no supported tokens.")
     distribution = model.predict(tokens)
     return {
         "name": report["name"],
+        "checkpoint": payload.checkpoint,
         "context_tokens": min(len(tokens) + 1, model.shape.context),
         "truncated": len(tokens) + 1 > model.shape.context,
         "predictions": [
