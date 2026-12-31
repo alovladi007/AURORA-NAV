@@ -1,0 +1,233 @@
+.lab {
+  margin-top: 18px;
+}
+.meta,
+.figure figcaption span,
+.sign,
+.response small,
+.response span {
+  color: var(--sub);
+  font-size: 12px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(326px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.panel {
+  border-left: 1px solid var(--border);
+  padding-left: 24px;
+}
+.panel > label,
+.control span,
+.figure figcaption,
+.scale,
+.sign {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.control {
+  margin: 15px 0 4px;
+}
+.control b {
+  color: var(--dark);
+  font:
+    600 14px ui-monospace,
+    monospace;
+}
+.control input {
+  display: block;
+  margin: 8px 0;
+}
+.presets {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.presets button {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--teal);
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.presets button:hover {
+  background: var(--wash);
+}
+.presets button[aria-pressed='true'] {
+  background: var(--dark);
+  color: white;
+  border-color: var(--dark);
+}
+.response {
+  display: flex;
+  flex-direction: column;
+  background: var(--wash);
+  margin: 15px 0;
+  padding: 12px 15px;
+  border-radius: 6px;
+}
+.response strong {
+  color: var(--dark);
+  letter-spacing: -0.04em;
+  font-size: clamp(20px, 2.3vw, 28px);
+  font-weight: 620;
+  line-height: 1.28;
+}
+.figure figcaption b {
+  color: var(--ink);
+  font-weight: 630;
+  font-size: 15px;
+}
+.plot {
+  position: relative;
+  height: 278px;
+  margin: 44px 8px 12px 65px;
+  background: linear-gradient(to right, #f0f8f580 50%, #fff8ef80 50%);
+  border-inline: 1px solid #e4e9e7;
+}
+.interactive {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.interactive:focus-visible {
+  outline: 2px solid #de7443;
+  outline-offset: 3px;
+}
+.interactive svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.interactive line,
+.interactive polyline {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+.grid {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid var(--border);
+}
+.grid span,
+.scale {
+  color: var(--sub);
+  font:
+    11.5px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: nowrap;
+}
+.grid span {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 7px);
+  transform: translateY(-50%);
+}
+.scale {
+  position: absolute;
+  top: -25px;
+  left: 0;
+  right: 0;
+}
+.scale span:nth-child(2) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.zero {
+  stroke: #80938d;
+  stroke-width: 1.3;
+  stroke-dasharray: 4 4;
+}
+.curve {
+  stroke: #136887;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.bound {
+  stroke: #ac551f;
+  stroke-width: 1.4;
+}
+.guide {
+  stroke: #b94815;
+  stroke-width: 1.2;
+  stroke-dasharray: 5 3;
+}
+.range {
+  stroke: #b94815;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.marker {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  background: #b94815;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #b94815;
+  border-radius: 50%;
+}
+.sign {
+  margin: 0 8px 0 65px;
+  font-weight: 550;
+}
+.table {
+  max-height: 290px;
+}
+.table table {
+  white-space: nowrap;
+}
+.table th {
+  position: sticky;
+  top: 0;
+  background: #eef3f2;
+}
+.table tr[aria-current] {
+  background: var(--wash);
+  font-weight: 600;
+}
+@media (max-width: 920px) {
+  .layout {
+    gap: 16px;
+  }
+  .panel {
+    padding-left: 16px;
+  }
+}
+@media (max-width: 810px) {
+  .lab {
+    margin-top: 12px;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .panel {
+    border: 0;
+    border-top: 1px solid var(--border);
+    padding: 16px 0 0;
+  }
+  .plot {
+    height: 234px;
+  }
+}
+@media (max-width: 400px) {
+  .plot,
+  .sign {
+    margin-left: 57px;
+  }
+  .grid span,
+  .scale {
+    font-size: 10.5px;
+  }
+}

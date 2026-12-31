@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { BASE, MONTHS, Profile, Cycle, Grid, position, queryPoint, show, useOcean } from './data';
 import { BLUE, GREEN, ORANGE, Chart, Loading, Metric, Source } from './chart';
+import { Travel } from './travel';
 import { Locations, Workspace } from './atlas';
 import { OceanMap } from './map';
 import s from './ocean.module.css';
@@ -263,6 +264,7 @@ export function Hydrography(props: Workspace) {
           </div>
         </div>
       )}
+      {data && <Travel profile={data} params={params} />}
       {data && (
         <div className={s.footnote}>
           <Source url={data.source_url}>NOAA World Ocean Atlas 2023</Source>

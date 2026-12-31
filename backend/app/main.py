@@ -33,6 +33,7 @@ from app.core.logging import get_logger, setup_logging
 from app.core.metrics import install_metrics
 from app.db.session import engine
 from app.hydrography.api import router as hydrography_router
+from app.hydrography.travel import router as travel_router
 from app.notebooks.api import router as notebook_router
 from app.ocean_ai.api import router as ocean_ai_router
 from app.ocean_ai.terminology import router as terminology_router
@@ -136,6 +137,7 @@ def root() -> dict[str, str]:
 # Include routers
 app.include_router(buoy_router, prefix=settings.API_V1_PREFIX)
 app.include_router(hydrography_router, prefix=settings.API_V1_PREFIX)
+app.include_router(travel_router, prefix=settings.API_V1_PREFIX)
 app.include_router(notebook_router, prefix=settings.API_V1_PREFIX)
 app.include_router(ocean_ai_router, prefix=settings.API_V1_PREFIX)
 app.include_router(terminology_router, prefix=settings.API_V1_PREFIX)
