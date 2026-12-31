@@ -352,149 +352,91 @@ Calculate underwater acoustic link budget.
 }
 ```
 
-### Machine Learning
+### Vehicle experiments
+
+The public prediction routes can run without TensorFlow. Check `model_status` on
+**each response**. The default `analytic_fallback` runs the calculations below.
+`ml` requires a trained model loaded separately into that API process.
+Legacy `confidence` fields are heuristic scores with no probability calibration.
+Use the results as teaching examples only. The GeoAntilles buoy and language
+model studies have separate evaluation protocols.
 
 #### POST `/ml/channel/predict`
-Predict future channel state using LSTM model.
 
-**Request**:
+Submit one to 10,000 observations in chronological order. The baseline averages
+up to three recent values with normalized weights drawn from the end of
+[0.2, 0.3, 0.5]. Its horizon is 0.5 seconds. The browser samples at 0.1 s
+intervals. Its synthetic two-path example assumes two equal-power arrivals
+and estimates coherence bandwidth as 1/(5 × RMS delay spread).
+
 ```json
 {
   "recent_measurements": [
-    {
-      "coherence_bandwidth_hz": 8500,
-      "delay_spread_s": 0.002,
-      "doppler_shift_hz": 5.2,
-      "path_loss_db": 62.5,
-      "snr_db": 18.5
-    }
-    // ... 9 more measurements
+    {"coherence_bandwidth_hz": 8500, "delay_spread_s": 0.002,
+     "doppler_shift_hz": 5.2, "path_loss_db": 62.5, "snr_db": 18.5}
   ]
 }
 ```
 
-**Response**:
-```json
-{
-  "predicted_channel": {
-    "coherence_bandwidth_hz": 8350,
-    "delay_spread_s": 0.0021,
-    "doppler_shift_hz": 5.5,
-    "path_loss_db": 63.2,
-    "snr_db": 18.1
-  },
-  "confidence": 0.87,
-  "recommendation": "Maintain current modulation (QPSK). SNR margin sufficient."
-}
-```
-
 #### POST `/ml/ins/correct`
-Apply ML-based INS error correction.
 
-**Request**:
+Send equal-length gyro and accelerometer histories of 1–10,000 finite xyz
+triples. Use rad/s, m/s², meters, m/s, Euler radians and elapsed seconds.
+The baseline assumes a steady, level vehicle with acceleration [0, 0, −9.81].
+It scales residual mean offsets over up to 3600 s. The adjustments are
+heuristic and can increase the actual trajectory error.
+
 ```json
 {
-  "gyro_readings": [[0.1,0.05,0.02], ...],  // 100 samples
-  "accel_readings": [[0.5,0.2,9.8], ...],   // 100 samples
+  "gyro_readings": [[0.001, 0, 0]],
+  "accel_readings": [[0.05, 0, -9.81]],
   "current_position": [1000, 500, -50],
-  "current_velocity": [2.0, 1.0, 0.0],
-  "current_attitude": [0.1, 0.05, 1.57],
+  "current_velocity": [2, 1, 0],
+  "current_attitude": [0, 0, 1.57],
   "depth": -50,
-  "mission_duration": 1800
-}
-```
-
-**Response**:
-```json
-{
-  "predicted_errors": {
-    "position": [5.2, 3.1, 0.8],
-    "velocity": [0.05, 0.03, 0.01],
-    "attitude": [0.002, 0.001, 0.003]
-  },
-  "corrected_position": [994.8, 496.9, -50.8],
-  "corrected_velocity": [1.95, 0.97, -0.01],
-  "corrected_attitude": [0.098, 0.049, 1.567],
-  "confidence": 0.82
+  "mission_duration": 600
 }
 ```
 
 #### POST `/ml/anomaly/detect`
-Detect sensor anomalies using autoencoder.
 
-**Request**:
+Supply gauge pressure above surface pressure. Set `pressure_unit` explicitly
+to `bar` or `Pa`. For legacy clients that omit the unit, negative depths
+imply bar and nonnegative depths imply Pa. The baseline compares depth
+magnitude to roughly 10 meters per bar, including zero gauge readings.
+
 ```json
 {
-  "timestamp": 1705315200,
-  "gyro": [0.1, 0.05, 0.02],
-  "accel": [0.5, 0.2, 9.8],
-  "dvl_velocity": [2.0, 1.0, 0.0],
-  "dvl_altitude": 45.2,
-  "dvl_bottom_lock": true,
-  "depth": -50,
-  "pressure": 5.0,
+  "timestamp": 1705315200, "gyro": [0.1, 0.05, 0.02],
+  "accel": [0.5, 0.2, 9.8], "dvl_velocity": [2, 1, 0],
+  "dvl_altitude": 45.2, "dvl_bottom_lock": true,
+  "depth": -50, "pressure": 5, "pressure_unit": "bar",
   "acoustic_ranges": [1000, 1200, 900, 1100]
 }
 ```
 
-**Response**:
+For the baseline, `indicators` reports ratios to illustrative limits.
+The highest ratio becomes the score. A score greater than 1 triggers an
+alert, with critical severity at 2 or higher. `reconstruction_error` is
+null for this method. A single packet cannot establish a stuck sensor,
+and this baseline does not test acoustic ranges.
+
+#### Training and status
+
+Authenticated users can POST to `/ml/channel/train`, `/ml/ins/train` or
+`/ml/anomaly/train` on a TensorFlow-enabled installation. Jobs generate
+synthetic samples. See [worker artifacts](worker-artifacts.md) for access,
+downloads and worker prerequisites.
+
 ```json
-{
-  "is_anomaly": false,
-  "anomaly_score": 0.45,
-  "reconstruction_error": 0.023,
-  "severity": "normal",
-  "anomaly_probability": 0.12
-}
+{"num_samples": 1000, "epochs": 50, "batch_size": 32, "async_training": true}
 ```
 
-#### POST `/ml/channel/train`
-Train channel predictor on custom data.
-
-**Request**:
-```json
-{
-  "num_samples": 1000,
-  "epochs": 50,
-  "batch_size": 32,
-  "learning_rate": 0.001
-}
-```
-
-**Response**:
-```json
-{
-  "status": "training_complete",
-  "samples_processed": 1000,
-  "final_loss": 0.0023,
-  "training_time_s": 125.4,
-  "model_path": "/models/channel_predictor_v2.h5"
-}
-```
-
-#### GET `/ml/models/status`
-Get ML model availability and metadata.
-
-**Response**:
-```json
-{
-  "channel_predictor": {
-    "available": true,
-    "version": "1.0",
-    "input_shape": [10, 5],
-    "output_shape": [5, 5],
-    "last_trained": "2025-01-15T10:30:00Z"
-  },
-  "ins_corrector": {
-    "available": true,
-    "version": "1.0"
-  },
-  "anomaly_detector": {
-    "available": true,
-    "version": "1.0"
-  }
-}
-```
+A queued job returns `training_queued` and a `task_id`. Use
+`GET /ml/training/{task_id}/status` and then `GET /ml/training/{task_id}/download`.
+The private bundle does not alter the shared inference process.
+`GET /ml/models/status` reports optional library availability, model loading
+and training state separately. Public `GET /ml/demo` describes the routes.
 
 ## Error Responses
 

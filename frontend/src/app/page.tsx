@@ -63,11 +63,11 @@ export default function HomePage() {
       ),
       href: '/simulations/ml',
       color: 'bg-paper-sunk',
-      stats: '3 simulation types',
+      stats: '5 research labs',
     },
     {
       title: 'Enterprise Dashboard',
-      description: 'Manage organizations, projects, missions, and simulation runs with full analytics.',
+      description: 'Manage organizations, projects, missions, and simulation runs in a shared workspace.',
       icon: (
         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
@@ -309,15 +309,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Supported Hardware Section */}
+      {/* Sensor adapters section */}
       <section className="py-16 bg-paper">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-ink mb-4">
-              Supported Hardware
+              Sensor adapters
             </h2>
             <p className="text-ink-body max-w-2xl mx-auto">
-              AURORA-NAV supports industry-leading navigation and communication hardware for seamless transition from simulation to real-world AUV deployment.
+              The sensor manager includes simulated instruments and experimental hardware adapters. These drivers require independent testing with recorded messages and real instruments.
             </p>
           </div>
 
@@ -332,7 +332,7 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <CardTitle className="text-lg">Inertial Navigation Systems (INS)</CardTitle>
-                <CardDescription>High-precision navigation sensors for GPS-denied environments</CardDescription>
+                <CardDescription>Inertial measurements and orientation</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
@@ -362,7 +362,7 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <CardTitle className="text-lg">Doppler Velocity Logs (DVL)</CardTitle>
-                <CardDescription>Accurate velocity and altitude measurements</CardDescription>
+                <CardDescription>Velocity and altitude measurements</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
@@ -376,7 +376,7 @@ export default function HomePage() {
                   </li>
                   <li className="flex items-center gap-2 text-sm text-ink-body">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    LinkQuest NavQuest
+                    Simulated DVL
                   </li>
                 </ul>
               </CardContent>
@@ -402,11 +402,11 @@ export default function HomePage() {
                   </li>
                   <li className="flex items-center gap-2 text-sm text-ink-body">
                     <div className="w-2 h-2 bg-ink rounded-full"></div>
-                    LinkQuest UWM
+                    Simulated modem
                   </li>
                   <li className="flex items-center gap-2 text-sm text-ink-body">
                     <div className="w-2 h-2 bg-ink rounded-full"></div>
-                    Teledyne Benthos
+                    Acoustic channel simulation
                   </li>
                 </ul>
               </CardContent>
@@ -415,7 +415,7 @@ export default function HomePage() {
 
           <div className="mt-8 text-center">
             <p className="text-sm text-ink-muted">
-              All hardware integrations support simulation, hardware, and hybrid operation modes.
+              Check the driver registry and transport settings before connecting equipment. Simulated data cannot establish field accuracy.
             </p>
           </div>
         </div>

@@ -21,12 +21,16 @@ export default function ChannelPredictionPage() {
     try {
       // Generate synthetic recent measurements
       const recentMeasurements = Array.from({ length: 10 }, (_, i) => {
-        const t = i * 10;
-        const coherence = 8000 + Math.random() * 1000 - 500;
-        const delaySpread = 0.002 + Math.random() * 0.0005 - 0.00025;
-        const doppler = 5.0 + Math.random() * 2 - 1;
-        const pathLoss = 60 + (range / 100) + Math.random() * 5;
-        const snr = 18 - (range / 200) + Math.random() * 4 - 2;
+        // Two equal-power arrivals, direct and surface reflected. An illustrative
+        // moving receiver changes horizontal range at about 0.3 m/s.
+        const t = i / 10;
+        const separation = range + 0.3 * t + 0.02 * Math.sin(2 * Math.PI * t);
+        const delaySpread = (Math.hypot(separation, 2 * depth) - separation) / (2 * 1500);
+        const coherence = 1 / (5 * delaySpread);
+        const doppler =
+          (-(0.3 + 0.04 * Math.PI * Math.cos(2 * Math.PI * t)) * frequency * 1000) / 1500;
+        const pathLoss = 20 * Math.log10(separation);
+        const snr = 78 - pathLoss;
 
         return {
           coherence_bandwidth_hz: coherence,
@@ -45,14 +49,15 @@ export default function ChannelPredictionPage() {
       const fullTimeline = {
         historical: recentMeasurements,
         predicted: data.predicted_channel,
-        confidence: data.confidence,
+        model_status: data.model_status,
+        forecastTime: 0.9 + data.predicted_channel.prediction_horizon_s,
         recommendation: data.recommendation,
       };
 
       setPredictionData(fullTimeline);
     } catch (error) {
       console.error('Error running prediction:', error);
-      alert('Error running prediction. Make sure the backend is running and ML models are available.');
+      alert('Error running prediction. Check the input values and the API connection.');
     } finally {
       setIsLoading(false);
     }
@@ -61,9 +66,10 @@ export default function ChannelPredictionPage() {
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Underwater Channel Predictor (LSTM)</h1>
+        <h1 className="text-3xl font-bold">Acoustic channel prediction</h1>
         <p className="text-muted-foreground">
-          Predict future acoustic channel characteristics using deep learning for proactive link management.
+          Explore a synthetic two-path channel. Both endpoints share a depth. The example assumes
+          sound speed of 1,500 m/s and no absorption.
         </p>
       </div>
 
@@ -114,14 +120,15 @@ export default function ChannelPredictionPage() {
 
             {predictionData && (
               <div className="pt-4 border-t space-y-2">
-                <h3 className="font-semibold">Prediction Results</h3>
+                <h3 className="font-semibold">Prediction results</h3>
+                <Badge variant="secondary">
+                  {predictionData.model_status === 'ml' ? 'Neural model' : 'Weighted persistence'}
+                </Badge>
+                <p className="text-sm">
+                  Forecast at {predictionData.forecastTime.toFixed(1)} s. The synthetic SNR equals a
+                  fixed 78 dB source-to-noise difference minus spreading loss.
+                </p>
                 <div className="text-sm space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Confidence:</span>
-                    <Badge variant={predictionData.confidence > 0.8 ? 'default' : 'secondary'}>
-                      {(predictionData.confidence * 100).toFixed(1)}%
-                    </Badge>
-                  </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Coherence BW:</span>
                     <span>{predictionData.predicted.coherence_bandwidth_hz.toFixed(0)} Hz</span>
@@ -160,13 +167,15 @@ export default function ChannelPredictionPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Coherence Bandwidth Prediction</CardTitle>
-                  <CardDescription>Historical measurements (blue) vs ML prediction (red)</CardDescription>
+                  <CardDescription>
+                    Historical measurements (blue) vs estimate (red)
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
                     data={[
                       {
-                        x: Array.from({ length: 10 }, (_, i) => i * 10),
+                        x: Array.from({ length: 10 }, (_, i) => i / 10),
                         y: predictionData.historical.map((m: any) => m.coherence_bandwidth_hz),
                         type: 'scatter',
                         mode: 'lines+markers',
@@ -175,11 +184,11 @@ export default function ChannelPredictionPage() {
                         marker: { size: 6 },
                       },
                       {
-                        x: [100],
+                        x: [predictionData.forecastTime],
                         y: [predictionData.predicted.coherence_bandwidth_hz],
                         type: 'scatter',
                         mode: 'markers',
-                        name: 'ML Prediction',
+                        name: 'Forecast',
                         marker: { color: '#ef4444', size: 12, symbol: 'star' },
                       },
                     ]}
@@ -205,7 +214,7 @@ export default function ChannelPredictionPage() {
                   <Plot
                     data={[
                       {
-                        x: Array.from({ length: 10 }, (_, i) => i * 10),
+                        x: Array.from({ length: 10 }, (_, i) => i / 10),
                         y: predictionData.historical.map((m: any) => m.snr_db),
                         type: 'scatter',
                         mode: 'lines+markers',
@@ -214,7 +223,7 @@ export default function ChannelPredictionPage() {
                         marker: { size: 6 },
                       },
                       {
-                        x: [100],
+                        x: [predictionData.forecastTime],
                         y: [predictionData.predicted.snr_db],
                         type: 'scatter',
                         mode: 'markers',
@@ -245,7 +254,7 @@ export default function ChannelPredictionPage() {
                     <Plot
                       data={[
                         {
-                          x: Array.from({ length: 10 }, (_, i) => i * 10),
+                          x: Array.from({ length: 10 }, (_, i) => i / 10),
                           y: predictionData.historical.map((m: any) => m.doppler_shift_hz),
                           type: 'scatter',
                           mode: 'lines+markers',
@@ -254,7 +263,7 @@ export default function ChannelPredictionPage() {
                           marker: { size: 6 },
                         },
                         {
-                          x: [100],
+                          x: [predictionData.forecastTime],
                           y: [predictionData.predicted.doppler_shift_hz],
                           type: 'scatter',
                           mode: 'markers',
@@ -275,7 +284,7 @@ export default function ChannelPredictionPage() {
                     <Plot
                       data={[
                         {
-                          x: Array.from({ length: 10 }, (_, i) => i * 10),
+                          x: Array.from({ length: 10 }, (_, i) => i / 10),
                           y: predictionData.historical.map((m: any) => m.path_loss_db),
                           type: 'scatter',
                           mode: 'lines+markers',
@@ -284,7 +293,7 @@ export default function ChannelPredictionPage() {
                           marker: { size: 6 },
                         },
                         {
-                          x: [100],
+                          x: [predictionData.forecastTime],
                           y: [predictionData.predicted.path_loss_db],
                           type: 'scatter',
                           mode: 'markers',
@@ -311,16 +320,11 @@ export default function ChannelPredictionPage() {
               <CardContent className="flex items-center justify-center h-96">
                 <div className="text-center text-muted-foreground space-y-4">
                   <h3 className="text-lg font-semibold">Channel Prediction Simulation</h3>
-                  <p>Configure environment parameters and click &quot;Predict Channel State&quot; to see ML-powered predictions.</p>
-                  <div className="text-sm space-y-2 max-w-md mx-auto text-left">
-                    <p className="font-medium">Model Architecture:</p>
-                    <ul className="list-disc list-inside space-y-1">
-                      <li>2-layer LSTM with 128 units each</li>
-                      <li>Input: 10 time steps of channel measurements</li>
-                      <li>Output: Predicted channel state</li>
-                      <li>Features: Coherence BW, Delay Spread, Doppler, Path Loss, SNR</li>
-                    </ul>
-                  </div>
+                  <p className="max-w-md mx-auto">
+                    The example samples a synthetic direct path and surface echo every 0.1 seconds.
+                    In baseline mode the last three samples receive weights of 20%, 30% and 50%.
+                    Change one input at a time to compare the resulting half-second forecast.
+                  </p>
                 </div>
               </CardContent>
             </Card>

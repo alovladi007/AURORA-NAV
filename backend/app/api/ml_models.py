@@ -8,15 +8,16 @@ Provides REST API for ML-enhanced navigation and communications:
 - Model training and evaluation
 """
 
-from typing import Dict, List, Optional
+from typing import Annotated, Dict, List, Literal, Optional, Self
 
 import numpy as np
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from kombu.exceptions import OperationalError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat, model_validator
 from redis.exceptions import RedisError
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.permissions import require_org_engineer
 from app.core.security import get_current_user, get_optional_user
 from app.core.storage import get_storage_service
@@ -41,21 +42,27 @@ ML_AVAILABLE = TF_AVAILABLE
 router = APIRouter(prefix="/ml", tags=["Machine Learning"])
 
 
-# Request/Response Models
+# Bound magnitudes before float32 conversion and squared norms.
+Reading = Annotated[FiniteFloat, Field(ge=-1e12, le=1e12)]
+NonNegativeReading = Annotated[FiniteFloat, Field(ge=0, le=1e12)]
+Vector = Annotated[List[Reading], Field(min_length=3, max_length=3)]
+Samples = Annotated[List[Vector], Field(min_length=1, max_length=10000)]
+
+
 class ChannelMeasurement(BaseModel):
     """Channel measurement for prediction."""
-    coherence_bandwidth_hz: float
-    delay_spread_s: float
-    doppler_shift_hz: float
-    path_loss_db: float
-    snr_db: float
+    coherence_bandwidth_hz: NonNegativeReading
+    delay_spread_s: NonNegativeReading
+    doppler_shift_hz: Reading
+    path_loss_db: Reading
+    snr_db: Reading
 
 
 class ChannelPredictionRequest(BaseModel):
     """Request for channel prediction."""
     recent_measurements: List[ChannelMeasurement] = Field(
         ...,
-        min_length=1,
+        min_length=1, max_length=10000,
         description="Recent channel measurements (at least 10 for LSTM)"
     )
 
@@ -70,13 +77,19 @@ class ChannelPredictionResponse(BaseModel):
 
 class INSCorrectionRequest(BaseModel):
     """Request for INS error correction."""
-    gyro_readings: List[List[float]] = Field(..., description="Recent gyro measurements (N, 3)")
-    accel_readings: List[List[float]] = Field(..., description="Recent accel measurements (N, 3)")
-    current_position: List[float] = Field(..., description="Current INS position (3,)")
-    current_velocity: List[float] = Field(..., description="Current INS velocity (3,)")
-    current_attitude: List[float] = Field(..., description="Current INS attitude - Euler angles (3,)")
-    depth: float
-    mission_duration: float
+    gyro_readings: Samples = Field(..., description="Recent gyro measurements (N, 3)")
+    accel_readings: Samples = Field(..., description="Recent accel measurements (N, 3)")
+    current_position: Vector = Field(..., description="Current INS position (3,)")
+    current_velocity: Vector = Field(..., description="Current INS velocity (3,)")
+    current_attitude: Vector = Field(..., description="Current INS attitude - Euler angles (3,)")
+    depth: Reading
+    mission_duration: NonNegativeReading = Field(description="Elapsed seconds")
+
+    @model_validator(mode="after")
+    def paired_history(self) -> Self:
+        if len(self.gyro_readings) != len(self.accel_readings):
+            raise ValueError("Gyro and accelerometer histories must have equal lengths")
+        return self
 
 
 class INSCorrectionResponse(BaseModel):
@@ -91,22 +104,31 @@ class INSCorrectionResponse(BaseModel):
 
 class SensorReadingRequest(BaseModel):
     """Sensor reading for anomaly detection."""
-    timestamp: float
-    gyro: List[float] = Field(..., description="Gyro reading (3,)")
-    accel: List[float] = Field(..., description="Accel reading (3,)")
-    dvl_velocity: List[float] = Field(..., description="DVL velocity (3,)")
-    dvl_altitude: float
+    timestamp: FiniteFloat
+    gyro: Vector = Field(..., description="Gyro reading (3,)")
+    accel: Vector = Field(..., description="Accel reading (3,)")
+    dvl_velocity: Vector = Field(..., description="DVL velocity (3,)")
+    dvl_altitude: Reading
     dvl_bottom_lock: bool
-    depth: float
-    pressure: float
-    acoustic_ranges: Optional[List[float]] = None
+    depth: Reading = Field(description="Vertical coordinate or positive depth in meters")
+    pressure: NonNegativeReading = Field(description="Gauge pressure above the surface")
+    pressure_unit: Optional[Literal["bar", "Pa"]] = Field(
+        None, description="Specify explicitly. Legacy negative depths used bar, positive depths Pa."
+    )
+    acoustic_ranges: Optional[List[Reading]] = Field(None, max_length=1024)
+
+    @property
+    def gauge_bar(self) -> float:
+        unit = self.pressure_unit or ("bar" if self.depth < 0 else "Pa")
+        return self.pressure if unit == "bar" else self.pressure / 100000.0
 
 
 class AnomalyDetectionResponse(BaseModel):
     """Response from anomaly detection."""
     is_anomaly: bool
     anomaly_score: float
-    reconstruction_error: float
+    reconstruction_error: Optional[float]
+    indicators: Optional[Dict[str, float]] = None
     severity: str  # "normal", "warning", "critical"
     model_status: str = "ml"  # "ml" | "analytic_fallback"
 
@@ -182,7 +204,7 @@ def predict_channel_state(
     current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
-    Predict future underwater channel state using LSTM.
+    Estimate channel state with a trained model or weighted persistence.
 
     Uses recent channel measurements to predict future channel characteristics.
     Useful for adaptive modulation and coding.
@@ -202,7 +224,7 @@ def predict_channel_state(
 
     if prediction is None:
         # Analytic fallback: trend-persistence forecast from the recent
-        # measurement history (exponentially weighted toward the latest).
+        # measurement history (linearly weighted toward the latest).
         model_status = "analytic_fallback"
         recent = measurements[-3:]
         weights = [0.2, 0.3, 0.5][-len(recent):]
@@ -224,7 +246,7 @@ def predict_channel_state(
     # Generate recommendation based on prediction
     if prediction['coherence_bandwidth_hz'] < 5000:
         recommendation = "Use OFDM or equalization for frequency-selective channel"
-    elif prediction['doppler_shift_hz'] > 20:
+    elif abs(prediction['doppler_shift_hz']) > 20:
         recommendation = "High Doppler - use Doppler compensation and pilot symbols"
     elif prediction['snr_db'] < 10:
         recommendation = "Low SNR - reduce data rate, use robust modulation (BPSK/QPSK)"
@@ -245,9 +267,9 @@ def correct_ins_errors(
     current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
-    Apply ML-based correction to INS estimates.
+    Estimate corrections to INS measurements.
 
-    Uses learned patterns to predict and correct INS drift errors.
+    The analytic example assumes a level, steady platform and -9.81 m/s² on z.
     """
     # Convert to numpy arrays
     gyro_readings = np.array(request.gyro_readings, dtype=np.float32)
@@ -280,7 +302,7 @@ def correct_ins_errors(
         # propagate the classic dead-reckoning error growth:
         # dp = 0.5*b_a*t^2 (accel bias) + coupling from the gyro bias.
         model_status = "analytic_fallback"
-        t = float(max(request.mission_duration, 1.0))
+        t = float(request.mission_duration)
 
         accel_mean = accel_readings.mean(axis=0) if accel_readings.size else np.zeros(3, dtype=np.float32)
         gyro_mean = gyro_readings.mean(axis=0) if gyro_readings.size else np.zeros(3, dtype=np.float32)
@@ -324,7 +346,7 @@ def detect_sensor_anomaly(
     current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
-    Detect anomalous sensor readings using autoencoder.
+    Check a single sensor sample with a trained model or instrument envelopes.
 
     Returns anomaly detection result with severity level.
     """
@@ -341,8 +363,8 @@ def detect_sensor_anomaly(
                     dvl_velocity=np.array(request.dvl_velocity, dtype=np.float32),
                     dvl_altitude=request.dvl_altitude,
                     dvl_bottom_lock=request.dvl_bottom_lock,
-                    depth=request.depth,
-                    pressure=request.pressure,
+                    depth=-abs(request.depth),
+                    pressure=request.gauge_bar,
                     acoustic_ranges=request.acoustic_ranges
                 )
                 is_anom, score = model.is_anomaly(reading)
@@ -350,28 +372,22 @@ def detect_sensor_anomaly(
         except Exception:
             result = None
 
+    indicators = None
     if result is None:
-        # Statistical fallback: z-scores against nominal AUV operating
-        # envelopes. Not a learned detector, but catches gross sensor
-        # faults (stuck values, spikes, physically impossible readings).
+        # Ratios to illustrative limits, not standard deviations. A single
+        # packet cannot diagnose stuck instruments or validate acoustic ranges.
         model_status = "analytic_fallback"
-        gyro = np.array(request.gyro, dtype=np.float32)
-        accel = np.array(request.accel, dtype=np.float32)
-        dvl_v = np.array(request.dvl_velocity, dtype=np.float32)
-
-        z_scores = [
-            float(np.max(np.abs(gyro)) / 0.5),                       # rad/s envelope
-            float(abs(np.linalg.norm(accel) - 9.81) / 2.0),          # |f| should be ~g
-            float(np.max(np.abs(dvl_v)) / 3.0),                      # m/s envelope
-            float(max(0.0, -request.dvl_altitude) / 1.0),            # negative altitude
-            float(abs(request.depth - request.pressure / 10000.0) / 10.0)
-            if request.pressure else 0.0,                            # depth/pressure agreement
-        ]
-        if not request.dvl_bottom_lock and abs(float(np.max(np.abs(dvl_v)))) > 0.01:
-            z_scores.append(1.5)  # velocity reported without bottom lock
-
-        score = max(z_scores)
-        result = (score > 1.0, score, score)
+        dvl_peak = max(map(abs, request.dvl_velocity))
+        indicators = {
+            "gyro": max(map(abs, request.gyro)) / 0.5,
+            "acceleration": abs(float(np.linalg.norm(request.accel)) - 9.81) / 2.0,
+            "dvl_velocity": dvl_peak / 3.0,
+            "negative_altitude": max(0.0, -request.dvl_altitude),
+            "depth_pressure": abs(abs(request.depth) - request.gauge_bar * 10.0) / 10.0,
+            "velocity_without_lock": 1.5 if not request.dvl_bottom_lock and dvl_peak > 0.01 else 0.0,
+        }
+        score = max(indicators.values())
+        result = (score > 1.0, score, None)
 
     is_anomalous, anomaly_score, reconstruction_error = result
 
@@ -386,7 +402,8 @@ def detect_sensor_anomaly(
     return AnomalyDetectionResponse(
         is_anomaly=is_anomalous,
         anomaly_score=float(anomaly_score),
-        reconstruction_error=float(reconstruction_error),
+        reconstruction_error=reconstruction_error,
+        indicators=indicators,
         severity=severity,
         model_status=model_status,
     )
@@ -578,6 +595,8 @@ def ml_demo_info():
     """
     return {
         "available": ML_AVAILABLE,
+        "default_mode": "analytic_fallback",
+        "training_data": "synthetic",
         "models": [
             {
                 "name": "Underwater Channel Predictor",
@@ -593,7 +612,7 @@ def ml_demo_info():
                 "description": "Learns and corrects systematic INS drift patterns",
                 "inputs": "IMU time series, mission context",
                 "outputs": "Position/velocity/attitude error predictions",
-                "use_case": "Enhanced navigation accuracy beyond traditional EKF"
+                "use_case": "Compare estimated offsets on a synthetic trajectory"
             },
             {
                 "name": "Sensor Anomaly Detector",
@@ -605,9 +624,9 @@ def ml_demo_info():
             }
         ],
         "endpoints": {
-            "prediction": "/api/ml/channel/predict",
-            "correction": "/api/ml/ins/correct",
-            "anomaly_detection": "/api/ml/anomaly/detect",
-            "training": ["/api/ml/channel/train", "/api/ml/ins/train", "/api/ml/anomaly/train"]
+            "prediction": f"{settings.API_V1_PREFIX}/ml/channel/predict",
+            "correction": f"{settings.API_V1_PREFIX}/ml/ins/correct",
+            "anomaly_detection": f"{settings.API_V1_PREFIX}/ml/anomaly/detect",
+            "training": [f"{settings.API_V1_PREFIX}/ml/channel/train", f"{settings.API_V1_PREFIX}/ml/ins/train", f"{settings.API_V1_PREFIX}/ml/anomaly/train"]
         }
     }

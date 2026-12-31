@@ -6,11 +6,17 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import Plot from '@/components/PlotlyChart';
 import { SIMULATION_API, apiPost } from '@/lib/api-config';
 
-type AnomalyType = 'normal' | 'gyro_failure' | 'dvl_failure' | 'pressure_spike' | 'acoustic_outlier';
+type AnomalyType = 'normal' | 'gyro_spike' | 'dvl_failure' | 'pressure_spike' | 'acoustic_outlier';
 
 export default function AnomalyDetectionPage() {
   const [anomalyType, setAnomalyType] = useState<AnomalyType>('normal');
@@ -25,20 +31,19 @@ export default function AnomalyDetectionPage() {
     try {
       // Generate sensor reading based on anomaly type
       let gyro = [0.1, 0.05, 0.02];
-      let accel = [0.5, 0.2, 9.8];
-      let dvlVelocity = [velocity, velocity * 0.5, 0.0];
-      let dvlAltitude = depth;
+      const accel = [0.5, 0.2, 9.8];
+      const dvlVelocity = [velocity, velocity * 0.5, 0.0];
+      let dvlAltitude = 30;
       let dvlBottomLock = true;
       let pressure = depth / 10.0;
       let acousticRanges = [1000, 1200, 900, 1100];
 
       // Inject anomalies
       switch (anomalyType) {
-        case 'gyro_failure':
-          gyro = [0.0, 0.0, 0.0]; // Gyro failure
+        case 'gyro_spike':
+          gyro = [2.0, 0.05, 0.02];
           break;
         case 'dvl_failure':
-          dvlVelocity = [0.0, 0.0, 0.0];
           dvlBottomLock = false;
           dvlAltitude = 0.0;
           break;
@@ -58,7 +63,8 @@ export default function AnomalyDetectionPage() {
         dvl_altitude: dvlAltitude,
         dvl_bottom_lock: dvlBottomLock,
         depth: -depth,
-        pressure: pressure,
+        pressure,
+        pressure_unit: 'bar',
         acoustic_ranges: acousticRanges,
       });
 
@@ -73,7 +79,7 @@ export default function AnomalyDetectionPage() {
       setDetectionHistory((prev) => [newEntry, ...prev].slice(0, 20)); // Keep last 20
     } catch (error) {
       console.error('Error running detection:', error);
-      alert('Error running anomaly detection. Make sure the backend is running and ML models are available.');
+      alert('Error running anomaly detection. Check the input values and the API connection.');
     } finally {
       setIsLoading(false);
     }
@@ -95,9 +101,10 @@ export default function AnomalyDetectionPage() {
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Sensor Anomaly Detector (Autoencoder)</h1>
+        <h1 className="text-3xl font-bold">Sensor anomaly detection</h1>
         <p className="text-muted-foreground">
-          Real-time detection of sensor failures and anomalous readings using deep learning reconstruction error.
+          Inspect a synthetic instrument packet. The default checks use gauge pressure in bar and
+          approximately ten meters of water per bar.
         </p>
       </div>
 
@@ -111,14 +118,17 @@ export default function AnomalyDetectionPage() {
           <CardContent className="space-y-6">
             <div className="space-y-2">
               <Label>Anomaly Type</Label>
-              <Select value={anomalyType} onValueChange={(value) => setAnomalyType(value as AnomalyType)}>
+              <Select
+                value={anomalyType}
+                onValueChange={(value) => setAnomalyType(value as AnomalyType)}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Select anomaly type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="normal">Normal Operation</SelectItem>
-                  <SelectItem value="gyro_failure">Gyro Failure</SelectItem>
-                  <SelectItem value="dvl_failure">DVL Bottom Lock Lost</SelectItem>
+                  <SelectItem value="gyro_spike">Gyro spike</SelectItem>
+                  <SelectItem value="dvl_failure">Velocity without bottom lock</SelectItem>
                   <SelectItem value="pressure_spike">Pressure Sensor Spike</SelectItem>
                   <SelectItem value="acoustic_outlier">Acoustic Range Outlier</SelectItem>
                 </SelectContent>
@@ -142,7 +152,7 @@ export default function AnomalyDetectionPage() {
                 value={[velocity * 10]}
                 onValueChange={(value) => setVelocity(value[0] / 10)}
                 min={5}
-                max={50}
+                max={30}
                 step={1}
               />
             </div>
@@ -169,16 +179,41 @@ export default function AnomalyDetectionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Anomaly Score:</span>
-                    <span className={currentResult.anomaly_score > 1.0 ? 'text-red-700 font-semibold' : ''}>
+                    <span
+                      className={
+                        currentResult.anomaly_score > 1.0 ? 'text-red-700 font-semibold' : ''
+                      }
+                    >
                       {currentResult.anomaly_score.toFixed(3)}
                     </span>
                   </div>
+                  {currentResult.model_status === 'ml' ? (
+                    <p>
+                      Autoencoder · reconstruction error{' '}
+                      {currentResult.reconstruction_error?.toFixed(4)}
+                    </p>
+                  ) : (
+                    <>
+                      <p className="font-medium">Analytic checks · ratio to limit</p>
+                      {Object.entries(currentResult.indicators ?? {}).map(([name, value]) => (
+                        <p key={name} className="flex justify-between gap-2">
+                          <span>{name.replaceAll('_', ' ')}</span>
+                          <strong>
+                            {Number(value).toFixed(2)}
+                            {Number(value) > 1 ? ' · flagged' : ''}
+                          </strong>
+                        </p>
+                      ))}
+                      {currentResult.anomalyType === 'acoustic_outlier' && (
+                        <p>
+                          This baseline has no acoustic check. A normal result cannot rule out the
+                          injected range error.
+                        </p>
+                      )}
+                    </>
+                  )}
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Reconstruction Error:</span>
-                    <span>{currentResult.reconstruction_error.toFixed(4)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Injected Anomaly:</span>
+                    <span className="text-muted-foreground">Example:</span>
                     <span className="text-xs">{currentResult.anomalyType.replace('_', ' ')}</span>
                   </div>
                 </div>
@@ -194,21 +229,30 @@ export default function AnomalyDetectionPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Anomaly Score Time Series</CardTitle>
-                  <CardDescription>Detection history (score &gt; 1.0 indicates anomaly)</CardDescription>
+                  <CardDescription>Most recent 20 packets. Analytic limit at one.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
                     data={[
                       {
-                        x: detectionHistory.slice().reverse().map((_, i) => i),
-                        y: detectionHistory.slice().reverse().map((d) => d.anomaly_score),
+                        x: detectionHistory
+                          .slice()
+                          .reverse()
+                          .map((_, i) => i),
+                        y: detectionHistory
+                          .slice()
+                          .reverse()
+                          .map((d) => d.anomaly_score),
                         type: 'scatter',
                         mode: 'lines+markers',
                         name: 'Anomaly Score',
                         line: { color: '#3b82f6', width: 2 },
                         marker: {
                           size: 8,
-                          color: detectionHistory.slice().reverse().map((d) => d.is_anomaly ? '#ef4444' : '#10b981'),
+                          color: detectionHistory
+                            .slice()
+                            .reverse()
+                            .map((d) => (d.is_anomaly ? '#ef4444' : '#10b981')),
                         },
                       },
                       {
@@ -241,11 +285,17 @@ export default function AnomalyDetectionPage() {
                 <CardContent>
                   <div className="space-y-2 max-h-96 overflow-y-auto">
                     {detectionHistory.map((result, idx) => (
-                      <div key={idx} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between p-3 border rounded-lg"
+                      >
                         <div className="flex-1 space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium">{result.timestamp}</span>
-                            <Badge variant={result.is_anomaly ? 'destructive' : 'default'} className="text-xs">
+                            <Badge
+                              variant={result.is_anomaly ? 'destructive' : 'default'}
+                              className="text-xs"
+                            >
                               {result.is_anomaly ? 'ANOMALY' : 'Normal'}
                             </Badge>
                             <Badge variant={getSeverityColor(result.severity)} className="text-xs">
@@ -253,8 +303,9 @@ export default function AnomalyDetectionPage() {
                             </Badge>
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            Type: {result.anomalyType.replace('_', ' ')} | Score: {result.anomaly_score.toFixed(3)} |
-                            Error: {result.reconstruction_error.toFixed(4)}
+                            Type: {result.anomalyType.replace('_', ' ')} | Score:{' '}
+                            {result.anomaly_score.toFixed(3)} |
+                            {result.model_status === 'ml' ? 'Autoencoder' : 'Analytic checks'}
                           </div>
                         </div>
                       </div>
@@ -289,8 +340,13 @@ export default function AnomalyDetectionPage() {
                     <div className="text-center p-4 border rounded-lg">
                       <div className="text-2xl font-bold">
                         {detectionHistory.length > 0
-                          ? ((detectionHistory.filter((d) => d.is_anomaly).length / detectionHistory.length) * 100).toFixed(0)
-                          : 0}%
+                          ? (
+                              (detectionHistory.filter((d) => d.is_anomaly).length /
+                                detectionHistory.length) *
+                              100
+                            ).toFixed(0)
+                          : 0}
+                        %
                       </div>
                       <div className="text-xs text-muted-foreground">Anomaly Rate</div>
                     </div>
@@ -303,19 +359,11 @@ export default function AnomalyDetectionPage() {
               <CardContent className="flex items-center justify-center h-96">
                 <div className="text-center text-muted-foreground space-y-4">
                   <h3 className="text-lg font-semibold">Anomaly Detection Simulation</h3>
-                  <p>Select an anomaly type and click &quot;Run Anomaly Detection&quot; to test the ML detector.</p>
-                  <div className="text-sm space-y-2 max-w-md mx-auto text-left">
-                    <p className="font-medium">Model Architecture:</p>
-                    <ul className="list-disc list-inside space-y-1">
-                      <li>Autoencoder: 64 → 32 → 16 (latent) → 32 → 64 → 17</li>
-                      <li>Input: 17 sensor features (IMU, DVL, depth, pressure, acoustic)</li>
-                      <li>Anomaly Score: Reconstruction error vs threshold</li>
-                      <li>Performance: 95%+ TPR, &lt;5% FPR</li>
-                    </ul>
-                    <p className="text-xs pt-2 text-muted-foreground">
-                      Try different anomaly types to see how the model detects various sensor failures!
-                    </p>
-                  </div>
+                  <p className="max-w-md mx-auto">
+                    The baseline checks rotation, acceleration, velocity, altitude, bottom lock and
+                    consistency between depth and gauge pressure. A ratio above one trips a check.
+                    Acoustic ranges are outside the baseline so you can examine a missed fault.
+                  </p>
                 </div>
               </CardContent>
             </Card>

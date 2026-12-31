@@ -1,179 +1,92 @@
-'use client';
-
-import React from 'react';
 import Link from 'next/link';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { ArrowUpRight, AudioLines, Compass, Gauge, Waves, BookOpen } from 'lucide-react';
+
+const studies = [
+  {
+    title: 'Buoy forecasting',
+    href: '/geoantilles?view=buoys',
+    Icon: Waves,
+    description:
+      'Pick a station and compare held-out hourly observations with persistence and a fitted regression. Inspect errors during the largest waves.',
+  },
+  {
+    title: 'Ocean AI',
+    href: '/geoantilles?view=library',
+    Icon: BookOpen,
+    description:
+      'Trace an answer to an ocean science source, look up a measurement unit and explore the limits of the local language models.',
+  },
+];
+const experiments = [
+  {
+    title: 'Channel prediction',
+    href: '/simulations/ml/channel-prediction',
+    Icon: AudioLines,
+    description:
+      'Change range and frequency. Compare ten acoustic samples with a short-horizon estimate based on recent readings.',
+  },
+  {
+    title: 'INS correction',
+    href: '/simulations/ml/ins-correction',
+    Icon: Compass,
+    description:
+      'Inspect how elapsed time and a residual sensor bias change an inertial position estimate.',
+  },
+  {
+    title: 'Anomaly detection',
+    href: '/simulations/ml/anomaly-detection',
+    Icon: Gauge,
+    description:
+      'Inject a pressure spike or loss of bottom lock. Identify which consistency checks respond and which faults go unseen.',
+  },
+];
 
 export default function MLSimulationsPage() {
-  const simulations = [
-    {
-      title: 'Channel Prediction',
-      description: 'LSTM-based prediction of future underwater acoustic channel states for proactive link management',
-      path: '/simulations/ml/channel-prediction',
-      features: [
-        '2-layer LSTM (128 units)',
-        'Predicts coherence BW, SNR, Doppler',
-        '5-step prediction horizon',
-        'Adaptive modulation support',
-      ],
-      status: 'available',
-    },
-    {
-      title: 'INS Error Correction',
-      description: 'Multi-input neural network for learning and correcting systematic INS drift patterns',
-      path: '/simulations/ml/ins-correction',
-      features: [
-        'Multi-input CNN architecture',
-        'Gyro + Accel time series processing',
-        '30-50% position error reduction',
-        'Multi-task: Position, Velocity, Attitude',
-      ],
-      status: 'available',
-    },
-    {
-      title: 'Anomaly Detection',
-      description: 'Autoencoder-based real-time detection of sensor failures and anomalous readings',
-      path: '/simulations/ml/anomaly-detection',
-      features: [
-        'Autoencoder (16D latent space)',
-        'Multi-sensor monitoring',
-        '95%+ TPR, <5% FPR',
-        'Real-time fault detection',
-      ],
-      status: 'available',
-    },
-  ];
-
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Machine Learning Simulations</h1>
-        <p className="text-muted-foreground">
-          Explore ML-enhanced capabilities for autonomous underwater vehicle navigation and communications.
+    <div className="container mx-auto max-w-6xl space-y-10 p-5 md:p-10">
+      <div className="space-y-3">
+        <p className="text-sm font-medium text-muted-foreground">AURORA-NAV / Research</p>
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Machine learning labs</h1>
+        <p className="max-w-2xl text-muted-foreground">
+          Start with a measured record or a controlled experiment. Each lab identifies its inputs
+          and the method used to produce its results.
         </p>
       </div>
-
-      <Card className="bg-ink">
-        <CardHeader>
-          <CardTitle>About ML Models</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm">
-            AURORA-NAV integrates three production-ready machine learning models to enhance navigation accuracy,
-            communication reliability, and system safety:
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div className="space-y-1">
-              <div className="font-semibold text-accent">Underwater Channel Predictor</div>
-              <p className="text-muted-foreground">
-                Predicts future channel states using LSTM networks, enabling proactive resource allocation and
-                adaptive modulation selection.
-              </p>
-            </div>
-            <div className="space-y-1">
-              <div className="font-semibold text-emerald-700">INS Error Corrector</div>
-              <p className="text-muted-foreground">
-                Learns systematic INS drift patterns using multi-input CNNs, achieving 30-50% position error
-                reduction beyond traditional EKF.
-              </p>
-            </div>
-            <div className="space-y-1">
-              <div className="font-semibold text-ink">Sensor Anomaly Detector</div>
-              <p className="text-muted-foreground">
-                Detects sensor failures in real-time using autoencoder reconstruction error, critical for
-                mission safety and reliability.
-              </p>
-            </div>
-          </div>
-          <div className="pt-4 border-t text-xs text-muted-foreground">
-            <p className="font-medium mb-2">Model Specifications:</p>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Framework: TensorFlow 2.13+</li>
-              <li>Inference Latency: &lt;10ms per prediction</li>
-              <li>Training: Synthetic + Real mission data</li>
-              <li>Deployment: REST API endpoints at /api/v1/ml/*</li>
-            </ul>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {simulations.map((simulation) => (
-          <Card key={simulation.path} className="flex flex-col">
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <CardTitle className="text-lg">{simulation.title}</CardTitle>
-                  {simulation.status === 'available' && (
-                    <Badge variant="default" className="text-xs">
-                      Available
-                    </Badge>
-                  )}
+      {[studies, experiments].map((group, index) => (
+        <section className="space-y-4" key={group[0].href}>
+          <h2 className="text-xl font-semibold">
+            {index === 0 ? 'Observations and reference material' : 'Synthetic vehicle experiments'}
+          </h2>
+          <div className={index === 0 ? 'grid gap-4 md:grid-cols-2' : 'grid gap-4 md:grid-cols-3'}>
+            {group.map(({ Icon, title, href, description }) => (
+              <Link
+                href={href}
+                key={href}
+                className="group rounded-xl border bg-card p-5 shadow-sm transition-colors hover:border-primary focus-visible:ring-2"
+              >
+                <div className="mb-6 flex items-center justify-between">
+                  <Icon aria-hidden size={26} />
+                  <ArrowUpRight aria-hidden size={20} />
                 </div>
-              </div>
-              <CardDescription className="text-sm">{simulation.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1 flex flex-col justify-between">
-              <div className="space-y-2 mb-4">
-                <p className="text-xs font-semibold text-muted-foreground">Key Features:</p>
-                <ul className="text-xs space-y-1">
-                  {simulation.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <span className="text-accent">•</span>
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <Link href={simulation.path}>
-                <Button className="w-full" variant="default">
-                  Launch Simulation
-                </Button>
+                <h3 className="font-semibold group-hover:underline">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
               </Link>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Technical Documentation</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-            <div className="space-y-2">
-              <h3 className="font-semibold">Training Your Own Models</h3>
-              <p className="text-muted-foreground text-xs">
-                All models support training on custom datasets. Collect mission data and use the training API
-                endpoints to fine-tune models for your specific vehicle and environment.
-              </p>
-              <code className="block bg-muted p-2 rounded text-xs">
-                POST /api/v1/ml/channel/train
-                <br />
-                POST /api/v1/ml/ins/train
-                <br />
-                POST /api/v1/ml/anomaly/train
-              </code>
-            </div>
-            <div className="space-y-2">
-              <h3 className="font-semibold">API Integration</h3>
-              <p className="text-muted-foreground text-xs">
-                Integrate ML predictions into your mission planning and real-time control systems via REST API.
-                All endpoints return JSON with predictions and confidence scores.
-              </p>
-              <code className="block bg-muted p-2 rounded text-xs">
-                POST /api/v1/ml/channel/predict
-                <br />
-                POST /api/v1/ml/ins/correct
-                <br />
-                POST /api/v1/ml/anomaly/detect
-              </code>
-            </div>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        </section>
+      ))}
+      <aside className="space-y-2 rounded-xl border bg-muted/30 p-5 text-sm leading-6">
+        <h2 className="font-semibold">Interpreting the vehicle experiments</h2>
+        <p>
+          The vehicle API uses analytical baselines by default. A trained model must be loaded
+          separately to run neural inference. Optional training jobs use synthetic examples and save
+          their results privately. Running a job leaves the active predictor unchanged.
+        </p>
+        <p>
+          Use the experiments for comparison and teaching. They have no field accuracy or navigation
+          safety guarantee.
+        </p>
+      </aside>
     </div>
   );
 }
