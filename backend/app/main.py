@@ -39,6 +39,8 @@ from app.ocean_ai.api import router as ocean_ai_router
 from app.ocean_ai.field_guide import router as guide_router
 from app.ocean_ai.terminology import router as terminology_router
 from app.ocean_ai.unit_api import router as units_router
+from app.reanalysis.api import router as reanalysis_router
+from app.reanalysis.outlook import router as outlook_router
 from app.relief.api import router as relief_router
 from app.storms.api import router as storm_router
 from app.wave_model.api import router as wave_router
@@ -147,6 +149,8 @@ app.include_router(terminology_router, prefix=settings.API_V1_PREFIX)
 app.include_router(units_router, prefix=settings.API_V1_PREFIX)
 app.include_router(relief_router, prefix=settings.API_V1_PREFIX)
 app.include_router(storm_router, prefix=settings.API_V1_PREFIX)
+app.include_router(reanalysis_router, prefix=settings.API_V1_PREFIX)
+app.include_router(outlook_router, prefix=settings.API_V1_PREFIX)
 app.include_router(wave_router, prefix=settings.API_V1_PREFIX)
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(organizations.router, prefix=settings.API_V1_PREFIX)

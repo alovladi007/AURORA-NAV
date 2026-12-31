@@ -1,0 +1,1208 @@
+{
+  "schema": 1,
+  "quantity": "Monthly sea-level pressure, hPa",
+  "difference": "NCEP/NCAR R1 grid minus NDBC buoy",
+  "first": 2005,
+  "last": 2025,
+  "minimum_hourly_percent": 95,
+  "required_utc_bins_each_day": [
+    0,
+    6,
+    12,
+    18
+  ],
+  "buoys": {
+    "name": "NOAA National Data Buoy Center · historical standard meteorological observations",
+    "url": "https://dods.ndbc.noaa.gov/thredds/catalog/data/stdmet/catalog.html",
+    "index_sha256": "944827757f4c498a8f243c9033ea43d7e005e2e98fa60616a2f1974e31244fcb"
+  },
+  "reanalysis": {
+    "name": "NCEP/NCAR Reanalysis 1, provided by NOAA PSL, Boulder, Colorado, USA",
+    "url": "https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html",
+    "index_sha256": "416410427d88697a5e9469ce70c54b4b5c29456f0ff3b96650d3cb3e023b1463",
+    "slp_sha256": "98a7862b7ecae6e801becab7711d41f30575f23e514e3666cc318835e25e0998"
+  },
+  "station_years": 268,
+  "pooled": {
+    "station_months": 3216,
+    "month_counts": {
+      "paired": 2006,
+      "no_pressure": 380,
+      "low_hourly_coverage": 278,
+      "missing_synoptic_bins": 552
+    },
+    "pressure_hours": 1976892,
+    "paired_synoptic_bins": 244076,
+    "mean_sampling_shift_hpa": -0.045420310663566575,
+    "pairs": 2006,
+    "bias_hpa": 0.1002652250687428,
+    "median_difference_hpa": 0.13836021505386498,
+    "mae_hpa": 0.3789330540147668,
+    "rmse_hpa": 0.4949583865429832
+  },
+  "equal_grid_month": {
+    "nodes": 14,
+    "shared_grid_months": 143,
+    "pairs": 1786,
+    "bias_hpa": 0.0853677701766713,
+    "median_difference_hpa": 0.127818100358373,
+    "mae_hpa": 0.37725093616710975,
+    "rmse_hpa": 0.4800113450727724
+  },
+  "stations": [
+    {
+      "station": "41040",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41040",
+      "metadata_sha256": "460369bdb1e308825519eb8106d7ddde83f58c57831efff76e01b68e875c8b44",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [],
+      "nodes": [
+        {
+          "lat": 15.0,
+          "lon": -52.5,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        77.92,
+        103.78
+      ],
+      "station_months": 252,
+      "month_counts": {
+        "paired": 124,
+        "no_pressure": 37,
+        "low_hourly_coverage": 26,
+        "missing_synoptic_bins": 65
+      },
+      "pressure_hours": 146200,
+      "paired_synoptic_bins": 15088,
+      "mean_sampling_shift_hpa": -0.025327021131107953,
+      "pairs": 124,
+      "bias_hpa": 0.027578226853002492,
+      "median_difference_hpa": 0.012836021505336248,
+      "mae_hpa": 0.20769526677961384,
+      "rmse_hpa": 0.27184913399685084
+    },
+    {
+      "station": "41043",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41043",
+      "metadata_sha256": "fb9e937927a08199a0087ea153083009a0e9ae966eeafa8a20742c4f733246fe",
+      "years": [
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006
+      ],
+      "nodes": [
+        {
+          "lat": 20.0,
+          "lon": -65.0,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        109.98,
+        126.76
+      ],
+      "station_months": 228,
+      "month_counts": {
+        "paired": 147,
+        "no_pressure": 11,
+        "low_hourly_coverage": 11,
+        "missing_synoptic_bins": 59
+      },
+      "pressure_hours": 154483,
+      "paired_synoptic_bins": 17872,
+      "mean_sampling_shift_hpa": -0.04836072406535364,
+      "pairs": 147,
+      "bias_hpa": -0.7347751460878836,
+      "median_difference_hpa": -0.7619354838710706,
+      "mae_hpa": 0.7480746486846196,
+      "rmse_hpa": 0.8598259814201393
+    },
+    {
+      "station": "41044",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41044",
+      "metadata_sha256": "e54eaad73e7552bd45fe983a504ddef717cfc85b8fa03ca26f3f089c96d74670",
+      "years": [
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006,
+        2007,
+        2008
+      ],
+      "nodes": [
+        {
+          "lat": 22.5,
+          "lon": -57.5,
+          "years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        149.48,
+        157.43
+      ],
+      "station_months": 204,
+      "month_counts": {
+        "paired": 146,
+        "no_pressure": 4,
+        "low_hourly_coverage": 14,
+        "missing_synoptic_bins": 40
+      },
+      "pressure_hours": 142005,
+      "paired_synoptic_bins": 17768,
+      "mean_sampling_shift_hpa": -0.03227758870388607,
+      "pairs": 146,
+      "bias_hpa": 0.29146335630951614,
+      "median_difference_hpa": 0.28314516129046297,
+      "mae_hpa": 0.3320288456515158,
+      "rmse_hpa": 0.41378007683727086
+    },
+    {
+      "station": "41046",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41046",
+      "metadata_sha256": "1be65df85d618c56ad37785f5c6abbbd8d59a17d5ba637c89cd5a8b01ee403f7",
+      "years": [
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006
+      ],
+      "nodes": [
+        {
+          "lat": 25.0,
+          "lon": -70.0,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010,
+            2011
+          ]
+        },
+        {
+          "lat": 25.0,
+          "lon": -67.5,
+          "years": [
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        151.51,
+        159.16
+      ],
+      "station_months": 228,
+      "month_counts": {
+        "paired": 143,
+        "no_pressure": 20,
+        "low_hourly_coverage": 20,
+        "missing_synoptic_bins": 45
+      },
+      "pressure_hours": 145617,
+      "paired_synoptic_bins": 17392,
+      "mean_sampling_shift_hpa": -0.046055981763371084,
+      "pairs": 143,
+      "bias_hpa": 0.3914633322739689,
+      "median_difference_hpa": 0.42333333333340306,
+      "mae_hpa": 0.4462440891514852,
+      "rmse_hpa": 0.5314700642170846
+    },
+    {
+      "station": "41047",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41047",
+      "metadata_sha256": "cc081e7eef1cd4296d283eb6dd909248aae0a2d0c7019f6c679386ba76a9051a",
+      "years": [
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006
+      ],
+      "nodes": [
+        {
+          "lat": 27.5,
+          "lon": -72.5,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        99.23,
+        109.64
+      ],
+      "station_months": 228,
+      "month_counts": {
+        "paired": 148,
+        "no_pressure": 30,
+        "low_hourly_coverage": 13,
+        "missing_synoptic_bins": 37
+      },
+      "pressure_hours": 138902,
+      "paired_synoptic_bins": 18004,
+      "mean_sampling_shift_hpa": -0.04427381942581467,
+      "pairs": 148,
+      "bias_hpa": -0.21317997582041537,
+      "median_difference_hpa": -0.2586290322579998,
+      "mae_hpa": 0.31741910788907274,
+      "rmse_hpa": 0.37006821025241143
+    },
+    {
+      "station": "41049",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41049",
+      "metadata_sha256": "249077212a6567c7b18d0d06cbda2b0302d7143422f57fd3febd4c8485fcf4da",
+      "years": [
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006,
+        2007,
+        2008
+      ],
+      "nodes": [
+        {
+          "lat": 27.5,
+          "lon": -62.5,
+          "years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        22.59,
+        50.74
+      ],
+      "station_months": 204,
+      "month_counts": {
+        "paired": 152,
+        "no_pressure": 11,
+        "low_hourly_coverage": 8,
+        "missing_synoptic_bins": 33
+      },
+      "pressure_hours": 138417,
+      "paired_synoptic_bins": 18492,
+      "mean_sampling_shift_hpa": -0.033563983760152225,
+      "pairs": 152,
+      "bias_hpa": -0.01031112089178072,
+      "median_difference_hpa": 0.00016129032258049847,
+      "mae_hpa": 0.25769600935040304,
+      "rmse_hpa": 0.3249484070809746
+    },
+    {
+      "station": "41052",
+      "provider": "CARICOOS via NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41052",
+      "metadata_sha256": "64c4335f15e6421224b6f0c23e69d4146ecc1534e95b82be2e67f26c3deb1e38",
+      "years": [
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010
+      ],
+      "nodes": [
+        {
+          "lat": 17.5,
+          "lon": -65.0,
+          "years": [
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        86.98,
+        87.19
+      ],
+      "station_months": 180,
+      "month_counts": {
+        "paired": 127,
+        "no_pressure": 13,
+        "low_hourly_coverage": 25,
+        "missing_synoptic_bins": 15
+      },
+      "pressure_hours": 115550,
+      "paired_synoptic_bins": 15456,
+      "mean_sampling_shift_hpa": -0.05483202297599528,
+      "pairs": 127,
+      "bias_hpa": 0.480860646208166,
+      "median_difference_hpa": 0.4975000000000591,
+      "mae_hpa": 0.4846791205117796,
+      "rmse_hpa": 0.5588279669831955
+    },
+    {
+      "station": "41053",
+      "provider": "CARICOOS via NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41053",
+      "metadata_sha256": "f4831a17ec1a58078544133aed42d52b3fe2cbe36d168415749b8a5923a6a556",
+      "years": [
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009
+      ],
+      "nodes": [
+        {
+          "lat": 17.5,
+          "lon": -65.0,
+          "years": [
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        158.87,
+        159.02
+      ],
+      "station_months": 192,
+      "month_counts": {
+        "paired": 152,
+        "no_pressure": 8,
+        "low_hourly_coverage": 20,
+        "missing_synoptic_bins": 12
+      },
+      "pressure_hours": 128202,
+      "paired_synoptic_bins": 18488,
+      "mean_sampling_shift_hpa": -0.05718593874783252,
+      "pairs": 152,
+      "bias_hpa": 0.03559990293098954,
+      "median_difference_hpa": 0.024112903225727678,
+      "mae_hpa": 0.23198749140996935,
+      "rmse_hpa": 0.28288975422144047
+    },
+    {
+      "station": "41056",
+      "provider": "CARICOOS via NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41056",
+      "metadata_sha256": "b0049894de45ac46d82d8b22684d4f5df181ff5e981155eba80ef3a20daa64fa",
+      "years": [
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012
+      ],
+      "nodes": [
+        {
+          "lat": 17.5,
+          "lon": -65.0,
+          "years": [
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        97.27,
+        97.83
+      ],
+      "station_months": 156,
+      "month_counts": {
+        "paired": 103,
+        "no_pressure": 14,
+        "low_hourly_coverage": 21,
+        "missing_synoptic_bins": 18
+      },
+      "pressure_hours": 96065,
+      "paired_synoptic_bins": 12532,
+      "mean_sampling_shift_hpa": -0.05806352135593964,
+      "pairs": 103,
+      "bias_hpa": 0.1446922204360168,
+      "median_difference_hpa": 0.19000000000005457,
+      "mae_hpa": 0.35810000979666795,
+      "rmse_hpa": 0.7073221845058327
+    },
+    {
+      "station": "42056",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42056",
+      "metadata_sha256": "de94472dd2fbc3035e9edf2bde92899430045b971377c6826a5653d7b5325f3e",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [],
+      "nodes": [
+        {
+          "lat": 20.0,
+          "lon": -85.0,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        15.31,
+        26.61
+      ],
+      "station_months": 252,
+      "month_counts": {
+        "paired": 139,
+        "no_pressure": 43,
+        "low_hourly_coverage": 26,
+        "missing_synoptic_bins": 44
+      },
+      "pressure_hours": 144529,
+      "paired_synoptic_bins": 16932,
+      "mean_sampling_shift_hpa": -0.036312410178025174,
+      "pairs": 139,
+      "bias_hpa": -0.022886750189872043,
+      "median_difference_hpa": -0.009838709677524093,
+      "mae_hpa": 0.2849363849139943,
+      "rmse_hpa": 0.3398792534380735
+    },
+    {
+      "station": "42057",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42057",
+      "metadata_sha256": "802328e13fb48c79b678e3f1567fe3ee91af5270f60be06a990f653313a8d59f",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2021,
+        2022
+      ],
+      "nodes": [
+        {
+          "lat": 15.0,
+          "lon": -80.0,
+          "years": [
+            2005
+          ]
+        },
+        {
+          "lat": 17.5,
+          "lon": -82.5,
+          "years": [
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        1.55,
+        132.08
+      ],
+      "station_months": 228,
+      "month_counts": {
+        "paired": 127,
+        "no_pressure": 50,
+        "low_hourly_coverage": 17,
+        "missing_synoptic_bins": 34
+      },
+      "pressure_hours": 124951,
+      "paired_synoptic_bins": 15456,
+      "mean_sampling_shift_hpa": -0.041469483887071626,
+      "pairs": 127,
+      "bias_hpa": 0.2752284852394011,
+      "median_difference_hpa": 0.22822580645151902,
+      "mae_hpa": 0.3119546001202061,
+      "rmse_hpa": 0.406107976918727
+    },
+    {
+      "station": "42058",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42058",
+      "metadata_sha256": "b4bdff2adc1659fcf81754f4744b16f9f8aa15fd74b961bf29c429afbd41dd81",
+      "years": [
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2010,
+        2022
+      ],
+      "nodes": [
+        {
+          "lat": 15.0,
+          "lon": -75.0,
+          "years": [
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        2.47,
+        71.17
+      ],
+      "station_months": 228,
+      "month_counts": {
+        "paired": 113,
+        "no_pressure": 49,
+        "low_hourly_coverage": 24,
+        "missing_synoptic_bins": 42
+      },
+      "pressure_hours": 122404,
+      "paired_synoptic_bins": 13760,
+      "mean_sampling_shift_hpa": -0.047573238663185254,
+      "pairs": 113,
+      "bias_hpa": 0.33559748868785,
+      "median_difference_hpa": 0.34822580645175094,
+      "mae_hpa": 0.4212072451855812,
+      "rmse_hpa": 0.5188772277129193
+    },
+    {
+      "station": "42059",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42059",
+      "metadata_sha256": "ddedb55b139a1ed6d7b333b60d5f6c438895e15258ef3cef4a162a7933dd7468",
+      "years": [
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006
+      ],
+      "nodes": [
+        {
+          "lat": 15.0,
+          "lon": -67.5,
+          "years": [
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        0.79,
+        33.41
+      ],
+      "station_months": 228,
+      "month_counts": {
+        "paired": 131,
+        "no_pressure": 51,
+        "low_hourly_coverage": 17,
+        "missing_synoptic_bins": 29
+      },
+      "pressure_hours": 121870,
+      "paired_synoptic_bins": 15952,
+      "mean_sampling_shift_hpa": -0.05617963535678167,
+      "pairs": 131,
+      "bias_hpa": -0.15928803925683457,
+      "median_difference_hpa": -0.0954838709676551,
+      "mae_hpa": 0.3515008254658287,
+      "rmse_hpa": 0.4721794198694827
+    },
+    {
+      "station": "42060",
+      "provider": "NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42060",
+      "metadata_sha256": "e68715b452d60e5ca60406d9751b8085bac4987571a6dedbed0e6c586f5af433",
+      "years": [
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006,
+        2007,
+        2008
+      ],
+      "nodes": [
+        {
+          "lat": 17.5,
+          "lon": -62.5,
+          "years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        147.73,
+        167.8
+      ],
+      "station_months": 204,
+      "month_counts": {
+        "paired": 123,
+        "no_pressure": 27,
+        "low_hourly_coverage": 11,
+        "missing_synoptic_bins": 43
+      },
+      "pressure_hours": 124286,
+      "paired_synoptic_bins": 14972,
+      "mean_sampling_shift_hpa": -0.046137698985402,
+      "pairs": 123,
+      "bias_hpa": 0.4966359161704583,
+      "median_difference_hpa": 0.5072580645161224,
+      "mae_hpa": 0.5041833416447163,
+      "rmse_hpa": 0.5605894828435244
+    },
+    {
+      "station": "42085",
+      "provider": "CARICOOS via NOAA NDBC",
+      "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42085",
+      "metadata_sha256": "e5b5698b612df680659ab5e3bc14096ae4eb201b122fcf8569cf1c5a8c2b3d21",
+      "years": [
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "unarchived_years": [
+        2005,
+        2006,
+        2007,
+        2008
+      ],
+      "nodes": [
+        {
+          "lat": 17.5,
+          "lon": -67.5,
+          "years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ]
+        }
+      ],
+      "distance_range_km": [
+        110.0,
+        110.88
+      ],
+      "station_months": 204,
+      "month_counts": {
+        "paired": 131,
+        "no_pressure": 12,
+        "low_hourly_coverage": 25,
+        "missing_synoptic_bins": 36
+      },
+      "pressure_hours": 133411,
+      "paired_synoptic_bins": 15912,
+      "mean_sampling_shift_hpa": -0.057633702535778125,
+      "pairs": 131,
+      "bias_hpa": 0.3741279538758231,
+      "median_difference_hpa": 0.40919354838717936,
+      "mae_hpa": 0.4381600360512165,
+      "rmse_hpa": 0.503772659705722
+    }
+  ],
+  "cautions": [
+    "An hourly buoy mean can include reports up to an hour after the analysis instant.",
+    "The annual nominal location can change. A coarse grid node can be distant or over land.",
+    "The analysis may incorporate observations from the same network. These differences do not establish instrument or model accuracy.",
+    "The coverage screen can exclude severe weather. Nearby stations, shared nodes and successive months are dependent."
+  ]
+}

@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "model": "Pooled monthly anomaly ridge v1",
+  "train": [
+    1948,
+    1988
+  ],
+  "validation": [
+    1992,
+    2000
+  ],
+  "test": [
+    2001,
+    2025
+  ],
+  "training_targets": 77064,
+  "validation_targets": 26676,
+  "baselines": {
+    "climatology": "Local mean for the target calendar month across the 32 available training years within 1948–1990.",
+    "persistence": "Target climatology plus the previous month's local anomaly."
+  },
+  "notice": "Partial archive. Monthly normals use 32 training years. Complete lag histories allow 26 training and 9 validation target years. All 25 test years are present. Historical one-month backtest using NCEP/NCAR Reanalysis 1 from NOAA PSL. Grid nodes are modeled fields. Observing systems changed over time. Air at sigma 0.995 is distinct from sea surface temperature. No live forecasts or navigation guidance.",
+  "coverage": {
+    "years": [
+      1948,
+      1949,
+      1950,
+      1954,
+      1956,
+      1958,
+      1959,
+      1960,
+      1961,
+      1962,
+      1963,
+      1964,
+      1965,
+      1966,
+      1967,
+      1968,
+      1969,
+      1970,
+      1973,
+      1974,
+      1975,
+      1976,
+      1977,
+      1978,
+      1979,
+      1980,
+      1981,
+      1982,
+      1983,
+      1984,
+      1985,
+      1988,
+      1991,
+      1992,
+      1993,
+      1994,
+      1995,
+      1996,
+      1997,
+      1998,
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "missing_years": [
+      1951,
+      1952,
+      1953,
+      1955,
+      1957,
+      1971,
+      1972,
+      1986,
+      1987,
+      1989,
+      1990
+    ],
+    "training_years": [
+      1948,
+      1949,
+      1950,
+      1954,
+      1956,
+      1958,
+      1959,
+      1960,
+      1961,
+      1962,
+      1963,
+      1964,
+      1965,
+      1966,
+      1967,
+      1968,
+      1969,
+      1970,
+      1973,
+      1974,
+      1975,
+      1976,
+      1977,
+      1978,
+      1979,
+      1980,
+      1981,
+      1982,
+      1983,
+      1984,
+      1985,
+      1988
+    ],
+    "training_target_years": [
+      1949,
+      1950,
+      1959,
+      1960,
+      1961,
+      1962,
+      1963,
+      1964,
+      1965,
+      1966,
+      1967,
+      1968,
+      1969,
+      1970,
+      1974,
+      1975,
+      1976,
+      1977,
+      1978,
+      1979,
+      1980,
+      1981,
+      1982,
+      1983,
+      1984,
+      1985
+    ],
+    "validation_target_years": [
+      1992,
+      1993,
+      1994,
+      1995,
+      1996,
+      1997,
+      1998,
+      1999,
+      2000
+    ]
+  },
+  "nodes": 247,
+  "lead_months": 1,
+  "features": [
+    "local_slp_lag_1",
+    "local_air_lag_1",
+    "global_slp_lag_1",
+    "global_air_lag_1",
+    "belt_slp_lag_1",
+    "belt_air_lag_1",
+    "local_slp_lag_2",
+    "local_air_lag_2",
+    "global_slp_lag_2",
+    "global_air_lag_2",
+    "belt_slp_lag_2",
+    "belt_air_lag_2",
+    "local_slp_lag_3",
+    "local_air_lag_3",
+    "global_slp_lag_3",
+    "global_air_lag_3",
+    "belt_slp_lag_3",
+    "belt_air_lag_3",
+    "local_slp_lag_6",
+    "local_air_lag_6",
+    "global_slp_lag_6",
+    "global_air_lag_6",
+    "belt_slp_lag_6",
+    "belt_air_lag_6",
+    "local_slp_lag_12",
+    "local_air_lag_12",
+    "global_slp_lag_12",
+    "global_air_lag_12",
+    "belt_slp_lag_12",
+    "belt_air_lag_12"
+  ],
+  "penalties": [
+    10.0,
+    1.0,
+    0.1,
+    0.01,
+    0.001,
+    0.0001
+  ],
+  "comparison": "Scores pool 247 nodes and all months in 2001–2025. Positive gain means lower ridge MAE. Intervals are paired 95% year-block bootstrap estimates of MAE gain in field units.",
+  "bootstrap": {
+    "unit": "calendar year",
+    "draws": 4096,
+    "seed": 1948,
+    "coverage": 0.95
+  },
+  "data_sha256": {
+    "index.json": "416410427d88697a5e9469ce70c54b4b5c29456f0ff3b96650d3cb3e023b1463",
+    "slp.npz": "98a7862b7ecae6e801becab7711d41f30575f23e514e3666cc318835e25e0998",
+    "air.npz": "1ca4455ac4d2fdd4157459111283c7cba9b71163595ec35034ba8c30ebc21036"
+  },
+  "code_sha256": "f888343f29c59819558920256d951468cf3c81fc5255a79032407aa368528c32",
+  "numpy": "2.3.5",
+  "python": "3.12.16",
+  "fields": {
+    "slp": {
+      "name": "Mean sea level pressure",
+      "unit": "hPa",
+      "penalty": 0.1,
+      "validation_mae": [
+        0.780980571235932,
+        0.7519048938508796,
+        0.7497639812140995,
+        0.7529421371967426,
+        0.7534729185734194,
+        0.7535291555981588
+      ],
+      "scores": {
+        "n": 74100,
+        "climatology": {
+          "mae": 0.7854177209851559,
+          "rmse": 1.0908611138799136,
+          "gain": 0.04249273103869951,
+          "gain_pct": 5.410207829968558,
+          "interval": [
+            0.01823330485448516,
+            0.06742081731173621
+          ]
+        },
+        "persistence": {
+          "mae": 0.8798656460863699,
+          "rmse": 1.2650810136513517,
+          "gain": 0.13694065613991338,
+          "gain_pct": 15.563814401553635,
+          "interval": [
+            0.09325635331209821,
+            0.18019876522729972
+          ]
+        },
+        "ridge": {
+          "mae": 0.7429249899464565,
+          "rmse": 1.0437220334727766
+        }
+      },
+      "annual_mae": [
+        {
+          "year": 2001,
+          "climatology": 0.818734606950069,
+          "persistence": 1.1370139591767867,
+          "ridge": 0.7624551276227983
+        },
+        {
+          "year": 2002,
+          "climatology": 0.7407544703103918,
+          "persistence": 0.8034062921727435,
+          "ridge": 0.6701704143338797
+        },
+        {
+          "year": 2003,
+          "climatology": 0.6644363613360345,
+          "persistence": 0.7774365300269929,
+          "ridge": 0.6190115995047115
+        },
+        {
+          "year": 2004,
+          "climatology": 0.822618294534415,
+          "persistence": 0.9505670124831317,
+          "ridge": 0.7682149460221801
+        },
+        {
+          "year": 2005,
+          "climatology": 0.9345930330634301,
+          "persistence": 0.8797707911605958,
+          "ridge": 0.8198809489408357
+        },
+        {
+          "year": 2006,
+          "climatology": 0.6590374072199734,
+          "persistence": 0.8070308282726044,
+          "ridge": 0.6774761622101603
+        },
+        {
+          "year": 2007,
+          "climatology": 0.5895957742914998,
+          "persistence": 0.8210870023616704,
+          "ridge": 0.5900150042472052
+        },
+        {
+          "year": 2008,
+          "climatology": 0.8126977901484435,
+          "persistence": 0.8761669197030978,
+          "ridge": 0.7664007479779923
+        },
+        {
+          "year": 2009,
+          "climatology": 0.7709813596491245,
+          "persistence": 0.8828169281376494,
+          "ridge": 0.7177854124974211
+        },
+        {
+          "year": 2010,
+          "climatology": 1.1517919197031066,
+          "persistence": 0.8231039136302285,
+          "ridge": 0.956493652598042
+        },
+        {
+          "year": 2011,
+          "climatology": 0.8483103491902884,
+          "persistence": 0.907772014170041,
+          "ridge": 0.83187707101494
+        },
+        {
+          "year": 2012,
+          "climatology": 0.7188986589068853,
+          "persistence": 0.9157173582996011,
+          "ridge": 0.7413899289445398
+        },
+        {
+          "year": 2013,
+          "climatology": 0.6477500843454793,
+          "persistence": 0.9836523701079617,
+          "ridge": 0.7052142681043088
+        },
+        {
+          "year": 2014,
+          "climatology": 0.6216883856275296,
+          "persistence": 0.768603871457492,
+          "ridge": 0.5884657727664037
+        },
+        {
+          "year": 2015,
+          "climatology": 0.9304206730769212,
+          "persistence": 0.8687346069500679,
+          "ridge": 0.8814315208090066
+        },
+        {
+          "year": 2016,
+          "climatology": 0.747940283400807,
+          "persistence": 1.0559710273279357,
+          "ridge": 0.7323121310418629
+        },
+        {
+          "year": 2017,
+          "climatology": 0.5574255651147119,
+          "persistence": 0.7901577260458849,
+          "ridge": 0.6511184762184444
+        },
+        {
+          "year": 2018,
+          "climatology": 1.0765344551282021,
+          "persistence": 1.1617242324561325,
+          "ridge": 0.9511554594553152
+        },
+        {
+          "year": 2019,
+          "climatology": 0.7060985998650494,
+          "persistence": 0.7513202176113297,
+          "ridge": 0.5855245520624803
+        },
+        {
+          "year": 2020,
+          "climatology": 0.8726349527665315,
+          "persistence": 0.8584741902833998,
+          "ridge": 0.8257673315794313
+        },
+        {
+          "year": 2021,
+          "climatology": 0.6507449814439947,
+          "persistence": 0.8184086116734187,
+          "ridge": 0.6318034036009055
+        },
+        {
+          "year": 2022,
+          "climatology": 0.6490804234143063,
+          "persistence": 0.7519852817139036,
+          "ridge": 0.6620447309649585
+        },
+        {
+          "year": 2023,
+          "climatology": 1.0340996120107957,
+          "persistence": 0.7980880988529048,
+          "ridge": 0.9059425525164303
+        },
+        {
+          "year": 2024,
+          "climatology": 0.9751883012820515,
+          "persistence": 1.0006408147773236,
+          "ridge": 0.8960372873359786
+        },
+        {
+          "year": 2025,
+          "climatology": 0.6333866818488568,
+          "persistence": 0.8069905533063474,
+          "ridge": 0.635136246291179
+        }
+      ]
+    },
+    "air": {
+      "name": "Air temperature at sigma 0.995",
+      "unit": "°C",
+      "penalty": 0.0001,
+      "validation_mae": [
+        0.4074846739430865,
+        0.35304504913227014,
+        0.33009325781973475,
+        0.3270299237796518,
+        0.3267456144920354,
+        0.32671772206791216
+      ],
+      "scores": {
+        "n": 74100,
+        "climatology": {
+          "mae": 0.7741256916329284,
+          "rmse": 0.9539142340205256,
+          "gain": 0.4216511590521291,
+          "gain_pct": 54.4680487431834,
+          "interval": [
+            0.3284183048231417,
+            0.5231934929825288
+          ]
+        },
+        "persistence": {
+          "mae": 0.3794868421052632,
+          "rmse": 0.5627055271122758,
+          "gain": 0.027012309524463814,
+          "gain_pct": 7.118114919244305,
+          "interval": [
+            0.012013557801299996,
+            0.0394591727471375
+          ]
+        },
+        "ridge": {
+          "mae": 0.35247453258079936,
+          "rmse": 0.5026913078194954
+        }
+      },
+      "annual_mae": [
+        {
+          "year": 2001,
+          "climatology": 0.5070238697705803,
+          "persistence": 0.4420569753711201,
+          "ridge": 0.38643895639418063
+        },
+        {
+          "year": 2002,
+          "climatology": 0.4503850371120108,
+          "persistence": 0.300861589068826,
+          "ridge": 0.27394002824870445
+        },
+        {
+          "year": 2003,
+          "climatology": 0.5629225708502025,
+          "persistence": 0.41482224190283395,
+          "ridge": 0.3603325412796896
+        },
+        {
+          "year": 2004,
+          "climatology": 0.4392440536437248,
+          "persistence": 0.3929870951417005,
+          "ridge": 0.3505917731839998
+        },
+        {
+          "year": 2005,
+          "climatology": 0.7076069078947369,
+          "persistence": 0.35505862010796213,
+          "ridge": 0.3608117138904569
+        },
+        {
+          "year": 2006,
+          "climatology": 0.5891091008771929,
+          "persistence": 0.33731971153846163,
+          "ridge": 0.3001633464908264
+        },
+        {
+          "year": 2007,
+          "climatology": 0.6382882085020243,
+          "persistence": 0.3282283232118755,
+          "ridge": 0.310693271524971
+        },
+        {
+          "year": 2008,
+          "climatology": 0.46467548076923065,
+          "persistence": 0.3728702766531715,
+          "ridge": 0.32495429412434645
+        },
+        {
+          "year": 2009,
+          "climatology": 0.661464448380567,
+          "persistence": 0.3933242661943321,
+          "ridge": 0.3597301557770645
+        },
+        {
+          "year": 2010,
+          "climatology": 0.9446177041160596,
+          "persistence": 0.44389486336032397,
+          "ridge": 0.4864369294299436
+        },
+        {
+          "year": 2011,
+          "climatology": 0.6085975455465588,
+          "persistence": 0.411271508097166,
+          "ridge": 0.3598325451728778
+        },
+        {
+          "year": 2012,
+          "climatology": 0.624622343117409,
+          "persistence": 0.38901252530364366,
+          "ridge": 0.32776581475628047
+        },
+        {
+          "year": 2013,
+          "climatology": 0.6506585273279352,
+          "persistence": 0.42326564608636996,
+          "ridge": 0.3707487442985585
+        },
+        {
+          "year": 2014,
+          "climatology": 0.674432987516869,
+          "persistence": 0.3780855684885292,
+          "ridge": 0.32755090395784714
+        },
+        {
+          "year": 2015,
+          "climatology": 0.9411814692982455,
+          "persistence": 0.38906271086369787,
+          "ridge": 0.3746740440292314
+        },
+        {
+          "year": 2016,
+          "climatology": 0.9762955465587043,
+          "persistence": 0.37940156882591075,
+          "ridge": 0.32813006607647205
+        },
+        {
+          "year": 2017,
+          "climatology": 0.7904991143724697,
+          "persistence": 0.32864477901484485,
+          "ridge": 0.31015680194083334
+        },
+        {
+          "year": 2018,
+          "climatology": 0.6169589237516869,
+          "persistence": 0.45084893724696373,
+          "ridge": 0.3894086890298123
+        },
+        {
+          "year": 2019,
+          "climatology": 0.9098595647773277,
+          "persistence": 0.3883565283400807,
+          "ridge": 0.3570554578373555
+        },
+        {
+          "year": 2020,
+          "climatology": 0.9047085863697705,
+          "persistence": 0.35297064777327947,
+          "ridge": 0.32393415190744884
+        },
+        {
+          "year": 2021,
+          "climatology": 0.7707338056680162,
+          "persistence": 0.3704765519568151,
+          "ridge": 0.3267705504168011
+        },
+        {
+          "year": 2022,
+          "climatology": 0.7998190789473684,
+          "persistence": 0.35325109649122816,
+          "ridge": 0.3139110725023819
+        },
+        {
+          "year": 2023,
+          "climatology": 1.508677462887989,
+          "persistence": 0.35799721659919026,
+          "ridge": 0.46441888011448884
+        },
+        {
+          "year": 2024,
+          "climatology": 1.489556131916329,
+          "persistence": 0.38005208333333323,
+          "ridge": 0.38428192165960423
+        },
+        {
+          "year": 2025,
+          "climatology": 1.1212038208502024,
+          "persistence": 0.35304972165991894,
+          "ridge": 0.33913066047580714
+        }
+      ]
+    }
+  },
+  "source_url": "https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.html",
+  "weights_sha256": "4ed824eae4638e1553b3c832dc0727df41afed0af65227d7bd4e4c16eb12fa65"
+}

@@ -45,6 +45,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+climate = ["h5py>=3.11"]
 ml = ["tensorflow>=2.13.0", "torch>=2.0.0"]
 dev = [
     "PyYAML>=6.0.1",
@@ -62,6 +63,7 @@ where = ["."]
 include = ["app*"]
 
 [tool.setuptools.package-data]
+"app.reanalysis" = ["data/*.npz", "data/*.json", "data/outlook/*.npz", "data/outlook/*.json"]
 "app.wave_model" = ["data/*.npz", "data/*.json"]
 "app.ocean_ai" = ["data/*", "data/wide/*.npz", "data/wide/*.json", "data/units/*.json", "data/units/*.npz"]
 "app.buoys" = ["data/*.npz", "data/*.json"]
