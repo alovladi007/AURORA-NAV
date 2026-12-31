@@ -11,6 +11,7 @@ The SensorManager feeds data to the EKF navigation filter.
 
 import json
 import logging
+import math
 import os
 import threading
 import time
@@ -19,7 +20,13 @@ from enum import Enum
 from typing import Any, Callable, Dict, List, Optional
 
 from .acoustic_modem import EvoLogicsModem, SimulatedAcousticModem
-from .base import SensorConfig, SensorDriver, SensorType
+from .base import (
+    EthernetSensorDriver,
+    SensorConfig,
+    SensorDriver,
+    SensorType,
+    SerialSensorDriver,
+)
 from .dvl import NortekDVL, SimulatedDVL, TeledyneDVL
 from .ins import KVH1750, PhinsINS, SBGEllipse, SimulatedINS
 
@@ -35,6 +42,7 @@ class OperationMode(Enum):
 @dataclass
 class SensorManagerConfig:
     """Configuration for the sensor manager."""
+
     mode: OperationMode = OperationMode.SIMULATION
 
     # Hardware configurations (used when mode is HARDWARE or HYBRID)
@@ -54,6 +62,11 @@ class SensorManagerConfig:
     # Data logging
     log_sensor_data: bool = True
     log_file: str = "sensor_log.jsonl"
+
+    # Per-manager overrides. Deployment defaults are read only for enabled hardware.
+    ins_driver: Optional[str] = None
+    dvl_driver: Optional[str] = None
+    modem_driver: Optional[str] = None
 
 
 class SensorManager:
@@ -83,8 +96,80 @@ class SensorManager:
         "simulated": SimulatedAcousticModem,
     }
 
+    DEFAULT_DRIVERS = {"ins": "phins", "dvl": "teledyne", "modem": "evologics"}
+    SENSOR_TYPES = {
+        "ins": SensorType.INS,
+        "dvl": SensorType.DVL,
+        "modem": SensorType.ACOUSTIC_MODEM,
+    }
+
+    @classmethod
+    def driver_registry(cls):
+        return {"ins": cls.INS_DRIVERS, "dvl": cls.DVL_DRIVERS, "modem": cls.MODEM_DRIVERS}
+
+    @classmethod
+    def resolve_drivers(cls, config: SensorManagerConfig) -> Dict[str, str]:
+        """Validate every selection before creating any drivers or opening the log."""
+        if not isinstance(config.mode, OperationMode):
+            raise ValueError("Unsupported operation mode")
+        if not math.isfinite(config.update_rate_hz) or config.update_rate_hz <= 0:
+            raise ValueError("Update rate must be finite and positive")
+        if config.imu_grade not in SimulatedINS.IMU_GRADES:
+            raise ValueError("Unsupported IMU grade")
+
+        selected = {}
+        for key, registry in cls.driver_registry().items():
+            name = getattr(config, f"{key}_driver")
+            sensor = getattr(config, f"{key}_config")
+            enabled = getattr(config, f"use_hardware_{key}")
+            if name is not None and name not in registry:
+                raise ValueError(f"Unsupported {key} driver")
+            if config.mode is OperationMode.SIMULATION or (
+                config.mode is OperationMode.HYBRID and not enabled
+            ):
+                if enabled or sensor is not None or name not in (None, "simulated"):
+                    raise ValueError(f"Hardware is disabled for {key} in this configuration")
+                selected[key] = "simulated"
+                continue
+
+            if sensor is None:
+                if enabled or name is not None:
+                    raise ValueError(f"Missing connection settings for {key}")
+                continue
+            if sensor.sensor_type is not cls.SENSOR_TYPES[key]:
+                raise ValueError(f"Wrong sensor type for {key}")
+            if name is None:
+                name = os.getenv(f"{key.upper()}_DRIVER", cls.DEFAULT_DRIVERS[key])
+            if name not in registry or name == "simulated":
+                raise ValueError(f"Unsupported {key} hardware driver")
+
+            driver = registry[name]
+            if issubclass(driver, EthernetSensorDriver):
+                if (
+                    sensor.port is not None
+                    or not sensor.ip_address
+                    or not sensor.ip_address.strip()
+                    or not sensor.tcp_port
+                    or not 1 <= sensor.tcp_port <= 65535
+                ):
+                    raise ValueError(f"{key} driver requires an Ethernet address and TCP port")
+            elif issubclass(driver, SerialSensorDriver):
+                if (
+                    sensor.ip_address is not None
+                    or sensor.tcp_port is not None
+                    or not sensor.port
+                    or not sensor.port.strip()
+                    or sensor.baudrate <= 0
+                ):
+                    raise ValueError(f"{key} driver requires a serial port and positive baud rate")
+            selected[key] = name
+        if not selected:
+            raise ValueError("Hardware mode requires at least one configured sensor")
+        return selected
+
     def __init__(self, config: SensorManagerConfig = None):
         self.config = config or SensorManagerConfig()
+        self.selected_drivers = self.resolve_drivers(self.config)
 
         # Active sensors
         self.ins: Optional[SensorDriver] = None
@@ -105,89 +190,19 @@ class SensorManager:
         self.latest_dvl_data: Dict[str, Any] = {}
         self.latest_modem_data: Dict[str, Any] = {}
 
-        # Data logging
+        registry = self.driver_registry()
+        for key, name in self.selected_drivers.items():
+            sensor = getattr(self.config, f"{key}_config")
+            options = {}
+            if name == "simulated":
+                sensor = SensorConfig(sensor_type=self.SENSOR_TYPES[key])
+                if key == "ins":
+                    options["imu_grade"] = self.config.imu_grade
+            setattr(self, key, registry[key][name](sensor, **options))
+
         self._log_file = None
         if self.config.log_sensor_data:
-            self._log_file = open(self.config.log_file, 'a')
-
-        # Initialize based on mode
-        self._initialize_sensors()
-
-    def _initialize_sensors(self):
-        """Initialize sensors based on operation mode."""
-        mode = self.config.mode
-
-        logger.info(f"Initializing SensorManager in {mode.value} mode")
-
-        if mode == OperationMode.SIMULATION:
-            self._init_simulated_sensors()
-        elif mode == OperationMode.HARDWARE:
-            self._init_hardware_sensors()
-        elif mode == OperationMode.HYBRID:
-            self._init_hybrid_sensors()
-
-    def _init_simulated_sensors(self):
-        """Initialize all simulated sensors."""
-        ins_config = SensorConfig(sensor_type=SensorType.INS)
-        dvl_config = SensorConfig(sensor_type=SensorType.DVL)
-        modem_config = SensorConfig(sensor_type=SensorType.ACOUSTIC_MODEM)
-
-        self.ins = SimulatedINS(ins_config, imu_grade=self.config.imu_grade)
-        self.dvl = SimulatedDVL(dvl_config)
-        self.modem = SimulatedAcousticModem(modem_config)
-
-        logger.info("Initialized simulated sensors")
-
-    def _init_hardware_sensors(self):
-        """Initialize all hardware sensors."""
-        if self.config.ins_config:
-            driver_name = os.environ.get("INS_DRIVER", "phins")
-            driver_class = self.INS_DRIVERS.get(driver_name, PhinsINS)
-            self.ins = driver_class(self.config.ins_config)
-            logger.info(f"Initialized hardware INS: {driver_name}")
-
-        if self.config.dvl_config:
-            driver_name = os.environ.get("DVL_DRIVER", "teledyne")
-            driver_class = self.DVL_DRIVERS.get(driver_name, TeledyneDVL)
-            self.dvl = driver_class(self.config.dvl_config)
-            logger.info(f"Initialized hardware DVL: {driver_name}")
-
-        if self.config.modem_config:
-            driver_name = os.environ.get("MODEM_DRIVER", "evologics")
-            driver_class = self.MODEM_DRIVERS.get(driver_name, EvoLogicsModem)
-            self.modem = driver_class(self.config.modem_config)
-            logger.info(f"Initialized hardware modem: {driver_name}")
-
-    def _init_hybrid_sensors(self):
-        """Initialize mix of hardware and simulated sensors."""
-        # INS
-        if self.config.use_hardware_ins and self.config.ins_config:
-            driver_name = os.environ.get("INS_DRIVER", "phins")
-            driver_class = self.INS_DRIVERS.get(driver_name)
-            self.ins = driver_class(self.config.ins_config)
-        else:
-            ins_config = SensorConfig(sensor_type=SensorType.INS)
-            self.ins = SimulatedINS(ins_config, imu_grade=self.config.imu_grade)
-
-        # DVL
-        if self.config.use_hardware_dvl and self.config.dvl_config:
-            driver_name = os.environ.get("DVL_DRIVER", "teledyne")
-            driver_class = self.DVL_DRIVERS.get(driver_name)
-            self.dvl = driver_class(self.config.dvl_config)
-        else:
-            dvl_config = SensorConfig(sensor_type=SensorType.DVL)
-            self.dvl = SimulatedDVL(dvl_config)
-
-        # Modem
-        if self.config.use_hardware_modem and self.config.modem_config:
-            driver_name = os.environ.get("MODEM_DRIVER", "evologics")
-            driver_class = self.MODEM_DRIVERS.get(driver_name)
-            self.modem = driver_class(self.config.modem_config)
-        else:
-            modem_config = SensorConfig(sensor_type=SensorType.ACOUSTIC_MODEM)
-            self.modem = SimulatedAcousticModem(modem_config)
-
-        logger.info("Initialized hybrid sensors")
+            self._log_file = open(self.config.log_file, "a")
 
     def connect(self) -> Dict[str, bool]:
         """Connect all sensors."""
@@ -238,7 +253,9 @@ class SensorManager:
             self._threads.append(t)
 
         if self.modem:
-            t = threading.Thread(target=self._poll_sensor, args=(self.modem, "modem", interval * 10))
+            t = threading.Thread(
+                target=self._poll_sensor, args=(self.modem, "modem", interval * 10)
+            )
             t.daemon = True
             t.start()
             self._threads.append(t)
@@ -336,6 +353,7 @@ class SensorManager:
         health = {
             "mode": self.config.mode.value,
             "running": self._running,
+            "drivers": dict(self.selected_drivers),
             "sensors": {},
         }
 
@@ -358,16 +376,17 @@ class SensorManager:
     ):
         """Update simulated sensor true states."""
         if isinstance(self.ins, SimulatedINS):
-            if position or velocity or attitude:
-                self.ins.set_true_state(
-                    position or [0, 0, 0],
-                    velocity or [0, 0, 0],
-                    attitude or [0, 0, 0],
-                )
+            self.ins.set_true_state(
+                position if position is not None else self.ins.true_position,
+                velocity if velocity is not None else self.ins.true_velocity,
+                attitude if attitude is not None else self.ins.true_attitude,
+            )
 
         if isinstance(self.dvl, SimulatedDVL):
-            if velocity is not None:
-                self.dvl.set_true_state(velocity, altitude or 50.0)
+            self.dvl.set_true_state(
+                velocity if velocity is not None else self.dvl.true_velocity,
+                altitude if altitude is not None else self.dvl.true_altitude,
+            )
 
 
 # Factory function for easy creation
@@ -396,6 +415,8 @@ def create_sensor_manager(
         Configured SensorManager instance
     """
     if use_hardware:
+        if ins_ip is not None and ins_port is not None:
+            raise ValueError("Select only one INS transport")
         mode = OperationMode.HARDWARE
 
         ins_config = None

@@ -1,425 +1,141 @@
-# Hardware Integration Guide
+# Sensor simulation and hardware adapters
 
-This guide explains how to transition AURORA-NAV from simulation mode to real-world hardware operation with actual AUV sensors.
-
-## Table of Contents
-
-1. [Overview](#overview)
-2. [Supported Hardware](#supported-hardware)
-3. [Hardware Configuration](#hardware-configuration)
-4. [API Usage](#api-usage)
-5. [Sensor Wiring and Connections](#sensor-wiring-and-connections)
-6. [Calibration Procedures](#calibration-procedures)
-7. [Troubleshooting](#troubleshooting)
-
----
+Use the local simulator to exercise the inertial navigation system (INS), Doppler velocity log (DVL) and acoustic modem interfaces. The hardware classes are experimental protocol adapters. Registration alone does not establish compatibility with a particular instrument, firmware or message format. This guide covers software behavior and makes no claim of field readiness.
 
 ## Overview
 
-AURORA-NAV supports three operation modes:
+The [HTTP router](../backend/app/api/hardware.py) manages one [SensorManager](../backend/app/drivers/sensor_manager.py) per API process. The manager selects drivers, supports individual reads and can poll sensors in background threads.
 
-| Mode | Description | Use Case |
-|------|-------------|----------|
-| **Simulation** | All sensors are simulated | Development, testing, training |
-| **Hardware** | All sensors are real hardware | Production AUV deployment |
-| **Hybrid** | Mix of real and simulated | Testing individual sensors |
+| Mode | Drivers | HTTP access |
+|---|---|---|
+| `simulation` (default) | Three simulated sensors | Public while the process is uninitialized or running a simulation |
+| `hardware` | Only configured hardware adapters, with at least one required | Active global superadmin |
+| `hybrid` | The Python manager can select individual hardware adapters. The HTTP interface leaves all three simulated. | Active global superadmin |
 
-### Architecture
+**Sessions are shared within a process.** Another public client can change or replace a public simulation. Separate workers have independent sessions, and restarting the process loses its session. Use an isolated local process for the examples. Keep confidential data out of public simulations.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    AURORA-NAV Backend                        │
-├─────────────────────────────────────────────────────────────┤
-│                    Hardware API Layer                        │
-│    /api/v1/hardware/init, /connect, /read, /stream          │
-├─────────────────────────────────────────────────────────────┤
-│                    Sensor Manager                            │
-│    - Unified interface for all sensors                       │
-│    - Thread-safe polling                                     │
-│    - Data logging                                            │
-├─────────────────────────────────────────────────────────────┤
-│               Hardware Drivers                               │
-│  ┌─────────┐  ┌─────────┐  ┌─────────────────┐              │
-│  │   INS   │  │   DVL   │  │ Acoustic Modem  │              │
-│  │ Drivers │  │ Drivers │  │    Drivers      │              │
-│  └────┬────┘  └────┬────┘  └───────┬─────────┘              │
-│       │            │               │                         │
-├───────┼────────────┼───────────────┼─────────────────────────┤
-│       ▼            ▼               ▼                         │
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │           Physical Hardware Layer                    │    │
-│  │  Serial Ports  │  Ethernet  │  USB  │  RS-422/485   │    │
-│  └─────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────┘
-```
+The access check covers both the requested and existing modes. Entering, reading, streaming, controlling, disconnecting or replacing a hardware or hybrid session requires an active superadmin with a valid bearer access token. This includes switching back to simulation. An organization admin role alone is insufficient. Driver descriptions remain public. Python library calls run directly in the caller's process and bypass the HTTP authorization layer.
 
----
+## Local simulation
 
-## Supported Hardware
+With the backend dependencies installed, run this Python example from the [backend directory](../backend). It creates its own simulated manager, leaves disk logging off and uses no API server, device files or network connections.
 
-### Inertial Navigation Systems (INS)
+```python
+from app.drivers import OperationMode, SensorManager, SensorManagerConfig
 
-| Manufacturer | Model | Interface | Driver |
-|--------------|-------|-----------|--------|
-| iXblue | PHINS | Ethernet (TCP 4001) | `phins` |
-| SBG Systems | Ellipse, Ekinox | Serial/Ethernet | `sbg` |
-| KVH | 1750 FOG | Serial (921600 baud) | `kvh` |
-
-### Doppler Velocity Logs (DVL)
-
-| Manufacturer | Model | Interface | Driver |
-|--------------|-------|-----------|--------|
-| Teledyne RDI | Workhorse, Pathfinder | Serial (9600-115200) | `teledyne` |
-| Nortek | DVL1000, DVL500 | Ethernet (TCP 9000) | `nortek` |
-| LinkQuest | NavQuest | Serial (115200) | `linkquest` |
-
-### Acoustic Modems
-
-| Manufacturer | Model | Interface | Driver |
-|--------------|-------|-----------|--------|
-| EvoLogics | S2C series | Ethernet (TCP 9200) | `evologics` |
-| LinkQuest | UWM series | Serial (9600) | `linkquest` |
-| Teledyne Benthos | ATM-900 | Serial (9600) | `benthos` |
-
----
-
-## Hardware Configuration
-
-### Environment Variables
-
-Set these before starting the backend:
-
-```bash
-# Operation mode
-export AURORA_HARDWARE_MODE=hardware  # simulation, hardware, or hybrid
-
-# INS Configuration
-export INS_DRIVER=phins
-export INS_IP=192.168.1.100
-export INS_PORT=4001
-
-# DVL Configuration
-export DVL_DRIVER=teledyne
-export DVL_SERIAL_PORT=/dev/ttyUSB0
-export DVL_BAUDRATE=9600
-
-# Acoustic Modem Configuration
-export MODEM_DRIVER=evologics
-export MODEM_IP=192.168.1.101
-export MODEM_PORT=9200
+manager = SensorManager(SensorManagerConfig(
+    mode=OperationMode.SIMULATION,
+    imu_grade="tactical",
+    log_sensor_data=False,
+))
+try:
+    print(manager.selected_drivers)
+    print(manager.connect())
+    manager.set_simulated_state(
+        position=[18.0, -66.0, 0.0],
+        velocity=[0.5, 0.0, 0.0],
+        attitude=[0.0, 0.0, 0.0],
+        altitude=12.0,
+    )
+    print(manager.read_ins())
+    print(manager.read_dvl())
+    print(manager.read_modem())
+finally:
+    manager.disconnect()
 ```
 
-### Docker Configuration
+Expect all three driver names to be `simulated`. INS and DVL readings vary because the models use random noise. The simulated DVL can report a missing bottom track. An empty simulated modem queue returns `{"type": "idle"}` with reading metadata. The supplied state stays fixed until changed, apart from the simulator's measurement noise and drift.
 
-For Docker deployment, mount serial devices and configure networking:
+## API usage
 
-```yaml
-# docker-compose.hardware.yml
-version: '3.8'
-services:
-  backend:
-    build: ./backend
-    ports:
-      - "5002:5002"
-    devices:
-      - "/dev/ttyUSB0:/dev/ttyUSB0"  # DVL
-      - "/dev/ttyUSB1:/dev/ttyUSB1"  # Optional: additional sensors
-    environment:
-      - AURORA_HARDWARE_MODE=hardware
-      - INS_DRIVER=phins
-      - INS_IP=192.168.1.100
-      - DVL_DRIVER=teledyne
-      - DVL_SERIAL_PORT=/dev/ttyUSB0
-      - MODEM_DRIVER=evologics
-      - MODEM_IP=192.168.1.101
-    networks:
-      - auv_network
+The [local API reference](http://localhost:8000/api/v1/docs) uses the default Compose port. All paths below are relative to `/api/v1/hardware`. Use a dedicated local instance without device mounts, hardware network access or credentials.
 
-networks:
-  auv_network:
-    driver: bridge
+First send `POST /init` with this JSON body. An empty object also selects the simulation defaults.
+
+```json
+{
+  "mode": "simulation",
+  "imu_grade": "tactical",
+  "update_rate_hz": 10
+}
 ```
 
----
+Initialization selects drivers without connecting them. Check that the returned `mode` is `simulation` and that `drivers` maps `ins`, `dvl` and `modem` to `simulated` before continuing. If initialization fails or the session is restricted, stop the example.
 
-## API Usage
+| Request | Expected behavior in the local simulation |
+|---|---|
+| `GET /drivers` | List registered adapters and example port names. The service performs no device discovery. |
+| `POST /connect` | Set the simulated connections and return per-sensor results. |
+| `POST /simulate/state` | Set any of the simulated state fields shown below. Omitted fields retain their previous values. |
+| `GET /read/ins`, `GET /read/dvl`, `GET /read/modem` | Take individual readings immediately. These reads do not populate the polling cache. |
+| `POST /start` | Start background polling. The modem polls at one tenth of the requested INS and DVL frequency. |
+| `GET /read/all` | Return the latest cached readings. A sensor can have an empty object before its first poll. |
+| `GET /stream` | Receive server-sent events with cached readings and health approximately every 100 ms. Events can repeat readings. The stream ends on session replacement or disconnect. |
+| `GET /health` | Inspect the selected drivers, polling status, connection state, read counters and reported errors. |
+| `POST /stop` | Stop background polling. The session remains initialized. |
+| `POST /disconnect` | Stop polling, release the drivers and clear the session. |
 
-### Initialize Sensors
+For `POST /simulate/state`, the three vectors are position (latitude, longitude, altitude), velocity (north, east, down) and attitude (roll, pitch, heading). The separate `altitude` field controls simulated DVL bottom clearance. Zero is accepted as a state value, although the DVL measurement model applies noise and a minimum reported clearance.
 
-```bash
-# Simulation mode (default)
-curl -X POST http://localhost:5002/api/v1/hardware/init \
-  -H "Content-Type: application/json" \
-  -d '{
-    "mode": "simulation",
-    "imu_grade": "tactical"
-  }'
-
-# Hardware mode
-curl -X POST http://localhost:5002/api/v1/hardware/init \
-  -H "Content-Type: application/json" \
-  -d '{
-    "mode": "hardware",
-    "ins_driver": "phins",
-    "ins_ip": "192.168.1.100",
-    "dvl_driver": "teledyne",
-    "dvl_port": "/dev/ttyUSB0",
-    "modem_driver": "evologics",
-    "modem_ip": "192.168.1.101"
-  }'
+```json
+{
+  "position": [18.0, -66.0, 0.0],
+  "velocity": [0.5, 0.0, 0.0],
+  "attitude": [0.0, 0.0, 0.0],
+  "altitude": 12.0
+}
 ```
 
-### Connect to Sensors
+The top-level timestamp in `/read/all` and `/stream` records when the response snapshot was taken. Each available sensor reading carries its own timestamp. Use those timestamps to detect stale readings and differences in acquisition time.
 
-```bash
-curl -X POST http://localhost:5002/api/v1/hardware/connect
-```
+## Supported hardware
 
-### Start Polling
+The registry lists the software adapters below. LinkQuest and Benthos classes exist in the source tree but are unregistered and rejected by the manager. The DVL registry also includes one Python-only adapter.
 
-```bash
-curl -X POST http://localhost:5002/api/v1/hardware/start
-```
+| Sensor | Driver | Transport and scope |
+|---|---|---|
+| [INS](../backend/app/drivers/ins.py) | `phins` | PHINS over TCP |
+| INS | `sbg` | SBG Ellipse/Ekinox over serial only |
+| INS | `kvh` | KVH 1750 over serial |
+| [DVL](../backend/app/drivers/dvl.py) | `teledyne` | Teledyne RDI over serial, with simplified PD0 parsing |
+| DVL | `nortek` | Nortek DVL1000/500 over TCP through the Python manager only. HTTP accepts only a serial DVL port. |
+| [Modem](../backend/app/drivers/acoustic_modem.py) | `evologics` | EvoLogics S2C over TCP |
+| Each sensor | `simulated` | In-process model with no physical transport |
 
-### Read Sensor Data
+### Hardware configuration
 
-```bash
-# Read all sensors
-curl http://localhost:5002/api/v1/hardware/read/all
+- Driver overrides belong to one manager. An explicit `ins_driver`, `dvl_driver` or `modem_driver` takes precedence over the corresponding deployment default. Requests never write process environment variables.
+- An enabled hardware sensor with no explicit driver reads `INS_DRIVER`, `DVL_DRIVER` or `MODEM_DRIVER`, falling back to `phins`, `teledyne` or `evologics` respectively when the variable is absent. Unknown names fail validation. Simulation ignores these environment variables.
+- The HTTP request supplies the mode and connection settings. The router does not read `AURORA_HARDWARE_MODE`, device addresses or port names from the environment. Hardware mode omits unconfigured sensors. A named hardware driver needs compatible connection settings.
+- Serial adapters require a serial port. TCP adapters require an address and TCP port. The HTTP schema has no serial INS baud-rate override. The optional serial library is needed only for physical serial connections.
+- Hybrid hardware selection requires explicit per-sensor flags in `SensorManagerConfig` and matching settings. The HTTP schema rejects those flags and rejects hardware endpoints in hybrid and simulation modes.
+- The API accepts IMU grades `consumer`, `tactical`, `navigation` and `strategic`. The grade affects the simulated INS. The HTTP polling rate must be finite and between 0.1 and 1,000 Hz inclusive. Actual timing depends on driver latency and scheduling.
 
-# Read individual sensors
-curl http://localhost:5002/api/v1/hardware/read/ins
-curl http://localhost:5002/api/v1/hardware/read/dvl
-curl http://localhost:5002/api/v1/hardware/read/modem
-```
+### Calibration and data quality
 
-### Stream Real-Time Data (SSE)
+The fields `offset`, `scale` and `rotation_deg` on [SensorConfig](../backend/app/drivers/base.py) describe calibration metadata. The manager provides no general correction stage. Alignment, scale factors, frame transformations, clock synchronization and instrument-specific validation require independent verification before interpreting any recorded measurements.
 
-```bash
-curl http://localhost:5002/api/v1/hardware/stream
-```
+The base read wrapper sets `is_valid` to true when the driver's read method returns normally. A parser can return empty fields or an idle result after handling a failure internally. Check required fields, individual timestamps, sensor-specific status and `bottom_track_valid` before using a reading. Health counters alone cannot establish measurement quality.
 
-### Check Sensor Health
+## Integration with the EKF navigation filter
 
-```bash
-curl http://localhost:5002/api/v1/hardware/health
-```
+The manager exposes polling callbacks through `on_ins_data`, `on_dvl_data` and `on_modem_data`. Register callbacks before starting polling to capture the first samples. They run on sensor threads, so keep them short and pass work to a synchronized consumer.
 
-### Disconnect
-
-```bash
-curl -X POST http://localhost:5002/api/v1/hardware/stop
-curl -X POST http://localhost:5002/api/v1/hardware/disconnect
-```
-
----
-
-## Sensor Wiring and Connections
-
-### Serial Port Configuration (Linux)
-
-```bash
-# Find connected serial devices
-ls -la /dev/ttyUSB*
-dmesg | grep tty
-
-# Set permissions
-sudo usermod -a -G dialout $USER
-sudo chmod 666 /dev/ttyUSB0
-
-# Verify configuration
-stty -F /dev/ttyUSB0
-```
-
-### Network Configuration
-
-For Ethernet sensors, ensure proper network setup:
-
-```bash
-# Set static IP for sensor network interface
-sudo ip addr add 192.168.1.1/24 dev eth1
-sudo ip link set eth1 up
-
-# Verify connectivity
-ping 192.168.1.100  # INS
-ping 192.168.1.101  # Modem
-```
-
-### Typical AUV Wiring Diagram
-
-```
-┌────────────────────────────────────────────────────────────┐
-│                      AUV Main Computer                      │
-│                                                             │
-│  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐       │
-│  │  eth0   │  │  eth1   │  │ ttyUSB0 │  │ ttyUSB1 │       │
-│  └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘       │
-└───────┼───────────┼───────────┼───────────┼────────────────┘
-        │           │           │           │
-        │           │           │           │
-   To shore    ┌────┴────┐  ┌───┴────┐  ┌───┴────┐
-   (surface)   │   INS   │  │  DVL   │  │ Modem  │
-               │  PHINS  │  │Teledyne│  │EvoLogics│
-               │Ethernet │  │ Serial │  │ Serial │
-               │192.168. │  │ RS-232 │  │ RS-232 │
-               │  1.100  │  │        │  │        │
-               └─────────┘  └────────┘  └────────┘
-```
-
----
-
-## Calibration Procedures
-
-### INS Alignment
-
-1. **Static Alignment (Leveling)**
-   - AUV must be stationary
-   - Duration: 2-5 minutes
-   - Determines roll/pitch reference
-
-2. **Gyrocompassing**
-   - Determines true heading
-   - Duration: 5-15 minutes
-   - Requires latitude input
-
-3. **Transfer Alignment (if GPS available)**
-   - Use surface GPS for initial position
-   - More accurate than pure gyrocompassing
-
-### DVL Calibration
-
-1. **Mounting Alignment**
-   - Measure physical mounting angles
-   - Configure in sensor config:
-   ```python
-   dvl_config = SensorConfig(
-       sensor_type=SensorType.DVL,
-       rotation_deg=(0.0, 2.5, -1.0),  # Roll, Pitch, Heading offsets
-   )
-   ```
-
-2. **Velocity Scale Factor**
-   - Compare DVL velocity with known speed
-   - Apply correction factor
-
-### Acoustic Modem Configuration
-
-1. **Set modem addresses**
-   - Local address: Vehicle ID
-   - Remote addresses: Surface buoy, other vehicles
-
-2. **Configure acoustic parameters**
-   - Transmission power
-   - Modulation scheme
-   - Carrier frequency
-
----
+The manager does not instantiate or update an extended Kalman filter automatically. A separate consumer must verify units, coordinate frames, timing, quality flags and uncertainty before passing measurements to a filter. Direct single-sensor reads do not invoke polling callbacks.
 
 ## Troubleshooting
 
-### Common Issues
+| Symptom | What to check |
+|---|---|
+| `400` on a read or start | Initialize a local simulation first. Confirm requests reach the same API process. |
+| `401` or `403` | A restricted session or mode requires an active global superadmin. Use a separate local simulation process. |
+| `409` when updating state | The hardware session has no simulated sensors. |
+| `422` on initialization | Check the mode, driver names, transport fields, polling rate and IMU grade. Unsupported keys are rejected. Validation failure preserves the current session. |
+| `422` on a state change | Supply exactly three finite values for each vector and a finite scalar for DVL altitude. |
+| Empty or repeated snapshots | Check `running` and reading counts in `/health`. Compare individual timestamps with the snapshot timestamp. |
+| No DVL bottom track | The simulator includes random dropouts. A missing velocity is different from zero velocity. |
+| Stream ends | Check the session status before subscribing again. A replacement session may require different authorization. |
 
-#### 1. Serial Port Permission Denied
+HTTP simulation and hybrid sessions disable sensor-file logging. HTTP hardware sessions and the default Python manager append polling records to `sensor_log.jsonl` in the process working directory. Records can contain location and telemetry data. The manager has no built-in log rotation. For local simulation, use `log_sensor_data=False` as in the example.
 
-```bash
-# Error: Permission denied: '/dev/ttyUSB0'
-sudo usermod -a -G dialout $USER
-# Log out and back in
-```
-
-#### 2. Network Sensor Not Responding
-
-```bash
-# Check connectivity
-ping 192.168.1.100
-
-# Check if port is open
-nc -zv 192.168.1.100 4001
-
-# Check firewall
-sudo iptables -L
-```
-
-#### 3. INS Not Aligning
-
-- Verify AUV is stationary
-- Check power supply stability
-- Ensure proper latitude configuration
-- Allow sufficient warm-up time (10+ minutes)
-
-#### 4. DVL No Bottom Track
-
-- Check altitude (must be < max range)
-- Verify transducer not blocked
-- Check for bubbles in water column
-- Verify power supply
-
-#### 5. Acoustic Modem Low Range
-
-- Check transmit power setting
-- Verify frequency matches environment
-- Check for interference sources
-- Verify transducer not fouled
-
-### Logging and Diagnostics
-
-Enable detailed logging:
-
-```python
-import logging
-logging.basicConfig(level=logging.DEBUG)
-```
-
-Check sensor health via API:
-
-```bash
-curl http://localhost:5002/api/v1/hardware/health | python -m json.tool
-```
-
----
-
-## Integration with EKF Navigation Filter
-
-The SensorManager automatically feeds data to the EKF filter. Register callbacks:
-
-```python
-from app.drivers import create_sensor_manager
-
-# Create manager
-manager = create_sensor_manager(
-    use_hardware=True,
-    ins_ip="192.168.1.100",
-    dvl_port="/dev/ttyUSB0",
-)
-
-# Connect and start
-manager.connect()
-manager.start()
-
-# Register callbacks for EKF
-def on_ins_update(data):
-    if data.get("is_valid"):
-        ekf.predict(data)
-
-def on_dvl_update(data):
-    if data.get("bottom_track_valid"):
-        ekf.update_velocity(data["velocity"])
-
-manager.on_ins_data(on_ins_update)
-manager.on_dvl_data(on_dvl_update)
-```
-
----
-
-## Production Deployment Checklist
-
-- [ ] All sensors powered and communicating
-- [ ] Serial ports configured with correct baud rates
-- [ ] Network addresses configured correctly
-- [ ] INS completed alignment procedure
-- [ ] DVL verified bottom track acquisition
-- [ ] Acoustic modem range tested
-- [ ] EKF filter initialized and converging
-- [ ] Data logging enabled
-- [ ] Emergency fallback procedures documented
-- [ ] Pre-dive checklist completed
+See the [hardware contract tests](../backend/tests/test_hardware_contracts.py) for examples of public simulation, restricted session transitions, inert driver substitutes and stream isolation.
