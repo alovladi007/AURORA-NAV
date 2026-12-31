@@ -1,5 +1,6 @@
 """Compact, versioned evidence from verified local data. No retrieval over the network."""
 
+import calendar
 import hashlib
 import json
 from math import floor
@@ -8,13 +9,23 @@ from zipfile import BadZipFile
 
 import numpy as np
 from fastapi import HTTPException
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from app.buoys import api as buoys
 from app.buoys.archive import DATA, archived, decode, month_slice, source_url
 from app.hydrography import atlas
 from app.hydrography.dataset import DEFAULT_PERIOD, VARIABLES
 from app.hydrography.dataset import SOURCE as WOA_SOURCE
+from app.reanalysis import FIRST, LAST
+from app.reanalysis import SOURCE as NCEP_SOURCE
+from app.reanalysis import api as reanalysis
 from app.relief import api as relief
 from app.relief.build import URL as ETOPO_SOURCE
 from app.relief.build import name as tile_name
@@ -32,6 +43,8 @@ class Selection(BaseModel):
     year: int | None = Field(default=None, ge=1970, le=2100)
     month: int | None = Field(default=None, ge=1, le=12)
     storm_id: str | None = Field(default=None, pattern=r"^AL[0-9]{6}$")
+    air_year: int | None = Field(default=None, ge=FIRST, le=LAST)
+    air_month: int | None = Field(default=None, ge=1, le=12)
 
     @field_validator("storm_id", mode="before")
     @classmethod
@@ -39,11 +52,22 @@ class Selection(BaseModel):
         return value.upper() if isinstance(value, str) else value
 
     @model_validator(mode="after")
-    def complete_station(self) -> Self:
+    def complete_selectors(self) -> Self:
         supplied = [self.station_id is not None, self.year is not None, self.month is not None]
         if any(supplied) and not all(supplied):
             raise ValueError("Supply station_id, year and month together")
+        if (self.air_year is None) != (self.air_month is None):
+            raise ValueError("Supply air_year and air_month together")
         return self
+
+    @model_serializer(mode="wrap")
+    def serialize_selection(self, handler):
+        # V1 includes explicit nulls for buoy and storm fields. Keep those bytes intact.
+        values = handler(self)
+        if self.air_year is None:
+            values.pop("air_year", None)
+            values.pop("air_month", None)
+        return values
 
 
 class Evidence(BaseModel):
@@ -103,14 +127,41 @@ class Storm(Evidence):
     pressure_hpa: int | None
 
 
+class Atmosphere(Evidence):
+    source_files: dict[str, Digest] = Field(min_length=2, max_length=2)
+    year: int
+    month: int
+    distance_km: float
+    slp_hpa: float
+    air_sigma995_c: float
+    samples: int
+
+
 class Snapshot(BaseModel):
-    version: Literal[1] = 1
+    version: Literal[1, 2] = 1
     selection: Selection
     etopo: Elevation | None
     woa23: Normal | None
     ndbc: Buoy | None
     hurdat2: Storm | None
+    ncep: Atmosphere | None = None
     warnings: list[str]
+
+    @model_validator(mode="after")
+    def check_version(self) -> Self:
+        point = self.selection
+        if (self.version == 2) != (point.air_year is not None):
+            raise ValueError("Snapshot version and atmospheric selection disagree")
+        if self.ncep and (self.ncep.year, self.ncep.month) != (point.air_year, point.air_month):
+            raise ValueError("Atmospheric evidence and selected date disagree")
+        return self
+
+    @model_serializer(mode="wrap")
+    def serialize_snapshot(self, handler):
+        values = handler(self)
+        if self.version == 1:
+            values.pop("ncep", None)
+        return values
 
 
 def digest(snapshot: dict) -> str:
@@ -245,13 +296,53 @@ def _storm(point: Selection) -> Storm | None:
     )
 
 
+def _atmosphere(point: Selection) -> tuple[Atmosphere | None, str | None]:
+    year, month = point.air_year, point.air_month
+    if year is None or month is None:
+        return None, None
+    if not (0 <= point.lat <= 30 and -90 <= point.lon <= -45):
+        return None, "The point is outside the regional NCEP grid (0–30° N, 90–45° W)."
+    try:
+        i = reanalysis.year_index(year)
+    except HTTPException as exc:
+        if exc.status_code != 404:
+            raise
+        return None, f"No complete NCEP pressure and air temperature pair is available for {year}."
+
+    row, col = reanalysis.location(point.lat, point.lon)
+    lat, lon = 30 - 2.5 * row, -90 + 2.5 * col
+    files = {}
+    means = {}
+    for field in ("slp", "air"):
+        source = reanalysis.source(field, year)
+        files[source["source_url"].rsplit("/", 1)[1]] = source["source_sha256"]
+        raw = reanalysis.load(field)["monthly"][i, month - 1, 0, row, col]
+        means[field] = round(float(reanalysis.decode(raw, field)), 2)
+    evidence = Atmosphere(
+        year=year,
+        month=month,
+        lat=lat,
+        lon=lon,
+        distance_km=reanalysis.gap(point.lat, point.lon, lat, lon),
+        slp_hpa=means["slp"],
+        air_sigma995_c=means["air"],
+        samples=calendar.monthrange(year, month)[1] * 4,
+        source_url=NCEP_SOURCE,
+        source_files=files,
+        sha256=digest(files),
+        digest_scope="NCEP/NCAR Reanalysis 1 annual source_files map (canonical JSON)",
+    )
+    return evidence, "NCEP monthly means are model estimates on a coarse 2.5° grid."
+
+
 def capture(point: Selection) -> Snapshot:
-    """Validate optional identifiers, then read the two geographical layers."""
+    """Validate optional identifiers, then read the requested geographical layers."""
     try:
         buoy = _buoy(point)
         storm = _storm(point)
         elevation = _elevation(point)
         normal = _normal(point)
+        air, air_notice = _atmosphere(point)
     except (
         atlas.Unavailable,
         OSError,
@@ -284,6 +375,19 @@ def capture(point: Selection) -> Snapshot:
         warnings.append(
             "Storm distance is measured to a recorded fix. No track interpolation was used."
         )
+    if air_notice:
+        warnings.append(air_notice)
+    if air and buoy and (air.year, air.month) != (buoy.year, buoy.month):
+        warnings.append("The NCEP and buoy months differ.")
+    if air and storm and not storm.first[:7] <= f"{air.year:04}-{air.month:02}" <= storm.last[:7]:
+        warnings.append("The NCEP month falls outside the recorded storm dates.")
     return Snapshot(
-        selection=point, etopo=elevation, woa23=normal, ndbc=buoy, hurdat2=storm, warnings=warnings
+        version=2 if point.air_year is not None else 1,
+        selection=point,
+        etopo=elevation,
+        woa23=normal,
+        ndbc=buoy,
+        hurdat2=storm,
+        ncep=air,
+        warnings=warnings,
     )

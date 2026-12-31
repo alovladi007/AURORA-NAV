@@ -4,6 +4,9 @@ Numerical values are read from the same verified snapshots as project notebooks.
 No account, saved note, title, project identifier or private text is an input.
 """
 
+import re
+import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
 
@@ -16,7 +19,7 @@ from . import local
 
 router = APIRouter(prefix="/ocean-ai", tags=["Ocean science"])
 Language = Literal["en", "fr", "ht"]
-Key = Literal["relief", "profile", "waves", "weather", "storm"]
+Key = Literal["relief", "profile", "waves", "weather", "storm", "atmosphere"]
 
 
 class GuideQuery(BaseModel):
@@ -193,7 +196,49 @@ def facts(snapshot: Snapshot, language: Language) -> list[Fact]:
                 f"{storm_name} · Pami {storm.fixes} pozisyon yo te anrejistre, sa ki pi pre a te a {km} km nan {instant}. Tanpèt la te ka pase pi pre ant de mezi.",
             ),
         )
+    if air := snapshot.ncep:
+        period = f"{air.year}-{air.month:02d} UTC"
+        km = fmt(air.distance_km, 1)
+        temp, pressure = fmt(air.air_sigma995_c), fmt(air.slp_hpa)
+        add(
+            "atmosphere",
+            "NOAA PSL NCEP/NCAR Reanalysis 1",
+            air,
+            (
+                "What were the monthly mean air temperature and sea level pressure?",
+                "Quelles étaient les moyennes mensuelles de température de l’air et de pression au niveau de la mer ?",
+                "Ki tanperati lè a ak presyon nan nivo lanmè a an mwayèn pou mwa sa a ?",
+            ),
+            (
+                f"{period} · Mean near-surface air temperature was {temp} °C (sigma 0.995) and mean sea level pressure was {pressure} hPa. The model estimates come from a point {km} km away on a coarse 2.5° grid. Buoy observations are separate.",
+                f"{period} · La température moyenne de l’air près de la surface était de {temp} °C (sigma 0,995) et la pression moyenne au niveau de la mer de {pressure} hPa. Ces estimations proviennent d’un point à {km} km sur la grille de 2,5° du modèle. Les mesures des bouées sont distinctes.",
+                f"{period} · Tanperati mwayèn lè a toupre sifas la te {temp} °C (sigma 0,995). Presyon mwayèn nan nivo lanmè a te {pressure} hPa. Modèl la bay estimasyon sa yo pou yon pwen ki a {km} km sou yon griy ki gen espas 2,5° ant pwen yo. Mezi bouwe yo apa.",
+            ),
+        )
     return cards
+
+
+def _shortlist(cards: list[Fact], question: str) -> list[Fact]:
+    """Keep the selector's five-passage limit while retaining every card in the response."""
+    if len(cards) <= 5:
+        return cards
+
+    def words(text: str) -> set[str]:
+        letters = unicodedata.normalize("NFKD", text.casefold())
+        folded = "".join(c for c in letters if not unicodedata.combining(c))
+        return set(re.findall(r"[a-z0-9]{3,}", folded))
+
+    query = words(question)
+    matches = [query & words(f"{c.key} {c.source} {c.question} {c.answer}") for c in cards]
+    counts = Counter(term for match in matches for term in match)
+
+    # Favor words specific to a single card. Preserve archive order for ties and display.
+    def score(index: int):
+        terms = matches[index]
+        return sum(counts[word] == 1 for word in terms), len(terms)
+
+    positions = sorted(range(len(cards)), key=score, reverse=True)[:5]
+    return [cards[i] for i in sorted(positions)]
 
 
 @router.post("/field-guide", response_model=Guide)
@@ -210,8 +255,9 @@ def field_guide(request: GuideQuery) -> Guide:
         facts=cards,
         warnings=snapshot.warnings,
     )
-    if request.use_llm and cards:
-        candidates = [_Passage(_Heading(c.question), c.answer) for c in cards]
+    if request.use_llm and request.question and cards:
+        shortlist = _shortlist(cards, request.question)
+        candidates = [_Passage(_Heading(c.question), c.answer) for c in shortlist]
         try:
             chosen = local.select(request.question, candidates)
         except local.SelectorUnavailable:
@@ -219,9 +265,9 @@ def field_guide(request: GuideQuery) -> Guide:
         else:
             if chosen == 0:
                 response.mode = "abstained"
-            elif 1 <= chosen <= len(cards):
+            elif 1 <= chosen <= len(shortlist):
                 response.mode = "llm"
-                response.selected = cards[chosen - 1].key
+                response.selected = shortlist[chosen - 1].key
             else:
                 raise HTTPException(503, "Local selector returned an invalid position")
     return response

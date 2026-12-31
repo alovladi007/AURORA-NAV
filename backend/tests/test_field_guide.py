@@ -13,6 +13,7 @@ from app.ocean_ai.field_guide import facts, router
 BASE = "/ocean-ai/field-guide"
 HERE = {"lat": 18.5, "lon": -74.5}
 DETAIL = {**HERE, "station_id": "42058", "year": 2016, "month": 10, "storm_id": "AL142016"}
+WITH_AIR = {**DETAIL, "air_year": 2016, "air_month": 10}
 
 
 @pytest.fixture(scope="module")
@@ -54,6 +55,57 @@ def test_missing_station_and_storm_are_never_synthesized(client):
     assert outside["mode"] == "abstained" and not outside["facts"]
 
 
+def test_null_air_inputs_leave_v1_bytes_and_absent_coverage_suppresses_card(client):
+    old = client.post(BASE, json={"selection": DETAIL})
+    explicit = client.post(
+        BASE, json={"selection": {**DETAIL, "air_year": None, "air_month": None}}
+    )
+    assert old.content == explicit.content
+    outside = client.post(BASE, json={"selection": {**WITH_AIR, "lon": -95}}).json()
+    assert "atmosphere" not in {c["key"] for c in outside["facts"]}
+    assert any("outside the regional NCEP" in msg for msg in outside["warnings"])
+    independent = capture(Selection(**HERE, air_year=2016, air_month=10))
+    assert independent.ndbc is None and independent.woa23.month == 0
+    assert [c.key for c in facts(independent, "en")] == ["relief", "profile", "atmosphere"]
+
+
+@pytest.mark.parametrize(
+    ("lang", "question", "surface", "grid", "buoy"),
+    [
+        ("en", "What was the air pressure?", "near-surface", "2.5°", "Buoy"),
+        ("fr", "Quelle était la pression ?", "près de la surface", "2,5°", "bouées"),
+        ("ht", "Ki presyon an?", "toupre sifas la", "2,5°", "bouwe"),
+    ],
+)
+def test_paired_air_card_is_grounded_and_reachable_with_six_facts(
+    client, lang, question, surface, grid, buoy
+):
+    snapshot = capture(Selection(**WITH_AIR))
+    air = snapshot.ncep
+    payload = {"selection": WITH_AIR, "language": lang}
+    direct = client.post(BASE, json=payload).json()
+    assert direct["snapshot_sha256"] == digest(snapshot.model_dump(mode="json"))
+    assert len(direct["facts"]) == 6
+    card = direct["facts"][-1]
+    assert card["key"] == "atmosphere" and card["sha256"] == air.sha256
+    assert card["source_url"] == air.source_url and card["digest_scope"] == air.digest_scope
+    assert (card["lat"], card["lon"]) == (air.lat, air.lon)
+    for text in ("2016-10 UTC", surface, "sigma", grid, buoy):
+        assert text in card["answer"]
+    for value, unit in ((air.slp_hpa, "hPa"), (air.air_sigma995_c, "°C")):
+        number = f"{value:,.2f}" if lang == "en" else f"{value:.2f}".replace(".", ",")
+        assert f"{number} {unit}" in card["answer"]
+
+    query = {**payload, "use_llm": True, "question": question}
+    with patch.object(local, "select", return_value=5) as selector:
+        result = client.post(BASE, json=query).json()
+    candidates = selector.call_args.args[1]
+    assert len(candidates) == 5 and candidates[-1].excerpt == card["answer"]
+    assert result["facts"] == direct["facts"] and result["selected"] == "atmosphere"
+    with patch.object(local, "select", return_value=6):
+        assert client.post(BASE, json=query).status_code == 503
+
+
 @pytest.mark.parametrize(
     "fields",
     [
@@ -64,6 +116,8 @@ def test_missing_station_and_storm_are_never_synthesized(client):
         {"project_id": 1},
         {"text": "a private note"},
         {"selection": {**HERE, "station_id": "42058"}},
+        {"selection": {**HERE, "air_month": 9}},
+        {"selection": {**HERE, "air_year": 2025}},
         {"selection": {**HERE, "lon": -181}},
         {"selection": {**HERE, "storm_id": ".."}},
     ],

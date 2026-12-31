@@ -16,9 +16,17 @@ The closest reported storm fix is 23.9 km from the selected point. The buoy is 4
 
 The archive cards expose coordinates, links and source fingerprints. Each response includes the same snapshot digest as a [project note](research-notebooks.md) created with exactly the same inputs. The public endpoint accepts no account or private note fields and never saves a project record. Missing wave and wind observations suppress the corresponding cards. A selected station month also selects the calendar month for the climate normal. Without a station selection the normal is annual.
 
+## Add atmospheric context
+
+Include `"air_year":2016,"air_month":10` inside `selection` to request the `atmosphere` card for October 2016. The paired fields opt into the same version 2 snapshot as the notebook. They are independent of the buoy and storm selections. Omitting both fields or passing both as null keeps version 1.
+
+The card reports monthly mean sea level pressure in hPa and near-surface air temperature in °C at sigma 0.995. These are NCEP/NCAR Reanalysis 1 estimates on a coarse 2.5° model grid. Buoy observations appear separately. The card includes the grid coordinates, distance from the chosen point and a fingerprint of the two annual source file hashes. Points outside 0–30° N, 90–45° W or years missing from the local archive receive a warning and no atmospheric card.
+
 ## Optional local model
 
 With the [local selector](ocean-ai.md) configured, add `"question":"Ki wotè vag yo te genyen?", "use_llm":true` to the request. The service supplies up to five short cards to the local model. Only an integer identifying a card or a zero is accepted. This keeps numbers, units, dates and references under the control of the archive. The answer can still be irrelevant if the selector picks the wrong card. The model cannot change the selected station, issue queries against another location, inspect private projects, generate numerical values or trigger simulations.
+
+When all six cards are available, the service first compares the question with the localized cards using accent-insensitive word matches. It favors words specific to a single card, then the total number of shared words. Ties follow the archive order. It passes the five highest-ranked cards in their original order and maps the chosen number back to the card key. This filter can miss a relevant card, especially for synonyms. All six remain visible for manual inspection.
 
 A response mode of `direct` indicates manual browsing. `llm` indicates a selected card. `abstained` means no card was selected and `unavailable` indicates the optional selector could not be used. These last two modes leave the available cards accessible for manual inspection. No language-specific model accuracy has been established.
 

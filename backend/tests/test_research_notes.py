@@ -98,6 +98,14 @@ def test_verified_snapshot_is_frozen_and_exportable(workspace, monkeypatch):
     assert note["project_id"] == 10 and note["storm_id"] == "AL152017"
     evidence = note["snapshot"]
     assert evidence["version"] == 1
+    assert "ncep" not in evidence
+    for key in ("air_year", "air_month"):
+        assert key not in note and key not in evidence["selection"]
+    # Frozen checksum from the original v1 capture, before atmospheric selectors existed.
+    assert (
+        note["snapshot_sha256"]
+        == "459e7e8b81da85e5796cd4f8db6c72278fe565b4e4541483fc6feb69d38908aa"
+    )
     encoded = json.dumps(
         evidence, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")
     )
@@ -118,8 +126,11 @@ def test_verified_snapshot_is_frozen_and_exportable(workspace, monkeypatch):
     assert evidence["hurdat2"]["wind_kt"] == 115 and evidence["hurdat2"]["max_wind_kt"] == 150
     assert any("outside the recorded storm" in msg for msg in evidence["warnings"])
     duplicate = client.post(
-        NOTES, headers=headers(4), json={**SELECTED, "title": "Different title"}
+        NOTES,
+        headers=headers(4),
+        json={**SELECTED, "title": "Different title", "air_year": None, "air_month": None},
     )
+    assert duplicate.json()["snapshot"] == evidence
     assert duplicate.json()["snapshot_sha256"] == note["snapshot_sha256"]
 
     # Later user profile edits or archive changes cannot alter the saved evidence.
@@ -135,6 +146,56 @@ def test_verified_snapshot_is_frozen_and_exportable(workspace, monkeypatch):
     assert saved.headers["content-disposition"].startswith("attachment;")
     assert client.patch(path, headers=headers(), json={}).status_code == 405
     assert client.delete(path, headers=headers()).status_code == 405
+
+
+def test_paired_air_means_and_provenance_survive_mixed_version_export(workspace, monkeypatch):
+    client, _ = workspace
+    old = client.post(NOTES, headers=headers(), json=POINT).json()
+    request = {**SELECTED, "air_year": 2000, "air_month": 2}
+    saved = client.post(NOTES, headers=headers(), json=request)
+    assert saved.status_code == 201, saved.text
+    note = saved.json()
+    evidence = note["snapshot"]
+    assert evidence["version"] == 2 and snapshot.digest(evidence) == note["snapshot_sha256"]
+    assert evidence["selection"]["air_year"] == note["air_year"] == 2000
+    assert evidence["selection"]["air_month"] == note["air_month"] == 2
+    assert evidence["woa23"]["month"] == 9  # still follows the buoy month
+    assert any("months differ" in message for message in evidence["warnings"])
+    assert any("NCEP month falls outside" in message for message in evidence["warnings"])
+    air = evidence["ncep"]
+    assert air["year"] == 2000 and air["month"] == 2 and air["samples"] == 116
+    assert (air["lat"], air["lon"], air["distance_km"]) == (17.5, -67.5, 153.45)
+    assert (air["slp_hpa"], air["air_sigma995_c"]) == (1017.77, 23.83)
+    assert air["source_url"] == snapshot.reanalysis.SOURCE
+    for field, file in (("slp", "slp.2000.nc"), ("air", "air.sig995.2000.nc")):
+        source = snapshot.reanalysis.source(field, 2000)
+        assert air["source_files"][file] == source["source_sha256"]
+    assert snapshot.digest(air["source_files"]) == air["sha256"]
+
+    def unavailable(*_):
+        raise snapshot.reanalysis.unavailable()
+
+    monkeypatch.setattr(snapshot.reanalysis, "load", unavailable)
+    assert client.post(NOTES, headers=headers(), json=request).status_code == 503
+    path = f"{NOTES}/{note['id']}"
+    for url in (path, f"{path}/export.json"):
+        assert client.get(url, headers=headers(2)).json() == note
+    for url in (NOTES, NOTES + "/export.json"):
+        assert client.get(url, headers=headers(2)).json()["items"] == [note, old]
+
+
+def test_atmospheric_gaps_skip_file_loading_and_preserve_requested_date(workspace, monkeypatch):
+    client, _ = workspace
+    monkeypatch.setattr(snapshot.reanalysis, "manifest", lambda: {"years": [1991, 1992]})
+    monkeypatch.setattr(snapshot.reanalysis, "load", lambda *_: pytest.fail("unexpected read"))
+    for lat, year, warning in ((18.5, 1962, "1962"), (31, 1991, "outside the regional")):
+        request = {**POINT, "lat": lat, "air_year": year, "air_month": 1}
+        response = client.post(NOTES, headers=headers(), json=request)
+        assert response.status_code == 201, response.text
+        evidence = response.json()["snapshot"]
+        assert evidence["version"] == 2 and evidence["ncep"] is None
+        assert evidence["selection"]["air_year"] == year
+        assert any(warning in msg for msg in evidence["warnings"])
 
 
 def test_permission_boundaries_and_revocation(workspace, monkeypatch):
@@ -236,6 +297,13 @@ def test_no_coverage_is_explicit_and_corruption_fails_closed(workspace):
         {"lon": -181},
         {"lat": 91},
         {"year": 2020},
+        {"air_month": 10},
+        {"air_year": 2016, "air_month": None},
+        {"air_year": 1947, "air_month": 1},
+        {"air_year": 2026, "air_month": 12},
+        {"air_year": 2000, "air_month": 13},
+        {"air_year": 2000, "air_month": True},
+        {"air_year": "2000", "air_month": 2},
         {"station_id": "41043"},
         {"station_id": "../01", "year": 2025, "month": 9},
         {"storm_id": "https://example.org"},
