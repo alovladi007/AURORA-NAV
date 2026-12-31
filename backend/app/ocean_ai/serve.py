@@ -10,7 +10,7 @@ from threading import BoundedSemaphore
 from fastapi import FastAPI, HTTPException
 
 from .finetune import model_prompt, offline, prompt_tokens, validate_chat, weight_manifest
-from .local import selector_messages
+from .local import SELECTOR_TOKENS, selector_messages
 from .prepare import file_digest
 
 
@@ -141,14 +141,14 @@ def service(base, run, model_name):
             request = json.loads(messages[1]["content"])
             choices = len(request["passages"])
             prefix = prompt_tokens(model_prompt(messages, hide_titles), model.tokenizer)
-            if len(prefix) + 5 > context:
+            if len(prefix) + SELECTOR_TOKENS > context:
                 raise ValueError("Sequence too long")
         except (KeyError, TypeError, IndexError, ValueError) as exc:
             raise HTTPException(422, "Invalid selection request.") from exc
         if not lock.acquire(blocking=False):
             raise HTTPException(429, "Selector occupied.")
         try:
-            text = selector_answer(model.generate(prefix, 5), choices)
+            text = selector_answer(model.generate(prefix, SELECTOR_TOKENS), choices)
             if text is None:
                 raise HTTPException(503, "Invalid selector response.")
             return {"choices": [{"message": {"role": "assistant", "content": text}}]}

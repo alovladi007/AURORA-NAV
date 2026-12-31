@@ -15,7 +15,7 @@ from importlib import metadata
 from pathlib import Path
 
 from .audit import audit
-from .local import selector_messages
+from .local import SELECTOR_TOKENS, selector_messages
 from .prepare import SYSTEM, file_digest
 from .split import SPLITS
 
@@ -191,7 +191,8 @@ def prompt_tokens(messages, tokenizer):
     return prefix
 
 
-def encode(messages, tokenizer, context, *, hide_titles=False):
+def _encode_chat(messages, tokenizer, context, hide_titles):
+    """Return the encoded row and any shortfall in the selector serving reserve."""
     validate_chat(messages, ("system", "user", "assistant"), tokenizer)
     messages = [*model_prompt(messages[:-1], hide_titles), messages[-1]]
     prefix = prompt_tokens(messages[:-1], tokenizer)
@@ -209,9 +210,22 @@ def encode(messages, tokenizer, context, *, hide_titles=False):
         if full[end:] and tokenizer.decode(full[end:], skip_special_tokens=False).strip():
             raise ValueError("Additional content after the assistant end-of-turn token.")
         full = full[:end]
+    selector = messages[0]["content"] != SYSTEM
+    if selector and len(full) - len(prefix) > SELECTOR_TOKENS:
+        raise ValueError(
+            f"Selector completion exceeds the {SELECTOR_TOKENS}-token serving budget including EOS."
+        )
     if len(full) > context:
         raise ValueError(f"Found {len(full)} tokens. Increase --context or review the source.")
-    return {"input_ids": full, "labels": [-100] * len(prefix) + full[len(prefix) :]}
+    row = {"input_ids": full, "labels": [-100] * len(prefix) + full[len(prefix) :]}
+    return row, selector and len(prefix) + SELECTOR_TOKENS > context
+
+
+def encode(messages, tokenizer, context, *, hide_titles=False):
+    row, too_short = _encode_chat(messages, tokenizer, context, hide_titles)
+    if too_short:
+        raise ValueError(f"Increase --context to reserve {SELECTOR_TOKENS} selector tokens.")
+    return row
 
 
 def pad(batch, pad_id):
@@ -233,7 +247,7 @@ def token_counts(path, task, tokenizer, context, *, hide_titles=False):
         totals = dict(rows=0, max_tokens=0, supervised_tokens=0, selector_context_failures=0)
         for index, messages in enumerate(rows(path, split, task, window=1), 1):
             try:
-                item = encode(messages, tokenizer, context, hide_titles=hide_titles)
+                item, too_short = _encode_chat(messages, tokenizer, context, hide_titles)
             except ValueError as exc:
                 raise ValueError(f"{split} row {index}: {exc}") from exc
             size = len(item["input_ids"])
@@ -241,8 +255,7 @@ def token_counts(path, task, tokenizer, context, *, hide_titles=False):
             totals["rows"] += 1
             totals["max_tokens"] = max(totals["max_tokens"], size)
             totals["supervised_tokens"] += size - prompt
-            if messages[0]["content"] != SYSTEM and prompt + 5 > context:
-                totals["selector_context_failures"] += 1
+            totals["selector_context_failures"] += int(too_short)
         summary[split] = totals
     return summary
 

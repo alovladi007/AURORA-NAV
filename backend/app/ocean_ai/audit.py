@@ -30,12 +30,12 @@ def audit(database: Path) -> dict:
             ),
             ("SELECT 1 FROM tasks WHERE kind NOT IN ('qa', 'selector')", "Unknown task type"),
             (
-                "SELECT 1 FROM tasks GROUP BY record_id,kind,candidate_ids HAVING COUNT(*)>1",
-                "Duplicate tasks",
-            ),
-            (
-                "SELECT 1 FROM records r LEFT JOIN tasks t ON t.record_id=r.id AND t.kind='qa' WHERE t.record_id IS NULL",
-                "Missing QA task",
+                # QA cardinality depends only on the record ID. Equivalent JSON
+                # such as [] and [ ] must not permit two copies of one answer.
+                """SELECT r.id FROM records r
+                   LEFT JOIN tasks t ON t.record_id=r.id AND t.kind='qa'
+                   GROUP BY r.id HAVING COUNT(t.record_id) <> 1""",
+                "Missing or duplicate QA task",
             ),
             (
                 "SELECT question_digest FROM records GROUP BY question_digest HAVING COUNT(*)>1",

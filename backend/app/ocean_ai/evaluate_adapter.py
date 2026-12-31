@@ -12,6 +12,7 @@ from collections import Counter
 from contextlib import closing
 from importlib import metadata
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .finetune import (
     check_snapshot,
@@ -21,6 +22,7 @@ from .finetune import (
     validated_dataset,
     write_json,
 )
+from .local import SELECTOR_TOKENS
 from .prepare import file_digest
 from .serve import LocalModel, selector_answer, verified_run
 
@@ -127,7 +129,7 @@ def compare(
         if kind == "selector":
             prompt, choices, lookup = selection_prompt(messages, hide_titles)
             prefix = prompt_tokens(prompt, model.tokenizer)
-            budget = 5  # Match the serving contract, including the end-of-turn token.
+            budget = SELECTOR_TOKENS
         else:
             prefix = prompt_tokens(messages[:-1], model.tokenizer)
             choices = 0
@@ -219,7 +221,7 @@ def evaluate(
             "hide_titles": hide_titles,
             "context": context,
             "qa_tokens": qa_tokens,
-            "selector_tokens": 5,
+            "selector_tokens": SELECTOR_TOKENS,
             "decoding": "greedy",
             "device": model.device,
             "dtype": str(model.dtype),
@@ -252,7 +254,23 @@ def evaluate(
     return report
 
 
-def main():
+def report_path(base, run, output):
+    """Reject destinations that would change the base or a checkpoint's file manifest."""
+    if output.exists() or output.is_symlink():
+        raise ValueError("Choose a fresh report path.")
+    destination = output.resolve()
+    if destination.is_relative_to(base.resolve()):
+        raise ValueError("Keep evaluation reports outside the immutable base model directory.")
+    run = run.resolve()
+    for parent in destination.parents:
+        if parent.name.startswith("checkpoint-") and (
+            parent.parent == run or (parent / "integrity.json").is_file()
+        ):
+            raise ValueError("Keep evaluation reports outside training checkpoints.")
+    return destination
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--run", type=Path, required=True)
@@ -270,9 +288,11 @@ def main():
         action=argparse.BooleanOptionalAction,
         help="Override the run's title handling for both models.",
     )
-    args = parser.parse_args()
-    if args.output.exists():
-        parser.error("Choose a fresh report path.")
+    args = parser.parse_args(argv)
+    try:
+        output = report_path(args.base, args.run, args.output)
+    except ValueError as exc:
+        parser.error(str(exc))
     report = evaluate(
         args.base,
         args.run,
@@ -284,8 +304,12 @@ def main():
         qa_tokens=args.qa_tokens,
         hide_titles=args.hide_titles,
     )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    write_json(args.output, report)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    # Do not replace another evaluator's report if it finished while we generated.
+    with TemporaryDirectory(dir=output.parent) as directory:
+        stage = Path(directory) / "report.json"
+        write_json(stage, report)
+        output.hardlink_to(stage)
     print(json.dumps(report["results"], indent=2))
 
 

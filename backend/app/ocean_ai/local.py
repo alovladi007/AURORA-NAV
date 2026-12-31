@@ -7,6 +7,9 @@ from threading import BoundedSemaphore
 
 import httpx
 
+# The same allowance covers the selected number and its end-of-turn token
+# in training, offline evaluation and the loopback service.
+SELECTOR_TOKENS = 5
 _SLOT = BoundedSemaphore(1)
 
 
@@ -52,7 +55,7 @@ def select(question, candidates):
         request = {
             "model": model,
             "temperature": 0,
-            "max_tokens": 5,
+            "max_tokens": SELECTOR_TOKENS,
             "messages": selector_messages(question, evidence),
         }
         with httpx.Client(

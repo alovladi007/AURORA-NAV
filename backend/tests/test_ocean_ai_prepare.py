@@ -71,7 +71,7 @@ def test_template_prefix_and_padding_excluded_from_loss():
 
     messages = selector_messages("What is upwelling?", [])
     messages.append({"role": "assistant", "content": "0"})
-    a = encode(messages, Template(), 5)
+    a = encode(messages, Template(), 7)
     assert a["input_ids"] == [1, 2, 3, 4]
     assert a["labels"] == [-100, -100, 3, 4]
     with pytest.raises(ValueError, match="context"):
@@ -127,7 +127,9 @@ def test_audit_checks_candidate_eligibility_and_task_partitions(tmp_path):
         audit(target)
     with closing(sqlite3.connect(target)) as conn:
         conn.execute("UPDATE tasks SET split=(SELECT split FROM records WHERE id=record_id)")
-        conn.execute("UPDATE tasks SET candidate_ids='[]' WHERE rowid=(SELECT min(rowid) FROM tasks WHERE kind='selector')")
+        conn.execute(
+            "UPDATE tasks SET candidate_ids='[]' WHERE rowid=(SELECT min(rowid) FROM tasks WHERE kind='selector')"
+        )
         conn.commit()
     with pytest.raises(ValueError, match="Invalid candidate"):
         audit(target)

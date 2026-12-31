@@ -95,6 +95,23 @@ def test_digest_and_journal_rejected(data):
         finetune.validated_dataset(data)
 
 
+@pytest.mark.parametrize("extra", [None, "[]", "[ ]"])
+def test_exactly_one_qa_task_per_record_regardless_of_candidate_spacing(data, extra):
+    with closing(sqlite3.connect(data)) as db:
+        if extra is None:
+            db.execute("DELETE FROM tasks WHERE kind='qa' AND record_id='r0'")
+        else:
+            db.execute(
+                """INSERT INTO tasks (record_id,kind,split,messages,candidate_ids)
+                   SELECT record_id,kind,split,messages,? FROM tasks
+                   WHERE kind='qa' AND record_id='r0'""",
+                (extra,),
+            )
+        db.commit()
+    with pytest.raises(ValueError, match="Missing or duplicate QA"):
+        finetune.validated_dataset(data)
+
+
 class Template:
     """Mimic the relevant Qwen chat boundaries without any real tokenizer."""
 
@@ -125,6 +142,36 @@ def test_chat_boundary_labels_and_shape_preflight(data):
     )
     with pytest.raises(ValueError, match="train row 1.*context"):
         finetune.token_counts(data, "all", Template(), 4)
+
+
+@pytest.mark.parametrize("hide_titles", [False, True])
+def test_direct_training_reserves_the_selector_serving_budget(data, hide_titles):
+    messages = next(finetune.rows(data, "train", "selector"))
+    # The actual label and EOS fit five total tokens. Serving still needs
+    # room for the three-token prompt plus five generated tokens.
+    for context in (5, 7):
+        with pytest.raises(ValueError, match="context.*reserve"):
+            finetune.encode(messages, Template(), context, hide_titles=hide_titles)
+    item = finetune.encode(messages, Template(), 8, hide_titles=hide_titles)
+    assert item["labels"] == [-100, -100, -100, 3, 9]
+    assert (
+        finetune.token_counts(data, "selector", Template(), 8)["train"]["selector_context_failures"]
+        == 0
+    )
+
+
+def test_selector_length_includes_eos_but_excludes_trailing_separator(data):
+    tokenizer = Template()
+    messages = next(finetune.rows(data, "train", "selector"))
+    tokenizer.full = [1, 9, 2, 10, 10, 10, 3, 9, 10]
+    assert len(finetune.encode(messages, tokenizer, 8)["input_ids"]) == 8
+    tokenizer.full.insert(3, 10)  # six completion tokens including EOS
+    with pytest.raises(ValueError, match="completion exceeds"):
+        finetune.encode(messages, tokenizer, 100)
+    with pytest.raises(ValueError, match="train row 1.*completion exceeds"):
+        finetune.token_counts(data, "selector", tokenizer, 100)
+    qa = next(finetune.rows(data, "train", "qa"))
+    assert len(finetune.encode(qa, tokenizer, 9)["input_ids"]) == 9
 
 
 @pytest.mark.parametrize(
@@ -331,6 +378,36 @@ def test_evaluation_fails_before_loading_model_on_mismatch(run_files, data):
     (run / "run.json").write_text("{}")
     with pytest.raises(ValueError, match="metadata"):
         serve.verify(base, run)
+
+
+def test_report_destinations_checked_before_evaluation(run_files, data, tmp_path, monkeypatch):
+    base, run = run_files
+    checkpoint = run / "checkpoint-9"
+    checkpoint.mkdir()
+    (checkpoint / "integrity.json").write_text("{}")
+    alias = tmp_path / "alias"
+    alias.symlink_to(base, target_is_directory=True)
+    other = tmp_path / "other" / "checkpoint-5"
+    other.mkdir(parents=True)
+    (other / "integrity.json").write_text("{}")
+    argv = ["--base", str(base), "--run", str(run), "--data", str(data), "--output"]
+    monkeypatch.setattr(evaluator, "evaluate", lambda *a, **kw: pytest.fail("loaded model"))
+    for destination in (
+        base / "report.json",
+        alias / "sub" / "report.json",
+        checkpoint / "sub" / "report.json",
+        other / "report.json",
+        run / "metrics.json",
+    ):
+        with pytest.raises(SystemExit) as error:
+            evaluator.main([*argv, str(destination)])
+        assert error.value.code == 2
+    assert not (base / "sub").exists() and not (checkpoint / "sub").exists()
+    monkeypatch.setattr(evaluator, "evaluate", lambda *a, **kw: {"results": {"ok": True}})
+    report = run / "validation.json"
+    evaluator.main([*argv, str(report)])
+    assert json.loads(report.read_text()) == {"results": {"ok": True}}
+    serve.verify(base, run)
 
 
 def test_training_evaluation_and_serving_use_the_same_neutral_titles(run_files, data, monkeypatch):
