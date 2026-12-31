@@ -1,303 +1,164 @@
-#!/bin/bash
-# Production Deployment Script for AURORA-NAV
-# Automates the complete deployment process to Kubernetes
+#!/usr/bin/env bash
+# Deploy the modular monolith with the plain manifests under k8s/.
+# See docs/deployment-hardening.md before running this against a live cluster.
+set +x
+set -euo pipefail
+umask 077
 
-set -e
-
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color
-
-# Configuration
-NAMESPACE="aurora-nav"
-DOMAIN="${DOMAIN:-aurora-nav.example.com}"
-API_DOMAIN="${API_DOMAIN:-api.aurora-nav.example.com}"
-DOCKER_REGISTRY="${DOCKER_REGISTRY:-docker.io}"
-DOCKER_USERNAME="${DOCKER_USERNAME:-youruser}"
-VERSION="${VERSION:-latest}"
-
-print_step() {
-    echo -e "${BLUE}==>${NC} $1"
+die() { printf 'Deployment stopped. %s\n' "$*" >&2; exit 1; }
+cluster() { kubectl --context "$KUBE_CONTEXT" "$@"; }
+valid_host() {
+    local label='[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?'
+    [[ $1 =~ ^$label(\.$label)+$ && ${#1} -le 253 && $1 != example.com && $1 != *.example.com ]]
 }
 
-print_success() {
-    echo -e "${GREEN}✓${NC} $1"
-}
+cd "$(dirname "$0")/.."
+NAMESPACE=aurora-nav
+DOMAIN=${DOMAIN:?Set DOMAIN to the frontend hostname}
+API_DOMAIN=${API_DOMAIN:-api.$DOMAIN}
+DOCKER_REGISTRY=${DOCKER_REGISTRY:-docker.io}
+DOCKER_USERNAME=${DOCKER_USERNAME:?Set DOCKER_USERNAME to your registry namespace}
+VERSION=${VERSION:-deploy-$(date -u +%Y%m%d%H%M%S)-$$}
+valid_host "$DOMAIN" && valid_host "$API_DOMAIN" && [[ $DOMAIN != "$API_DOMAIN" ]] \
+    || die "Use distinct DNS hostnames without schemes or placeholder domains."
+[[ $DOCKER_REGISTRY =~ ^[a-z0-9.-]+(:[0-9]+)?$ && $DOCKER_USERNAME =~ ^[a-z0-9][a-z0-9._-]*$ ]] \
+    || die "Invalid registry or registry namespace."
+[[ $VERSION =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ && $VERSION != latest ]] \
+    || die "Choose a concrete image version."
+BACKEND_IMAGE="$DOCKER_REGISTRY/$DOCKER_USERNAME/aurora-backend:$VERSION"
+FRONTEND_IMAGE="$DOCKER_REGISTRY/$DOCKER_USERNAME/aurora-frontend:$VERSION"
 
-print_error() {
-    echo -e "${RED}✗${NC} $1"
-}
+for tool in docker kubectl openssl grep sed mktemp; do
+    command -v "$tool" >/dev/null || die "Missing $tool."
+done
+KUBE_CONTEXT=$(kubectl config current-context)
+[[ -n $KUBE_CONTEXT ]] || die "No Kubernetes context selected."
+printf 'Target %s / %s\nImages %s and %s\nWeb https://%s and https://%s\n' \
+    "$KUBE_CONTEXT" "$NAMESPACE" "$BACKEND_IMAGE" "$FRONTEND_IMAGE" "$DOMAIN" "$API_DOMAIN"
+read -r -p 'Continue with deployment? (yes/no) ' confirm
+[[ $confirm == yes ]] || die "Cancelled."
+cluster cluster-info >/dev/null
 
-print_warning() {
-    echo -e "${YELLOW}⚠${NC} $1"
-}
-
-# Check prerequisites
-check_prerequisites() {
-    print_step "Checking prerequisites..."
-
-    if ! command -v kubectl &> /dev/null; then
-        print_error "kubectl not found. Please install kubectl."
-        exit 1
+# Bootstrap once. Only key names leave the existing Secret. Never turn a failed
+# lookup, an incomplete Secret or retained database storage into a password reset.
+ensure_secrets() {
+    local keys key existing password signing
+    keys=$(cluster get secret aurora-secrets -n "$NAMESPACE" --ignore-not-found \
+        -o 'go-template={{.metadata.name}}{{"\n"}}{{range $k,$v := .data}}{{if $v}}{{$k}}{{"\n"}}{{end}}{{end}}')
+    existing=$(cluster get statefulset/aurora-postgres pvc/postgres-storage-aurora-postgres-0 \
+        statefulset/aurora-redis deployment/aurora-backend deployment/aurora-frontend \
+        deployment/aurora-celery-worker -n "$NAMESPACE" --ignore-not-found -o name)
+    if [[ -n $keys ]]; then
+        for key in secret-key postgres-password database-url; do
+            grep -Fxq "$key" <<< "$keys" || die "The existing aurora-secrets lacks $key."
+        done
+        if [[ -n $existing && $existing != *"/postgres-storage-aurora-postgres-0"* ]]; then
+            die "Existing workloads lack the expected PostgreSQL volume. Review recovery first."
+        fi
+        return
     fi
-
-    if ! command -v docker &> /dev/null; then
-        print_error "docker not found. Please install Docker."
-        exit 1
-    fi
-
-    if ! kubectl cluster-info &> /dev/null; then
-        print_error "Cannot connect to Kubernetes cluster. Please configure kubectl."
-        exit 1
-    fi
-
-    print_success "All prerequisites met"
+    [[ -z $existing ]] || die "Restore the original aurora-secrets before upgrading existing resources."
+    password=$(openssl rand -hex 32)
+    signing=$(openssl rand -hex 32)
+    [[ ${#password} == 64 && ${#signing} == 64 ]] || die "Failed to generate credentials."
+    # Never place secret material in process arguments or a last-applied annotation.
+    printf '%s' "$signing" > "$PRIVATE_DIR/secret-key"
+    printf '%s' "$password" > "$PRIVATE_DIR/postgres-password"
+    printf 'postgresql://aurora:%s@aurora-postgres:5432/aurora_nav' "$password" > "$PRIVATE_DIR/database-url"
+    cluster create secret generic aurora-secrets -n "$NAMESPACE" \
+        --from-file="$PRIVATE_DIR/secret-key" --from-file="$PRIVATE_DIR/postgres-password" \
+        --from-file="$PRIVATE_DIR/database-url"
+    rm -f "$PRIVATE_DIR/secret-key" "$PRIVATE_DIR/postgres-password" "$PRIVATE_DIR/database-url"
 }
 
-# Build and push Docker images
-build_and_push_images() {
-    print_step "Building and pushing Docker images..."
+PRIVATE_DIR=$(mktemp -d)
+trap 'rm -rf -- "$PRIVATE_DIR"' EXIT
+cluster apply -f k8s/namespace.yaml
+ensure_secrets
 
-    # Backend
-    print_step "Building backend image..."
-    docker build -t ${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-backend:${VERSION} \
-        -t ${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-backend:latest \
-        ./backend
+# Next.js embeds the API origin in the browser bundle during this build.
+docker build -t "$BACKEND_IMAGE" ./backend
+docker build --build-arg "NEXT_PUBLIC_API_URL=https://$API_DOMAIN" -t "$FRONTEND_IMAGE" ./frontend
+docker push "$BACKEND_IMAGE"
+docker push "$FRONTEND_IMAGE"
 
-    docker push ${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-backend:${VERSION}
-    docker push ${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-backend:latest
-    print_success "Backend image pushed"
+cluster apply -f k8s/service.yaml
+cluster apply -f k8s/statefulset-postgres.yaml
+for service in aurora-postgres aurora-redis; do
+    cluster rollout status "statefulset/$service" -n "$NAMESPACE" --timeout=5m
+done
 
-    # Frontend
-    print_step "Building frontend image..."
-    docker build -t ${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-frontend:${VERSION} \
-        -t ${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-frontend:latest \
-        ./frontend
+# A fixed job name blocks concurrent schema writers. Keep failed jobs for diagnostics.
+cluster create -f - <<YAML
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: aurora-migrate
+  namespace: $NAMESPACE
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+      - name: migrate
+        image: $BACKEND_IMAGE
+        imagePullPolicy: Always
+        command: ["sh", "-ec"]
+        args:
+        - |
+          if [ "\$DATABASE_URL" != "postgresql://aurora:\$POSTGRES_PASSWORD@aurora-postgres:5432/aurora_nav" ]; then
+              echo "Database secret does not match this StatefulSet" >&2
+              exit 1
+          fi
+          exec alembic upgrade head
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef: {name: aurora-secrets, key: database-url}
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef: {name: aurora-secrets, key: secret-key}
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: aurora-secrets, key: postgres-password}
+        - {name: ENVIRONMENT, value: production}
+        - {name: DEBUG, value: "false"}
+YAML
+cluster wait -n "$NAMESPACE" --for=condition=complete job/aurora-migrate --timeout=330s
+cluster delete job aurora-migrate -n "$NAMESPACE" --wait=true
 
-    docker push ${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-frontend:${VERSION}
-    docker push ${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-frontend:latest
-    print_success "Frontend image pushed"
+# Refuse promotion of databases still carrying active development accounts.
+cluster exec -i -n "$NAMESPACE" aurora-postgres-0 -c postgres -- \
+    psql -X -w -v ON_ERROR_STOP=1 -U aurora -d aurora_nav -f - <<'SQL'
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.users WHERE is_active AND lower(email) IN
+    ('admin@aurora-nav.example.com','researcher@aurora-nav.example.com','operator@aurora-nav.example.com'))
+  THEN RAISE EXCEPTION 'Active development accounts require administrator review';
+  END IF;
+END $$;
+SQL
+
+render_hosts() {
+    sed -e "s|api\\.aurora-nav\\.example\\.com|$API_DOMAIN|g" \
+        -e "s|aurora-nav\\.example\\.com|$DOMAIN|g" "$1"
 }
-
-# Create namespace
-create_namespace() {
-    print_step "Creating namespace..."
-    kubectl apply -f k8s/namespace.yaml
-    print_success "Namespace created"
-}
-
-# Create secrets
-create_secrets() {
-    print_step "Creating secrets..."
-
-    # Generate secure random values
-    SECRET_KEY=$(openssl rand -hex 32)
-    POSTGRES_PASSWORD=$(openssl rand -base64 32 | tr -d '=' | tr '+/' '-_')
-    DATABASE_URL="postgresql://aurora:${POSTGRES_PASSWORD}@aurora-postgres:5432/aurora_nav"
-
-    # Create secrets
-    kubectl create secret generic aurora-secrets \
-        --namespace=${NAMESPACE} \
-        --from-literal=secret-key="${SECRET_KEY}" \
-        --from-literal=postgres-password="${POSTGRES_PASSWORD}" \
-        --from-literal=database-url="${DATABASE_URL}" \
-        --dry-run=client -o yaml | kubectl apply -f -
-
-    print_success "Secrets created"
-    print_warning "IMPORTANT: Save these credentials securely!"
-    echo "PostgreSQL Password: ${POSTGRES_PASSWORD}"
-    echo "Secret Key: ${SECRET_KEY}"
-}
-
-# Deploy infrastructure
-deploy_infrastructure() {
-    print_step "Deploying infrastructure (PostgreSQL, Redis)..."
-
-    kubectl apply -f k8s/statefulset-postgres.yaml
-    kubectl apply -f k8s/service.yaml
-
-    print_step "Waiting for databases to be ready..."
-    kubectl wait --for=condition=ready pod -l app=aurora-postgres -n ${NAMESPACE} --timeout=300s
-    kubectl wait --for=condition=ready pod -l app=aurora-redis -n ${NAMESPACE} --timeout=300s
-
-    print_success "Infrastructure deployed"
-}
-
-# Run database migrations
-run_migrations() {
-    print_step "Running database migrations..."
-
-    kubectl run -it --rm migrate \
-        --namespace=${NAMESPACE} \
-        --image=${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-backend:${VERSION} \
-        --restart=Never \
-        --env="DATABASE_URL=$(kubectl get secret aurora-secrets -n ${NAMESPACE} -o jsonpath='{.data.database-url}' | base64 -d)" \
-        -- alembic upgrade head || true
-
-    print_success "Database migrations completed"
-}
-
-# Seed database
-seed_database() {
-    print_step "Seeding database with sample data..."
-
-    kubectl run -it --rm seed \
-        --namespace=${NAMESPACE} \
-        --image=${DOCKER_REGISTRY}/${DOCKER_USERNAME}/aurora-backend:${VERSION} \
-        --restart=Never \
-        --env="DATABASE_URL=$(kubectl get secret aurora-secrets -n ${NAMESPACE} -o jsonpath='{.data.database-url}' | base64 -d)" \
-        -- python -m app.db.seed || true
-
-    print_success "Database seeded"
-}
-
-# Deploy applications
-deploy_applications() {
-    print_step "Deploying applications..."
-
-    kubectl apply -f k8s/configmap.yaml
-    kubectl apply -f k8s/deployment.yaml
-    kubectl apply -f k8s/hpa.yaml
-
-    print_step "Waiting for deployments to be ready..."
-    kubectl rollout status deployment/aurora-backend -n ${NAMESPACE} --timeout=5m
-    kubectl rollout status deployment/aurora-frontend -n ${NAMESPACE} --timeout=5m
-
-    print_success "Applications deployed"
-}
-
-# Configure ingress
-configure_ingress() {
-    print_step "Configuring ingress..."
-
-    # Update ingress with actual domain names
-    sed -e "s/aurora-nav.example.com/${DOMAIN}/g" \
-        -e "s/api.aurora-nav.example.com/${API_DOMAIN}/g" \
-        k8s/ingress.yaml | kubectl apply -f -
-
-    print_success "Ingress configured"
-    print_warning "Configure DNS to point ${DOMAIN} and ${API_DOMAIN} to your ingress IP"
-
-    INGRESS_IP=$(kubectl get ingress aurora-ingress -n ${NAMESPACE} -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-    if [ -n "$INGRESS_IP" ]; then
-        echo "Ingress IP: ${INGRESS_IP}"
-    fi
-}
-
-# Deploy monitoring
-deploy_monitoring() {
-    print_step "Deploying monitoring stack..."
-
-    if [ -f "monitoring/docker-compose.monitoring.yml" ]; then
-        print_warning "Monitoring stack requires conversion to K8s manifests"
-        print_warning "Skipping monitoring deployment (use Helm for Prometheus/Grafana)"
-    fi
-}
-
-# Verify deployment
-verify_deployment() {
-    print_step "Verifying deployment..."
-
-    # Check pods
-    echo ""
-    echo "Pod Status:"
-    kubectl get pods -n ${NAMESPACE}
-
-    # Check services
-    echo ""
-    echo "Services:"
-    kubectl get svc -n ${NAMESPACE}
-
-    # Check ingress
-    echo ""
-    echo "Ingress:"
-    kubectl get ingress -n ${NAMESPACE}
-
-    # Check HPA
-    echo ""
-    echo "Horizontal Pod Autoscalers:"
-    kubectl get hpa -n ${NAMESPACE}
-
-    print_success "Deployment verification complete"
-}
-
-# Print access information
-print_access_info() {
-    echo ""
-    echo "========================================="
-    echo "AURORA-NAV Deployment Complete!"
-    echo "========================================="
-    echo ""
-    echo "Access URLs:"
-    echo "  Frontend: https://${DOMAIN}"
-    echo "  Backend API: https://${API_DOMAIN}"
-    echo "  API Docs: https://${API_DOMAIN}/api/v1/docs"
-    echo ""
-    echo "Default Credentials:"
-    echo "  Admin: admin@aurora-nav.example.com / admin123"
-    echo "  User:  user@aurora-nav.example.com / user123"
-    echo ""
-    echo "Next Steps:"
-    echo "  1. Configure DNS to point to ingress IP"
-    echo "  2. Wait for TLS certificate provisioning"
-    echo "  3. Change default passwords"
-    echo "  4. Configure monitoring alerts"
-    echo "  5. Set up database backups"
-    echo ""
-}
-
-# Rollback function
-rollback() {
-    print_error "Deployment failed! Rolling back..."
-    kubectl rollout undo deployment/aurora-backend -n ${NAMESPACE} || true
-    kubectl rollout undo deployment/aurora-frontend -n ${NAMESPACE} || true
-    exit 1
-}
-
-# Main execution
-main() {
-    trap rollback ERR
-
-    echo "========================================="
-    echo "AURORA-NAV Production Deployment"
-    echo "========================================="
-    echo ""
-    echo "Configuration:"
-    echo "  Namespace: ${NAMESPACE}"
-    echo "  Domain: ${DOMAIN}"
-    echo "  API Domain: ${API_DOMAIN}"
-    echo "  Version: ${VERSION}"
-    echo "  Registry: ${DOCKER_REGISTRY}/${DOCKER_USERNAME}"
-    echo ""
-
-    read -p "Continue with deployment? (yes/no): " confirm
-    if [ "$confirm" != "yes" ]; then
-        echo "Deployment cancelled"
-        exit 0
-    fi
-
-    check_prerequisites
-    build_and_push_images
-    create_namespace
-    create_secrets
-    deploy_infrastructure
-    run_migrations
-
-    read -p "Seed database with sample data? (yes/no): " seed_confirm
-    if [ "$seed_confirm" == "yes" ]; then
-        seed_database
-    fi
-
-    deploy_applications
-    configure_ingress
-    verify_deployment
-    print_access_info
-
-    print_success "Deployment completed successfully!"
-}
-
-# Run main function
-main
+render_hosts k8s/configmap.yaml | cluster apply -f -
+render_hosts k8s/deployment.yaml | sed \
+    -e "s|image: aurora-backend:latest|image: $BACKEND_IMAGE|g" \
+    -e "s|image: aurora-frontend:latest|image: $FRONTEND_IMAGE|g" > "$PRIVATE_DIR/workloads.yaml"
+[[ $(grep -Fc "image: $BACKEND_IMAGE" "$PRIVATE_DIR/workloads.yaml") == 2 && \
+   $(grep -Fc "image: $FRONTEND_IMAGE" "$PRIVATE_DIR/workloads.yaml") == 1 ]] \
+   || die "Workload image placeholders have changed."
+cluster apply -f "$PRIVATE_DIR/workloads.yaml"
+for deployment in aurora-backend aurora-frontend aurora-celery-worker; do
+    cluster rollout status "deployment/$deployment" -n "$NAMESPACE" --timeout=5m
+done
+cluster apply -f k8s/hpa.yaml
+render_hosts k8s/ingress.yaml | cluster apply -f -
+cluster get ingress aurora-ingress -n "$NAMESPACE"
+printf 'Workloads rolled out. Verify DNS, TLS, https://%s/ready and https://%s/ before release.\n' "$API_DOMAIN" "$DOMAIN"
