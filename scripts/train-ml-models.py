@@ -1,277 +1,213 @@
 #!/usr/bin/env python3
-"""
-ML Model Training Script for AURORA-NAV
-Trains all three ML models with synthetic training data
-"""
+"""Train one GeoAntilles research model offline in a new output directory."""
+
+import argparse
+import json
 import os
+import secrets
+import shlex
+import subprocess
 import sys
-import numpy as np
+from importlib.util import find_spec
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-# Add backend to path
-backend_dir = Path(__file__).parent.parent / "backend"
-sys.path.insert(0, str(backend_dir))
-
-print("="*50)
-print("AURORA-NAV ML Model Training")
-print("="*50)
-print()
-
-# Check TensorFlow availability
-try:
-    import tensorflow as tf
-    print(f"✓ TensorFlow {tf.__version__} loaded")
-except ImportError:
-    print("✗ TensorFlow not installed")
-    print("Install with: pip install tensorflow>=2.13.0")
-    sys.exit(1)
-
-from app.ml.channel_predictor import create_channel_predictor_model
-from app.ml.ins_corrector import create_ins_corrector_model
-from app.ml.anomaly_detector import create_anomaly_detector_model
-
-# Configuration
-MODELS_DIR = Path("./models")
-EPOCHS_CHANNEL = 50
-EPOCHS_INS = 100
-EPOCHS_ANOMALY = 50
-BATCH_SIZE = 32
+BACKEND = Path(__file__).resolve().parents[1] / "backend"
+ARCHIVE = BACKEND / "app" / "buoys" / "data"
+TRAINERS = {
+    "ocean": ("app.ocean_ai.train", "Train the compact decoder on the packaged ocean corpus"),
+    "wave": ("app.wave_model.train", "Train the shared six-hour wave model on all NDBC sites"),
+}
 
 
-def generate_channel_training_data(n_samples=10000):
-    """Generate synthetic underwater channel training data"""
-    print("Generating channel predictor training data...")
-
-    # Input: [frequency, range, depth, temperature, salinity]
-    # Output: [path_loss, delay_spread]
-
-    X = []
-    y = []
-
-    for _ in range(n_samples):
-        freq = np.random.uniform(10, 50)  # kHz
-        range_m = np.random.uniform(100, 5000)  # meters
-        depth = np.random.uniform(10, 1000)  # meters
-        temp = np.random.uniform(5, 25)  # Celsius
-        salinity = np.random.uniform(30, 40)  # PSU
-
-        # Simplified Thorp model for path loss
-        f_khz = freq
-        alpha = (0.11 * f_khz**2) / (1 + f_khz**2) + 44 * f_khz**2 / (4100 + f_khz**2) + 2.75e-4 * f_khz**2 + 0.003
-        TL = 20 * np.log10(range_m) + alpha * range_m / 1000
-
-        # Delay spread based on multipath
-        delay_spread = 0.001 + 0.0001 * np.sqrt(range_m)
-
-        X.append([freq, range_m, depth, temp, salinity])
-        y.append([TL, delay_spread])
-
-    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
-
-
-def generate_ins_training_data(n_samples=10000):
-    """Generate synthetic INS error correction training data"""
-    print("Generating INS corrector training data...")
-
-    # Input: IMU readings over time window
-    # Output: position error correction
-
-    X = []
-    y = []
-
-    for _ in range(n_samples):
-        # Simulate 10 IMU readings
-        imu_sequence = []
-        true_error = np.random.randn(3) * 10  # True position error
-
-        for t in range(10):
-            acc = np.random.randn(3) * 0.01 + true_error * 0.001
-            gyro = np.random.randn(3) * 0.001
-            imu_sequence.append(np.concatenate([acc, gyro]))
-
-        X.append(imu_sequence)
-        y.append(true_error)
-
-    return np.array(X, dtype=np.float32), np.array(y, dtype=np.float32)
-
-
-def generate_anomaly_training_data(n_samples=10000):
-    """Generate synthetic sensor anomaly detection training data"""
-    print("Generating anomaly detector training data...")
-
-    # Input: sensor readings
-    # Output: reconstructed sensor readings (autoencoder)
-
-    X = []
-
-    for _ in range(n_samples):
-        # Normal sensor readings
-        normal_data = {
-            'acceleration': np.random.randn(3) * 0.1,
-            'angular_velocity': np.random.randn(3) * 0.05,
-            'depth': np.random.uniform(10, 500),
-            'temperature': np.random.uniform(5, 25),
-        }
-
-        sensor_vector = np.concatenate([
-            normal_data['acceleration'],
-            normal_data['angular_velocity'],
-            [normal_data['depth'], normal_data['temperature']]
-        ])
-
-        X.append(sensor_vector)
-
-    X = np.array(X, dtype=np.float32)
-    return X, X  # Autoencoder trains to reconstruct input
-
-
-def train_channel_predictor():
-    """Train underwater channel predictor model"""
-    print("\n" + "="*50)
-    print("Training Channel Predictor (LSTM)")
-    print("="*50)
-
-    # Generate data
-    X_train, y_train = generate_channel_training_data(10000)
-    X_val, y_val = generate_channel_training_data(2000)
-
-    print(f"Training samples: {len(X_train)}")
-    print(f"Validation samples: {len(X_val)}")
-
-    # Reshape for LSTM (add sequence dimension)
-    X_train = X_train.reshape(-1, 1, 5)
-    X_val = X_val.reshape(-1, 1, 5)
-
-    # Create and train model
-    model = create_channel_predictor_model()
-
-    history = model.fit(
-        X_train, y_train,
-        validation_data=(X_val, y_val),
-        epochs=EPOCHS_CHANNEL,
-        batch_size=BATCH_SIZE,
-        verbose=1
+def parser() -> argparse.ArgumentParser:
+    cli = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Try 'stations', then 'ndbc --station 41043 --output runs/ridge'. "
+        "Use --dry-run to inspect any training command without fitting or writing files.",
+        allow_abbrev=False,
     )
+    commands = cli.add_subparsers(dest="command")
+    commands.add_parser("stations", help="List the bundled NOAA NDBC stations")
 
-    # Save model
-    model_path = MODELS_DIR / "underwater_channel_predictor.h5"
-    model.save(model_path)
-    print(f"\n✓ Model saved: {model_path}")
+    def trainer(name: str, description: str) -> argparse.ArgumentParser:
+        sub = commands.add_parser(
+            name, help=description, description=description, allow_abbrev=False
+        )
+        sub.add_argument("--output", required=True, type=Path, help="New local directory")
+        sub.add_argument("--dry-run", action="store_true", help="Show the plan without training")
+        if name != "ndbc":
+            sub.add_argument("--epochs", required=True, type=int, help="Explicit training budget")
+        return sub
 
-    # Evaluate
-    val_loss = history.history['val_loss'][-1]
-    print(f"✓ Final validation loss: {val_loss:.4f}")
+    ridge = trainer("ndbc", "Fit station-specific wave ridge models and score a later year")
+    sites = ridge.add_mutually_exclusive_group(required=True)
+    sites.add_argument("--station", "--stations", nargs="+", action="extend", metavar="ID")
+    sites.add_argument("--all-stations", action="store_true", help="Fit every bundled station")
+    ridge.add_argument("--start-year", type=int, help="First training year, inclusive")
+    ridge.add_argument("--test-year", type=int, help="Holdout year, defaults to the archive split")
 
-    return model
+    for name, (_, description) in TRAINERS.items():
+        neural = trainer(name, description)
+        neural.add_argument("--seed", type=int, help="Override the native trainer's random seed")
 
-
-def train_ins_corrector():
-    """Train INS error corrector model"""
-    print("\n" + "="*50)
-    print("Training INS Error Corrector (CNN)")
-    print("="*50)
-
-    # Generate data
-    X_train, y_train = generate_ins_training_data(10000)
-    X_val, y_val = generate_ins_training_data(2000)
-
-    print(f"Training samples: {len(X_train)}")
-    print(f"Validation samples: {len(X_val)}")
-
-    # Create and train model
-    model = create_ins_corrector_model()
-
-    history = model.fit(
-        X_train, y_train,
-        validation_data=(X_val, y_val),
-        epochs=EPOCHS_INS,
-        batch_size=BATCH_SIZE,
-        verbose=1
+    exercise = trainer("synthetic", "Run one optional TensorFlow exercise on synthetic samples")
+    exercise.add_argument(
+        "--model",
+        choices=("channel_predictor", "ins_correction", "anomaly_detector"),
+        required=True,
     )
-
-    # Save model
-    model_path = MODELS_DIR / "ins_error_corrector.h5"
-    model.save(model_path)
-    print(f"\n✓ Model saved: {model_path}")
-
-    # Evaluate
-    val_loss = history.history['val_loss'][-1]
-    print(f"✓ Final validation loss: {val_loss:.4f}")
-
-    return model
+    exercise.add_argument("--samples", type=int, default=100, help="Generated examples (100–50000)")
+    exercise.add_argument("--batch-size", type=int, default=8, help="Examples per batch (8–256)")
+    return cli
 
 
-def train_anomaly_detector():
-    """Train sensor anomaly detector model"""
-    print("\n" + "="*50)
-    print("Training Anomaly Detector (Autoencoder)")
-    print("="*50)
+def new_output(path: Path) -> Path:
+    path = path.expanduser()
+    if path.exists() or path.is_symlink():
+        raise ValueError(f"Choose a new output directory. Path already exists: {path}")
+    path = path.resolve()
+    if any(path.is_relative_to(data.resolve()) for data in (BACKEND / "app").glob("*/data")):
+        raise ValueError("Choose an output directory outside packaged datasets")
+    return path
 
-    # Generate data
-    X_train, _ = generate_anomaly_training_data(10000)
-    X_val, _ = generate_anomaly_training_data(2000)
 
-    print(f"Training samples: {len(X_train)}")
-    print(f"Validation samples: {len(X_val)}")
+def buoys(args: argparse.Namespace) -> None:
+    index = json.loads((ARCHIVE / "index.json").read_text(encoding="utf-8"))
+    inventory = {card["id"]: card for card in index["stations"]}
+    if args.command == "stations":
+        for station, card in sorted(inventory.items()):
+            years = card["years"]
+            print(f"{station}  {years[0]}–{years[-1]}  {len(years):2} years  {card['name']}")
+        return
 
-    # Create and train model
-    model = create_anomaly_detector_model()
+    stations = list(inventory) if args.all_stations else args.station
+    if len(stations) != len(set(stations)):
+        raise ValueError("Choose each station only once")
+    unknown = set(stations) - inventory.keys()
+    if unknown:
+        raise ValueError(f"Unknown station(s) {', '.join(sorted(unknown))}. See 'stations'.")
+    years = {site: inventory[site]["years"] for site in stations}
+    start = args.start_year if args.start_year is not None else min(min(y) for y in years.values())
+    test = args.test_year if args.test_year is not None else index["test_year"]
+    if not 1970 <= start <= test - 2:
+        raise ValueError(
+            "Choose a start year with at least two later years for calibration and test"
+        )
+    for station, available in years.items():
+        train = [year for year in available if start <= year < test - 1]
+        if not train or test - 1 not in available or test not in available:
+            raise ValueError(
+                f"{station} needs training data, calibration in {test - 1} and test data in {test}"
+            )
+        print(
+            f"{station}  train {train[0]}–{train[-1]} ({len(train)} years)  calibrate {test - 1}  test {test}"
+        )
+    if args.dry_run:
+        return
 
-    history = model.fit(
-        X_train, X_train,  # Autoencoder reconstructs input
-        validation_data=(X_val, X_val),
-        epochs=EPOCHS_ANOMALY,
-        batch_size=BATCH_SIZE,
-        verbose=1
+    # Only archived() can supply inputs here. It checks each station-year
+    # digest and returns observations, never the packaged model coefficients.
+    from app.buoys.archive import archived
+    from app.buoys.build import build
+
+    report = build(
+        args.output, stations, start, test, lambda site, year: archived(ARCHIVE, site, year), years
     )
+    print(f"Held-out {test} significant wave height · paired target hours")
+    for lead in report["horizons"]:
+        score = report["benchmark"][str(lead)]
+        if not score["n"]:
+            print(f"{lead:2}h  no paired targets")
+            continue
+        skill = score["skill_pct"]
+        gain = "undefined" if skill is None else f"{skill:+.3f}%"
+        print(
+            f"{lead:2}h  n={score['n']}  MAE {score['mae_m']:.6f} m  "
+            f"persistence {score['persistence_mae_m']:.6f} m  skill {gain}"
+        )
+    print(f"Benchmark and model inventory: {args.output / 'index.json'}")
 
-    # Save model
-    model_path = MODELS_DIR / "sensor_anomaly_detector.h5"
-    model.save(model_path)
-    print(f"\n✓ Model saved: {model_path}")
 
-    # Evaluate
-    val_loss = history.history['val_loss'][-1]
-    print(f"✓ Final validation loss: {val_loss:.4f}")
+def neural(args: argparse.Namespace) -> int:
+    module, _ = TRAINERS[args.command]
+    command = [
+        sys.executable,
+        "-m",
+        module,
+        "--output",
+        str(args.output),
+        "--epochs",
+        str(args.epochs),
+    ]
+    if args.seed is not None:
+        if args.seed < 0:
+            raise ValueError("Seed must be nonnegative")
+        command += ["--seed", str(args.seed)]
+    print(f"From {BACKEND} run {shlex.join(command)}", flush=True)
+    if args.dry_run:
+        return 0
+    return subprocess.run(command, cwd=BACKEND, check=False).returncode
 
-    return model
+
+def synthetic(args: argparse.Namespace) -> None:
+    if not 100 <= args.samples <= 50000 or not 8 <= args.batch_size <= 256:
+        raise ValueError("Use 100–50000 synthetic samples and a batch size of 8–256")
+    print(
+        f"Synthetic exercise only · {args.model} · {args.samples} generated examples · {args.epochs} epochs"
+    )
+    if args.dry_run:
+        return
+
+    # The worker adapter imports application settings. No database, queue or
+    # server credentials are needed for a standalone local training bundle.
+    if find_spec("tensorflow") is None:
+        raise RuntimeError("Synthetic exercises require TensorFlow from the backend 'ml' extra")
+    os.environ.setdefault("DATABASE_URL", "postgresql://localhost/unused")
+    os.environ.setdefault("SECRET_KEY", secrets.token_urlsafe())
+    from app.core.storage import StorageConfig, init_storage_service
+    from app.ml.training import bundle_key, new_training_id, train_and_store
+
+    config = {"num_samples": args.samples, "epochs": args.epochs, "batch_size": args.batch_size}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=args.output.parent) as scratch:
+        # Always bind the standalone adapter to temporary local storage, even
+        # when an API deployment has configured a remote object store.
+        init_storage_service(StorageConfig(backend="local", local_path=scratch))
+        job = new_training_id(0, 0)
+        result = train_and_store(args.model, config, 0, 0, job)
+        args.output.mkdir()
+        target = args.output / f"synthetic-{args.model}.zip"
+        (Path(scratch) / bundle_key(job, 0)).rename(target)
+    print(json.dumps(result["training_history"], allow_nan=False))
+    print(f"Synthetic training bundle: {target}")
 
 
-def main():
-    """Main training pipeline"""
-    # Create models directory
-    MODELS_DIR.mkdir(exist_ok=True)
-
-    print(f"Models will be saved to: {MODELS_DIR.absolute()}")
-    print()
-
+def main(argv: list[str] | None = None) -> int:
+    cli = parser()
+    args = cli.parse_args(argv)
+    if args.command is None:
+        cli.print_help()
+        return 0
     try:
-        # Train all models
-        train_channel_predictor()
-        train_ins_corrector()
-        train_anomaly_detector()
-
-        print("\n" + "="*50)
-        print("✓ All models trained successfully!")
-        print("="*50)
-        print()
-        print("Trained models:")
-        for model_file in MODELS_DIR.glob("*.h5"):
-            size_mb = model_file.stat().st_size / (1024 * 1024)
-            print(f"  - {model_file.name} ({size_mb:.2f} MB)")
-
-        print()
-        print("To use the models:")
-        print("  1. Copy models to backend/models/ directory")
-        print("  2. Set ML_MODELS_ENABLED=true in .env")
-        print("  3. Restart backend: uvicorn app.main:app --reload")
-
-    except Exception as e:
-        print(f"\n✗ Training failed: {e}")
-        import traceback
-        traceback.print_exc()
-        sys.exit(1)
+        if args.command != "stations":
+            args.output = new_output(args.output)
+            print(f"{'Dry run' if args.dry_run else 'Output'} · {args.output}", flush=True)
+        if args.command in ("stations", "ndbc"):
+            buoys(args)
+            return 0
+        if args.epochs < 1:
+            raise ValueError("Epochs must be positive")
+        if args.command in TRAINERS:
+            return neural(args)
+        synthetic(args)
+        return 0
+    except (ImportError, KeyError, OSError, RuntimeError, ValueError) as error:
+        cli.error(str(error))
 
 
 if __name__ == "__main__":
-    main()
+    sys.path.insert(0, str(BACKEND))
+    for variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ.setdefault(variable, "1")
+    raise SystemExit(main())
