@@ -5,6 +5,12 @@ All notable changes to AURORA-NAV will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1](https://github.com/alovladi007/AURORA-NAV/compare/v1.1.0...v1.1.1) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* **frontend:** New Year hydration crash on the landing page ([2711b00](https://github.com/alovladi007/AURORA-NAV/commit/2711b0076f336fe1c2186c00cd42778b39c304ab)), closes [#418](https://github.com/alovladi007/AURORA-NAV/issues/418)
+
 ## [1.1.0](https://github.com/alovladi007/AURORA-NAV/compare/v1.0.0...v1.1.0) (2026-12-31)
 
 ### 🚀 Features
