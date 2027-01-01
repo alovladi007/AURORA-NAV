@@ -589,7 +589,10 @@ export default function HomePage() {
 
           {/* Bottom bar */}
           <div className="border-t border-rule mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
-            <p className="text-ink-muted text-sm">
+            {/* suppressHydrationWarning: the year is baked in at prerender
+                time and recomputed on the client, so the two differ across
+                a year boundary (React #418 every January otherwise). */}
+            <p className="text-ink-muted text-sm" suppressHydrationWarning>
               &copy; {new Date().getFullYear()} AURORA-NAV. All rights reserved.
             </p>
             <div className="flex items-center space-x-6 mt-4 md:mt-0">
