@@ -1,15 +1,14 @@
 """
 Test suite for the Doppler effect simulation module.
 """
-import numpy as np
 import pytest
 
 from app.sim.comms.doppler_effect import (
     DopplerConfig,
+    analyze_doppler_impact,
     calculate_doppler_shift,
     generate_doppler_shifted_signal,
     simulate_doppler_compensation,
-    analyze_doppler_impact,
 )
 
 

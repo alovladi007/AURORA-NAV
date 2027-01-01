@@ -1,0 +1,33 @@
+name: "anomaly_detection"
+platform: "tensorflow_savedmodel"
+max_batch_size: 128
+input [
+  {
+    name: "sensor_data"
+    data_type: TYPE_FP32
+    dims: [ 50, 8 ]
+  }
+]
+output [
+  {
+    name: "anomaly_score"
+    data_type: TYPE_FP32
+    dims: [ 1 ]
+  },
+  {
+    name: "is_anomaly"
+    data_type: TYPE_BOOL
+    dims: [ 1 ]
+  }
+]
+instance_group [
+  {
+    count: 1
+    kind: KIND_GPU
+    gpus: [ 0 ]
+  }
+]
+dynamic_batching {
+  preferred_batch_size: [ 32, 64, 128 ]
+  max_queue_delay_microseconds: 2000
+}

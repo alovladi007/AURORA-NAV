@@ -8,50 +8,61 @@ Provides REST API for ML-enhanced navigation and communications:
 - Model training and evaluation
 """
 
-from typing import Dict, List, Optional
+from typing import Annotated, Dict, List, Literal, Optional, Self
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from kombu.exceptions import OperationalError
+from pydantic import BaseModel, Field, FiniteFloat, model_validator
+from redis.exceptions import RedisError
+from sqlalchemy.orm import Session
 
+from app.core.config import settings
+from app.core.permissions import require_org_engineer
 from app.core.security import get_current_user, get_optional_user
+from app.core.storage import get_storage_service
+from app.db.session import get_db
+from app.ml import TF_AVAILABLE, UnderwaterChannelPredictor
+from app.ml.anomaly_detection import SensorReading
+from app.ml.ins_error_correction import INSErrorCorrectionModel
+from app.ml.training import (
+    MODEL_TYPES,
+    SensorAutoencoder,
+    bundle_key,
+    new_training_id,
+    train_and_store,
+    training_org,
+)
 from app.models.user import User
+from app.workers.celery_app import celery_app
+from app.workers.tasks import train_ml_model_task
 
-# Import ML models
-try:
-    from app.ml import TF_AVAILABLE, UnderwaterChannelPredictor, generate_synthetic_channel_data
-    from app.ml.anomaly_detection import (
-        SensorAnomalyDetector,
-        SensorReading,
-        generate_synthetic_sensor_data,
-    )
-    from app.ml.ins_error_correction import (
-        INSErrorCorrectionModel,
-        generate_synthetic_ins_training_data,
-    )
-    ML_AVAILABLE = TF_AVAILABLE
-except ImportError:
-    ML_AVAILABLE = False
-
+ML_AVAILABLE = TF_AVAILABLE
 
 router = APIRouter(prefix="/ml", tags=["Machine Learning"])
 
 
-# Request/Response Models
+# Bound magnitudes before float32 conversion and squared norms.
+Reading = Annotated[FiniteFloat, Field(ge=-1e12, le=1e12)]
+NonNegativeReading = Annotated[FiniteFloat, Field(ge=0, le=1e12)]
+Vector = Annotated[List[Reading], Field(min_length=3, max_length=3)]
+Samples = Annotated[List[Vector], Field(min_length=1, max_length=10000)]
+
+
 class ChannelMeasurement(BaseModel):
     """Channel measurement for prediction."""
-    coherence_bandwidth_hz: float
-    delay_spread_s: float
-    doppler_shift_hz: float
-    path_loss_db: float
-    snr_db: float
+    coherence_bandwidth_hz: NonNegativeReading
+    delay_spread_s: NonNegativeReading
+    doppler_shift_hz: Reading
+    path_loss_db: Reading
+    snr_db: Reading
 
 
 class ChannelPredictionRequest(BaseModel):
     """Request for channel prediction."""
     recent_measurements: List[ChannelMeasurement] = Field(
         ...,
-        min_items=1,
+        min_length=1, max_length=10000,
         description="Recent channel measurements (at least 10 for LSTM)"
     )
 
@@ -66,13 +77,19 @@ class ChannelPredictionResponse(BaseModel):
 
 class INSCorrectionRequest(BaseModel):
     """Request for INS error correction."""
-    gyro_readings: List[List[float]] = Field(..., description="Recent gyro measurements (N, 3)")
-    accel_readings: List[List[float]] = Field(..., description="Recent accel measurements (N, 3)")
-    current_position: List[float] = Field(..., description="Current INS position (3,)")
-    current_velocity: List[float] = Field(..., description="Current INS velocity (3,)")
-    current_attitude: List[float] = Field(..., description="Current INS attitude - Euler angles (3,)")
-    depth: float
-    mission_duration: float
+    gyro_readings: Samples = Field(..., description="Recent gyro measurements (N, 3)")
+    accel_readings: Samples = Field(..., description="Recent accel measurements (N, 3)")
+    current_position: Vector = Field(..., description="Current INS position (3,)")
+    current_velocity: Vector = Field(..., description="Current INS velocity (3,)")
+    current_attitude: Vector = Field(..., description="Current INS attitude - Euler angles (3,)")
+    depth: Reading
+    mission_duration: NonNegativeReading = Field(description="Elapsed seconds")
+
+    @model_validator(mode="after")
+    def paired_history(self) -> Self:
+        if len(self.gyro_readings) != len(self.accel_readings):
+            raise ValueError("Gyro and accelerometer histories must have equal lengths")
+        return self
 
 
 class INSCorrectionResponse(BaseModel):
@@ -87,22 +104,31 @@ class INSCorrectionResponse(BaseModel):
 
 class SensorReadingRequest(BaseModel):
     """Sensor reading for anomaly detection."""
-    timestamp: float
-    gyro: List[float] = Field(..., description="Gyro reading (3,)")
-    accel: List[float] = Field(..., description="Accel reading (3,)")
-    dvl_velocity: List[float] = Field(..., description="DVL velocity (3,)")
-    dvl_altitude: float
+    timestamp: FiniteFloat
+    gyro: Vector = Field(..., description="Gyro reading (3,)")
+    accel: Vector = Field(..., description="Accel reading (3,)")
+    dvl_velocity: Vector = Field(..., description="DVL velocity (3,)")
+    dvl_altitude: Reading
     dvl_bottom_lock: bool
-    depth: float
-    pressure: float
-    acoustic_ranges: Optional[List[float]] = None
+    depth: Reading = Field(description="Vertical coordinate or positive depth in meters")
+    pressure: NonNegativeReading = Field(description="Gauge pressure above the surface")
+    pressure_unit: Optional[Literal["bar", "Pa"]] = Field(
+        None, description="Specify explicitly. Legacy negative depths used bar, positive depths Pa."
+    )
+    acoustic_ranges: Optional[List[Reading]] = Field(None, max_length=1024)
+
+    @property
+    def gauge_bar(self) -> float:
+        unit = self.pressure_unit or ("bar" if self.depth < 0 else "Pa")
+        return self.pressure if unit == "bar" else self.pressure / 100000.0
 
 
 class AnomalyDetectionResponse(BaseModel):
     """Response from anomaly detection."""
     is_anomaly: bool
     anomaly_score: float
-    reconstruction_error: float
+    reconstruction_error: Optional[float]
+    indicators: Optional[Dict[str, float]] = None
     severity: str  # "normal", "warning", "critical"
     model_status: str = "ml"  # "ml" | "analytic_fallback"
 
@@ -110,7 +136,7 @@ class AnomalyDetectionResponse(BaseModel):
 # Global model instances (would be loaded at startup in production)
 _channel_predictor: Optional[UnderwaterChannelPredictor] = None
 _ins_corrector: Optional[INSErrorCorrectionModel] = None
-_anomaly_detector: Optional[SensorAnomalyDetector] = None
+_anomaly_detector: Optional[SensorAutoencoder] = None
 
 
 def get_channel_predictor():
@@ -163,7 +189,7 @@ def get_anomaly_detector():
         )
 
     if _anomaly_detector is None:
-        _anomaly_detector = SensorAnomalyDetector(latent_dim=16)
+        _anomaly_detector = SensorAutoencoder(latent_dim=16)
         # In production, load pre-trained model
         # _anomaly_detector.load("models/anomaly_detector.h5")
 
@@ -178,13 +204,13 @@ def predict_channel_state(
     current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
-    Predict future underwater channel state using LSTM.
+    Estimate channel state with a trained model or weighted persistence.
 
     Uses recent channel measurements to predict future channel characteristics.
     Useful for adaptive modulation and coding.
     """
     # Convert measurements to dict format
-    measurements = [m.dict() for m in request.recent_measurements]
+    measurements = [m.model_dump() for m in request.recent_measurements]
 
     prediction = None
     model_status = "ml"
@@ -198,7 +224,7 @@ def predict_channel_state(
 
     if prediction is None:
         # Analytic fallback: trend-persistence forecast from the recent
-        # measurement history (exponentially weighted toward the latest).
+        # measurement history (linearly weighted toward the latest).
         model_status = "analytic_fallback"
         recent = measurements[-3:]
         weights = [0.2, 0.3, 0.5][-len(recent):]
@@ -220,7 +246,7 @@ def predict_channel_state(
     # Generate recommendation based on prediction
     if prediction['coherence_bandwidth_hz'] < 5000:
         recommendation = "Use OFDM or equalization for frequency-selective channel"
-    elif prediction['doppler_shift_hz'] > 20:
+    elif abs(prediction['doppler_shift_hz']) > 20:
         recommendation = "High Doppler - use Doppler compensation and pilot symbols"
     elif prediction['snr_db'] < 10:
         recommendation = "Low SNR - reduce data rate, use robust modulation (BPSK/QPSK)"
@@ -241,9 +267,9 @@ def correct_ins_errors(
     current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
-    Apply ML-based correction to INS estimates.
+    Estimate corrections to INS measurements.
 
-    Uses learned patterns to predict and correct INS drift errors.
+    The analytic example assumes a level, steady platform and -9.81 m/s² on z.
     """
     # Convert to numpy arrays
     gyro_readings = np.array(request.gyro_readings, dtype=np.float32)
@@ -276,7 +302,7 @@ def correct_ins_errors(
         # propagate the classic dead-reckoning error growth:
         # dp = 0.5*b_a*t^2 (accel bias) + coupling from the gyro bias.
         model_status = "analytic_fallback"
-        t = float(max(request.mission_duration, 1.0))
+        t = float(request.mission_duration)
 
         accel_mean = accel_readings.mean(axis=0) if accel_readings.size else np.zeros(3, dtype=np.float32)
         gyro_mean = gyro_readings.mean(axis=0) if gyro_readings.size else np.zeros(3, dtype=np.float32)
@@ -320,7 +346,7 @@ def detect_sensor_anomaly(
     current_user: Optional[User] = Depends(get_optional_user)
 ):
     """
-    Detect anomalous sensor readings using autoencoder.
+    Check a single sensor sample with a trained model or instrument envelopes.
 
     Returns anomaly detection result with severity level.
     """
@@ -337,8 +363,8 @@ def detect_sensor_anomaly(
                     dvl_velocity=np.array(request.dvl_velocity, dtype=np.float32),
                     dvl_altitude=request.dvl_altitude,
                     dvl_bottom_lock=request.dvl_bottom_lock,
-                    depth=request.depth,
-                    pressure=request.pressure,
+                    depth=-abs(request.depth),
+                    pressure=request.gauge_bar,
                     acoustic_ranges=request.acoustic_ranges
                 )
                 is_anom, score = model.is_anomaly(reading)
@@ -346,28 +372,22 @@ def detect_sensor_anomaly(
         except Exception:
             result = None
 
+    indicators = None
     if result is None:
-        # Statistical fallback: z-scores against nominal AUV operating
-        # envelopes. Not a learned detector, but catches gross sensor
-        # faults (stuck values, spikes, physically impossible readings).
+        # Ratios to illustrative limits, not standard deviations. A single
+        # packet cannot diagnose stuck instruments or validate acoustic ranges.
         model_status = "analytic_fallback"
-        gyro = np.array(request.gyro, dtype=np.float32)
-        accel = np.array(request.accel, dtype=np.float32)
-        dvl_v = np.array(request.dvl_velocity, dtype=np.float32)
-
-        z_scores = [
-            float(np.max(np.abs(gyro)) / 0.5),                       # rad/s envelope
-            float(abs(np.linalg.norm(accel) - 9.81) / 2.0),          # |f| should be ~g
-            float(np.max(np.abs(dvl_v)) / 3.0),                      # m/s envelope
-            float(max(0.0, -request.dvl_altitude) / 1.0),            # negative altitude
-            float(abs(request.depth - request.pressure / 10000.0) / 10.0)
-            if request.pressure else 0.0,                            # depth/pressure agreement
-        ]
-        if not request.dvl_bottom_lock and abs(float(np.max(np.abs(dvl_v)))) > 0.01:
-            z_scores.append(1.5)  # velocity reported without bottom lock
-
-        score = max(z_scores)
-        result = (score > 1.0, score, score)
+        dvl_peak = max(map(abs, request.dvl_velocity))
+        indicators = {
+            "gyro": max(map(abs, request.gyro)) / 0.5,
+            "acceleration": abs(float(np.linalg.norm(request.accel)) - 9.81) / 2.0,
+            "dvl_velocity": dvl_peak / 3.0,
+            "negative_altitude": max(0.0, -request.dvl_altitude),
+            "depth_pressure": abs(abs(request.depth) - request.gauge_bar * 10.0) / 10.0,
+            "velocity_without_lock": 1.5 if not request.dvl_bottom_lock and dvl_peak > 0.01 else 0.0,
+        }
+        score = max(indicators.values())
+        result = (score > 1.0, score, None)
 
     is_anomalous, anomaly_score, reconstruction_error = result
 
@@ -382,7 +402,8 @@ def detect_sensor_anomaly(
     return AnomalyDetectionResponse(
         is_anomaly=is_anomalous,
         anomaly_score=float(anomaly_score),
-        reconstruction_error=float(reconstruction_error),
+        reconstruction_error=reconstruction_error,
+        indicators=indicators,
         severity=severity,
         model_status=model_status,
     )
@@ -393,233 +414,147 @@ class TrainModelRequest(BaseModel):
     num_samples: int = Field(1000, ge=100, le=50000, description="Number of training samples")
     epochs: int = Field(50, ge=10, le=500, description="Number of training epochs")
     batch_size: int = Field(32, ge=8, le=256, description="Training batch size")
-    organization_id: Optional[int] = Field(None, description="Organization to associate model with")
+    organization_id: Optional[int] = Field(None, ge=1, le=2147483647, description="Organization to associate model with")
     async_training: bool = Field(True, description="Run training asynchronously via Celery")
+
+
+def _train(
+    model_type: str, request: TrainModelRequest, current_user: User, db: Session
+) -> dict:
+    org_id = request.organization_id or 0
+    if org_id:
+        require_org_engineer(db, current_user, org_id)
+    if not ML_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Training requires TensorFlow")
+
+    config = request.model_dump(include={"num_samples", "epochs", "batch_size"})
+    if model_type == "channel_predictor":
+        config.update(sequence_length=10, prediction_horizon=5)
+    elif model_type == "ins_correction":
+        config["sequence_length"] = 100
+
+    task_id = new_training_id(current_user.id, org_id)
+    args = (model_type, config, current_user.id, org_id)
+    if request.async_training:
+        try:
+            train_ml_model_task.apply_async(args=args, task_id=task_id)
+        except (OperationalError, RedisError) as exc:
+            raise HTTPException(status_code=503, detail="Training queue unavailable") from exc
+        return {
+            "status": "training_queued",
+            "task_id": task_id,
+            "dataset": "synthetic",
+            "message": "Use /ml/training/{task_id}/status to check progress.",
+        }
+
+    # A tenant's exercise must not replace a shared prediction model.
+    result = train_and_store(*args, training_id=task_id)
+    return {
+        "status": "success",
+        "training_id": task_id,
+        "dataset": "synthetic",
+        **result["training_history"],
+    }
 
 
 @router.post("/channel/train")
 def train_channel_predictor(
     request: TrainModelRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """
-    Train channel predictor on synthetic data.
-
-    If async_training is True, queues a Celery task and returns immediately.
-    In production, this would train on real mission data.
-    """
-    if not ML_AVAILABLE:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="ML models not available"
-        )
-
-    training_config = {
-        "num_samples": request.num_samples,
-        "epochs": request.epochs,
-        "batch_size": request.batch_size,
-        "sequence_length": 10,
-        "prediction_horizon": 5,
-    }
-
-    if request.async_training:
-        # Queue async training task
-        from app.workers.tasks import train_ml_model_task
-        task = train_ml_model_task.delay(
-            "channel_predictor",
-            training_config,
-            current_user.id,
-            request.organization_id or 0
-        )
-        return {
-            "status": "training_queued",
-            "task_id": task.id,
-            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
-        }
-
-    # Synchronous training
-    X_train, y_train = generate_synthetic_channel_data(
-        num_samples=request.num_samples,
-        sequence_length=10,
-        prediction_horizon=5
-    )
-
-    model = UnderwaterChannelPredictor()
-    history = model.train(
-        X_train, y_train,
-        validation_split=0.2,
-        epochs=request.epochs,
-        batch_size=request.batch_size
-    )
-
-    global _channel_predictor
-    _channel_predictor = model
-
-    return {
-        "status": "success",
-        "final_val_loss": float(history['val_loss'][-1]),
-        "final_val_mae": float(history['val_mae'][-1]),
-        "epochs_trained": len(history['loss'])
-    }
+    """Train a private channel predictor on synthetic data."""
+    return _train("channel_predictor", request, current_user, db)
 
 
 @router.post("/ins/train")
 def train_ins_corrector(
     request: TrainModelRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """
-    Train INS error corrector on synthetic data.
-
-    If async_training is True, queues a Celery task and returns immediately.
-    In production, this would train on real mission data with ground truth.
-    """
-    if not ML_AVAILABLE:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="ML models not available"
-        )
-
-    training_config = {
-        "num_samples": request.num_samples,
-        "epochs": request.epochs,
-        "batch_size": request.batch_size,
-        "sequence_length": 100,
-    }
-
-    if request.async_training:
-        from app.workers.tasks import train_ml_model_task
-        task = train_ml_model_task.delay(
-            "ins_correction",
-            training_config,
-            current_user.id,
-            request.organization_id or 0
-        )
-        return {
-            "status": "training_queued",
-            "task_id": task.id,
-            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
-        }
-
-    # Synchronous training
-    training_samples = generate_synthetic_ins_training_data(
-        num_samples=request.num_samples,
-        sequence_length=100
-    )
-
-    model = INSErrorCorrectionModel()
-    history = model.train(
-        training_samples,
-        validation_split=0.2,
-        epochs=request.epochs,
-        batch_size=request.batch_size
-    )
-
-    global _ins_corrector
-    _ins_corrector = model
-
-    return {
-        "status": "success",
-        "final_val_position_loss": float(history['val_position_error_loss'][-1]),
-        "final_val_velocity_loss": float(history['val_velocity_error_loss'][-1]),
-        "final_val_attitude_loss": float(history['val_attitude_error_loss'][-1]),
-        "epochs_trained": len(history['loss'])
-    }
+    """Train a private INS corrector on synthetic data."""
+    return _train("ins_correction", request, current_user, db)
 
 
 @router.post("/anomaly/train")
 def train_anomaly_detector(
     request: TrainModelRequest,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """
-    Train anomaly detector on synthetic normal sensor data.
+    """Train a private detector using only normal synthetic observations."""
+    return _train("anomaly_detector", request, current_user, db)
 
-    If async_training is True, queues a Celery task and returns immediately.
-    In production, this would train on real mission data (normal operations only).
-    """
-    if not ML_AVAILABLE:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="ML models not available"
-        )
 
-    training_config = {
-        "num_samples": request.num_samples,
-        "epochs": request.epochs,
-        "batch_size": request.batch_size,
-    }
-
-    if request.async_training:
-        from app.workers.tasks import train_ml_model_task
-        task = train_ml_model_task.delay(
-            "anomaly_detector",
-            training_config,
-            current_user.id,
-            request.organization_id or 0
-        )
-        return {
-            "status": "training_queued",
-            "task_id": task.id,
-            "message": "Training has been queued. Use /ml/training/{task_id}/status to check progress."
-        }
-
-    # Synchronous training
-    normal_readings, _ = generate_synthetic_sensor_data(
-        num_normal=request.num_samples,
-        num_anomalous=0
-    )
-
-    model = SensorAnomalyDetector()
-    history = model.train(
-        normal_readings,
-        validation_split=0.2,
-        epochs=request.epochs,
-        batch_size=request.batch_size
-    )
-
-    global _anomaly_detector
-    _anomaly_detector = model
-
-    return {
-        "status": "success",
-        "final_val_loss": float(history['val_loss'][-1]),
-        "threshold": float(model.threshold),
-        "epochs_trained": len(history['loss'])
-    }
+def _authorize_training(task_id: str, current_user: User, db: Session) -> None:
+    try:
+        org_id = training_org(task_id, current_user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Training job not found") from exc
+    if org_id:
+        require_org_engineer(db, current_user, org_id)
 
 
 @router.get("/training/{task_id}/status")
 def get_training_status(
     task_id: str,
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """
-    Get the status of an async training task.
-
-    Returns current status, progress, and results if complete.
-    """
-    from celery.result import AsyncResult
-
-    task_result = AsyncResult(task_id)
-
-    response = {
-        "task_id": task_id,
-        "status": task_result.status,
-    }
-
-    if task_result.status == "PENDING":
-        response["message"] = "Task is waiting to start"
-    elif task_result.status == "TRAINING":
-        if task_result.info and isinstance(task_result.info, dict):
-            response["phase"] = task_result.info.get("phase")
-            response["model_type"] = task_result.info.get("model_type")
-    elif task_result.status == "SUCCESS":
-        response["result"] = task_result.result
-    elif task_result.status == "FAILURE":
-        response["error"] = str(task_result.result) if task_result.result else "Unknown error"
-
+    """Return the owner's async progress without exposing broker errors or paths."""
+    _authorize_training(task_id, current_user, db)
+    try:
+        task = celery_app.AsyncResult(task_id)
+        state = task.status
+        info = task.info if state in {"SUCCESS", "TRAINING"} else None
+    except RedisError as exc:
+        raise HTTPException(status_code=503, detail="Training status unavailable") from exc
+    response = {"task_id": task_id, "status": state}
+    if state == "PENDING":
+        response["message"] = "Task is waiting to start or its status has expired"
+    elif state == "TRAINING" and isinstance(info, dict):
+        response.update(phase=info.get("phase"), model_type=info.get("model_type"))
+    elif state == "SUCCESS":
+        if (
+            not isinstance(info, dict)
+            or info.get("training_id") != task_id
+            or info.get("status") != "completed"
+            or info.get("model_type") not in MODEL_TYPES
+        ):
+            raise HTTPException(status_code=404, detail="Training job not found")
+        response["result"] = {
+            key: info.get(key)
+            for key in ("training_id", "status", "model_type", "dataset", "training_history")
+        }
+    elif state in {"FAILURE", "REVOKED"}:
+        response["error"] = "Training did not complete"
     return response
+
+
+@router.get("/training/{task_id}/download", response_class=Response)
+def download_training_bundle(
+    task_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Download this caller's Keras checkpoint, configuration and training summary."""
+    _authorize_training(task_id, current_user, db)
+    try:
+        data = get_storage_service().get_ml_model(bundle_key(task_id, current_user.id))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Training bundle unavailable") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Model storage unavailable") from exc
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{task_id}.zip"',
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.get("/models/status")
@@ -660,6 +595,8 @@ def ml_demo_info():
     """
     return {
         "available": ML_AVAILABLE,
+        "default_mode": "analytic_fallback",
+        "training_data": "synthetic",
         "models": [
             {
                 "name": "Underwater Channel Predictor",
@@ -675,7 +612,7 @@ def ml_demo_info():
                 "description": "Learns and corrects systematic INS drift patterns",
                 "inputs": "IMU time series, mission context",
                 "outputs": "Position/velocity/attitude error predictions",
-                "use_case": "Enhanced navigation accuracy beyond traditional EKF"
+                "use_case": "Compare estimated offsets on a synthetic trajectory"
             },
             {
                 "name": "Sensor Anomaly Detector",
@@ -687,9 +624,9 @@ def ml_demo_info():
             }
         ],
         "endpoints": {
-            "prediction": "/api/ml/channel/predict",
-            "correction": "/api/ml/ins/correct",
-            "anomaly_detection": "/api/ml/anomaly/detect",
-            "training": ["/api/ml/channel/train", "/api/ml/ins/train", "/api/ml/anomaly/train"]
+            "prediction": f"{settings.API_V1_PREFIX}/ml/channel/predict",
+            "correction": f"{settings.API_V1_PREFIX}/ml/ins/correct",
+            "anomaly_detection": f"{settings.API_V1_PREFIX}/ml/anomaly/detect",
+            "training": [f"{settings.API_V1_PREFIX}/ml/channel/train", f"{settings.API_V1_PREFIX}/ml/ins/train", f"{settings.API_V1_PREFIX}/ml/anomaly/train"]
         }
     }

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { Globe2 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,11 @@ const navItems: NavItem[] = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
       </svg>
     ),
+  },
+  {
+    label: 'GeoAntilles',
+    href: '/geoantilles',
+    icon: <Globe2 size={16} aria-hidden />,
   },
   {
     label: 'Simulations',
@@ -82,7 +88,12 @@ export default function MainNav() {
   };
 
   return (
-    <nav className="bg-surface border-b border-rule sticky top-0 z-50">
+    <nav aria-label="Main navigation" className="bg-surface border-b border-rule sticky top-0 z-50" onKeyDown={event => {
+      if (event.key === 'Escape') {
+        setOpenDropdown(null);
+        setMobileMenuOpen(false);
+      }
+    }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -93,7 +104,7 @@ export default function MainNav() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <div className="hidden sm:block">
+              <div className="block">
                 <span className="flex flex-col leading-tight">
                   <span className="text-ink font-semibold tracking-tight text-lg">AURORA-NAV</span>
                   <span className="eyebrow hidden lg:inline">ATLAS Robotics &amp; Sensors</span>
@@ -103,7 +114,7 @@ export default function MainNav() {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-1">
+          <div className="hidden xl:flex items-center space-x-1">
             {navItems.map((item) => {
               if (item.requiresAuth && !isAuthenticated) return null;
 
@@ -112,10 +123,14 @@ export default function MainNav() {
                   <div
                     key={item.href}
                     className="relative"
-                    onMouseEnter={() => setOpenDropdown(item.href)}
-                    onMouseLeave={() => setOpenDropdown(null)}
+                    onBlur={event => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenDropdown(null);
+                    }}
                   >
                     <button
+                      type="button"
+                      aria-expanded={openDropdown === item.href}
+                      onClick={() => setOpenDropdown(current => current === item.href ? null : item.href)}
                       className={`flex items-center space-x-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                         isActive(item.href)
                           ? 'bg-paper-sunk text-ink'
@@ -134,6 +149,7 @@ export default function MainNav() {
                           <Link
                             key={child.href}
                             href={child.href}
+                            onClick={() => setOpenDropdown(null)}
                             className="block px-4 py-3 hover:bg-paper-sunk transition-colors"
                           >
                             <div className="text-ink font-medium">{child.label}</div>
@@ -182,7 +198,7 @@ export default function MainNav() {
           </div>
 
           {/* User Menu */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="hidden xl:flex items-center space-x-3">
             {isAuthenticated ? (
               <>
                 <div className="flex items-center space-x-2">
@@ -191,9 +207,9 @@ export default function MainNav() {
                       {user?.first_name?.[0] || user?.email?.[0]?.toUpperCase() || 'U'}
                     </span>
                   </div>
-                  <div className="text-sm">
-                    <div className="text-ink font-medium">{user?.first_name || 'User'}</div>
-                    <div className="text-ink-muted text-xs">{user?.email}</div>
+                  <div className="text-sm max-w-32">
+                    <div className="text-ink font-medium truncate">{user?.first_name || 'User'}</div>
+                    <div className="text-ink-muted text-xs truncate">{user?.email}</div>
                   </div>
                 </div>
                 <Button
@@ -222,8 +238,11 @@ export default function MainNav() {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="xl:hidden">
             <button
+              type="button"
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="text-ink-muted hover:text-ink p-2"
             >
@@ -243,7 +262,7 @@ export default function MainNav() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-surface border-t border-rule">
+        <div className="xl:hidden bg-surface border-t border-rule overflow-y-auto max-h-[calc(100dvh-4rem)]">
           <div className="px-4 py-4 space-y-2">
             {navItems.map((item) => {
               if (item.requiresAuth && !isAuthenticated) return null;
@@ -271,9 +290,10 @@ export default function MainNav() {
               return (
                 <Link
                   key={item.href}
-                  href={item.external ? '#' : item.href}
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
                   onClick={() => {
-                    if (item.external) window.open(item.href, '_blank');
                     setMobileMenuOpen(false);
                   }}
                   className={`flex items-center space-x-2 px-3 py-2 rounded-md ${
@@ -300,7 +320,7 @@ export default function MainNav() {
                     </div>
                     <div>
                       <div className="text-ink font-medium">{user?.first_name || 'User'}</div>
-                      <div className="text-ink-muted text-xs">{user?.email}</div>
+                      <div className="text-ink-muted text-xs truncate">{user?.email}</div>
                     </div>
                   </div>
                   <button

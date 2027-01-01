@@ -1,0 +1,263 @@
+.main {
+  display: grid;
+  gap: 18px;
+  scroll-margin-top: 90px;
+}
+.search {
+  display: block;
+  position: relative;
+}
+.search svg {
+  color: var(--sub);
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.search.search input[type='search'] {
+  padding-left: 32px;
+}
+.identity,
+.paging,
+.actions,
+.frame,
+.badges,
+.player,
+.jumps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.identity,
+.frame,
+.badges,
+.jumps {
+  flex-wrap: wrap;
+}
+.frame,
+.paging,
+.jumps {
+  justify-content: space-between;
+}
+.identity span,
+.player > span,
+.result small {
+  color: var(--sub);
+  font:
+    11.5px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: nowrap;
+}
+.main .download,
+.jumps button {
+  margin-top: 0;
+}
+.frame time {
+  font-size: 15px;
+  font-weight: 600;
+}
+.badges {
+  gap: 6px;
+}
+.badges > * {
+  border-radius: 4px;
+  color: var(--dark);
+  background: var(--wash);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+}
+.badges > span {
+  background: #fff0e4;
+  color: #a73a10;
+}
+.actions {
+  gap: 4px;
+  flex-shrink: 0;
+}
+.actions button,
+.actions .play {
+  height: 34px;
+  min-width: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--dark);
+  border: 1px solid var(--border);
+  background: white;
+}
+.actions button:not(:disabled):hover {
+  background: var(--wash);
+}
+.actions .play {
+  background: var(--dark);
+  color: white;
+  border-color: var(--dark);
+}
+.actions .play:not(:disabled):hover {
+  background: var(--teal);
+}
+.player {
+  margin: 14px 0;
+  gap: 14px;
+}
+.player > span {
+  flex: none;
+}
+.player input[type='range'] {
+  accent-color: #b94815;
+  height: 28px;
+}
+.main strong .position {
+  color: var(--ink);
+  display: inline-block;
+  font:
+    600 13px/1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: -0.035em;
+  overflow-wrap: normal;
+}
+.main .jumps select {
+  max-width: 100%;
+  width: 183px;
+  margin: 0;
+  min-height: 35px;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+.table {
+  margin-top: 9px;
+}
+.columns,
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 57px 75px;
+  gap: 5px;
+  text-align: right;
+  align-items: center;
+}
+.columns {
+  color: var(--sub);
+  font-size: 11px;
+  padding: 4px 9px;
+}
+.result,
+.buoys button {
+  color: var(--ink);
+  font-size: 12.5px;
+  border-top: 1px solid #e7ecea;
+  width: 100%;
+  padding: 10px 9px;
+  line-height: 1.4;
+}
+.columns span:first-child,
+.result span:first-child,
+.buoys button span:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.result b,
+.buoys b {
+  font-weight: 600;
+}
+.result small,
+.buoys small {
+  display: block;
+  margin-top: 2px;
+}
+.result[aria-pressed='true'],
+.result:hover,
+.buoys button:hover {
+  background: var(--wash);
+  color: var(--teal);
+}
+.result[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--teal);
+}
+.buoys {
+  margin-top: 13px;
+}
+.buoys button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 9px;
+  color: var(--teal);
+  font-weight: 550;
+}
+.buoys small {
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 450;
+}
+@media (max-width: 1000px) {
+  .main {
+    gap: 12px;
+  }
+  .result,
+  .columns {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 860px) {
+  .filters.filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .filters > label:first-child {
+    grid-area: 1 / 1 / 2 / -1;
+    margin-right: 51px;
+  }
+  .filters > button {
+    grid-area: 1 / -2 / 2 / -1;
+    justify-self: end;
+  }
+}
+@media (max-width: 580px) {
+  .filters.filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 530px) {
+  .frame {
+    gap: 5px 12px;
+  }
+  .identity {
+    gap: 4px 9px;
+  }
+  .identity span {
+    font-size: 10px;
+  }
+  .player {
+    gap: 8px;
+  }
+  .actions button {
+    min-width: 32px;
+    height: 35px;
+  }
+  .main .jumps select {
+    width: 100%;
+  }
+  .main .download {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .player {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .player input[type='range'] {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .result,
+  .buoys button {
+    font-size: 12px;
+  }
+}

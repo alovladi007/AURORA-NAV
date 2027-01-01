@@ -1,0 +1,42 @@
+{
+  "database_sha256": "59341084ad8e15e8fa061f66b56698c262d2512ea679dcb6f43a1e90ed839951",
+  "records": 157976,
+  "tasks": 158914,
+  "groups": 711,
+  "partitions": {
+    "test": {
+      "qa": 14859,
+      "selector": 72
+    },
+    "train": {
+      "qa": 124338,
+      "selector": 808
+    },
+    "validation": {
+      "qa": 18779,
+      "selector": 58
+    }
+  },
+  "inputs": [
+    {
+      "name": "corpus.jsonl",
+      "sha256": "2f06e74161122195dc57512f2851e611714c98d3ae12cce17770d0642fe3d9f6"
+    },
+    {
+      "name": "etopo.jsonl.gz",
+      "sha256": "491e027264197c040f54c98d41fd1a1ac0cfa7b0de900edcc1e2208b1f506a25"
+    },
+    {
+      "name": "hurdat2.jsonl.gz",
+      "sha256": "897ea9788dab103982b32d443ae552e31af87889dac0982e368a3620d7b14bbd"
+    },
+    {
+      "name": "ndbc.jsonl.gz",
+      "sha256": "67964221e514e596270d99a4eb2c71443aa1ce81eccbf58d764a45945972160b"
+    },
+    {
+      "name": "woa23.jsonl.gz",
+      "sha256": "b657439fa646f4420db2a9c7810084e2b389243d2f100f785d54ebf3e801773a"
+    }
+  ]
+}

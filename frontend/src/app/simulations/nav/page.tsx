@@ -12,56 +12,56 @@ export default function NavigationSimulationsPage() {
       title: 'INS Drift Simulation',
       path: '/simulations/nav/ins',
       description: 'Visualize unbounded position drift from IMU errors without aiding',
-      features: ['Gyro/accel noise models', 'Quadratic error growth', 'Drift percentage metrics'],
+      features: ['Sensor noise controls', 'Horizontal error history', 'Drift percentage metrics'],
       difficulty: 'Beginner',
     },
     {
       title: 'DVL Velocity Measurements',
       path: '/simulations/nav/dvl',
-      description: 'Doppler Velocity Log bottom-lock and water-track measurements',
-      features: ['Janus-geometry beam model', 'Altitude measurements', 'Dead-reckoning'],
+      description: 'Compare inertial drift with simulated Doppler velocity measurements',
+      features: ['Velocity noise', 'Bottom-lock availability', 'Dead-reckoning'],
       difficulty: 'Beginner',
     },
     {
       title: 'LBL Acoustic Positioning',
       path: '/simulations/nav/lbl',
-      description: 'Long Baseline positioning with GDOP analysis and transponder geometry',
-      features: ['Trilateration algorithm', 'GDOP heatmaps', 'CEP accuracy metrics'],
+      description: 'Examine horizontal fixes from a fixed square array of four transponders',
+      features: ['Repeatable seeded runs', 'GDOP heatmaps', 'Median radial error'],
       difficulty: 'Intermediate',
     },
     {
       title: 'Extended Kalman Filter',
       path: '/simulations/nav/ekf',
       description: '15-state EKF fusing INS, DVL, LBL, and pressure sensors',
-      features: ['Multi-sensor fusion', 'Covariance analysis', '0.07% drift (measured)'],
+      features: ['Multi-sensor fusion', 'Covariance analysis', 'Sensor update counts'],
       difficulty: 'Advanced',
     },
     {
       title: 'Terrain-Aided Navigation',
       path: '/simulations/nav/tan',
-      description: 'Position correction using bathymetric maps and altimeter measurements',
-      features: ['3D terrain visualization', '3\u20135x error reduction (measured)', 'Correlation matching'],
+      description: 'Compare simulated tracks over synthetic bathymetry',
+      features: ['3D terrain visualization', 'Accepted terrain fixes', 'Correlation matching'],
       difficulty: 'Advanced',
     },
     {
       title: 'USBL Positioning',
       path: '/simulations/nav/usbl',
-      description: 'Ultra-Short Baseline tracking from surface vessel to underwater vehicle',
-      features: ['Range and angle measurements', 'Real-time tracking', '< 2m accuracy'],
+      description: 'Explore the effect of noisy range, azimuth and elevation readings on a circular path',
+      features: ['Range and angle measurements', '3D simulated fixes', 'Position error statistics'],
       difficulty: 'Intermediate',
     },
     {
       title: 'Monte Carlo Analysis',
       path: '/simulations/nav/monte-carlo',
       description: 'Statistical uncertainty analysis with multiple simulation runs',
-      features: ['CEP confidence bounds', 'Error distributions', 'Mission planning'],
+      features: ['Error percentiles', 'Error distributions', 'Sample trajectories'],
       difficulty: 'Advanced',
     },
     {
       title: 'IMU Characterization',
       path: '/simulations/nav/imu',
-      description: 'Analyze sensor error characteristics across Consumer to Strategic grades',
-      features: ['Allan deviation', 'Bias instability', 'Cost/performance tradeoffs'],
+      description: 'Compare six simulated channels from a stationary inertial measurement unit',
+      features: ['Allan deviation', 'Per-axis statistics', 'Static reference subtraction'],
       difficulty: 'Intermediate',
     },
   ];
@@ -71,44 +71,39 @@ export default function NavigationSimulationsPage() {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Navigation Simulations</h1>
         <p className="text-muted-foreground">
-          Comprehensive simulations for multi-sensor fusion navigation in GPS-denied underwater environments.
+          Explore synthetic sensor readings, trajectory errors and uncertainty across eight experiments.
         </p>
       </div>
 
-      <Card className="bg-ink">
+      <Card>
         <CardHeader>
           <CardTitle>About Navigation Systems</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm">
-            Autonomous underwater vehicles operate in GPS-denied environments requiring sophisticated sensor fusion.
-            AURORA-NAV demonstrates production-grade algorithms combining inertial navigation, acoustic positioning,
-            and terrain correlation, achieving meter-level accuracy (≈1.5 m
-            final error in the verified full-fusion run).
+            Each experiment compares an estimate with a simulated reference. The reported errors belong
+            to that run and do not establish accuracy for field equipment.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="space-y-1">
-              <div className="font-semibold text-accent">Inertial Navigation</div>
+              <div className="font-semibold text-accent">Inertial measurements</div>
               <p className="text-muted-foreground">
-                High-rate IMU integration provides dead-reckoning between absolute position fixes with
-                unbounded drift on the order of 1–2% of distance traveled
-                when unaided.
+                Inspect the angular rate and specific force recorded by a stationary model.
+                The INS experiment separately illustrates how integration errors accumulate.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-ink-body">Acoustic Positioning</div>
+              <div className="font-semibold text-ink-body">Acoustic positioning</div>
               <p className="text-muted-foreground">
-                LBL/USBL transponder networks provide absolute positioning at
-                ≈1–2 m CEP with realistic range noise (0.21 m CEP measured
-                in simulation with a 500 m square array).
+                The LBL example reports horizontal errors from a square array. The USBL example
+                measures three-dimensional error from simulated range and angle readings.
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-semibold text-teal-600">Sensor Fusion</div>
+              <div className="font-semibold text-teal-600">Sensor fusion</div>
               <p className="text-muted-foreground">
-                The 15-state Extended Kalman Filter combines all sensors: the
-                verified full-fusion run measures 0.07% drift and ~300x
-                improvement over unaided INS.
+                Compare the filter’s estimated horizontal uncertainty with its observed error on
+                the reference path. Update counts show which simulated sensors contributed.
               </p>
             </div>
           </div>
@@ -163,16 +158,16 @@ export default function NavigationSimulationsPage() {
               </p>
             </div>
             <div>
-              <div className="font-semibold mb-2">2. Acoustic Systems (Intermediate)</div>
+              <div className="font-semibold mb-2">2. Sensor models (Intermediate)</div>
               <p className="text-sm text-muted-foreground">
                 Progress to <strong>LBL</strong>, <strong>USBL</strong>, and <strong>IMU Characterization</strong> to learn
-                acoustic positioning and sensor quality tradeoffs.
+                how simulated measurements and reference values differ.
               </p>
             </div>
             <div>
               <div className="font-semibold mb-2">3. Advanced Fusion (Advanced)</div>
               <p className="text-sm text-muted-foreground">
-                Master <strong>EKF</strong>, <strong>TAN</strong>, and <strong>Monte Carlo</strong> for complete
+                Compare <strong>EKF</strong>, <strong>TAN</strong>, and <strong>Monte Carlo</strong> for
                 multi-sensor fusion, map-aided navigation, and statistical analysis.
               </p>
             </div>

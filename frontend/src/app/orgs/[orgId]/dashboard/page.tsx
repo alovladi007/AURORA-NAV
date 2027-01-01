@@ -1,20 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
-import { apiGet } from '@/lib/api-config';
+import { apiGet, handleAPIError } from '@/lib/api-config';
 import { FolderGit2, Rocket, FlaskConical, Users, Radio, Compass, BarChart3, Dice5 } from 'lucide-react';
 import Plot from '@/components/PlotlyChart';
 
 interface Organization {
   id: number;
   name: string;
-  description: string;
-  billing_tier: string;
+  slug: string;
 }
 
 interface DashboardStats {
@@ -40,142 +39,84 @@ interface SimulationStats {
   timestamps: string[];
 }
 
-// Demo organizations for unauthenticated access
-const DEMO_ORGS: { [key: string]: Organization } = {
-  '1': { id: 1, name: 'AURORA Research Lab', description: 'Primary AUV navigation research and development', billing_tier: 'Enterprise' },
-  '2': { id: 2, name: 'Deep Sea Exploration', description: 'Underwater vehicle communications testing', billing_tier: 'Professional' },
-  '3': { id: 3, name: 'Academic Partners', description: 'University collaboration projects', billing_tier: 'Free' },
-};
-
-// Demo stats for unauthenticated access
-const DEMO_STATS: DashboardStats = {
-  total_projects: 12,
-  total_missions: 45,
-  total_simulations: 156,
-  active_members: 8,
-  recent_activity: [
-    { id: 1, type: 'simulation', description: 'EKF Navigation simulation completed', timestamp: new Date().toISOString(), user_name: 'Demo User' },
-    { id: 2, type: 'project', description: 'New project "Deep Water Test" created', timestamp: new Date(Date.now() - 86400000).toISOString(), user_name: 'Demo User' },
-    { id: 3, type: 'mission', description: 'Mission planning for North Atlantic survey', timestamp: new Date(Date.now() - 172800000).toISOString(), user_name: 'Demo User' },
-  ],
-  simulation_stats: {
-    by_type: { 'Navigation': 65, 'Communications': 48, 'ML': 28, 'Monte Carlo': 15 },
-    recent_runs: [12, 18, 15, 22, 19, 25, 21],
-    timestamps: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-  },
-};
-
 export default function OrganizationDashboard() {
   const params = useParams();
   const router = useRouter();
   const orgId = params.orgId as string;
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, sessionError } = useAuth();
+  const query = useQuery({
+    queryKey: ['account', user?.id, 'organization', orgId, 'dashboard'],
+    enabled: Boolean(user) && !authLoading,
+    retry: false,
+    staleTime: 0,
+    queryFn: async ({ signal }) => {
+      const url = `/api/v1/organizations/${encodeURIComponent(orgId)}`;
+      const [organization, stats] = await Promise.all([
+        apiGet<Organization>(url, { signal, cache: 'no-store' }),
+        apiGet<DashboardStats>(url + '/dashboard', { signal, cache: 'no-store' }),
+      ]);
+      return { organization, stats };
+    },
+  });
 
-  const [organization, setOrganization] = useState<Organization | null>(null);
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    // For unauthenticated users, use demo data
-    if (!authLoading && !isAuthenticated) {
-      const demoOrg = DEMO_ORGS[orgId] || DEMO_ORGS['1'];
-      setOrganization(demoOrg);
-      setStats(DEMO_STATS);
-      setIsLoading(false);
-      return;
-    }
-    if (isAuthenticated) {
-      fetchData();
-    }
-  }, [orgId, isAuthenticated, authLoading]);
-
-  const fetchData = async () => {
-    try {
-      const orgData = await apiGet<Organization>(`/api/v1/organizations/${orgId}`);
-      setOrganization(orgData);
-
-      // Try to fetch dashboard stats, but don't fail if endpoint doesn't exist yet
-      try {
-        const dashboardData = await apiGet<DashboardStats>(`/api/v1/organizations/${orgId}/dashboard`);
-        setStats(dashboardData);
-      } catch (dashErr) {
-        // Endpoint not implemented yet, use empty stats
-        console.warn('Dashboard endpoint not available:', dashErr);
-        setStats({
-          total_projects: 0,
-          total_missions: 0,
-          total_simulations: 0,
-          active_members: 0,
-          recent_activity: [],
-          simulation_stats: { by_type: {}, recent_runs: [], timestamps: [] },
-        });
-      }
-    } catch (err) {
-      console.error('Error fetching dashboard:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load dashboard');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  if (authLoading || isLoading) {
+  if (!authLoading && !user) {
     return (
-      <div className="min-h-screen bg-paper flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent mx-auto"></div>
-          <p className="mt-4 text-ink-muted">Loading dashboard...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-paper flex items-center justify-center">
-        <Card className="max-w-md">
-          <CardContent className="p-6 text-center">
-            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-medium text-ink mb-2">Error Loading Dashboard</h3>
-            <p className="text-ink-muted mb-4">{error}</p>
-            <Button onClick={() => router.push('/orgs')}>Back to Organizations</Button>
-          </CardContent>
+      <div className="mx-auto max-w-lg px-4 py-16">
+        <Card className="p-6">
+          <h1 className="text-xl font-bold text-ink">Organization dashboard</h1>
+          {sessionError && <p className="mt-2 text-red-700" role="alert">{sessionError}</p>}
+          <p className="mt-2 mb-5 text-ink-body">Sign in with an account that belongs to this organization.</p>
+          <Button asChild><Link href="/login">Sign In</Link></Button>
         </Card>
       </div>
     );
   }
 
-  if (!organization) {
-    return null;
+  if (authLoading || query.isPending) {
+    return <p role="status" className="py-20 text-center text-ink-muted">Loading dashboard…</p>;
   }
+
+  if (query.isError) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-16">
+        <Card className="p-6">
+          <h1 className="text-lg font-medium text-ink mb-2">Dashboard unavailable</h1>
+          <p className="text-ink-muted mb-4 break-words" role="alert">{handleAPIError(query.error)}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => void query.refetch()}>Try Again</Button>
+            <Button variant="outline" asChild><Link href="/orgs">Back to Organizations</Link></Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const { organization, stats } = query.data;
+  const hasRecentRuns = stats.simulation_stats.recent_runs.some(count => count > 0);
 
   return (
     <div className="min-h-screen bg-paper">
       {/* Page Header */}
       <div className="bg-surface border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-3">
-                <Link href="/orgs" className="text-ink-muted hover:text-ink-body">
+          <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
+                <Link href="/orgs" aria-label="Back to organizations" className="text-ink-muted hover:text-ink-body">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                 </Link>
-                <div className="w-10 h-10 bg-ink rounded-lg flex items-center justify-center text-white font-bold">
-                  {organization.name.charAt(0)}
+                <div aria-hidden className="shrink-0 w-10 h-10 bg-ink rounded-lg flex items-center justify-center text-white font-bold">
+                  {Array.from(organization.name)[0]}
                 </div>
-                <div>
+                <div className="min-w-0 break-words">
                   <h1 className="text-2xl font-bold text-ink">{organization.name}</h1>
-                  <p className="text-sm text-ink-muted">{organization.description}</p>
+                  <p className="text-sm text-ink-muted">{organization.slug}</p>
                 </div>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
               <Button variant="outline" onClick={() => router.push(`/orgs/${orgId}/settings`)}>
                 Settings
               </Button>
@@ -197,13 +138,21 @@ export default function OrganizationDashboard() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {stats.total_projects === 0 && (
+          <Card className="p-5 border-rule">
+            <h2 className="text-lg font-semibold text-ink">Start your first project</h2>
+            <p className="mt-1 text-sm text-ink-body">
+              Choose New Project to organize missions and track their simulation runs.
+            </p>
+          </Card>
+        )}
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { title: 'Total Projects', value: stats?.total_projects || 0, subtitle: 'Active and archived', icon: <FolderGit2 className="h-5 w-5" /> },
-            { title: 'Missions Planned', value: stats?.total_missions || 0, subtitle: 'Across all projects', icon: <Rocket className="h-5 w-5" /> },
-            { title: 'Simulations Run', value: stats?.total_simulations || 0, subtitle: 'Navigation & Communications', icon: <FlaskConical className="h-5 w-5" /> },
-            { title: 'Active Members', value: stats?.active_members || 0, subtitle: 'Contributors this month', icon: <Users className="h-5 w-5" /> },
+            { title: 'Total Projects', value: stats.total_projects, subtitle: 'Across the organization', icon: <FolderGit2 className="h-5 w-5" /> },
+            { title: 'Missions Planned', value: stats.total_missions, subtitle: 'Across all projects', icon: <Rocket className="h-5 w-5" /> },
+            { title: 'Simulation Runs', value: stats.total_simulations, subtitle: 'All run statuses', icon: <FlaskConical className="h-5 w-5" /> },
+            { title: 'Members', value: stats.active_members, subtitle: 'Organization memberships', icon: <Users className="h-5 w-5" /> },
           ].map((kpi, idx) => (
             <Card key={idx}>
               <CardHeader className="pb-2">
@@ -225,15 +174,15 @@ export default function OrganizationDashboard() {
           <Card>
             <CardHeader>
               <CardTitle>Simulation Activity</CardTitle>
-              <CardDescription>Number of simulations run over time</CardDescription>
+              <CardDescription>Runs created in the past seven days</CardDescription>
             </CardHeader>
             <CardContent>
-              {(stats?.simulation_stats?.timestamps?.length ?? 0) > 0 ? (
+              {hasRecentRuns ? (
                 <Plot
                   data={[
                     {
-                      x: stats?.simulation_stats?.timestamps ?? [],
-                      y: stats?.simulation_stats?.recent_runs ?? [],
+                      x: stats.simulation_stats.timestamps,
+                      y: stats.simulation_stats.recent_runs,
                       type: 'scatter',
                       mode: 'lines+markers',
                       fill: 'tozeroy',
@@ -257,7 +206,7 @@ export default function OrganizationDashboard() {
                 />
               ) : (
                 <div className="h-[300px] flex items-center justify-center text-ink-muted">
-                  <p>No simulation data yet. Run your first simulation to see activity here.</p>
+                  <p>No runs in the past seven days.</p>
                 </div>
               )}
             </CardContent>
@@ -267,15 +216,15 @@ export default function OrganizationDashboard() {
           <Card>
             <CardHeader>
               <CardTitle>Simulation Types</CardTitle>
-              <CardDescription>Distribution by simulation category</CardDescription>
+              <CardDescription>Runs by category in the past 30 days</CardDescription>
             </CardHeader>
             <CardContent>
-              {stats?.simulation_stats?.by_type && Object.keys(stats?.simulation_stats?.by_type ?? {}).length > 0 ? (
+              {Object.keys(stats.simulation_stats.by_type).length > 0 ? (
                 <Plot
                   data={[
                     {
-                      values: Object.values(stats?.simulation_stats?.by_type ?? {}),
-                      labels: Object.keys(stats?.simulation_stats?.by_type ?? {}),
+                      values: Object.values(stats.simulation_stats.by_type),
+                      labels: Object.keys(stats.simulation_stats.by_type),
                       type: 'pie',
                       hole: 0.4,
                       marker: {
@@ -297,7 +246,7 @@ export default function OrganizationDashboard() {
                 />
               ) : (
                 <div className="h-[300px] flex items-center justify-center text-ink-muted">
-                  <p>No simulation data yet.</p>
+                  <p>No runs in the past 30 days.</p>
                 </div>
               )}
             </CardContent>
@@ -315,7 +264,7 @@ export default function OrganizationDashboard() {
             </div>
           </CardHeader>
           <CardContent>
-            {stats?.recent_activity && stats.recent_activity.length > 0 ? (
+            {stats.recent_activity.length > 0 ? (
               <div className="space-y-4">
                 {stats.recent_activity.map((activity) => (
                   <div key={activity.id} className="flex items-start gap-4 pb-4 border-b border-rule last:border-0">
@@ -329,7 +278,7 @@ export default function OrganizationDashboard() {
                        activity.type === 'project' ? <FolderGit2 className="h-4 w-4" /> :
                        activity.type === 'mission' ? <Rocket className="h-4 w-4" /> : <Radio className="h-4 w-4" />}
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 break-words">
                       <p className="text-sm font-medium text-ink">{activity.description}</p>
                       <p className="text-xs text-ink-muted">
                         by {activity.user_name} • {new Date(activity.timestamp).toLocaleDateString()}
@@ -351,28 +300,28 @@ export default function OrganizationDashboard() {
         <Card>
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Jump to common tasks and simulations</CardDescription>
+            <CardDescription>Explore standalone simulations. To save a run here, launch it from a project mission.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 { label: 'INS Simulation', desc: 'Navigation analysis', href: `/simulations/nav/ins`, icon: <Compass className="h-5 w-5" /> },
                 { label: 'EKF Fusion', desc: 'Sensor fusion', href: `/simulations/nav/ekf`, icon: <BarChart3 className="h-5 w-5" /> },
                 { label: 'OFDM Test', desc: 'Communications', href: `/simulations/comms/ofdm`, icon: <Radio className="h-5 w-5" /> },
                 { label: 'Monte Carlo', desc: 'Statistical analysis', href: `/simulations/nav/monte-carlo`, icon: <Dice5 className="h-5 w-5" /> },
               ].map((action, idx) => (
-                <Link key={idx} href={action.href}>
-                  <Button
-                    variant="outline"
-                    className="w-full h-auto py-4 flex flex-col items-center gap-2 hover:bg-paper"
-                  >
+                <Button key={idx} asChild
+                  variant="outline"
+                  className="w-full h-auto py-4 flex flex-col items-center gap-2 hover:bg-paper"
+                >
+                  <Link href={action.href}>
                     <span className="text-ink-muted">{action.icon}</span>
                     <div className="text-center">
                       <div className="font-semibold">{action.label}</div>
                       <div className="text-xs text-ink-muted">{action.desc}</div>
                     </div>
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               ))}
             </div>
           </CardContent>

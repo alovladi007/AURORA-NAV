@@ -58,7 +58,7 @@ jobs:
     - name: Lint with ruff
       working-directory: ./backend
       run: |
-        ruff check app/
+        ruff check app/ tests/
 
     - name: Type check with mypy
       working-directory: ./backend
@@ -73,8 +73,32 @@ jobs:
         SECRET_KEY: test-secret-key-for-ci
         REDIS_URL: redis://localhost:6379/0
         ENVIRONMENT: test
+        AURORA_TEST_SERVICES: "1"
+        OPENBLAS_NUM_THREADS: "1"
+        OMP_NUM_THREADS: "1"
       run: |
+        alembic upgrade head
         pytest tests/ -v --cov=app --cov-report=xml --cov-report=term
+
+    - name: Verify private projects, simulations and exports with a real worker
+      working-directory: ./backend
+      env:
+        DATABASE_URL: postgresql://aurora:aurora_test@localhost:5432/aurora_nav_test
+        SECRET_KEY: test-secret-key-for-ci
+        REDIS_URL: redis://localhost:6379/0
+        ENVIRONMENT: test
+        DEBUG: "false"
+        RATE_LIMIT_ENABLED: "false"
+        OPENBLAS_NUM_THREADS: "1"
+        OMP_NUM_THREADS: "1"
+        AURORA_TEST_STACK: "1"
+      run: |
+        export UPLOAD_DIR="$RUNNER_TEMP/aurora-integration"
+        celery -A app.workers.celery_app worker --pool=solo --concurrency=1 \
+          --without-gossip --without-mingle --without-heartbeat &
+        worker=$!
+        trap 'kill -TERM "$worker" || true; wait "$worker" || true' EXIT
+        python -m pytest -o addopts= -q tests/test_connected_stack.py
 
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v4
@@ -111,6 +135,10 @@ jobs:
       working-directory: ./frontend
       run: npx tsc --noEmit
 
+    - name: Run frontend tests
+      working-directory: ./frontend
+      run: npm test -- --runInBand
+
     - name: Build frontend
       working-directory: ./frontend
       env:
@@ -123,6 +151,15 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+
+    - name: Verify Compose configuration
+      env:
+        GRAFANA_ADMIN_PASSWORD: config-validation-only
+      run: |
+        docker compose --profile tests config --quiet
+        docker compose -f docker-compose.yml -f monitoring/docker-compose.monitoring.yml config --quiet
+        bash -n setup.sh
+        bash -n start-integrated.sh
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3

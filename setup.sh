@@ -1,159 +1,71 @@
-#!/bin/bash
-# AURORA-NAV Platform Setup Script
-# Automated setup for local development environment
+#!/usr/bin/env bash
+# Developer setup for running Python and Node directly on the host.
+# The simpler container-only entry point is ./start-integrated.sh.
+set -euo pipefail
+cd "$(dirname "$0")"
+for tool in python3 node npm docker; do
+  command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }
+done
+python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,11) else "Python 3.11 or later required")'
+node -e "if (Number(process.versions.node.split('.')[0]) < 20) throw Error('Use Node 20 or later')"
+docker compose version >/dev/null
+docker compose config --quiet
+read -r db_port redis_port api_port ui_port < <(
+  docker compose config --format json | python3 -c '
+import json, sys
+services = json.load(sys.stdin)["services"]
+print(*(int(services[name]["ports"][0]["published"]) for name in ("postgres","redis","backend","frontend")))
+'
+)
 
-set -e  # Exit on error
+if [[ ! -x backend/venv/bin/python ]]; then
+  python3 -m venv backend/venv
+fi
+backend/venv/bin/python -m pip install -e "backend[dev]"
+(cd frontend && npm ci)
 
-echo "=================================="
-echo "AURORA-NAV Platform Setup"
-echo "=================================="
-echo ""
-
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-# Function to print colored output
-print_success() {
-    echo -e "${GREEN}✓ $1${NC}"
-}
-
-print_error() {
-    echo -e "${RED}✗ $1${NC}"
-}
-
-print_info() {
-    echo -e "${YELLOW}ℹ $1${NC}"
-}
-
-# Check prerequisites
-echo "Checking prerequisites..."
-
-command -v python3 >/dev/null 2>&1 || { print_error "Python 3 is required but not installed. Aborting."; exit 1; }
-command -v node >/dev/null 2>&1 || { print_error "Node.js is required but not installed. Aborting."; exit 1; }
-command -v docker >/dev/null 2>&1 || { print_error "Docker is required but not installed. Aborting."; exit 1; }
-command -v docker-compose >/dev/null 2>&1 || { print_error "Docker Compose is required but not installed. Aborting."; exit 1; }
-
-print_success "All prerequisites found"
-echo ""
-
-# Display Python and Node versions
-PYTHON_VERSION=$(python3 --version)
-NODE_VERSION=$(node --version)
-print_info "Python: $PYTHON_VERSION"
-print_info "Node: $NODE_VERSION"
-echo ""
-
-# Setup Backend
-echo "=================================="
-echo "Setting up Backend"
-echo "=================================="
-
-cd backend
-
-# Create virtual environment if it doesn't exist
-if [ ! -d "venv" ]; then
-    print_info "Creating Python virtual environment..."
-    python3 -m venv venv
-    print_success "Virtual environment created"
+# Bootstrap only missing local settings. Preserve existing values and credentials.
+if [[ ! -e backend/.env ]]; then
+  (
+    umask 077
+    set -o noclobber
+    cat > backend/.env <<EOF
+DATABASE_URL=postgresql://aurora:aurora_dev@127.0.0.1:$db_port/aurora_nav
+REDIS_URL=redis://127.0.0.1:$redis_port/0
+SECRET_KEY=$(python3 -c 'import secrets;print(secrets.token_urlsafe(48))')
+CORS_ORIGINS=http://localhost:$ui_port,http://127.0.0.1:$ui_port
+ENVIRONMENT=development
+UPLOAD_DIR=./uploads
+ML_MODELS_DIR=./uploads/models
+EOF
+  )
 else
-    print_info "Virtual environment already exists"
+  echo "Keeping backend/.env. Check that it points at the local database and Redis."
+fi
+if [[ ! -e frontend/.env.local ]]; then
+  (
+    umask 077
+    set -o noclobber
+    printf 'NEXT_PUBLIC_API_URL=http://localhost:%s\nNEXT_PUBLIC_WS_URL=ws://localhost:%s\n' "$api_port" "$api_port" > frontend/.env.local
+  )
+else
+  echo "Keeping frontend/.env.local. Check the local API origin."
 fi
 
-# Activate virtual environment
-print_info "Activating virtual environment..."
-source venv/bin/activate
+docker compose up -d --wait --wait-timeout 120 postgres redis
+# Pin the migration target to this checkout's local development database.
+(
+  cd backend
+  DATABASE_URL="postgresql://aurora:aurora_dev@127.0.0.1:$db_port/aurora_nav" \
+    ENVIRONMENT=development venv/bin/alembic upgrade head
+)
 
-# Install dependencies
-print_info "Installing Python dependencies..."
-pip install --upgrade pip
-pip install -e .
-pip install -e ".[dev]"
-print_success "Python dependencies installed"
+cat <<EOF
+Development services are ready. Start these in separate terminals from the checkout.
 
-# Check .env file
-if [ ! -f ".env" ]; then
-    print_error "Backend .env file not found!"
-    print_info "Please create backend/.env with database credentials"
-    exit 1
-else
-    print_success "Backend .env file found"
-fi
+  cd backend && venv/bin/uvicorn app.main:app --reload --port $api_port
+  cd backend && venv/bin/celery -A app.workers.celery_app worker --concurrency=2
+  cd frontend && npx --no-install next dev --port $ui_port
 
-cd ..
-
-# Setup Frontend
-echo ""
-echo "=================================="
-echo "Setting up Frontend"
-echo "=================================="
-
-cd frontend
-
-# Install dependencies
-print_info "Installing Node.js dependencies..."
-npm install
-print_success "Node.js dependencies installed"
-
-# Check .env.local file
-if [ ! -f ".env.local" ]; then
-    print_error "Frontend .env.local file not found!"
-    print_info "Please create frontend/.env.local with API URL"
-    exit 1
-else
-    print_success "Frontend .env.local file found"
-fi
-
-cd ..
-
-# Setup Docker services
-echo ""
-echo "=================================="
-echo "Starting Docker Services"
-echo "=================================="
-
-print_info "Starting PostgreSQL and Redis containers..."
-docker-compose up -d postgres redis
-
-# Wait for PostgreSQL to be ready
-print_info "Waiting for PostgreSQL to be ready..."
-sleep 5
-
-# Run database migrations
-echo ""
-echo "=================================="
-echo "Running Database Migrations"
-echo "=================================="
-
-cd backend
-source venv/bin/activate
-
-print_info "Running Alembic migrations..."
-alembic upgrade head
-print_success "Database migrations completed"
-
-cd ..
-
-# Final status
-echo ""
-echo "=================================="
-echo "Setup Complete!"
-echo "=================================="
-echo ""
-print_success "Backend setup complete"
-print_success "Frontend setup complete"
-print_success "Docker services running"
-print_success "Database migrations applied"
-echo ""
-echo "Next steps:"
-echo "1. Start the backend:  cd backend && source venv/bin/activate && uvicorn app.main:app --reload"
-echo "2. Start the frontend: cd frontend && npm run dev"
-echo "3. Access the application:"
-echo "   - Frontend: http://localhost:3000"
-echo "   - Backend API: http://localhost:8000"
-echo "   - API Docs: http://localhost:8000/api/v1/docs"
-echo ""
-print_info "For production deployment, use: docker-compose up -d"
-echo ""
+Open http://localhost:$ui_port/geoantilles
+EOF

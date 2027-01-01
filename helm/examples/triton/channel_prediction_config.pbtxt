@@ -1,0 +1,28 @@
+name: "channel_prediction"
+platform: "tensorflow_savedmodel"
+max_batch_size: 32
+input [
+  {
+    name: "input_features"
+    data_type: TYPE_FP32
+    dims: [ 10, 128 ]
+  }
+]
+output [
+  {
+    name: "channel_state"
+    data_type: TYPE_FP32
+    dims: [ 64 ]
+  }
+]
+instance_group [
+  {
+    count: 1
+    kind: KIND_GPU
+    gpus: [ 0 ]
+  }
+]
+dynamic_batching {
+  preferred_batch_size: [ 8, 16, 32 ]
+  max_queue_delay_microseconds: 5000
+}

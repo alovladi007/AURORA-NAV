@@ -1,0 +1,47 @@
+{
+  "weights_sha256": "886d53eecf68f7d41324ad07f311366c4d847f50de53e5926281267a1d8f5ce9",
+  "corpus_sha256": "2f06e74161122195dc57512f2851e611714c98d3ae12cce17770d0642fe3d9f6",
+  "test_tokens": 16169,
+  "test_perplexity": {
+    "unigram": 81.7611219086288,
+    "bigram": 27.80692145018063,
+    "trigram": 24.014799877326798,
+    "transformer": 18.707486872420624
+  },
+  "known_title_lookup": {
+    "total": 1446,
+    "top1": 1446
+  },
+  "developer_questions": {
+    "sha256": "ae824d64a826dd8bb98c382ee7222a4f78b3f198a562968c9d3c7209f71a1f5e",
+    "summary": {
+      "answerable": 24,
+      "top3": 24,
+      "top1": 23,
+      "unsupported": 12,
+      "abstentions": 12
+    },
+    "misses": [
+      {
+        "question": "How does ocean salinity change?",
+        "target": "nos-forchhammers-principle",
+        "found": [
+          "nos-whysalty",
+          "nos-forchhammers-principle",
+          "nos-coldocean"
+        ]
+      }
+    ]
+  },
+  "additional_paraphrases": {
+    "sha256": "fe1ce65a1feaa61dc84cc75e417dc74daaecb53aedd1f4bbcdf5ed8862027070",
+    "summary": {
+      "answerable": 18,
+      "top3": 18,
+      "top1": 18,
+      "unsupported": 10,
+      "abstentions": 10
+    },
+    "misses": []
+  }
+}

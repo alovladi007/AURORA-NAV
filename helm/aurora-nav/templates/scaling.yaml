@@ -1,0 +1,61 @@
+{{- range $role := list "backend" "frontend" }}
+{{- $web := index $.Values $role }}
+{{- if $web.enabled }}
+{{- $component := list $ $role }}
+{{- $name := include "aurora.name" (list $ $web.name) }}
+{{- $hpa := $web.autoscaling }}
+{{- if $hpa.enabled }}
+{{- if gt (int $hpa.minReplicas) (int $hpa.maxReplicas) }}
+  {{- fail (printf "%s.autoscaling.minReplicas must be <= maxReplicas" $role) }}
+{{- end }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "aurora.labels" $component | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $name }}
+  minReplicas: {{ $hpa.minReplicas }}
+  maxReplicas: {{ $hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $hpa.targetCPUUtilizationPercentage }}
+    {{- with $hpa.targetMemoryUtilizationPercentage }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ . }}
+    {{- end }}
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+{{- end }}
+{{- if $web.podDisruptionBudget.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "aurora.labels" $component | nindent 4 }}
+spec:
+  minAvailable: {{ $web.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "aurora.selector" $component | nindent 6 }}
+{{- end }}
+{{- end }}
+{{- end }}

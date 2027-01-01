@@ -24,8 +24,6 @@ dependencies = [
     "psycopg2-binary>=2.9.9",
     "asyncpg>=0.29.0",
     "alembic>=1.13.1",
-    "tensorflow>=2.13.0",
-    "torch>=2.0.0",
     "slowapi>=0.1.9",
     "pydantic>=2.5.3",
     "pydantic-settings>=2.1.0",
@@ -36,6 +34,7 @@ dependencies = [
     "celery>=5.3.4",
     "redis>=5.0.1",
     "numpy>=1.26.3",
+    "pillow>=10.3",
     "scipy>=1.11.4",
     "pandas>=2.1.4",
     "matplotlib>=3.8.2",
@@ -46,7 +45,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+climate = ["h5py>=3.11"]
+ml = ["tensorflow>=2.13.0", "torch>=2.0.0"]
 dev = [
+    "PyYAML>=6.0.1",
     "pytest>=7.4.4",
     "pytest-cov>=4.1.0",
     "pytest-asyncio>=0.23.3",
@@ -59,6 +61,15 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+"app.reanalysis" = ["desk.html", "data/*.npz", "data/*.json", "data/outlook/*.npz", "data/outlook/*.json"]
+"app.wave_model" = ["data/*.npz", "data/*.json"]
+"app.ocean_ai" = ["data/*", "data/wide/*.npz", "data/wide/*.json", "data/units/*.json", "data/units/*.npz"]
+"app.buoys" = ["data/*.npz", "data/*.json"]
+"app.hydrography" = ["data/*.npz", "data/*.json"]
+"app.relief" = ["data/*.npz", "data/*.json"]
+"app.storms" = ["data/*.gz"]
 
 [tool.black]
 line-length = 100

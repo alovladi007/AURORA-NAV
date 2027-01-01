@@ -1,0 +1,1607 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 8688,
+      "radius_m": 0.46608576,
+      "wave": {
+        "coefficients": [
+          -0.167743460655,
+          -0.216849313072,
+          -0.082224312876,
+          0.223134097001,
+          0.026325161593,
+          -0.035442424912,
+          0.070277750659,
+          0.025030459153,
+          0.0577627
+        ],
+        "train_n": 113454
+      },
+      "weather": {
+        "coefficients": [
+          -0.242372973618,
+          -0.333758724297,
+          -0.093394080717,
+          0.143029084429,
+          0.004630523723,
+          -0.055781609539,
+          0.065294618672,
+          0.020354421047,
+          0.056445706968,
+          0.197061601285,
+          0.027438856766,
+          0.067429094056,
+          0.03088386879,
+          -0.007487679932,
+          -0.020682318928
+        ],
+        "train_n": 109383
+      }
+    },
+    "24": {
+      "calibration_n": 8677,
+      "radius_m": 0.65244036,
+      "wave": {
+        "coefficients": [
+          -0.30927906217,
+          -0.399205486801,
+          -0.063315012544,
+          0.177550449078,
+          0.036819622219,
+          0.052823317491,
+          0.035805878626,
+          0.045249539777,
+          0.105574310785
+        ],
+        "train_n": 112882
+      },
+      "weather": {
+        "coefficients": [
+          -0.375272894834,
+          -0.4898488014,
+          -0.075870484313,
+          0.102469677404,
+          0.003158708287,
+          0.022534495127,
+          0.033551823545,
+          0.040589966511,
+          0.103602194928,
+          0.172351189108,
+          0.020375873676,
+          0.048731393218,
+          0.055187062369,
+          -0.053719190586,
+          -0.015489795985
+        ],
+        "train_n": 108997
+      }
+    },
+    "3": {
+      "calibration_n": 8700,
+      "radius_m": 0.18454494,
+      "wave": {
+        "coefficients": [
+          -0.037639941298,
+          -0.048598008867,
+          -0.150989902659,
+          0.185939750901,
+          0.056367154073,
+          -0.025059040575,
+          0.01909503345,
+          0.005690984405,
+          0.013062381423
+        ],
+        "train_n": 113980
+      },
+      "weather": {
+        "coefficients": [
+          -0.092741568871,
+          -0.131052365569,
+          -0.168010232482,
+          0.124520375753,
+          0.05187920075,
+          -0.035555167723,
+          0.013892496769,
+          0.004466785755,
+          0.013022443797,
+          0.127155007779,
+          0.042631421094,
+          0.070590832982,
+          0.012889607278,
+          0.016614139611,
+          0.000656479069
+        ],
+        "train_n": 109698
+      }
+    },
+    "6": {
+      "calibration_n": 8694,
+      "radius_m": 0.29283197,
+      "wave": {
+        "coefficients": [
+          -0.081093458367,
+          -0.104943409894,
+          -0.0786837311,
+          0.235965432503,
+          0.04430910865,
+          -0.037222953234,
+          0.040703385519,
+          0.012162725101,
+          0.028167189939
+        ],
+        "train_n": 113758
+      },
+      "weather": {
+        "coefficients": [
+          -0.149517045985,
+          -0.209892171323,
+          -0.100170596941,
+          0.160205041974,
+          0.031779894611,
+          -0.053034078276,
+          0.034941803216,
+          0.009498751547,
+          0.027554088567,
+          0.168000011617,
+          0.041474989731,
+          0.085295754681,
+          0.023078275495,
+          0.011148451489,
+          -0.008674672148
+        ],
+        "train_n": 109544
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 1.242556,
+        "n": 44,
+        "persistence_mae_m": 1.360909
+      },
+      "coverage_pct": 93.57,
+      "gain_interval_m": [
+        0.00601,
+        0.01937
+      ],
+      "mae_m": 0.187186,
+      "n": 8631,
+      "persistence_mae_m": 0.200103,
+      "persistence_rmse_m": 0.301098,
+      "rmse_m": 0.274516,
+      "skill_pct": 6.455
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 1.955215,
+        "n": 44,
+        "persistence_mae_m": 2.036364
+      },
+      "coverage_pct": 94.22,
+      "gain_interval_m": [
+        0.01177,
+        0.03808
+      ],
+      "mae_m": 0.265512,
+      "n": 8619,
+      "persistence_mae_m": 0.291193,
+      "persistence_rmse_m": 0.412693,
+      "rmse_m": 0.367062,
+      "skill_pct": 8.819
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.39207,
+        "n": 44,
+        "persistence_mae_m": 0.428864
+      },
+      "coverage_pct": 92.9,
+      "gain_interval_m": [
+        0.00391,
+        0.00828
+      ],
+      "mae_m": 0.076169,
+      "n": 8646,
+      "persistence_mae_m": 0.082187,
+      "persistence_rmse_m": 0.128884,
+      "rmse_m": 0.116775,
+      "skill_pct": 7.323
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.694815,
+        "n": 44,
+        "persistence_mae_m": 0.765455
+      },
+      "coverage_pct": 92.96,
+      "gain_interval_m": [
+        0.00623,
+        0.01346
+      ],
+      "mae_m": 0.119598,
+      "n": 8640,
+      "persistence_mae_m": 0.129472,
+      "persistence_rmse_m": 0.201936,
+      "rmse_m": 0.183646,
+      "skill_pct": 7.627
+    }
+  },
+  "station": {
+    "first": "2005-09-01T00:00:00Z",
+    "hourly_rows": 161032,
+    "id": "42056",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 19.82,
+    "lon": -84.98,
+    "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+    "provider": "NOAA NDBC",
+    "raw_rows": 548787,
+    "source_bytes": 30816600,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42056",
+    "wave_hours": 140236,
+    "wave_months": {
+      "2005": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "2006": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2007": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2008": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2009": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2010": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "2019": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2005": {
+      "duplicate_rows": 0,
+      "first": "2005-09-01T00:00:00Z",
+      "hourly_rows": 2909,
+      "hourly_sha256": "7134b10a76c2d78c43a2efd60010796f7782eacc075cdef631ebe50e0c45d0ef",
+      "id": "42056",
+      "last": "2005-12-31T23:00:00Z",
+      "lat": 19.87,
+      "lon": -85.06,
+      "name": "Yucatan Basin",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2908,
+          "missing": 1,
+          "valid": 2908
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2762,
+          "missing": 147,
+          "valid": 2762
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2908,
+          "missing": 1,
+          "valid": 2908
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2763,
+          "missing": 146,
+          "valid": 2763
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2908,
+          "missing": 1,
+          "valid": 2908
+        }
+      },
+      "raw_rows": 2909,
+      "schema": 1,
+      "source_bytes": 166900,
+      "source_sha256": "5fa9d9adc7c71712d4f1252153b154d34c4602de377c62a743fcc5695f363839",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2005.nc",
+      "wave_hours": 2763,
+      "year": 2005
+    },
+    "2006": {
+      "duplicate_rows": 0,
+      "first": "2006-01-01T00:00:00Z",
+      "hourly_rows": 5725,
+      "hourly_sha256": "6d341db262662d9c076066f1b8d61c513544d8f3f13a3df54a99fe902b9f3895",
+      "id": "42056",
+      "last": "2006-12-31T23:00:00Z",
+      "lat": 19.874,
+      "lon": -85.059,
+      "name": "Yucatan Basin",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5711,
+          "missing": 16,
+          "valid": 5711
+        },
+        "dominant_wpd": {
+          "excluded": 2,
+          "hours": 5592,
+          "missing": 133,
+          "valid": 5592
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5699,
+          "missing": 28,
+          "valid": 5699
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5594,
+          "missing": 133,
+          "valid": 5594
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5717,
+          "missing": 10,
+          "valid": 5717
+        }
+      },
+      "raw_rows": 5727,
+      "schema": 1,
+      "source_bytes": 324712,
+      "source_sha256": "49e5da03eb61a9c6391e33901f368c8912684f90789f99a3cb03ea2f1586822e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2006.nc",
+      "wave_hours": 5594,
+      "year": 2006
+    },
+    "2007": {
+      "duplicate_rows": 0,
+      "first": "2007-01-01T00:00:00Z",
+      "hourly_rows": 7126,
+      "hourly_sha256": "8b9732b3f2989323066461753c6f117532906242749921327652cb1068a56a34",
+      "id": "42056",
+      "last": "2007-12-31T23:00:00Z",
+      "lat": 19.874,
+      "lon": -85.059,
+      "name": "Yucatan Basin",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6899,
+          "missing": 227,
+          "valid": 6899
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7102,
+          "missing": 24,
+          "valid": 7102
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7125,
+          "missing": 1,
+          "valid": 7125
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7102,
+          "missing": 24,
+          "valid": 7102
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7123,
+          "missing": 3,
+          "valid": 7123
+        }
+      },
+      "raw_rows": 7126,
+      "schema": 1,
+      "source_bytes": 403056,
+      "source_sha256": "761e0439652b884262eb1a2feed4f00cb690aee78d2624eb3171fd9a2d756ad5",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2007.nc",
+      "wave_hours": 7102,
+      "year": 2007
+    },
+    "2008": {
+      "duplicate_rows": 0,
+      "first": "2008-01-01T00:00:00Z",
+      "hourly_rows": 8765,
+      "hourly_sha256": "8f540c823a83f84836f7946feea55b3fcee63513d845d2606931236eee7c548b",
+      "id": "42056",
+      "last": "2008-12-31T22:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8764,
+          "missing": 1,
+          "valid": 8764
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 13,
+          "valid": 8752
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8764,
+          "missing": 1,
+          "valid": 8764
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8752,
+          "missing": 13,
+          "valid": 8752
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8765,
+          "missing": 0,
+          "valid": 8765
+        }
+      },
+      "raw_rows": 8765,
+      "schema": 1,
+      "source_bytes": 494840,
+      "source_sha256": "6b5730d3fd9186a64f9b9e62e51dd309813be3af6c0310fd1836624473a4f060",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2008.nc",
+      "wave_hours": 8752,
+      "year": 2008
+    },
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-01-01T00:00:00Z",
+      "hourly_rows": 8747,
+      "hourly_sha256": "651ece0ed363d5e77a8adda1fc4c5f655f920ed3baebb54dd00f5b7b8f43f74d",
+      "id": "42056",
+      "last": "2009-12-31T22:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8745,
+          "missing": 2,
+          "valid": 8745
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8693,
+          "missing": 54,
+          "valid": 8693
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8745,
+          "missing": 2,
+          "valid": 8745
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8719,
+          "missing": 28,
+          "valid": 8719
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8747,
+          "missing": 0,
+          "valid": 8747
+        }
+      },
+      "raw_rows": 8748,
+      "schema": 1,
+      "source_bytes": 493888,
+      "source_sha256": "8ee16e59e7430b785102ec36edd82c3f94f3cb4f2645ea83abd9b9da2c4d72ed",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2009.nc",
+      "wave_hours": 8719,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-01-01T00:00:00Z",
+      "hourly_rows": 8747,
+      "hourly_sha256": "e0a91c6a3e8d09c891ec250475ef9a4c9774e2f30e649fed055a7c29dff6850d",
+      "id": "42056",
+      "last": "2010-12-31T22:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8741,
+          "missing": 6,
+          "valid": 8741
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8687,
+          "missing": 61,
+          "valid": 8687
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8739,
+          "missing": 8,
+          "valid": 8739
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8687,
+          "missing": 61,
+          "valid": 8687
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8746,
+          "missing": 1,
+          "valid": 8746
+        }
+      },
+      "raw_rows": 8748,
+      "schema": 1,
+      "source_bytes": 493888,
+      "source_sha256": "10bd88b75f79c94c648c14d096852a981e072086373aad98cd12547cea99fcf4",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2010.nc",
+      "wave_hours": 8687,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 7718,
+      "hourly_sha256": "36e19bc1a0b258d6c4b3666ab0a71fa9355f60e54cadc387faf32a77224b2ba9",
+      "id": "42056",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7718,
+          "missing": 0,
+          "valid": 7718
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7712,
+          "missing": 6,
+          "valid": 7712
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7718,
+          "missing": 0,
+          "valid": 7718
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7714,
+          "missing": 4,
+          "valid": 7714
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7718,
+          "missing": 0,
+          "valid": 7718
+        }
+      },
+      "raw_rows": 7719,
+      "schema": 1,
+      "source_bytes": 436264,
+      "source_sha256": "e6701ba392fe7a7a0bcf1af2834f3e864af7eda6c49fbbfd39253b435b9bcf54",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2011.nc",
+      "wave_hours": 7714,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 5176,
+      "hourly_sha256": "b00f4568c34a08fe604731947d4c5cca42cf6f88acc34a98c0fdc9b45a163a5a",
+      "id": "42056",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 5151,
+          "missing": 25,
+          "valid": 5151
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 5068,
+          "missing": 108,
+          "valid": 5068
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 5176,
+          "missing": 0,
+          "valid": 5176
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 5090,
+          "missing": 86,
+          "valid": 5090
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 5176,
+          "missing": 0,
+          "valid": 5176
+        }
+      },
+      "raw_rows": 5177,
+      "schema": 1,
+      "source_bytes": 293912,
+      "source_sha256": "2dd61868d763b27c6e89c4ea4dd57107ed745729a4633b98732dc246a84cfe5a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2012.nc",
+      "wave_hours": 5090,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 7906,
+      "hourly_sha256": "1361a004847b063a79d668cbac2bb5c705ab9b445ded3dec82bb0506188f878f",
+      "id": "42056",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7850,
+          "missing": 56,
+          "valid": 7850
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7852,
+          "missing": 54,
+          "valid": 7852
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7906,
+          "missing": 0,
+          "valid": 7906
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7880,
+          "missing": 26,
+          "valid": 7880
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7906,
+          "missing": 0,
+          "valid": 7906
+        }
+      },
+      "raw_rows": 7907,
+      "schema": 1,
+      "source_bytes": 446820,
+      "source_sha256": "4bacb990833d5507a151e9ab6c3b3d7d0e5ac7355effab11a8a5d955ad3b8cbb",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2013.nc",
+      "wave_hours": 7880,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8709,
+      "hourly_sha256": "28ae556ab0a910468285c73de3796f3f7614cbc2c9d14b7a1d4eb100c14a8e5a",
+      "id": "42056",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8709,
+          "missing": 0,
+          "valid": 8709
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 5,
+          "valid": 8704
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 6471,
+          "missing": 2238,
+          "valid": 6471
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 5,
+          "valid": 8704
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8709,
+          "missing": 0,
+          "valid": 8709
+        }
+      },
+      "raw_rows": 8710,
+      "schema": 1,
+      "source_bytes": 491956,
+      "source_sha256": "fd0c27d5b566e73e17886d3f380498f48ef389d8cbad65c511f5156ec65eaeec",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2014.nc",
+      "wave_hours": 8704,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8713,
+      "hourly_sha256": "ec366e7b6acdc639d5489e39a5b0a58ab129dd27ca2db22cc76a4cca82886439",
+      "id": "42056",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8713,
+          "missing": 0,
+          "valid": 8713
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8709,
+          "missing": 4,
+          "valid": 8709
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8711,
+          "missing": 2,
+          "valid": 8711
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8713,
+          "missing": 0,
+          "valid": 8713
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8713,
+          "missing": 0,
+          "valid": 8713
+        }
+      },
+      "raw_rows": 8713,
+      "schema": 1,
+      "source_bytes": 491956,
+      "source_sha256": "c76a43840eef9b5bd6692f1b27055e67f496c04a317b991edaced9bfc691dc49",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2015.nc",
+      "wave_hours": 8713,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8199,
+      "hourly_sha256": "24e6000be7a77f6c5eca57b0fe52a4db906ae173d01e3bc7bac10f27b24214a9",
+      "id": "42056",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 19.802,
+      "lon": -84.857,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8198,
+          "missing": 3,
+          "valid": 34753
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8184,
+          "missing": 26572,
+          "valid": 8184
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8199,
+          "missing": 161,
+          "valid": 34595
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8184,
+          "missing": 26572,
+          "valid": 8184
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8199,
+          "missing": 9,
+          "valid": 34747
+        }
+      },
+      "raw_rows": 34757,
+      "schema": 1,
+      "source_bytes": 1950420,
+      "source_sha256": "2bfeebc215c53426d3e20c60b0112214dcf2f99fb25ce1a2e698f7bf63485d19",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2016.nc",
+      "wave_hours": 8184,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8734,
+      "hourly_sha256": "033c08131ef1ea760ec15f56e667eb7c6b5787b0566a488c1769e7411cd11b4d",
+      "id": "42056",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.945,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8734,
+          "missing": 6,
+          "valid": 52333
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8698,
+          "missing": 43641,
+          "valid": 8698
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8733,
+          "missing": 291,
+          "valid": 52048
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8698,
+          "missing": 43641,
+          "valid": 8698
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8734,
+          "missing": 17,
+          "valid": 52322
+        }
+      },
+      "raw_rows": 52339,
+      "schema": 1,
+      "source_bytes": 2935012,
+      "source_sha256": "030cac8ef83688dbdc0a430105d103a22201c443365b37d1a365c3e19e7e3969",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2017.nc",
+      "wave_hours": 8698,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 6546,
+      "hourly_sha256": "89fe224415ff9dcdfe15821a81c8405880f02a2ccc6b036b0398b5d070523501",
+      "id": "42056",
+      "last": "2018-09-30T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.945,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6546,
+          "missing": 1,
+          "valid": 39236
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6380,
+          "missing": 32857,
+          "valid": 6380
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2259,
+          "missing": 25785,
+          "valid": 13452
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6524,
+          "missing": 32713,
+          "valid": 6524
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6546,
+          "missing": 10,
+          "valid": 39227
+        }
+      },
+      "raw_rows": 39237,
+      "schema": 1,
+      "source_bytes": 2201300,
+      "source_sha256": "4d2063edec8b0bce9bb34a63a84a236c59a195c57faab119416a6f7db56d4619",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2018.nc",
+      "wave_hours": 6524,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-06-06T23:00:00Z",
+      "hourly_rows": 4975,
+      "hourly_sha256": "be752152a69644b792c4ed4ee588eb37a939fe1874a20e4f02948a53718493fb",
+      "id": "42056",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.945,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4965,
+          "missing": 24,
+          "valid": 29663
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4918,
+          "missing": 24769,
+          "valid": 4918
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4960,
+          "missing": 170,
+          "valid": 29517
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4918,
+          "missing": 24769,
+          "valid": 4918
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 4965,
+          "missing": 33,
+          "valid": 29654
+        }
+      },
+      "raw_rows": 29687,
+      "schema": 1,
+      "source_bytes": 1666500,
+      "source_sha256": "402a43000678e0a043b60f57dd757c5306e998f841da6c7a9b3e891df1ce3bb9",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2019.nc",
+      "wave_hours": 4918,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8688,
+      "hourly_sha256": "dd106ec3f79f1802c5f5ba947fbd6742a02115d1f62f08ae38f41644dcea2060",
+      "id": "42056",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.945,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8670,
+          "missing": 270,
+          "valid": 51652
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2357,
+          "missing": 49565,
+          "valid": 2357
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8684,
+          "missing": 399,
+          "valid": 51523
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2374,
+          "missing": 49548,
+          "valid": 2374
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8687,
+          "missing": 137,
+          "valid": 51785
+        }
+      },
+      "raw_rows": 51922,
+      "schema": 1,
+      "source_bytes": 2911660,
+      "source_sha256": "9739a7d30e202ca479f7bd37bbc75602559a250abfcdbff15946dfa92cfbed2f",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2020.nc",
+      "wave_hours": 2374,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8604,
+      "hourly_sha256": "6889f71b2153188a412f27a0c31a79ae52a5d27e6d0c6b10a643d923d801a702",
+      "id": "42056",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.945,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 3587,
+          "missing": 30126,
+          "valid": 21433
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 1743,
+          "missing": 49816,
+          "valid": 1743
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7482,
+          "missing": 7051,
+          "valid": 44508
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 1743,
+          "missing": 49816,
+          "valid": 1743
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8559,
+          "missing": 316,
+          "valid": 51243
+        }
+      },
+      "raw_rows": 51559,
+      "schema": 1,
+      "source_bytes": 2891332,
+      "source_sha256": "0b15a23fdc32854ab221cdfac5ca230b9e6bb75b99d2f17daed2eaf02a4e0ebc",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2021.nc",
+      "wave_hours": 1743,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8757,
+      "hourly_sha256": "4654dd551d4800d831824709781a56fe9ae40c891733447bc362df083b9de0f9",
+      "id": "42056",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.945,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 52490,
+          "valid": 0
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2662,
+          "missing": 49828,
+          "valid": 2662
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8323,
+          "missing": 2912,
+          "valid": 49578
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2669,
+          "missing": 49821,
+          "valid": 2669
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7512,
+          "missing": 7545,
+          "valid": 44945
+        }
+      },
+      "raw_rows": 52490,
+      "schema": 1,
+      "source_bytes": 2943468,
+      "source_sha256": "631f1c8889ed45eea380ec6fed2f1e67de9828c1c0c674808fdcd50f68e725c4",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2022.nc",
+      "wave_hours": 2669,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 8750,
+      "hourly_sha256": "701107c279d23a29774ddb0785544a10a224be49d6cffd2e7d672e9228c2daeb",
+      "id": "42056",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.945,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6382,
+          "missing": 13084,
+          "valid": 38253
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7845,
+          "missing": 37226,
+          "valid": 14111
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8541,
+          "missing": 437,
+          "valid": 50900
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7892,
+          "missing": 37119,
+          "valid": 14218
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6451,
+          "missing": 12697,
+          "valid": 38640
+        }
+      },
+      "raw_rows": 51337,
+      "schema": 1,
+      "source_bytes": 2878900,
+      "source_sha256": "bae1d7daa196e1af4e3f22e3e8b83ae4c23a33ff3fcc2c2d584d621888c1fdf9",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2023.nc",
+      "wave_hours": 7892,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 8778,
+      "hourly_sha256": "ad85d048e0cb56e410b2f7ef3564dad46c759c14b779820c567df4fb3c6929d3",
+      "id": "42056",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.945,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8778,
+          "missing": 0,
+          "valid": 52658
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8755,
+          "missing": 35205,
+          "valid": 17453
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6409,
+          "missing": 14417,
+          "valid": 38241
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8773,
+          "missing": 35165,
+          "valid": 17493
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8778,
+          "missing": 18,
+          "valid": 52640
+        }
+      },
+      "raw_rows": 52658,
+      "schema": 1,
+      "source_bytes": 2952876,
+      "source_sha256": "26140219c861e9aecf67243274284231343ce66d370445dd9b91bcb34e688893",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2024.nc",
+      "wave_hours": 8773,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8760,
+      "hourly_sha256": "a2a8d01b9bf1c47ab6ee9b494ca056a634468152e4c9e6bb5803d4c59ea22d60",
+      "id": "42056",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 19.82,
+      "lon": -84.98,
+      "name": "Yucatan Basin - 120 NM ESE of Cozumel, MX",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 13,
+          "valid": 52539
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8723,
+          "missing": 35178,
+          "valid": 17374
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 301,
+          "valid": 52251
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8743,
+          "missing": 35132,
+          "valid": 17420
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8760,
+          "missing": 31,
+          "valid": 52521
+        }
+      },
+      "raw_rows": 52552,
+      "schema": 1,
+      "source_bytes": 2946940,
+      "source_sha256": "8a2854ee335e2ce0a82b2c36e2e692d683127d4e344e5e649b5de2179f8152f4",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42056/42056h2025.nc",
+      "wave_hours": 8743,
+      "year": 2025
+    }
+  }
+}

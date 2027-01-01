@@ -5,31 +5,33 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
-import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { SIMULATION_API, apiPost, handleAPIError } from '@/lib/api-config';
 import { adaptLblPositioning } from '@/lib/sim-adapters';
 
 export default function LBLPositioningPage() {
-  const [numTransponders, setNumTransponders] = useState(4);
-  const [rangeNoise, setRangeNoise] = useState(0.5);
-  const [baselineLength, setBaselineLength] = useState(1000);
-  const [simulationData, setSimulationData] = useState<any>(null);
+  const [seed, setSeed] = useState('42');
+  const valid = seed !== '' && Number.isSafeInteger(Number(seed)) && Number(seed) >= 0;
+  const [simulationData, setSimulationData] = useState<ReturnType<typeof adaptLblPositioning> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const clearResults = () => {
+    setSimulationData(null);
+    setError(null);
+  };
 
   const runSimulation = async () => {
+    if (!valid || isLoading) return;
+    clearResults();
     setIsLoading(true);
     try {
       const data = await apiPost(SIMULATION_API.LBL_POSITIONING, {
-        num_transponders: numTransponders,
-        range_noise_m: rangeNoise,
-        baseline_length_m: baselineLength,
-        num_positions: 100,
+        seed: Number(seed),
       });
       setSimulationData(adaptLblPositioning(data));
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running simulation. Make sure the backend is running.');
+    } catch (cause) {
+      setError(handleAPIError(cause));
     } finally {
       setIsLoading(false);
     }
@@ -48,64 +50,43 @@ export default function LBLPositioningPage() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Configuration</CardTitle>
-            <CardDescription>LBL array setup</CardDescription>
+            <CardDescription>Fixed four-transponder square with 500 m sides</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            <p className="text-sm text-muted-foreground">
+              The model follows two circular laps at 50 m depth. Transponders sit at 80 m depth.
+              Geometry and range noise settings are fixed by this demonstration.
+            </p>
             <div className="space-y-2">
-              <Label htmlFor="numTransponders">Number of Transponders</Label>
-              <Input
-                id="numTransponders"
-                type="number"
-                value={numTransponders}
-                onChange={(e) => setNumTransponders(parseInt(e.target.value))}
-                min={3}
-                max={10}
-              />
+              <Label htmlFor="range-seed">Simulation seed</Label>
+              <Input id="range-seed" type="number" min={0} step={1} required disabled={isLoading}
+                value={seed} onChange={e => { setSeed(e.target.value); clearResults(); }} />
+              {!valid && <p role="alert">Enter a nonnegative whole number.</p>}
+              <p className="text-sm text-muted-foreground">
+                Reuse a seed to repeat the same range noise and initial position guesses.
+              </p>
             </div>
-
-            <div className="space-y-2">
-              <Label>Range Noise (m): {rangeNoise.toFixed(2)}</Label>
-              <Slider
-                value={[rangeNoise * 10]}
-                onValueChange={(value) => setRangeNoise(value[0] / 10)}
-                min={0.1}
-                max={50}
-                step={0.1}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="baseline">Baseline Length (m)</Label>
-              <Input
-                id="baseline"
-                type="number"
-                value={baselineLength}
-                onChange={(e) => setBaselineLength(parseFloat(e.target.value))}
-                min={100}
-                max={5000}
-                step={100}
-              />
-            </div>
-
-            <Button onClick={runSimulation} disabled={isLoading} className="w-full">
-              {isLoading ? 'Running...' : 'Run Simulation'}
+            <Button onClick={runSimulation} disabled={!valid || isLoading} className="w-full">
+              {isLoading ? 'Running…' : 'Run Simulation'}
             </Button>
 
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             {simulationData && (
               <div className="pt-4 border-t space-y-2">
                 <h3 className="font-semibold">Results Summary</h3>
+                <p>{simulationData.estimated_positions.length} valid fixes across {simulationData.true_positions.length} samples</p>
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Avg Position Error:</span>
-                    <span>{(simulationData?.average_position_error_m ?? 0).toFixed(2)}m</span>
+                    <span className="text-muted-foreground">Mean horizontal error</span>
+                    <span>{simulationData.average_position_error_m.toFixed(2)} m</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Avg GDOP:</span>
-                    <span>{(simulationData?.average_gdop ?? 0).toFixed(2)}</span>
+                    <span className="text-muted-foreground">Mean GDOP</span>
+                    <span>{simulationData.average_gdop?.toFixed(2) ?? 'Unavailable'}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">CEP:</span>
-                    <span>{(simulationData?.cep_m ?? 0).toFixed(2)}m</span>
+                    <span className="text-muted-foreground">Median radial error (CEP)</span>
+                    <span>{simulationData.cep_m.toFixed(2)} m</span>
                   </div>
                 </div>
               </div>
@@ -113,7 +94,7 @@ export default function LBLPositioningPage() {
           </CardContent>
         </Card>
 
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 min-w-0 space-y-4">
           {simulationData ? (
             <>
               <Card>
@@ -159,8 +140,8 @@ export default function LBLPositioningPage() {
                     ]}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X (m)' },
-                      yaxis: { title: 'Y (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'East (m)' },
+                      yaxis: { title: 'North (m)', scaleanchor: 'x' },
                       showlegend: true,
                       margin: { l: 50, r: 30, t: 30, b: 50 },
                     }}
@@ -173,7 +154,7 @@ export default function LBLPositioningPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>GDOP Heatmap</CardTitle>
-                  <CardDescription>Geometric Dilution of Precision across area</CardDescription>
+                  <CardDescription>Geometric dilution of precision, capped at 10 for display</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
@@ -202,8 +183,8 @@ export default function LBLPositioningPage() {
                     ]}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X (m)' },
-                      yaxis: { title: 'Y (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'East (m)' },
+                      yaxis: { title: 'North (m)', scaleanchor: 'x' },
                       showlegend: false,
                       margin: { l: 50, r: 30, t: 30, b: 50 },
                     }}
@@ -216,7 +197,7 @@ export default function LBLPositioningPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Position Error Statistics</CardTitle>
-                  <CardDescription>Error distribution across test positions</CardDescription>
+                  <CardDescription>Horizontal errors for valid fixes</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
@@ -243,7 +224,7 @@ export default function LBLPositioningPage() {
             <Card>
               <CardContent className="flex items-center justify-center h-96">
                 <div className="text-center text-muted-foreground">
-                  <p>Configure parameters and run simulation to see results</p>
+                  <p>Run the fixed-array simulation to see results</p>
                 </div>
               </CardContent>
             </Card>

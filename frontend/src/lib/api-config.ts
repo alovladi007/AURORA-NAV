@@ -31,18 +31,18 @@ export const API_ENDPOINTS = {
   PROJECTS: {
     LIST: (orgId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects`,
     CREATE: (orgId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects`,
-    GET: (projectId: string | number) => `${API_BASE_URL}/api/v1/projects/${projectId}`,
-    UPDATE: (projectId: string | number) => `${API_BASE_URL}/api/v1/projects/${projectId}`,
-    DELETE: (projectId: string | number) => `${API_BASE_URL}/api/v1/projects/${projectId}`,
+    GET: (orgId: string | number, projectId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects/${projectId}`,
+    UPDATE: (orgId: string | number, projectId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects/${projectId}`,
+    DELETE: (orgId: string | number, projectId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects/${projectId}`,
   },
 
   // Mission endpoints
   MISSIONS: {
-    LIST: (projectId: string | number) => `${API_BASE_URL}/api/v1/projects/${projectId}/missions`,
-    CREATE: (projectId: string | number) => `${API_BASE_URL}/api/v1/projects/${projectId}/missions`,
-    GET: (missionId: string | number) => `${API_BASE_URL}/api/v1/missions/${missionId}`,
-    UPDATE: (missionId: string | number) => `${API_BASE_URL}/api/v1/missions/${missionId}`,
-    DELETE: (missionId: string | number) => `${API_BASE_URL}/api/v1/missions/${missionId}`,
+    LIST: (orgId: string | number, projectId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects/${projectId}/missions`,
+    CREATE: (orgId: string | number, projectId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects/${projectId}/missions`,
+    GET: (orgId: string | number, projectId: string | number, missionId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects/${projectId}/missions/${missionId}`,
+    UPDATE: (orgId: string | number, projectId: string | number, missionId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects/${projectId}/missions/${missionId}`,
+    DELETE: (orgId: string | number, projectId: string | number, missionId: string | number) => `${API_BASE_URL}/api/v1/organizations/${orgId}/projects/${projectId}/missions/${missionId}`,
   },
 };
 
@@ -55,11 +55,11 @@ export const SIMULATION_API = {
   DVL_AIDING: `${API_BASE_URL}/api/v1/simulations/run/dvl-aiding`,
   LBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/lbl-positioning`,
   EKF_FUSION: `${API_BASE_URL}/api/v1/simulations/run/full-fusion`, // Backend route is 'full-fusion' not 'ekf-fusion'
-  TAN_CORRELATION: `${API_BASE_URL}/api/v1/simulations/run/tan`, // TODO: Backend route needs to be added
-  USBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/usbl`, // TODO: Backend route needs to be added
+  TAN_CORRELATION: `${API_BASE_URL}/api/v1/simulations/run/tan`,
+  USBL_POSITIONING: `${API_BASE_URL}/api/v1/simulations/run/usbl`,
   MONTE_CARLO: `${API_BASE_URL}/api/v1/simulations/run/monte-carlo`,
   ALLAN_VARIANCE: `${API_BASE_URL}/api/v1/simulations/analyze/allan-variance`, // Backend route is under /analyze not /run
-  IMU_CHARACTERIZATION: `${API_BASE_URL}/api/v1/simulations/run/imu-characterization`, // TODO: Backend route needs to be added
+  IMU_CHARACTERIZATION: `${API_BASE_URL}/api/v1/simulations/run/imu-characterization`,
 
   // Communications simulations
   MODULATION: `${API_BASE_URL}/api/v1/communications/modulation/simulate`, // Backend has /simulate suffix

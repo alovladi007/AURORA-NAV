@@ -144,6 +144,8 @@ jobs:
       uses: docker/build-push-action@v5
       with:
         context: ./frontend
+        build-args: |
+          NEXT_PUBLIC_API_URL=${{ vars.AURORA_PUBLIC_API_URL || 'http://localhost:8000' }}
         push: true
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}

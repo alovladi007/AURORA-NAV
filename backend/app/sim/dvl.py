@@ -2,7 +2,7 @@
 DVL (Doppler Velocity Log) sensor model.
 
 4-beam Janus configuration for bottom-track velocity measurements.
-Significantly reduces INS drift from ~1-2% to < 0.2% of distance traveled.
+The demo compares estimated drift with and without bottom-track measurements.
 """
 from dataclasses import dataclass
 from typing import Optional, Tuple
@@ -166,7 +166,9 @@ def compute_altitude_from_depth(depth: float, seafloor_depth: float) -> float:
     Returns:
         Altitude above seafloor (positive, meters)
     """
-    return seafloor_depth - depth
+    # Both depths are negative below the surface. A vehicle at -50 m is
+    # 50 m above a floor at -100 m. Negative altitude remains out of range.
+    return depth - seafloor_depth
 
 
 def dvl_aided_navigation(velocity_ins: NDArray[np.float64],

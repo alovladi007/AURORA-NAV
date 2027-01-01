@@ -1,0 +1,28 @@
+name: "ins_correction"
+platform: "tensorflow_savedmodel"
+max_batch_size: 64
+input [
+  {
+    name: "imu_sequence"
+    data_type: TYPE_FP32
+    dims: [ 100, 6 ]
+  }
+]
+output [
+  {
+    name: "drift_correction"
+    data_type: TYPE_FP32
+    dims: [ 3 ]
+  }
+]
+instance_group [
+  {
+    count: 2
+    kind: KIND_GPU
+    gpus: [ 0 ]
+  }
+]
+dynamic_batching {
+  preferred_batch_size: [ 16, 32, 64 ]
+  max_queue_delay_microseconds: 3000
+}

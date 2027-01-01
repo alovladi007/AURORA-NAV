@@ -9,10 +9,8 @@ import { handleAPIError } from '@/lib/api-config';
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  // Demo deployment convenience: pre-fill the seeded admin credentials.
-  // Remove the defaults (and DEMO_ACCOUNTS below) before any real launch.
-  const [email, setEmail] = useState('admin@aurora-nav.example.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -22,7 +20,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       router.push('/orgs');
     } catch (err) {
       setError(handleAPIError(err));
@@ -43,29 +41,9 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="mb-6 rounded-md bg-accent-soft p-3 text-xs text-accent">
-          <div className="font-semibold mb-1">Demo mode — credentials pre-filled</div>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {[
-              { label: 'Admin', email: 'admin@aurora-nav.example.com', password: 'admin123' },
-              { label: 'Researcher', email: 'researcher@aurora-nav.example.com', password: 'research123' },
-              { label: 'Operator', email: 'operator@aurora-nav.example.com', password: 'operator123' },
-            ].map((acct) => (
-              <button
-                key={acct.label}
-                type="button"
-                onClick={() => { setEmail(acct.email); setPassword(acct.password); }}
-                className="rounded border border-blue-300 px-2 py-1 hover:bg-accent-soft"
-              >
-                {acct.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
               {error}
             </div>
           )}
@@ -77,6 +55,7 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -92,6 +71,7 @@ export default function LoginPage() {
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

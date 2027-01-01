@@ -5,33 +5,47 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { organizationsApi, projectsApi } from '@/lib/api';
+import { API_ENDPOINTS, apiGet } from '@/lib/api-config';
 import { useAuth } from '@/lib/auth-context';
+
+interface OrganizationSummary {
+  name: string;
+  project_count: number;
+  member_count: number;
+  billing_tier: string;
+}
+
+interface ProjectSummary {
+  id: number;
+  name: string;
+  description: string | null;
+  mission_count: number;
+  simulation_count: number;
+}
 
 export default function OrganizationDashboard() {
   const router = useRouter();
-  const params = useParams();
-  const orgId = parseInt(params.orgId as string);
+  const { orgId } = useParams<{ orgId: string }>();
   const { user, isLoading: authLoading, logout } = useAuth();
+  const enabled = !!user && !authLoading && /^\d+$/.test(orgId);
 
-  const { data: organization, isLoading: orgLoading } = useQuery({
-    queryKey: ['organization', orgId],
-    queryFn: async () => {
-      const response = await organizationsApi.get(orgId);
-      return response.data;
-    },
-    enabled: !!user && !isNaN(orgId),
+  const { data: organization, isLoading: orgLoading, isError: orgError } = useQuery({
+    queryKey: ['account', user?.id, 'organization', orgId],
+    staleTime: 0,
+    queryFn: ({ signal }) => apiGet<OrganizationSummary>(API_ENDPOINTS.ORGANIZATIONS.GET(orgId), { signal, cache: 'no-store' }),
+    enabled,
+    retry: false,
   });
 
-  const { data: projects, isLoading: projectsLoading } = useQuery({
-    queryKey: ['projects', orgId],
-    queryFn: async () => {
-      const response = await projectsApi.list(orgId);
-      return response.data;
-    },
-    enabled: !!user && !isNaN(orgId),
+  const { data: projects, isLoading: projectsLoading, isError: projectsError } = useQuery({
+    queryKey: ['account', user?.id, 'organization', orgId, 'projects-preview'],
+    staleTime: 0,
+    queryFn: ({ signal }) => apiGet<ProjectSummary[]>(API_ENDPOINTS.PROJECTS.LIST(orgId), { signal, cache: 'no-store' }),
+    enabled,
+    retry: false,
   });
 
   useEffect(() => {
@@ -40,10 +54,19 @@ export default function OrganizationDashboard() {
     }
   }, [user, authLoading, router]);
 
-  if (authLoading || orgLoading) {
+  if (authLoading || orgLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600"></div>
+        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-accent"></div>
+      </div>
+    );
+  }
+
+  if (orgError || projectsError || !organization) {
+    return (
+      <div className="p-8 text-center">
+        <p role="alert" className="mb-4 text-red-700">Unable to load this organization.</p>
+        <Link href="/orgs" className="text-accent underline">Back to Organizations</Link>
       </div>
     );
   }
@@ -53,20 +76,20 @@ export default function OrganizationDashboard() {
       {/* Header */}
       <nav className="bg-surface shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap gap-3 justify-between py-4">
+            <div className="flex min-w-0 items-center space-x-4">
               <button
                 onClick={() => router.push('/orgs')}
                 className="text-sm text-ink-muted hover:text-ink-body"
               >
                 ← Back
               </button>
-              <h1 className="text-2xl font-bold text-primary-600">
+              <h1 className="min-w-0 break-words text-2xl font-bold text-accent">
                 {organization?.name}
               </h1>
             </div>
-            <div className="flex items-center space-x-4">
-              <span className="text-sm text-ink-body">
+            <div className="flex min-w-0 items-center space-x-4">
+              <span className="min-w-0 break-words text-sm text-ink-body">
                 {user?.first_name} {user?.last_name}
               </span>
               <button
@@ -92,7 +115,7 @@ export default function OrganizationDashboard() {
                     Total Projects
                   </dt>
                   <dd className="mt-1 text-3xl font-semibold text-ink">
-                    {organization?.project_count || 0}
+                    {organization.project_count}
                   </dd>
                 </div>
               </div>
@@ -107,7 +130,7 @@ export default function OrganizationDashboard() {
                     Team Members
                   </dt>
                   <dd className="mt-1 text-3xl font-semibold text-ink">
-                    {organization?.member_count || 0}
+                    {organization.member_count}
                   </dd>
                 </div>
               </div>
@@ -122,7 +145,7 @@ export default function OrganizationDashboard() {
                     Billing Tier
                   </dt>
                   <dd className="mt-1 text-3xl font-semibold text-ink capitalize">
-                    {organization?.billing_tier || 'N/A'}
+                    {organization.billing_tier}
                   </dd>
                 </div>
               </div>
@@ -130,12 +153,17 @@ export default function OrganizationDashboard() {
           </div>
         </div>
 
+        <div className="mb-5 flex flex-wrap gap-5 text-sm text-accent underline">
+          <Link href={`/orgs/${orgId}/dashboard`}>Open dashboard</Link>
+          <Link href={`/orgs/${orgId}/projects`}>View all projects</Link>
+        </div>
+
         {/* Projects Section */}
-        <div className="mb-6 flex justify-between items-center">
+        <div className="mb-6 flex flex-wrap gap-3 justify-between items-center">
           <h2 className="text-2xl font-bold text-ink">Projects</h2>
           <button
             onClick={() => router.push(`/orgs/${orgId}/projects/new`)}
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-accent hover:bg-accent-hover"
           >
             + New Project
           </button>
@@ -143,14 +171,14 @@ export default function OrganizationDashboard() {
 
         {projectsLoading ? (
           <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
           </div>
         ) : projects && projects.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <div
+              <Link
                 key={project.id}
-                onClick={() => router.push(`/orgs/${orgId}/projects/${project.id}`)}
+                href={`/orgs/${orgId}/projects/${project.id}`}
                 className="bg-surface overflow-hidden shadow rounded-lg hover:border-rule-strong transition-shadow cursor-pointer"
               >
                 <div className="p-6">
@@ -167,7 +195,7 @@ export default function OrganizationDashboard() {
                     <span>{project.simulation_count} simulations</span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         ) : (
@@ -177,7 +205,7 @@ export default function OrganizationDashboard() {
             </p>
             <button
               onClick={() => router.push(`/orgs/${orgId}/projects/new`)}
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-accent hover:bg-accent-hover"
             >
               Create Project
             </button>

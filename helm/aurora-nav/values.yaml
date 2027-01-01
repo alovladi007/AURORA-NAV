@@ -1,331 +1,192 @@
-# AURORA-NAV Helm Chart Values
-# Default configuration for Kubernetes deployment
-
-# Global settings
+# See README.md before installing. Provide matching images, PostgreSQL, Redis
+# and a namespaced Secret. No database, broker or secrets are installed.
 global:
   environment: production
   domain: aurora-nav.local
   imagePullPolicy: IfNotPresent
-  storageClass: standard
+  imagePullSecrets: []
+  # Leave empty for the default storage class.
+  storageClass: ""
 
-# Backend service
+credentials:
+  # Default name is <release>-credentials. Keys are database-url, redis-url,
+  # and jwt-secret. Provision separately, before Helm runs its migration hook.
+  existingSecret: ""
+  # Change this non-sensitive value to restart consumers after secret rotation.
+  revision: "1"
+
+migrations:
+  enabled: true
+  # Set to a separate key for a schema owner with DDL privileges.
+  databaseKey: database-url
+  activeDeadlineSeconds: 240
+
+storage:
+  # Mount one writable claim on both API and worker pods at /app/uploads.
+  # Empty provisions a new, retained PVC. Multi-node deployments need RWX.
+  existingClaim: ""
+  accessMode: ReadWriteMany
+  size: 10Gi
+
 backend:
   enabled: true
   name: backend-integrated
-  replicaCount: 3
+  replicaCount: 1
   image:
-    repository: aurora-nav/backend
-    tag: "1.0.0"
+    repository: ghcr.io/alovladi007/aurora-nav/backend
+    tag: local
+    digest: ""
   service:
     type: ClusterIP
     port: 8000
+  # Defaults to https://<global.domain>. Use a comma-separated origin list.
+  corsOrigins: ""
   resources:
-    requests:
-      memory: "512Mi"
-      cpu: "500m"
-    limits:
-      memory: "2Gi"
-      cpu: "2000m"
+    requests: {memory: 512Mi, cpu: 250m}
+    limits: {memory: 2Gi, cpu: "2"}
   autoscaling:
-    enabled: true
-    minReplicas: 3
+    enabled: false
+    minReplicas: 2
     maxReplicas: 10
     targetCPUUtilizationPercentage: 70
-  env:
-    DATABASE_URL: "postgresql://aurora:aurora123@postgres:5432/aurora_nav"
-    REDIS_URL: "redis://redis:6379/0"
-    KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
-    TIMESCALE_URL: "postgresql://aurora:aurora123@timescaledb:5432/sensor_data"
+    targetMemoryUtilizationPercentage: 80
+  podDisruptionBudget:
+    enabled: false
+    minAvailable: 1
 
-# Frontend service
+worker:
+  enabled: true
+  replicaCount: 1
+  concurrency: 1
+  resources:
+    requests: {memory: 512Mi, cpu: 250m}
+    limits: {memory: 2Gi, cpu: "2"}
+
 frontend:
   enabled: true
   name: frontend
-  replicaCount: 2
+  replicaCount: 1
+  # Build with NEXT_PUBLIC_API_URL set to the public API origin.
   image:
-    repository: aurora-nav/frontend
-    tag: "1.0.0"
+    repository: ghcr.io/alovladi007/aurora-nav/frontend
+    tag: local
+    digest: ""
   service:
     type: ClusterIP
     port: 3000
   resources:
-    requests:
-      memory: "256Mi"
-      cpu: "250m"
-    limits:
-      memory: "1Gi"
-      cpu: "1000m"
+    requests: {memory: 128Mi, cpu: 100m}
+    limits: {memory: 512Mi, cpu: "1"}
   autoscaling:
-    enabled: true
+    enabled: false
     minReplicas: 2
     maxReplicas: 5
     targetCPUUtilizationPercentage: 70
-
-# Microservices
-microservices:
-  # Auth Service
-  auth:
-    enabled: true
-    name: auth-service
-    replicaCount: 2
-    image:
-      repository: aurora-nav/auth-service
-      tag: "1.0.0"
-    service:
-      port: 8001
-    resources:
-      requests:
-        memory: "256Mi"
-        cpu: "250m"
-      limits:
-        memory: "1Gi"
-        cpu: "1000m"
-    database:
-      name: auth_db
-
-  # Navigation Service
-  navigation:
-    enabled: true
-    name: navigation-service
-    replicaCount: 3
-    image:
-      repository: aurora-nav/navigation-service
-      tag: "1.0.0"
-    service:
-      port: 8002
-    resources:
-      requests:
-        memory: "512Mi"
-        cpu: "500m"
-      limits:
-        memory: "2Gi"
-        cpu: "2000m"
-    database:
-      name: navigation_db
-
-  # Simulation Service
-  simulation:
-    enabled: true
-    name: simulation-service
-    replicaCount: 2
-    image:
-      repository: aurora-nav/simulation-service
-      tag: "1.0.0"
-    service:
-      port: 8003
-    resources:
-      requests:
-        memory: "1Gi"
-        cpu: "1000m"
-      limits:
-        memory: "4Gi"
-        cpu: "4000m"
-    database:
-      name: simulation_db
-
-  # Analytics Service
-  analytics:
-    enabled: true
-    name: analytics-service
-    replicaCount: 2
-    image:
-      repository: aurora-nav/analytics-service
-      tag: "1.0.0"
-    service:
-      port: 8004
-    resources:
-      requests:
-        memory: "512Mi"
-        cpu: "500m"
-      limits:
-        memory: "2Gi"
-        cpu: "2000m"
-    database:
-      name: analytics_db
-
-# PostgreSQL (main database)
-postgresql:
-  enabled: true
-  auth:
-    username: aurora
-    password: aurora123
-    database: aurora_nav
-  primary:
-    persistence:
-      enabled: true
-      size: 20Gi
-    resources:
-      requests:
-        memory: "512Mi"
-        cpu: "500m"
-
-# Redis
-redis:
-  enabled: true
-  auth:
+  podDisruptionBudget:
     enabled: false
-  master:
-    persistence:
-      enabled: true
-      size: 8Gi
-  replica:
-    replicaCount: 2
-    persistence:
-      enabled: true
-      size: 8Gi
+    minAvailable: 1
 
-# Kafka
-kafka:
-  enabled: true
-  replicaCount: 3
-  persistence:
+# Optional native Ingress. Route only /api to FastAPI and / to Next.js.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  tls:
     enabled: true
-    size: 20Gi
-  zookeeper:
-    enabled: true
-    persistence:
-      enabled: true
-      size: 8Gi
+    # Defaults to <release>-tls.
+    secretName: ""
 
-# TimescaleDB
-timescaledb:
-  enabled: true
-  image:
-    repository: timescale/timescaledb
-    tag: latest-pg15
-  service:
-    port: 5432
-  persistence:
-    enabled: true
-    size: 50Gi
-  auth:
-    username: aurora
-    password: aurora123
-    database: sensor_data
-  resources:
-    requests:
-      memory: "1Gi"
-      cpu: "1000m"
-    limits:
-      memory: "4Gi"
-      cpu: "4000m"
+monitoring:
+  # API pod scrape annotations only. Supply your own metrics collector.
+  enabled: false
 
-# Istio service mesh
+# Optional integrations below have independent prerequisites. The repository
+# builds only frontend and backend images. See the compatibility notes.
 istio:
-  enabled: true
+  enabled: false
   gateway:
     enabled: true
-    name: aurora-gateway
+    # TLS credential in the ingress gateway namespace, default <release>-tls.
+    credentialName: ""
   mtls:
     mode: STRICT
-  telemetry:
-    enabled: true
-    jaeger: true
-    prometheus: true
-    grafana: true
 
-# Kong API Gateway
-kong:
-  enabled: true
-  replicaCount: 2
-  service:
-    type: LoadBalancer
-    port: 80
-    httpsPort: 443
-  admin:
-    enabled: true
-    servicePort: 8001
-  env:
-    database: postgres
-    plugins: "bundled,rate-limiting,jwt,cors"
-  resources:
-    requests:
-      memory: "512Mi"
-      cpu: "500m"
-
-# MLOps Platform
-mlops:
-  # Kubeflow
-  kubeflow:
-    enabled: false  # Requires manual installation
-    version: "1.7.0"
-
-  # Feast Feature Store
-  feast:
-    enabled: true
-    image:
-      repository: feastdev/feature-server
-      tag: "0.32.0"
-    service:
-      port: 6566
-    persistence:
-      enabled: true
-      size: 10Gi
-
-  # NVIDIA Triton Inference Server
-  triton:
-    enabled: true
-    replicaCount: 2
-    image:
-      repository: nvcr.io/nvidia/tritonserver
-      tag: "23.05-py3"
-    service:
-      httpPort: 8000
-      grpcPort: 8001
-      metricsPort: 8002
+# Each optional service needs a dedicated Secret with environment variable
+# names as keys. Default name is <release>-<service.name>-env.
+microservices:
+  auth:
+    enabled: false
+    name: auth-service
+    replicaCount: 1
+    image: {repository: ghcr.io/alovladi007/aurora-nav/auth-service, tag: local}
+    service: {port: 8001}
+    existingSecret: ""
     resources:
-      requests:
-        memory: "2Gi"
-        cpu: "2000m"
-        nvidia.com/gpu: 1
-      limits:
-        memory: "8Gi"
-        cpu: "8000m"
-        nvidia.com/gpu: 1
+      requests: {memory: 256Mi, cpu: 250m}
+      limits: {memory: 1Gi, cpu: "1"}
+  navigation:
+    enabled: false
+    name: navigation-service
+    replicaCount: 1
+    image: {repository: ghcr.io/alovladi007/aurora-nav/navigation-service, tag: local}
+    service: {port: 8002}
+    existingSecret: ""
+    resources:
+      requests: {memory: 512Mi, cpu: 500m}
+      limits: {memory: 2Gi, cpu: "2"}
+  simulation:
+    enabled: false
+    name: simulation-service
+    replicaCount: 1
+    image: {repository: ghcr.io/alovladi007/aurora-nav/simulation-service, tag: local}
+    service: {port: 8003}
+    existingSecret: ""
+    resources:
+      requests: {memory: 1Gi, cpu: 500m}
+      limits: {memory: 4Gi, cpu: "4"}
+  analytics:
+    enabled: false
+    name: analytics-service
+    replicaCount: 1
+    image: {repository: ghcr.io/alovladi007/aurora-nav/analytics-service, tag: local}
+    service: {port: 8004}
+    existingSecret: ""
+    resources:
+      requests: {memory: 512Mi, cpu: 500m}
+      limits: {memory: 2Gi, cpu: "2"}
+
+timescaledb:
+  enabled: false
+  image: {repository: timescale/timescaledb, tag: 2.15.3-pg15}
+  service: {port: 5432}
+  persistence: {size: 50Gi}
+  auth:
+    # Defaults to <release>-timescaledb with key password.
+    existingSecret: ""
+    username: aurora
+    database: sensor_data
+  resources:
+    requests: {memory: 1Gi, cpu: 500m}
+    limits: {memory: 4Gi, cpu: "4"}
+
+mlops:
+  feast:
+    enabled: false
+    replicaCount: 1
+    image: {repository: feastdev/feature-server, tag: "0.32.0"}
+    service: {port: 6566}
+    existingSecret: ""  # <release>-feast-config, with key feature_store.yaml
+    existingClaim: ""   # <release>-feature-repo, already populated
+    resources:
+      requests: {memory: 256Mi, cpu: 250m}
+      limits: {memory: 1Gi, cpu: "1"}
+  triton:
+    enabled: false
+    replicaCount: 1
+    image: {repository: nvcr.io/nvidia/tritonserver, tag: "23.05-py3"}
+    service: {httpPort: 8000, grpcPort: 8001, metricsPort: 8002}
     modelRepository: /models
-    persistence:
-      enabled: true
-      size: 100Gi
-
-# Ingress configuration
-ingress:
-  enabled: true
-  className: istio
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
-  hosts:
-    - host: aurora-nav.local
-      paths:
-        - path: /
-          pathType: Prefix
-          service: frontend
-        - path: /api
-          pathType: Prefix
-          service: backend-integrated
-  tls:
-    - secretName: aurora-nav-tls
-      hosts:
-        - aurora-nav.local
-
-# Monitoring
-monitoring:
-  prometheus:
-    enabled: true
-    retention: 30d
-    storage: 50Gi
-  grafana:
-    enabled: true
-    adminPassword: admin123
-  loki:
-    enabled: true
-    retention: 30d
-    storage: 50Gi
-
-# Security
-security:
-  networkPolicies:
-    enabled: true
-  podSecurityPolicy:
-    enabled: true
-  secrets:
-    encryptionAtRest: true
+    existingClaim: ""  # <release>-models, already populated
+    resources:
+      requests: {memory: 2Gi, cpu: "2", nvidia.com/gpu: 1}
+      limits: {memory: 8Gi, cpu: "8", nvidia.com/gpu: 1}

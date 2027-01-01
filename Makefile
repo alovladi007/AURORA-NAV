@@ -1,46 +1,46 @@
-.PHONY: help build up down logs migrate shell test clean
+.DEFAULT_GOAL := help
+COMPOSE ?= docker compose
+.PHONY: help build up down logs migrate makemigrations shell test clean monitor
 
 help:
-	@echo "AURORA-NAV Development Commands"
-	@echo "================================"
-	@echo "make build       - Build all Docker containers"
-	@echo "make up          - Start all services"
-	@echo "make down        - Stop all services"
-	@echo "make logs        - View logs from all services"
-	@echo "make migrate     - Run database migrations"
-	@echo "make makemigrations - Create new migration"
-	@echo "make shell       - Open backend shell"
-	@echo "make test        - Run backend tests"
-	@echo "make clean       - Remove all containers and volumes"
+	@echo "Local AURORA-NAV commands"
+	@echo "make up             Build, migrate and wait for healthy services"
+	@echo "make monitor        Start with monitoring (set GRAFANA_ADMIN_PASSWORD)"
+	@echo "make build          Build the local Docker images"
+	@echo "make down           Stop the stack, keeping data volumes"
+	@echo "make logs           Follow service logs"
+	@echo "make migrate        Run pending Alembic migrations"
+	@echo "make makemigrations m='description'   Generate migration"
+	@echo "make shell          Open the backend Python shell"
+	@echo "make test           Run offline API tests in a test image"
+	@echo "make clean          Remove the local containers and data volumes"
 
 build:
-	docker-compose build
+	$(COMPOSE) build
 
 up:
-	docker-compose up -d
-	@echo "Services starting..."
-	@echo "Backend: http://localhost:8000"
-	@echo "Frontend: http://localhost:3000"
-	@echo "API Docs: http://localhost:8000/api/v1/docs"
+	bash start-integrated.sh
+
+monitor:
+	bash start-integrated.sh --monitoring
 
 down:
-	docker-compose down
+	$(COMPOSE) down --remove-orphans
 
 logs:
-	docker-compose logs -f
+	$(COMPOSE) logs -f
 
 migrate:
-	docker-compose exec backend alembic upgrade head
+	$(COMPOSE) run --rm migrate
 
 makemigrations:
-	docker-compose exec backend alembic revision --autogenerate -m "$(m)"
+	$(COMPOSE) exec backend alembic revision --autogenerate -m "$(m)"
 
 shell:
-	docker-compose exec backend python
+	$(COMPOSE) exec backend python
 
 test:
-	docker-compose exec backend pytest
+	$(COMPOSE) --profile tests run --rm --no-deps --build tests
 
 clean:
-	docker-compose down -v
-	docker-compose rm -f
+	$(COMPOSE) down --volumes --remove-orphans

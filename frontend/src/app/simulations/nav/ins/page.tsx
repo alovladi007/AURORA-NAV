@@ -7,18 +7,23 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import Plot from '@/components/PlotlyChart';
-import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { SIMULATION_API, apiPost, handleAPIError } from '@/lib/api-config';
 import { adaptInsDrift } from '@/lib/sim-adapters';
+import { DEFAULT_GYRO_NOISE_RAD_S, GyroNoiseSlider } from '../GyroNoiseSlider';
 
 export default function INSDriftSimulatorPage() {
   const [duration, setDuration] = useState(3600);
-  const [gyroNoise, setGyroNoise] = useState(0.01);
+  const [gyroNoise, setGyroNoise] = useState(DEFAULT_GYRO_NOISE_RAD_S);
   const [accelNoise, setAccelNoise] = useState(0.001);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = Number.isInteger(duration) && duration >= 60 && duration <= 7200;
 
   const runSimulation = async () => {
     setIsLoading(true);
+    setSimulationData(null);
+    setError(null);
     try {
       const data = await apiPost(SIMULATION_API.INS_DRIFT, {
         duration_s: duration,
@@ -28,8 +33,7 @@ export default function INSDriftSimulatorPage() {
       });
       setSimulationData(adaptInsDrift(data));
     } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running simulation. Make sure the backend is running.');
+      setError(handleAPIError(error));
     } finally {
       setIsLoading(false);
     }
@@ -49,7 +53,7 @@ export default function INSDriftSimulatorPage() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Configuration</CardTitle>
-            <CardDescription>Set simulation parameters</CardDescription>
+            <CardDescription>One sample per second on a straight path. Noise values are per-axis standard deviations.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
@@ -57,26 +61,19 @@ export default function INSDriftSimulatorPage() {
               <Input
                 id="duration"
                 type="number"
-                value={duration}
-                onChange={(e) => setDuration(parseInt(e.target.value))}
+                value={Number.isFinite(duration) ? duration : ''}
+                onChange={(e) => setDuration(e.target.valueAsNumber)}
                 min={60}
                 max={7200}
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Gyro Noise (rad/s): {gyroNoise.toFixed(4)}</Label>
-              <Slider
-                value={[gyroNoise * 1000]}
-                onValueChange={(value) => setGyroNoise(value[0] / 1000)}
-                min={0.1}
-                max={50}
-                step={0.1}
-              />
+              <GyroNoiseSlider value={gyroNoise} onChange={setGyroNoise} />
             </div>
 
             <div className="space-y-2">
-              <Label>Accel Noise (m/s²): {accelNoise.toFixed(4)}</Label>
+              <Label>Accel Noise (m/s²): {accelNoise.toFixed(5)}</Label>
               <Slider
                 value={[accelNoise * 1000]}
                 onValueChange={(value) => setAccelNoise(value[0] / 1000)}
@@ -86,7 +83,9 @@ export default function INSDriftSimulatorPage() {
               />
             </div>
 
-            <Button onClick={runSimulation} disabled={isLoading} className="w-full">
+            {!valid && <p role="alert">Enter 60–7200 whole seconds.</p>}
+            {error && <p role="alert">{error}</p>}
+            <Button onClick={runSimulation} disabled={isLoading || !valid} className="w-full">
               {isLoading ? 'Running...' : 'Run Simulation'}
             </Button>
 
@@ -103,7 +102,7 @@ export default function INSDriftSimulatorPage() {
                     <span>{simulationData.num_steps}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Final Position Error:</span>
+                    <span className="text-muted-foreground">Horizontal Error:</span>
                     <span>{(simulationData?.final_position_error_m ?? 0).toFixed(2)}m</span>
                   </div>
                   <div className="flex justify-between">
@@ -111,7 +110,7 @@ export default function INSDriftSimulatorPage() {
                     <span>{(simulationData?.final_velocity_error_ms ?? 0).toFixed(3)}m/s</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Final Attitude Error:</span>
+                    <span className="text-muted-foreground">Final Yaw Error:</span>
                     <span>{(simulationData?.final_attitude_error_deg ?? 0).toFixed(3)}°</span>
                   </div>
                 </div>

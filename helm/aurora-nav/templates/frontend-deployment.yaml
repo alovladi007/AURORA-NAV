@@ -1,0 +1,53 @@
+{{- if .Values.frontend.enabled }}
+{{- $component := list . "frontend" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "aurora.name" (list . .Values.frontend.name) }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "aurora.labels" $component | nindent 4 }}
+spec:
+  {{- if not .Values.frontend.autoscaling.enabled }}
+  replicas: {{ .Values.frontend.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "aurora.selector" $component | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "aurora.selector" $component | nindent 8 }}
+    spec:
+      {{- include "aurora.podSettings" . | nindent 6 }}
+      securityContext:
+        {{- include "aurora.securityContext" 1001 | nindent 8 }}
+      containers:
+        - name: frontend
+          image: {{ include "aurora.image" .Values.frontend.image }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          securityContext:
+            {{- include "aurora.containerSecurity" . | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: HOSTNAME
+              value: "0.0.0.0"
+          startupProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 5
+            failureThreshold: 24
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
+{{- end }}

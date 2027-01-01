@@ -1,0 +1,1484 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 5348,
+      "radius_m": 0.46400011,
+      "wave": {
+        "coefficients": [
+          -0.055622664199,
+          -0.203533399644,
+          -0.259770161095,
+          0.093425833167,
+          0.100214102929,
+          0.033408672019,
+          0.066199154058,
+          -2.2112183e-05,
+          0.080373677797
+        ],
+        "train_n": 123861
+      },
+      "weather": {
+        "coefficients": [
+          -0.038380427116,
+          -0.265187060483,
+          -0.246183071032,
+          0.074100354879,
+          0.08956257295,
+          0.027420541811,
+          0.054924388525,
+          -0.007367838696,
+          0.085363974818,
+          0.157770946225,
+          -0.024555876438,
+          0.034020046425,
+          0.027794475316,
+          0.030731645105,
+          0.039750057088
+        ],
+        "train_n": 123813
+      }
+    },
+    "24": {
+      "calibration_n": 5336,
+      "radius_m": 0.66307151,
+      "wave": {
+        "coefficients": [
+          -0.106878233938,
+          -0.389122593603,
+          -0.225213728581,
+          0.098405341585,
+          0.134324315556,
+          0.10117541966,
+          0.027196953573,
+          -0.000917712654,
+          0.153919377132
+        ],
+        "train_n": 123494
+      },
+      "weather": {
+        "coefficients": [
+          -0.081199700192,
+          -0.454666359141,
+          -0.205067205409,
+          0.074972807379,
+          0.114695433372,
+          0.083857873045,
+          0.013697306323,
+          -0.009293619823,
+          0.161391587278,
+          0.183812059003,
+          -0.025184622265,
+          0.024284062117,
+          0.070221141885,
+          0.011185690928,
+          0.048255545689
+        ],
+        "train_n": 123451
+      }
+    },
+    "3": {
+      "calibration_n": 5357,
+      "radius_m": 0.20000594,
+      "wave": {
+        "coefficients": [
+          -0.013588280745,
+          -0.049401303028,
+          -0.287013030837,
+          0.039626846717,
+          0.070319261062,
+          0.008351994279,
+          0.023708752908,
+          7.325475e-06,
+          0.019294224
+        ],
+        "train_n": 124227
+      },
+      "weather": {
+        "coefficients": [
+          -0.01490225371,
+          -0.084283726738,
+          -0.284230241051,
+          0.027644153717,
+          0.06882038331,
+          0.006493184012,
+          0.017319105627,
+          -0.002594151406,
+          0.02052428886,
+          0.079545261922,
+          0.010808229259,
+          0.048772893566,
+          0.005565646356,
+          0.029715709246,
+          0.024721662837
+        ],
+        "train_n": 124175
+      }
+    },
+    "6": {
+      "calibration_n": 5354,
+      "radius_m": 0.30780633,
+      "wave": {
+        "coefficients": [
+          -0.027516374331,
+          -0.10016338587,
+          -0.270092518566,
+          0.075844676981,
+          0.096467516198,
+          0.007901633841,
+          0.045469027781,
+          -6.0955828e-05,
+          0.039383599429
+        ],
+        "train_n": 124087
+      },
+      "weather": {
+        "coefficients": [
+          -0.022205648445,
+          -0.148375532767,
+          -0.263400699367,
+          0.059377053392,
+          0.092086718862,
+          0.006595629808,
+          0.03715024445,
+          -0.004823157187,
+          0.041624656564,
+          0.113740728188,
+          -0.006286205319,
+          0.053708982698,
+          0.007410969686,
+          0.037720520996,
+          0.024704531004
+        ],
+        "train_n": 124037
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 0.970846,
+        "n": 268,
+        "persistence_mae_m": 1.052015
+      },
+      "coverage_pct": 91.46,
+      "gain_interval_m": [
+        0.00058,
+        0.02732
+      ],
+      "mae_m": 0.206063,
+      "n": 6053,
+      "persistence_mae_m": 0.219228,
+      "persistence_rmse_m": 0.373815,
+      "rmse_m": 0.352237,
+      "skill_pct": 6.005
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 1.544407,
+        "n": 268,
+        "persistence_mae_m": 1.608769
+      },
+      "coverage_pct": 92.22,
+      "gain_interval_m": [
+        0.00509,
+        0.0611
+      ],
+      "mae_m": 0.29514,
+      "n": 6041,
+      "persistence_mae_m": 0.326615,
+      "persistence_rmse_m": 0.556867,
+      "rmse_m": 0.502918,
+      "skill_pct": 9.637
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.340573,
+        "n": 268,
+        "persistence_mae_m": 0.353769
+      },
+      "coverage_pct": 91.06,
+      "gain_interval_m": [
+        0.00201,
+        0.00652
+      ],
+      "mae_m": 0.090585,
+      "n": 6062,
+      "persistence_mae_m": 0.094807,
+      "persistence_rmse_m": 0.154281,
+      "rmse_m": 0.148267,
+      "skill_pct": 4.453
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.578548,
+        "n": 268,
+        "persistence_mae_m": 0.623433
+      },
+      "coverage_pct": 91.83,
+      "gain_interval_m": [
+        0.00197,
+        0.01395
+      ],
+      "mae_m": 0.134183,
+      "n": 6059,
+      "persistence_mae_m": 0.141829,
+      "persistence_rmse_m": 0.240525,
+      "rmse_m": 0.229264,
+      "skill_pct": 5.391
+    }
+  },
+  "station": {
+    "first": "2007-09-22T07:00:00Z",
+    "hourly_rows": 145702,
+    "id": "41046",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 23.84,
+    "lon": -68.34,
+    "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+    "provider": "NOAA NDBC",
+    "raw_rows": 529534,
+    "source_bytes": 29730568,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41046",
+    "wave_hours": 142221,
+    "wave_months": {
+      "2007": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "2008": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2009": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2010": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "2025": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2007": {
+      "duplicate_rows": 0,
+      "first": "2007-09-22T07:00:00Z",
+      "hourly_rows": 2410,
+      "hourly_sha256": "47ec866bbd23bfabafe6ec0ec2587dd01b23bbdbcffc03e8ea88b4b24a959935",
+      "id": "41046",
+      "last": "2007-12-31T23:00:00Z",
+      "lat": 23.867,
+      "lon": -70.87,
+      "name": "E Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2410,
+          "missing": 0,
+          "valid": 2410
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2406,
+          "missing": 4,
+          "valid": 2406
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2410,
+          "missing": 0,
+          "valid": 2410
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2402,
+          "missing": 8,
+          "valid": 2402
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2410,
+          "missing": 0,
+          "valid": 2410
+        }
+      },
+      "raw_rows": 2410,
+      "schema": 1,
+      "source_bytes": 138956,
+      "source_sha256": "ca086bc789a145cc9a5e9d63fe08796a29a8e0784bd19e1ff7bac69625793a04",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2007.nc",
+      "wave_hours": 2402,
+      "year": 2007
+    },
+    "2008": {
+      "duplicate_rows": 0,
+      "first": "2008-04-09T23:00:00Z",
+      "hourly_rows": 4955,
+      "hourly_sha256": "113a6ee1443c50caa97fff07934aa473b4f41a512ad7256010c3911b3ff50d2b",
+      "id": "41046",
+      "last": "2008-12-31T22:00:00Z",
+      "lat": 23.836,
+      "lon": -70.863,
+      "name": "E Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4953,
+          "missing": 2,
+          "valid": 4953
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4915,
+          "missing": 40,
+          "valid": 4915
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4952,
+          "missing": 3,
+          "valid": 4952
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4909,
+          "missing": 46,
+          "valid": 4909
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 4954,
+          "missing": 1,
+          "valid": 4954
+        }
+      },
+      "raw_rows": 4955,
+      "schema": 1,
+      "source_bytes": 281476,
+      "source_sha256": "b587dfda31ba30157aaf7cba9692290b463c16634ef9cf38219e1b2d026c15db",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2008.nc",
+      "wave_hours": 4909,
+      "year": 2008
+    },
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-01-01T00:00:00Z",
+      "hourly_rows": 8742,
+      "hourly_sha256": "56facb3c789c831144d0a3fda17b1092eba24e1b1ec019f661e9dc98fbfe58a6",
+      "id": "41046",
+      "last": "2009-12-31T22:00:00Z",
+      "lat": 23.836,
+      "lon": -70.863,
+      "name": "E Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8734,
+          "missing": 8,
+          "valid": 8734
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8682,
+          "missing": 60,
+          "valid": 8682
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8731,
+          "missing": 11,
+          "valid": 8731
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8671,
+          "missing": 71,
+          "valid": 8671
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8742,
+          "missing": 0,
+          "valid": 8742
+        }
+      },
+      "raw_rows": 8743,
+      "schema": 1,
+      "source_bytes": 493604,
+      "source_sha256": "ece4067c3a6d9a03a6554b60cca3729b37dee88038f5aa4fdae0110bf1774f72",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2009.nc",
+      "wave_hours": 8671,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-01-01T00:00:00Z",
+      "hourly_rows": 7980,
+      "hourly_sha256": "2613ab64dc55c0d3dbef3cdb7f450e23d75d79a39db41e9f64ad909a915e33ad",
+      "id": "41046",
+      "last": "2010-12-31T22:00:00Z",
+      "lat": 23.836,
+      "lon": -70.863,
+      "name": "E Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7974,
+          "missing": 7,
+          "valid": 7974
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7929,
+          "missing": 52,
+          "valid": 7929
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7971,
+          "missing": 10,
+          "valid": 7971
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7926,
+          "missing": 55,
+          "valid": 7926
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7980,
+          "missing": 1,
+          "valid": 7980
+        }
+      },
+      "raw_rows": 7982,
+      "schema": 1,
+      "source_bytes": 450988,
+      "source_sha256": "0440a3fe2e8bac450c2ed06b05e24873c00483f3c2ac7dbd20db425fb5e0d4fd",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2010.nc",
+      "wave_hours": 7926,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 6958,
+      "hourly_sha256": "6cde59a75850dc0c82e7a1a8a618d4d97deaf52b89f9b2d8e69cd6a879f268cf",
+      "id": "41046",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 23.836,
+      "lon": -70.863,
+      "name": "E Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 6944,
+          "missing": 14,
+          "valid": 6944
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 6734,
+          "missing": 224,
+          "valid": 6734
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 6940,
+          "missing": 18,
+          "valid": 6940
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 6734,
+          "missing": 224,
+          "valid": 6734
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 6958,
+          "missing": 0,
+          "valid": 6958
+        }
+      },
+      "raw_rows": 6959,
+      "schema": 1,
+      "source_bytes": 393700,
+      "source_sha256": "903f7ef9e6019f2cae5028f736f546f712a284082ee6b3a318912027383ef9ee",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2011.nc",
+      "wave_hours": 6734,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8709,
+      "hourly_sha256": "64749affa4c6eac3b456e51b03a25047d565ee55a07ac1a67038157d2af4c58a",
+      "id": "41046",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 23.838,
+      "lon": -68.333,
+      "name": "E Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8676,
+          "missing": 34,
+          "valid": 8676
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8455,
+          "missing": 255,
+          "valid": 8455
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8665,
+          "missing": 45,
+          "valid": 8665
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8423,
+          "missing": 287,
+          "valid": 8423
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8709,
+          "missing": 1,
+          "valid": 8709
+        }
+      },
+      "raw_rows": 8711,
+      "schema": 1,
+      "source_bytes": 491812,
+      "source_sha256": "1eddaff96cc54d62dbf0990e855b17afd36601d7424c512f6cc37a925a1e5434",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2012.nc",
+      "wave_hours": 8423,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T00:00:00Z",
+      "hourly_rows": 8721,
+      "hourly_sha256": "4c55668a85611411f7ea54536296e8d1a6cbab42eb88e0a0cf6914f2b72ffd86",
+      "id": "41046",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 23.838,
+      "lon": -68.333,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8716,
+          "missing": 5,
+          "valid": 8716
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        }
+      },
+      "raw_rows": 8722,
+      "schema": 1,
+      "source_bytes": 492472,
+      "source_sha256": "e3f0d650b1e3c4b8f2f450fa4dbef3221c6918048d2926d798e160b75cd102c3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2013.nc",
+      "wave_hours": 8721,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8725,
+      "hourly_sha256": "e74e56b1fa45b26e12e59378927a0e4b2fb1db250918687769d6a628a13bb275",
+      "id": "41046",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 23.838,
+      "lon": -68.333,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8724,
+          "missing": 1,
+          "valid": 8724
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8722,
+          "missing": 3,
+          "valid": 8722
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8724,
+          "missing": 1,
+          "valid": 8724
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8722,
+          "missing": 3,
+          "valid": 8722
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8725,
+          "missing": 0,
+          "valid": 8725
+        }
+      },
+      "raw_rows": 8726,
+      "schema": 1,
+      "source_bytes": 492864,
+      "source_sha256": "b5488b53927abc00a3671ab9ae2ce55ae4951e688b83be9febc2db04123773c2",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2014.nc",
+      "wave_hours": 8722,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8715,
+      "hourly_sha256": "0c5332ed9aeb4221df9a6c655aa01240f491122967bc401c42342b5b3d3f408f",
+      "id": "41046",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 23.888,
+      "lon": -68.365,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8715,
+          "missing": 0,
+          "valid": 8715
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8715,
+          "missing": 0,
+          "valid": 8715
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8715,
+          "missing": 0,
+          "valid": 8715
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8715,
+          "missing": 0,
+          "valid": 8715
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8715,
+          "missing": 0,
+          "valid": 8715
+        }
+      },
+      "raw_rows": 8716,
+      "schema": 1,
+      "source_bytes": 492136,
+      "source_sha256": "0a8365082856379bbcae08f6143fb10247ace97198228c23b82ffc4ed1d5576e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2015.nc",
+      "wave_hours": 8715,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8767,
+      "hourly_sha256": "a06280dbb9fbba54e934a985b0304d447a6c21bc9c983a9566f326c0bbdcff69",
+      "id": "41046",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 23.888,
+      "lon": -68.365,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8767,
+          "missing": 4,
+          "valid": 38135
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8758,
+          "missing": 29380,
+          "valid": 8759
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8767,
+          "missing": 180,
+          "valid": 37959
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8758,
+          "missing": 29380,
+          "valid": 8759
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8767,
+          "missing": 12,
+          "valid": 38127
+        }
+      },
+      "raw_rows": 38140,
+      "schema": 1,
+      "source_bytes": 2139880,
+      "source_sha256": "a697d2614af8a61d7a5e09939e6f28d1d64ced14966d212dc1cfaf82169fa4cd",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2016.nc",
+      "wave_hours": 8758,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8596,
+      "hourly_sha256": "07583d17a6fa4ac1aaf8b4e3e86f12b9557b67271c2fae348390f185a92fea4f",
+      "id": "41046",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 23.822,
+      "lon": -68.384,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8596,
+          "missing": 11,
+          "valid": 51491
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8477,
+          "missing": 43025,
+          "valid": 8477
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8593,
+          "missing": 299,
+          "valid": 51203
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8551,
+          "missing": 42951,
+          "valid": 8551
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8596,
+          "missing": 20,
+          "valid": 51482
+        }
+      },
+      "raw_rows": 51502,
+      "schema": 1,
+      "source_bytes": 2888152,
+      "source_sha256": "7c2852b541255d1a216cad4cc59047293c52d4f2aefbe7921d875e5dc5f61bb1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2017.nc",
+      "wave_hours": 8551,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 8742,
+      "hourly_sha256": "8391c69cfdd4bb86efd4b011c768729990825e85d36844c5c4fba41b23781646",
+      "id": "41046",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 23.822,
+      "lon": -68.393,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8742,
+          "missing": 5,
+          "valid": 52389
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8695,
+          "missing": 43699,
+          "valid": 8695
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6231,
+          "missing": 15260,
+          "valid": 37134
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8695,
+          "missing": 43699,
+          "valid": 8695
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8742,
+          "missing": 19,
+          "valid": 52375
+        }
+      },
+      "raw_rows": 52394,
+      "schema": 1,
+      "source_bytes": 2938104,
+      "source_sha256": "3b702cee3009c6d522cb27ccdb7b272dc7d40f4f334886d227c7b4d7f6d234be",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2018.nc",
+      "wave_hours": 8695,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8718,
+      "hourly_sha256": "beb03348789353550bd8a4de90657a72e2a31ff69d2760fa5956ec32918d22ef",
+      "id": "41046",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 23.822,
+      "lon": -68.384,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8702,
+          "missing": 38,
+          "valid": 52092
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8355,
+          "missing": 43775,
+          "valid": 8355
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5924,
+          "missing": 16941,
+          "valid": 35189
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8355,
+          "missing": 43775,
+          "valid": 8355
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8702,
+          "missing": 62,
+          "valid": 52068
+        }
+      },
+      "raw_rows": 52130,
+      "schema": 1,
+      "source_bytes": 2923320,
+      "source_sha256": "984a72703a9772c1996e28ec4376f8e1ed838890333b5702fa120a5888642b18",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2019.nc",
+      "wave_hours": 8355,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8735,
+      "hourly_sha256": "269b834239dec3c7073382dd9021a38dd96f7472e614763890fc817dce222e77",
+      "id": "41046",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 23.822,
+      "lon": -68.384,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8730,
+          "missing": 148,
+          "valid": 52029
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8569,
+          "missing": 43608,
+          "valid": 8569
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8733,
+          "missing": 411,
+          "valid": 51766
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8569,
+          "missing": 43608,
+          "valid": 8569
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8730,
+          "missing": 169,
+          "valid": 52008
+        }
+      },
+      "raw_rows": 52177,
+      "schema": 1,
+      "source_bytes": 2925952,
+      "source_sha256": "a5d12b6eef4c8bc3a9ce2d478f4473adc70aa2646131d5db58e334a8fbac342e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2020.nc",
+      "wave_hours": 8569,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8596,
+      "hourly_sha256": "12bb5f9fde1a2b0cd627fd44f3d8b92e1ac13dc8d260f3bc025d4d179c5e3fa3",
+      "id": "41046",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 23.822,
+      "lon": -68.384,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8596,
+          "missing": 10,
+          "valid": 51504
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8570,
+          "missing": 42944,
+          "valid": 8570
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8595,
+          "missing": 293,
+          "valid": 51221
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8570,
+          "missing": 42944,
+          "valid": 8570
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8596,
+          "missing": 35,
+          "valid": 51479
+        }
+      },
+      "raw_rows": 51514,
+      "schema": 1,
+      "source_bytes": 2888824,
+      "source_sha256": "5dfdae62021a4ff1cfb7d5bd78583a0b78b24ba754422b0a75c48057fff93056",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2021.nc",
+      "wave_hours": 8570,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 8757,
+      "hourly_sha256": "698748b7a5134cc1cbcaa8b86eb4f703ec5e5057fb7bb1f4d1a9ce28a6184941",
+      "id": "41046",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 23.822,
+      "lon": -68.384,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 15,
+          "valid": 52516
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6637,
+          "missing": 45623,
+          "valid": 6908
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 371,
+          "valid": 52160
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6637,
+          "missing": 45623,
+          "valid": 6908
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8757,
+          "missing": 44,
+          "valid": 52487
+        }
+      },
+      "raw_rows": 52531,
+      "schema": 1,
+      "source_bytes": 2945776,
+      "source_sha256": "246d0bfda6972659dae771d1af6a4e3892071ab71393023aa527b128967f98eb",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2022.nc",
+      "wave_hours": 6637,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 7382,
+      "hourly_sha256": "80f8b1ce28c5d8ea64f0e5780f6190dbfb214c6c9bd4d665c7438471d80b9b73",
+      "id": "41046",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 23.822,
+      "lon": -68.393,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7382,
+          "missing": 9,
+          "valid": 44259
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7372,
+          "missing": 29556,
+          "valid": 14712
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7382,
+          "missing": 243,
+          "valid": 44025
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7372,
+          "missing": 29556,
+          "valid": 14712
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7382,
+          "missing": 28,
+          "valid": 44240
+        }
+      },
+      "raw_rows": 44268,
+      "schema": 1,
+      "source_bytes": 2483048,
+      "source_sha256": "7fd6e90a42c2ccf609ff3dd26bfb448f49bf4128c336928576959c461965eaa5",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2023.nc",
+      "wave_hours": 7372,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 5398,
+      "hourly_sha256": "4a2c3d150140b91bb77399e7c06b4d0b5529c7aa2110f3a320058f81540fdca8",
+      "id": "41046",
+      "last": "2024-08-12T21:00:00Z",
+      "lat": 23.822,
+      "lon": -68.393,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5398,
+          "missing": 0,
+          "valid": 32387
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5396,
+          "missing": 21606,
+          "valid": 10781
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5398,
+          "missing": 168,
+          "valid": 32219
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5396,
+          "missing": 21606,
+          "valid": 10781
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5398,
+          "missing": 6,
+          "valid": 32381
+        }
+      },
+      "raw_rows": 32387,
+      "schema": 1,
+      "source_bytes": 1817712,
+      "source_sha256": "b20ebf96a7a8648c28cb630ce1df5543a811650b7a8519f1f2b391af7a900b40",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2024.nc",
+      "wave_hours": 5396,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-04-22T00:00:00Z",
+      "hourly_rows": 6096,
+      "hourly_sha256": "f60672c872053ca62d8c278b1ede0c709e2840fc07f1b46018e30b4564b2205c",
+      "id": "41046",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 23.84,
+      "lon": -68.34,
+      "name": "EAST BAHAMAS - 335 NM East of San Salvador Is,  Bahamas",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6096,
+          "missing": 0,
+          "valid": 36567
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6095,
+          "missing": 24402,
+          "valid": 12165
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6096,
+          "missing": 228,
+          "valid": 36339
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6095,
+          "missing": 24402,
+          "valid": 12165
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6095,
+          "missing": 300,
+          "valid": 36267
+        }
+      },
+      "raw_rows": 36567,
+      "schema": 1,
+      "source_bytes": 2051792,
+      "source_sha256": "a887021de4bc467648a6a876fefc6de505aeb268a2019d40860e9ba59ab0a8b5",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41046/41046h2025.nc",
+      "wave_hours": 6095,
+      "year": 2025
+    }
+  }
+}

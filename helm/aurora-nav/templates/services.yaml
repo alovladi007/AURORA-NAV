@@ -1,0 +1,22 @@
+{{- range $role := list "backend" "frontend" }}
+{{- $web := index $.Values $role }}
+{{- if $web.enabled }}
+{{- $component := list $ $role }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "aurora.name" (list $ $web.name) }}
+  namespace: {{ $.Release.Namespace | quote }}
+  labels:
+    {{- include "aurora.labels" $component | nindent 4 }}
+spec:
+  type: {{ $web.service.type }}
+  ports:
+    - name: http
+      port: {{ $web.service.port }}
+      targetPort: http
+  selector:
+    {{- include "aurora.selector" $component | nindent 4 }}
+{{- end }}
+{{- end }}

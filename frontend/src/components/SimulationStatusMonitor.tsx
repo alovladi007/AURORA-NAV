@@ -1,160 +1,182 @@
-/**
- * Real-time simulation status monitor component
- * Displays live updates from WebSocket connection
- */
 'use client';
 
-import React from 'react';
-import { useSimulationWebSocket } from '@/lib/use-simulation-websocket';
+import { useEffect, useRef, useState } from 'react';
+import { API_ENDPOINTS, APIError, apiGet, getAuthTokenValue, handleAPIError } from '@/lib/api-config';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
-interface SimulationStatusMonitorProps {
-  simulationRunId: number;
-  token: string;
-  showConnectionStatus?: boolean;
-  onComplete?: () => void;
+const states = {
+  pending: 'Pending',
+  running: 'Running',
+  completed: 'Completed',
+  failed: 'Failed',
+  cancelled: 'Cancelled',
+};
+
+export interface RunStatus {
+  run_id: number;
+  status: keyof typeof states;
+  started_at: string | null;
+  completed_at: string | null;
+  task_status?: string;
+  progress?: string | null;
+  percent_complete?: number | null;
+  summary_metrics?: Record<string, unknown>;
+  error_message?: string;
 }
 
-/**
- * Monitor and display real-time simulation progress
- *
- * @example
- * ```tsx
- * <SimulationStatusMonitor
- *   simulationRunId={123}
- *   token={authToken}
- *   onComplete={() => console.log('Simulation finished!')}
- * />
- * ```
- */
+interface SimulationStatusMonitorProps {
+  orgId: string;
+  projectId: string;
+  missionId: string;
+  simulationRunId: number;
+  onStatus?: (status: RunStatus) => void;
+}
+
+// The API stores naive UTC datetimes. Respect explicit offsets if supplied.
+function localTime(value: string) {
+  const instant = new Date(/(Z|[+-]\d\d:\d\d)$/i.test(value) ? value : value + 'Z');
+  return Number.isNaN(instant.getTime()) ? 'Unavailable' : instant.toLocaleString();
+}
+
 export function SimulationStatusMonitor({
-  simulationRunId,
-  token,
-  showConnectionStatus = true,
-  onComplete,
+  orgId, projectId, missionId, simulationRunId, onStatus,
 }: SimulationStatusMonitorProps) {
-  const { status, connectionStatus, lastUpdate } = useSimulationWebSocket({
-    simulationRunId,
-    token,
-    onStatusChange: (newStatus) => {
-      if (newStatus.status === 'completed' && onComplete) {
-        onComplete();
+  const mission = API_ENDPOINTS.MISSIONS.GET(
+    encodeURIComponent(orgId), encodeURIComponent(projectId), encodeURIComponent(missionId),
+  );
+  const url = `${mission}/runs/${simulationRunId}/status`;
+  return <RunMonitor key={url} url={url} runId={simulationRunId} onStatus={onStatus} />;
+}
+
+function RunMonitor({ url, runId, onStatus }: {
+  url: string;
+  runId: number;
+  onStatus?: (status: RunStatus) => void;
+}) {
+  const [status, setStatus] = useState<RunStatus | null>(null);
+  const [error, setError] = useState('');
+  const [checked, setChecked] = useState<Date | null>(null);
+  const [retry, setRetry] = useState(0);
+  const notify = useRef(onStatus);
+  useEffect(() => { notify.current = onStatus; }, [onStatus]);
+
+  useEffect(() => {
+    let disposed = false;
+    let request: AbortController | undefined;
+    let next: number | undefined;
+    let deadline: number | undefined;
+    let delay = 3000;
+
+    async function poll() {
+      if (disposed) return;
+      if (!getAuthTokenValue()) {
+        setStatus(null);
+        setError('Sign in to check this run.');
+        return;
       }
-    },
-  });
 
-  // Status badge styling
-  const getStatusBadge = () => {
-    if (!status) return <Badge variant="secondary">Unknown</Badge>;
+      // Schedule the next check only after this response. Slow workers must
+      // never leave concurrent requests or older replies racing newer ones.
+      const controller = new AbortController();
+      request = controller;
+      deadline = window.setTimeout(() => controller.abort(), 15000);
+      let result: RunStatus;
+      try {
+        result = await apiGet<RunStatus>(url, { signal: controller.signal, cache: 'no-store' });
+      } catch (err) {
+        if (disposed) return;
+        const detail = controller.signal.aborted ? 'Status check timed out.' : handleAPIError(err);
+        if (err instanceof APIError && err.status < 500 && ![408, 429].includes(err.status)) {
+          setStatus(null);
+          setError(err.status === 401 ? 'Sign in again to check this run.' : detail);
+          return;
+        }
+        setError(`${detail} Retrying in ${delay / 1000} seconds.`);
+        next = window.setTimeout(poll, delay);
+        delay = Math.min(delay * 2, 30000);
+        return;
+      } finally {
+        window.clearTimeout(deadline);
+        request = undefined;
+      }
 
-    switch (status.status) {
-      case 'pending':
-        return <Badge variant="secondary">Pending</Badge>;
-      case 'running':
-        return <Badge variant="default" className="bg-accent">Running</Badge>;
-      case 'completed':
-        return <Badge variant="default" className="bg-green-500">Completed</Badge>;
-      case 'failed':
-        return <Badge variant="destructive">Failed</Badge>;
-      case 'cancelled':
-        return <Badge variant="secondary">Cancelled</Badge>;
-      default:
-        return <Badge variant="secondary">{status.status}</Badge>;
+      if (disposed) return;
+      if (result?.run_id !== runId || !Object.prototype.hasOwnProperty.call(states, result.status)) {
+        setStatus(null);
+        setError('The server returned an unexpected run status.');
+        return;
+      }
+      setStatus(result);
+      setError('');
+      setChecked(new Date());
+      delay = 3000;
+      if (result.status === 'running' || result.status === 'pending') {
+        next = window.setTimeout(poll, delay);
+      }
+      notify.current?.(result);
     }
-  };
 
-  // Connection status indicator
-  const getConnectionIndicator = () => {
-    const colors = {
-      connecting: 'bg-yellow-500',
-      connected: 'bg-green-500',
-      disconnected: 'bg-ink-muted',
-      error: 'bg-red-500',
+    setError('');
+    void poll();
+    return () => {
+      disposed = true;
+      window.clearTimeout(next);
+      window.clearTimeout(deadline);
+      request?.abort();
     };
+  }, [url, runId, retry]);
 
-    return (
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <div className={`w-2 h-2 rounded-full ${colors[connectionStatus]}`} />
-        <span className="capitalize">{connectionStatus}</span>
-      </div>
-    );
-  };
+  const active = status?.status === 'pending' || status?.status === 'running';
+  const percent = status?.percent_complete;
+  const hasPercent = typeof percent === 'number' && percent >= 0 && percent <= 100;
+  const badge = status?.status === 'completed' ? 'bg-emerald-50 text-emerald-700'
+    : status?.status === 'failed' ? 'bg-red-50 text-red-700' : 'bg-accent-soft text-accent';
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              Simulation Status
-              {getStatusBadge()}
-            </CardTitle>
-            <CardDescription>Run #{simulationRunId}</CardDescription>
-          </div>
-          {showConnectionStatus && getConnectionIndicator()}
-        </div>
+        <CardTitle className="flex flex-wrap items-center gap-3" aria-live="polite">
+          Run #{runId}
+          {status && <Badge className={badge}>{states[status.status]}</Badge>}
+        </CardTitle>
+        <CardDescription>
+          {error ? 'Status update unavailable.' : active ? 'Checking every 3 seconds.'
+            : status ? 'Monitoring finished.' : 'Checking run status…'}
+          {checked && status && ` Last checked at ${checked.toLocaleTimeString()}.`}
+        </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Progress Bar */}
-        {status?.status === 'running' && status.percentComplete !== undefined && (
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Progress</span>
-              <span className="font-medium">{status.percentComplete.toFixed(1)}%</span>
-            </div>
-            <Progress value={status.percentComplete} className="h-2" />
-            {status.progress && (
-              <p className="text-xs text-muted-foreground">{status.progress}</p>
+      <CardContent className="space-y-4 text-sm">
+        {error && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p role="alert" className="min-w-0 break-words text-red-700">{error}</p>
+            <Button variant="outline" size="sm" onClick={() => setRetry(value => value + 1)}>Retry now</Button>
+          </div>
+        )}
+        {active && status && (
+          <div className="space-y-2 text-ink-body">
+            {status.task_status && <p>Worker status · {status.task_status}</p>}
+            {hasPercent && (
+              <>
+                <p>Progress · {percent.toFixed(1)}%</p>
+                <Progress value={percent} aria-label="Simulation progress" className="h-2" />
+              </>
+            )}
+            {status.progress && <p>{status.progress}</p>}
+            {!hasPercent && !status.progress && (
+              <p>{status.status === 'pending' ? 'Waiting for a worker.' : 'The worker has not reported a percentage.'}</p>
             )}
           </div>
         )}
-
-        {/* Timestamps */}
-        {status && (
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            {status.startedAt && (
-              <div>
-                <p className="text-muted-foreground">Started</p>
-                <p className="font-medium">
-                  {new Date(status.startedAt).toLocaleTimeString()}
-                </p>
-              </div>
-            )}
-            {status.completedAt && (
-              <div>
-                <p className="text-muted-foreground">Completed</p>
-                <p className="font-medium">
-                  {new Date(status.completedAt).toLocaleTimeString()}
-                </p>
-              </div>
-            )}
-          </div>
+        {(status?.started_at || status?.completed_at) && (
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {status.started_at && <div><dt className="text-ink-muted">Started</dt><dd>{localTime(status.started_at)}</dd></div>}
+            {status.completed_at && <div><dt className="text-ink-muted">Finished</dt><dd>{localTime(status.completed_at)}</dd></div>}
+          </dl>
         )}
-
-        {/* Error Message */}
-        {status?.error && (
-          <div className="rounded-md bg-red-50 p-3">
-            <p className="text-sm text-red-800">
-              <strong>Error:</strong> {status.error}
-            </p>
-          </div>
-        )}
-
-        {/* Task Status (Celery) */}
-        {status?.taskStatus && status.status === 'running' && (
-          <div className="text-xs text-muted-foreground">
-            Task status: {status.taskStatus}
-          </div>
-        )}
-
-        {/* Last Update Timestamp */}
-        {lastUpdate?.timestamp && (
-          <div className="text-xs text-muted-foreground text-right">
-            Last update: {new Date(lastUpdate.timestamp).toLocaleTimeString()}
-          </div>
-        )}
+        {status?.error_message && <p role="alert" className="break-words text-red-700">{status.error_message}</p>}
       </CardContent>
     </Card>
   );

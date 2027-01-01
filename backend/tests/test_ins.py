@@ -8,8 +8,9 @@ Tests:
 - Noise injection
 - Bias stability
 """
-import pytest
 import numpy as np
+import pytest
+
 from app.sim.ins import INS, IMUConfig
 
 

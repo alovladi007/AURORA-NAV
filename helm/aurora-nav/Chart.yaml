@@ -1,28 +1,13 @@
 apiVersion: v2
 name: aurora-nav
-description: AURORA-NAV Advanced Underwater Navigation Platform - Full Stack
+description: GeoAntilles web client, FastAPI, Alembic migrations and Celery workers
 type: application
-version: 1.0.0
+version: 2.0.0
 appVersion: "1.0.0"
+kubeVersion: ">=1.23.0-0"
+sources:
+  - https://github.com/alovladi007/AURORA-NAV
 keywords:
-  - underwater
+  - geoantilles
+  - oceanography
   - navigation
-  - auv
-  - microservices
-  - machine-learning
-maintainers:
-  - name: AURORA-NAV Team
-    email: team@aurora-nav.io
-dependencies:
-  - name: postgresql
-    version: "12.x.x"
-    repository: https://charts.bitnami.com/bitnami
-    condition: postgresql.enabled
-  - name: redis
-    version: "17.x.x"
-    repository: https://charts.bitnami.com/bitnami
-    condition: redis.enabled
-  - name: kafka
-    version: "23.x.x"
-    repository: https://charts.bitnami.com/bitnami
-    condition: kafka.enabled

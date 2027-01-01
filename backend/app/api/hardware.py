@@ -1,18 +1,17 @@
-"""
-Hardware sensor API endpoints.
-Control and monitor hardware sensors for real-world AUV deployment.
-"""
+"""Process-local sensor session with public simulation and restricted hardware access."""
+
 import asyncio
 import json
-import os
+import threading
 import time
+from contextlib import contextmanager
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.security import get_optional_user
+from app.core.security import get_current_active_superadmin, get_optional_user
 from app.drivers import (
     OperationMode,
     SensorConfig,
@@ -24,36 +23,91 @@ from app.models.user import User
 
 router = APIRouter(prefix="/hardware", tags=["Hardware"])
 
-# Global sensor manager instance
 _sensor_manager: Optional[SensorManager] = None
+_session_lock = threading.Lock()
 
 
 class SensorConfigRequest(BaseModel):
-    """Configuration for connecting to hardware sensors."""
-    mode: str = "simulation"  # "simulation", "hardware", "hybrid"
+    """Only hardware mode accepts device addresses. Hybrid hardware flags are Python-only."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, str_strip_whitespace=True)
+
+    mode: OperationMode = OperationMode.SIMULATION
     imu_grade: str = "tactical"
-    update_rate_hz: float = 10.0
+    update_rate_hz: float = Field(default=10.0, ge=0.1, le=1000)
 
-    # INS configuration
-    ins_driver: Optional[str] = None  # "phins", "sbg", "kvh"
-    ins_port: Optional[str] = None
-    ins_ip: Optional[str] = None
-    ins_tcp_port: int = 4001
+    ins_driver: Optional[str] = None
+    ins_port: Optional[str] = Field(default=None, min_length=1)
+    ins_ip: Optional[str] = Field(default=None, min_length=1)
+    ins_tcp_port: int = Field(default=4001, ge=1, le=65535)
 
-    # DVL configuration
-    dvl_driver: Optional[str] = None  # "teledyne", "nortek", "linkquest"
-    dvl_port: Optional[str] = None
-    dvl_baudrate: int = 9600
+    dvl_driver: Optional[str] = None
+    dvl_port: Optional[str] = Field(default=None, min_length=1)
+    dvl_baudrate: int = Field(default=9600, gt=0)
 
-    # Acoustic modem configuration
-    modem_driver: Optional[str] = None  # "evologics", "linkquest", "benthos"
-    modem_ip: Optional[str] = None
-    modem_port: int = 9200
+    modem_driver: Optional[str] = None
+    modem_ip: Optional[str] = Field(default=None, min_length=1)
+    modem_port: int = Field(default=9200, ge=1, le=65535)
+
+    def manager_config(self) -> SensorManagerConfig:
+        config = SensorManagerConfig(
+            mode=self.mode,
+            imu_grade=self.imu_grade,
+            update_rate_hz=self.update_rate_hz,
+            ins_driver=self.ins_driver,
+            dvl_driver=self.dvl_driver,
+            modem_driver=self.modem_driver,
+            # Public simulation must not generate unbounded server-side files.
+            log_sensor_data=self.mode is OperationMode.HARDWARE,
+        )
+        if self.ins_ip or self.ins_port:
+            config.ins_config = SensorConfig(
+                sensor_type=SensorType.INS,
+                ip_address=self.ins_ip,
+                tcp_port=self.ins_tcp_port if self.ins_ip else None,
+                port=self.ins_port,
+            )
+        if self.dvl_port:
+            config.dvl_config = SensorConfig(
+                sensor_type=SensorType.DVL,
+                port=self.dvl_port,
+                baudrate=self.dvl_baudrate,
+            )
+        if self.modem_ip:
+            config.modem_config = SensorConfig(
+                sensor_type=SensorType.ACOUSTIC_MODEM,
+                ip_address=self.modem_ip,
+                tcp_port=self.modem_port,
+            )
+        return config
 
 
-def get_sensor_manager() -> Optional[SensorManager]:
-    """Get the global sensor manager instance."""
-    return _sensor_manager
+@contextmanager
+def _session(
+    user: Optional[User],
+    *,
+    required: bool = True,
+    requested: OperationMode = OperationMode.SIMULATION,
+):
+    """Authorize and use the same session, including both sides of a mode transition."""
+    with _session_lock:
+        active = _sensor_manager
+        if requested is not OperationMode.SIMULATION or (
+            active is not None and active.config.mode is not OperationMode.SIMULATION
+        ):
+            if user is None or not user.is_active:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Authentication required for hardware and hybrid sessions",
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+            get_current_active_superadmin(user)
+        if active is None and required:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Sensor manager not initialized. Call /init first.",
+            )
+        yield active
 
 
 @router.post("/init", response_model=Dict[str, Any])
@@ -61,307 +115,150 @@ def initialize_sensors(
     config: SensorConfigRequest = Body(...),
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Initialize the sensor manager with the specified configuration.
+    """Configure a session without connecting. The default uses three simulated sensors.
 
-    In simulation mode, no hardware is required.
-    In hardware mode, actual sensor connections are established.
-    In hybrid mode, a mix of real and simulated sensors can be used.
-
-    Example config for simulation:
-    ```json
-    {
-        "mode": "simulation",
-        "imu_grade": "tactical",
-        "update_rate_hz": 10.0
-    }
-    ```
-
-    Example config for hardware:
-    ```json
-    {
-        "mode": "hardware",
-        "ins_driver": "phins",
-        "ins_ip": "192.168.1.100",
-        "dvl_driver": "teledyne",
-        "dvl_port": "/dev/ttyUSB0",
-        "modem_driver": "evologics",
-        "modem_ip": "192.168.1.101"
-    }
-    ```
+    Superadmin access is required to enter, use or replace hardware and hybrid sessions.
+    Device selection in hybrid mode requires the Python manager's explicit hardware flags.
     """
     global _sensor_manager
 
-    try:
-        # Clean up existing manager
-        if _sensor_manager:
-            _sensor_manager.disconnect()
+    with _session(current_user, required=False, requested=config.mode) as previous:
+        try:
+            candidate = SensorManager(config.manager_config())
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-        # Parse mode
-        mode = OperationMode(config.mode)
-
-        # Build sensor configs
-        ins_config = None
-        if config.ins_ip or config.ins_port:
-            ins_config = SensorConfig(
-                sensor_type=SensorType.INS,
-                ip_address=config.ins_ip,
-                tcp_port=config.ins_tcp_port,
-                port=config.ins_port,
-            )
-            # Set driver environment variable
-            if config.ins_driver:
-                os.environ["INS_DRIVER"] = config.ins_driver
-
-        dvl_config = None
-        if config.dvl_port:
-            dvl_config = SensorConfig(
-                sensor_type=SensorType.DVL,
-                port=config.dvl_port,
-                baudrate=config.dvl_baudrate,
-            )
-            if config.dvl_driver:
-                os.environ["DVL_DRIVER"] = config.dvl_driver
-
-        modem_config = None
-        if config.modem_ip:
-            modem_config = SensorConfig(
-                sensor_type=SensorType.ACOUSTIC_MODEM,
-                ip_address=config.modem_ip,
-                tcp_port=config.modem_port,
-            )
-            if config.modem_driver:
-                os.environ["MODEM_DRIVER"] = config.modem_driver
-
-        # Create sensor manager config
-        manager_config = SensorManagerConfig(
-            mode=mode,
-            ins_config=ins_config,
-            dvl_config=dvl_config,
-            modem_config=modem_config,
-            imu_grade=config.imu_grade,
-            update_rate_hz=config.update_rate_hz,
-        )
-
-        _sensor_manager = SensorManager(manager_config)
-
+        # An invalid request cannot tear down a running session.
+        if previous is not None:
+            try:
+                previous.disconnect()
+            except Exception:
+                candidate.disconnect()
+                raise
+        _sensor_manager = candidate
         return {
             "success": True,
-            "mode": mode.value,
-            "message": f"Sensor manager initialized in {mode.value} mode",
+            "mode": config.mode.value,
+            "message": f"Sensor manager initialized in {config.mode.value} mode",
             "sensors": {
-                "ins": ins_config is not None or mode == OperationMode.SIMULATION,
-                "dvl": dvl_config is not None or mode == OperationMode.SIMULATION,
-                "modem": modem_config is not None or mode == OperationMode.SIMULATION,
+                key: key in candidate.selected_drivers for key in SensorManager.SENSOR_TYPES
             },
+            "drivers": dict(candidate.selected_drivers),
         }
-
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to initialize sensors: {str(e)}"
-        )
 
 
 @router.post("/connect", response_model=Dict[str, Any])
 def connect_sensors(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Connect to all configured sensors.
-
-    Must call /init first to configure the sensor manager.
-    """
-    if not _sensor_manager:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Sensor manager not initialized. Call /init first."
-        )
-
-    try:
-        results = _sensor_manager.connect()
-        return {
-            "success": all(results.values()),
-            "connections": results,
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to connect sensors: {str(e)}"
-        )
+    """Connect all configured sensors."""
+    with _session(current_user) as manager:
+        results = manager.connect()
+        return {"success": bool(results) and all(results.values()), "connections": results}
 
 
 @router.post("/disconnect", response_model=Dict[str, Any])
 def disconnect_sensors(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Disconnect from all sensors and stop polling.
-    """
+    """Disconnect all sensors and stop polling."""
     global _sensor_manager
 
-    if not _sensor_manager:
-        return {"success": True, "message": "No sensors connected"}
-
-    try:
-        _sensor_manager.disconnect()
+    with _session(current_user, required=False) as manager:
+        if manager is None:
+            return {"success": True, "message": "No sensors connected"}
+        manager.disconnect()
         _sensor_manager = None
         return {"success": True, "message": "All sensors disconnected"}
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to disconnect sensors: {str(e)}"
-        )
 
 
 @router.post("/start", response_model=Dict[str, Any])
 def start_polling(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Start sensor polling threads.
-
-    Sensors will be read at the configured update rate and
-    data will be available via /read endpoints or WebSocket.
-    """
-    if not _sensor_manager:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Sensor manager not initialized. Call /init first."
-        )
-
-    try:
-        _sensor_manager.start()
+    """Start polling at the configured update rate."""
+    with _session(current_user) as manager:
+        manager.start()
         return {"success": True, "message": "Sensor polling started"}
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to start polling: {str(e)}"
-        )
 
 
 @router.post("/stop", response_model=Dict[str, Any])
 def stop_polling(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Stop sensor polling threads.
-    """
-    if not _sensor_manager:
-        return {"success": True, "message": "No sensors polling"}
-
-    try:
-        _sensor_manager.stop()
+    """Stop sensor polling threads."""
+    with _session(current_user, required=False) as manager:
+        if manager is None:
+            return {"success": True, "message": "No sensors polling"}
+        manager.stop()
         return {"success": True, "message": "Sensor polling stopped"}
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to stop polling: {str(e)}"
-        )
 
 
 @router.get("/health", response_model=Dict[str, Any])
 def get_sensor_health(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Get health status of all sensors.
-
-    Returns connection status, error rates, and last reading times.
-    """
-    if not _sensor_manager:
-        return {
-            "initialized": False,
-            "message": "Sensor manager not initialized",
-        }
-
-    return {
-        "initialized": True,
-        **_sensor_manager.get_health(),
-    }
+    """Get the active session's status and driver selections."""
+    with _session(current_user, required=False) as manager:
+        if manager is None:
+            return {"initialized": False, "message": "Sensor manager not initialized"}
+        return {"initialized": True, **manager.get_health()}
 
 
 @router.get("/read/ins", response_model=Dict[str, Any])
 def read_ins(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Read current INS data.
-
-    Returns position, velocity, attitude, and raw IMU data.
-    """
-    if not _sensor_manager:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Sensor manager not initialized"
-        )
-
-    return _sensor_manager.read_ins()
+    """Read current INS data."""
+    with _session(current_user) as manager:
+        return manager.read_ins()
 
 
 @router.get("/read/dvl", response_model=Dict[str, Any])
 def read_dvl(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Read current DVL data.
-
-    Returns bottom-track velocity and altitude.
-    """
-    if not _sensor_manager:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Sensor manager not initialized"
-        )
-
-    return _sensor_manager.read_dvl()
+    """Read current DVL data."""
+    with _session(current_user) as manager:
+        return manager.read_dvl()
 
 
 @router.get("/read/modem", response_model=Dict[str, Any])
 def read_modem(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Read current acoustic modem data.
+    """Read current acoustic modem data."""
+    with _session(current_user) as manager:
+        return manager.read_modem()
 
-    Returns received messages, range measurements, and USBL positions.
-    """
-    if not _sensor_manager:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Sensor manager not initialized"
-        )
 
-    return _sensor_manager.read_modem()
+def _snapshot(manager: SensorManager) -> Dict[str, Any]:
+    return {
+        "timestamp": time.time(),
+        "ins": manager.latest_ins_data,
+        "dvl": manager.latest_dvl_data,
+        "modem": manager.latest_modem_data,
+    }
 
 
 @router.get("/read/all", response_model=Dict[str, Any])
 def read_all_sensors(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Read data from all sensors at once.
-    """
-    if not _sensor_manager:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Sensor manager not initialized"
-        )
-
-    return {
-        "timestamp": time.time(),
-        "ins": _sensor_manager.latest_ins_data,
-        "dvl": _sensor_manager.latest_dvl_data,
-        "modem": _sensor_manager.latest_modem_data,
-    }
+    """Get the latest readings from all sensors."""
+    with _session(current_user) as manager:
+        return _snapshot(manager)
 
 
 class SimulatedStateRequest(BaseModel):
     """Request to update simulated sensor states."""
-    position: Optional[List[float]] = None  # [lat, lon, alt]
-    velocity: Optional[List[float]] = None  # [north, east, down]
-    attitude: Optional[List[float]] = None  # [roll, pitch, heading]
-    altitude: Optional[float] = None  # DVL altitude
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    position: Optional[List[float]] = Field(default=None, min_length=3, max_length=3)
+    velocity: Optional[List[float]] = Field(default=None, min_length=3, max_length=3)
+    attitude: Optional[List[float]] = Field(default=None, min_length=3, max_length=3)
+    altitude: Optional[float] = None
 
 
 @router.post("/simulate/state", response_model=Dict[str, Any])
@@ -369,100 +266,65 @@ def set_simulated_state(
     state: SimulatedStateRequest = Body(...),
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    Update the true state for simulated sensors.
-
-    Only works in simulation or hybrid mode.
-    Use this to test the navigation filter with known trajectories.
-    """
-    if not _sensor_manager:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Sensor manager not initialized"
-        )
-
-    try:
-        _sensor_manager.set_simulated_state(
-            position=state.position,
-            velocity=state.velocity,
-            attitude=state.attitude,
-            altitude=state.altitude,
-        )
+    """Update the true state for simulated sensors."""
+    with _session(current_user) as manager:
+        if manager.config.mode is OperationMode.HARDWARE:
+            raise HTTPException(status_code=409, detail="This session has no simulated sensors")
+        manager.set_simulated_state(**state.model_dump())
         return {"success": True, "message": "Simulated state updated"}
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to set state: {str(e)}"
-        )
 
 
 @router.get("/stream")
-async def stream_sensor_data(
+def stream_sensor_data(
     current_user: Optional[User] = Depends(get_optional_user),
 ):
-    """
-    Stream sensor data as Server-Sent Events (SSE).
+    """Stream readings for this session only. Reconnect after a session change."""
+    with _session(current_user) as manager:
+        # Never read from a replacement manager or hold a control lock while yielding.
+        async def event_generator():
+            while _sensor_manager is manager:
+                data = {**_snapshot(manager), "health": manager.get_health()}
+                yield f"data: {json.dumps(data)}\n\n"
+                await asyncio.sleep(0.1)
 
-    Connect to this endpoint to receive real-time sensor updates.
-    Each event contains data from all sensors.
-    """
-    if not _sensor_manager:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Sensor manager not initialized"
+        return StreamingResponse(
+            event_generator(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-store", "Connection": "keep-alive"},
         )
 
-    async def event_generator():
-        while True:
-            data = {
-                "timestamp": time.time(),
-                "ins": _sensor_manager.latest_ins_data,
-                "dvl": _sensor_manager.latest_dvl_data,
-                "modem": _sensor_manager.latest_modem_data,
-                "health": _sensor_manager.get_health(),
-            }
-            yield f"data: {json.dumps(data)}\n\n"
-            await asyncio.sleep(0.1)  # 10 Hz update rate
 
-    return StreamingResponse(
-        event_generator(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-        }
-    )
+_DRIVER_LABELS = {
+    "ins": {
+        "phins": "iXblue PHINS (Ethernet)",
+        "sbg": "SBG Ellipse/Ekinox (Serial)",
+        "kvh": "KVH 1750 FOG (Serial)",
+        "simulated": "Simulated INS",
+    },
+    "dvl": {
+        "teledyne": "Teledyne RDI Workhorse/Pathfinder (Serial)",
+        "nortek": "Nortek DVL1000/500 (Ethernet, Python manager only)",
+        "simulated": "Simulated DVL",
+    },
+    "modem": {
+        "evologics": "EvoLogics S2C (Ethernet)",
+        "simulated": "Simulated Modem",
+    },
+}
 
-
-# ============================================================================
-# Available Hardware Configurations (for reference)
-# ============================================================================
 
 @router.get("/drivers", response_model=Dict[str, Any])
 def list_available_drivers(
     current_user: Optional[User] = Depends(get_optional_user),
 ) -> Dict[str, Any]:
-    """
-    List all available hardware driver options.
-    """
+    """Public registry metadata. HTTP configuration accepts only serial DVL connections."""
     return {
-        "ins_drivers": {
-            "phins": "iXblue PHINS (Ethernet)",
-            "sbg": "SBG Ellipse/Ekinox (Serial/Ethernet)",
-            "kvh": "KVH 1750 FOG (Serial)",
-            "simulated": "Simulated INS",
-        },
-        "dvl_drivers": {
-            "teledyne": "Teledyne RDI Workhorse/Pathfinder (Serial)",
-            "nortek": "Nortek DVL1000/500 (Ethernet)",
-            "linkquest": "LinkQuest NavQuest (Serial)",
-            "simulated": "Simulated DVL",
-        },
-        "modem_drivers": {
-            "evologics": "EvoLogics S2C (Ethernet)",
-            "linkquest": "LinkQuest UWM (Serial)",
-            "benthos": "Teledyne Benthos ATM-900 (Serial)",
-            "simulated": "Simulated Modem",
+        **{
+            f"{key}_drivers": {
+                name: _DRIVER_LABELS[key].get(name, driver.__name__)
+                for name, driver in registry.items()
+            }
+            for key, registry in SensorManager.driver_registry().items()
         },
         "common_ports": {
             "linux": ["/dev/ttyUSB0", "/dev/ttyUSB1", "/dev/ttyS0"],

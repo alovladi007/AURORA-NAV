@@ -23,7 +23,8 @@ class INS:
     def __init__(self,
                  imu_config: IMUConfig = None,
                  initial_position: NDArray[np.float64] = None,
-                 initial_velocity: NDArray[np.float64] = None):
+                 initial_velocity: NDArray[np.float64] = None,
+                 seed: int | np.random.SeedSequence | None = None):
         """Initialize INS with optional IMU config and initial state."""
         self.position = (np.asarray(initial_position, dtype=float).copy()
                          if initial_position is not None else np.zeros(3))  # [north, east, down]
@@ -33,6 +34,7 @@ class INS:
         self.accel_bias = np.zeros(3)
         self.gyro_bias = np.zeros(3)
         self.imu_config = imu_config
+        self.rng = np.random.default_rng(seed)
 
         # Store IMU noise parameters if config provided
         if imu_config:
@@ -52,9 +54,8 @@ class INS:
             dt: Time step (seconds)
         """
         # Add sensor noise
-        rng = np.random.default_rng()
-        gyro_noisy = gyro + rng.normal(0, self.gyro_noise, 3) * np.sqrt(dt)
-        accel_noisy = accel + rng.normal(0, self.accel_noise, 3) * np.sqrt(dt)
+        gyro_noisy = gyro + self.rng.normal(0, self.gyro_noise, 3) * np.sqrt(dt)
+        accel_noisy = accel + self.rng.normal(0, self.accel_noise, 3) * np.sqrt(dt)
 
         # Update orientation using small angle approximation
         skew = skew_symmetric(gyro_noisy * dt)
@@ -245,7 +246,7 @@ def simulate_ins_trajectory(true_states: List[VehicleState],
         initial_attitude = initial_true.attitude.copy()
     else:
         # Add initial alignment errors (typical: 0.1 deg in level, 0.5 deg in heading)
-        rng = np.random.default_rng()
+        rng = imu_simulator.alignment_rng
         initial_attitude = initial_true.attitude + np.array([
             np.radians(rng.normal(0, 0.1)),  # roll error
             np.radians(rng.normal(0, 0.1)),  # pitch error

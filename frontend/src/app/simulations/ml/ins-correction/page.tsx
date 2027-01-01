@@ -19,17 +19,16 @@ export default function INSCorrectionPage() {
   const runCorrection = async () => {
     setIsLoading(true);
     try {
-      // Generate synthetic gyro and accel readings
-      const gyroReadings = Array.from({ length: 100 }, () => [
-        0.1 + Math.random() * 0.02 - 0.01,
-        0.05 + Math.random() * 0.02 - 0.01,
-        0.02 + Math.random() * 0.01 - 0.005,
+      // Equal periodic samples keep comparisons reproducible and have zero mean perturbation.
+      const gyroReadings = Array.from({ length: 100 }, (_, i) => [
+        0.001 + Math.sin((2 * Math.PI * i) / 20) * 0.0002,
+        0.0004,
+        0.00001,
       ]);
-
-      const accelReadings = Array.from({ length: 100 }, () => [
-        0.5 + Math.random() * 0.1 - 0.05,
-        0.2 + Math.random() * 0.1 - 0.05,
-        9.8 + Math.random() * 0.1 - 0.05,
+      const accelReadings = Array.from({ length: 100 }, (_, i) => [
+        0.05 + Math.cos((2 * Math.PI * i) / 20) * 0.01,
+        0.03,
+        -9.81 + 0.002,
       ]);
 
       // Simulate INS drift based on mission duration
@@ -63,6 +62,17 @@ export default function INSCorrectionPage() {
       // Add INS estimates for comparison
       const fullData = {
         ...data,
+        reference: [1000, 500, depth],
+        rawDistance: Math.hypot(
+          currentPosition[0] - 1000,
+          currentPosition[1] - 500,
+          currentPosition[2] - depth,
+        ),
+        adjustedDistance: Math.hypot(
+          data.corrected_position[0] - 1000,
+          data.corrected_position[1] - 500,
+          data.corrected_position[2] - depth,
+        ),
         ins_position: currentPosition,
         ins_velocity: currentVelocity,
         ins_attitude: currentAttitude,
@@ -71,7 +81,7 @@ export default function INSCorrectionPage() {
       setCorrectionData(fullData);
     } catch (error) {
       console.error('Error running correction:', error);
-      alert('Error running INS correction. Make sure the backend is running and ML models are available.');
+      alert('Error running INS correction. Check the input values and the API connection.');
     } finally {
       setIsLoading(false);
     }
@@ -80,9 +90,10 @@ export default function INSCorrectionPage() {
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">INS Error Corrector (Neural Network)</h1>
+        <h1 className="text-3xl font-bold">Inertial drift experiment</h1>
         <p className="text-muted-foreground">
-          Apply ML-based corrections to INS estimates, learning systematic drift patterns for enhanced navigation accuracy.
+          Trace how a synthetic sensor bias changes a steady, level vehicle estimate. The reference
+          trajectory is known for this experiment.
         </p>
       </div>
 
@@ -100,7 +111,7 @@ export default function INSCorrectionPage() {
                 value={[missionDuration]}
                 onValueChange={(value) => setMissionDuration(value[0])}
                 min={300}
-                max={7200}
+                max={3600}
                 step={300}
               />
             </div>
@@ -128,58 +139,72 @@ export default function INSCorrectionPage() {
             </div>
 
             <Button onClick={runCorrection} disabled={isLoading} className="w-full">
-              {isLoading ? 'Correcting...' : 'Apply ML Correction'}
+              {isLoading ? 'Correcting...' : 'Estimate correction'}
             </Button>
 
             {correctionData && (
               <div className="pt-4 border-t space-y-2">
-                <h3 className="font-semibold">Correction Results</h3>
+                <h3 className="font-semibold">Correction results</h3>
+                <Badge variant="secondary">
+                  {correctionData.model_status === 'ml' ? 'Neural model' : 'Scaled bias estimate'}
+                </Badge>
+                <p className="text-sm">
+                  Position error against the synthetic reference [
+                  {correctionData.reference.join(', ')}] m
+                </p>
+                <p>
+                  Raw {correctionData.rawDistance.toFixed(2)} m · Adjusted{' '}
+                  {correctionData.adjustedDistance.toFixed(2)} m
+                </p>
                 <div className="text-sm space-y-1">
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Confidence:</span>
-                    <Badge variant={correctionData.confidence > 0.7 ? 'default' : 'secondary'}>
-                      {(correctionData.confidence * 100).toFixed(1)}%
-                    </Badge>
-                  </div>
                   <div className="pt-2 border-t">
-                    <p className="font-medium mb-1">Position Error (m):</p>
+                    <p className="font-medium mb-1">Estimated position offset (m)</p>
                     <div className="grid grid-cols-3 gap-2 text-xs">
                       <div>
-                        <span className="text-muted-foreground">X:</span> {correctionData.predicted_errors.position[0].toFixed(2)}
+                        <span className="text-muted-foreground">X:</span>{' '}
+                        {correctionData.predicted_errors.position[0].toFixed(2)}
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Y:</span> {correctionData.predicted_errors.position[1].toFixed(2)}
+                        <span className="text-muted-foreground">Y:</span>{' '}
+                        {correctionData.predicted_errors.position[1].toFixed(2)}
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Z:</span> {correctionData.predicted_errors.position[2].toFixed(2)}
+                        <span className="text-muted-foreground">Z:</span>{' '}
+                        {correctionData.predicted_errors.position[2].toFixed(2)}
                       </div>
                     </div>
                   </div>
                   <div className="pt-2 border-t">
-                    <p className="font-medium mb-1">Velocity Error (m/s):</p>
+                    <p className="font-medium mb-1">Estimated velocity offset (m/s)</p>
                     <div className="grid grid-cols-3 gap-2 text-xs">
                       <div>
-                        <span className="text-muted-foreground">X:</span> {correctionData.predicted_errors.velocity[0].toFixed(3)}
+                        <span className="text-muted-foreground">X:</span>{' '}
+                        {correctionData.predicted_errors.velocity[0].toFixed(3)}
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Y:</span> {correctionData.predicted_errors.velocity[1].toFixed(3)}
+                        <span className="text-muted-foreground">Y:</span>{' '}
+                        {correctionData.predicted_errors.velocity[1].toFixed(3)}
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Z:</span> {correctionData.predicted_errors.velocity[2].toFixed(3)}
+                        <span className="text-muted-foreground">Z:</span>{' '}
+                        {correctionData.predicted_errors.velocity[2].toFixed(3)}
                       </div>
                     </div>
                   </div>
                   <div className="pt-2 border-t">
-                    <p className="font-medium mb-1">Attitude Error (rad):</p>
+                    <p className="font-medium mb-1">Estimated attitude offset (rad)</p>
                     <div className="grid grid-cols-3 gap-2 text-xs">
                       <div>
-                        <span className="text-muted-foreground">Roll:</span> {correctionData.predicted_errors.attitude[0].toFixed(4)}
+                        <span className="text-muted-foreground">Roll:</span>{' '}
+                        {correctionData.predicted_errors.attitude[0].toFixed(4)}
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Pitch:</span> {correctionData.predicted_errors.attitude[1].toFixed(4)}
+                        <span className="text-muted-foreground">Pitch:</span>{' '}
+                        {correctionData.predicted_errors.attitude[1].toFixed(4)}
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Yaw:</span> {correctionData.predicted_errors.attitude[2].toFixed(4)}
+                        <span className="text-muted-foreground">Yaw:</span>{' '}
+                        {correctionData.predicted_errors.attitude[2].toFixed(4)}
                       </div>
                     </div>
                   </div>
@@ -196,7 +221,7 @@ export default function INSCorrectionPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Position Correction</CardTitle>
-                  <CardDescription>INS estimate vs ML-corrected position</CardDescription>
+                  <CardDescription>INS estimate vs adjusted position</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
@@ -212,7 +237,7 @@ export default function INSCorrectionPage() {
                         x: ['X', 'Y', 'Z'],
                         y: correctionData.corrected_position,
                         type: 'bar',
-                        name: 'ML Corrected',
+                        name: 'Adjusted',
                         marker: { color: '#10b981' },
                       },
                     ]}
@@ -233,7 +258,7 @@ export default function INSCorrectionPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Velocity Correction</CardTitle>
-                  <CardDescription>INS velocity vs ML-corrected velocity</CardDescription>
+                  <CardDescription>INS velocity vs adjusted velocity</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
@@ -249,7 +274,7 @@ export default function INSCorrectionPage() {
                         x: ['Vx', 'Vy', 'Vz'],
                         y: correctionData.corrected_velocity,
                         type: 'bar',
-                        name: 'ML Corrected',
+                        name: 'Adjusted',
                         marker: { color: '#10b981' },
                       },
                     ]}
@@ -270,7 +295,7 @@ export default function INSCorrectionPage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Predicted Error Magnitudes</CardTitle>
-                  <CardDescription>ML-predicted systematic errors in INS estimates</CardDescription>
+                  <CardDescription>Estimated adjustments by axis group</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
@@ -280,18 +305,18 @@ export default function INSCorrectionPage() {
                         y: [
                           Math.sqrt(
                             correctionData.predicted_errors.position[0] ** 2 +
-                            correctionData.predicted_errors.position[1] ** 2 +
-                            correctionData.predicted_errors.position[2] ** 2
+                              correctionData.predicted_errors.position[1] ** 2 +
+                              correctionData.predicted_errors.position[2] ** 2,
                           ),
                           Math.sqrt(
                             correctionData.predicted_errors.velocity[0] ** 2 +
-                            correctionData.predicted_errors.velocity[1] ** 2 +
-                            correctionData.predicted_errors.velocity[2] ** 2
+                              correctionData.predicted_errors.velocity[1] ** 2 +
+                              correctionData.predicted_errors.velocity[2] ** 2,
                           ),
                           Math.sqrt(
                             correctionData.predicted_errors.attitude[0] ** 2 +
-                            correctionData.predicted_errors.attitude[1] ** 2 +
-                            correctionData.predicted_errors.attitude[2] ** 2
+                              correctionData.predicted_errors.attitude[1] ** 2 +
+                              correctionData.predicted_errors.attitude[2] ** 2,
                           ),
                         ],
                         type: 'bar',
@@ -318,16 +343,12 @@ export default function INSCorrectionPage() {
               <CardContent className="flex items-center justify-center h-96">
                 <div className="text-center text-muted-foreground space-y-4">
                   <h3 className="text-lg font-semibold">INS Error Correction Simulation</h3>
-                  <p>Configure mission parameters and click &quot;Apply ML Correction&quot; to see enhanced navigation estimates.</p>
-                  <div className="text-sm space-y-2 max-w-md mx-auto text-left">
-                    <p className="font-medium">Model Architecture:</p>
-                    <ul className="list-disc list-inside space-y-1">
-                      <li>Multi-input: Gyro + Accel time series + Context</li>
-                      <li>1D CNN for IMU sensor processing</li>
-                      <li>Multi-task output: Position, Velocity, Attitude errors</li>
-                      <li>30-50% position error reduction vs traditional EKF</li>
-                    </ul>
-                  </div>
+                  <p className="max-w-md mx-auto">
+                    This constant-speed example uses a level accelerometer and small synthetic
+                    biases. The baseline scales mean sensor offsets by elapsed time, capped at one
+                    hour. Its correction can increase the position error. Compare both estimates
+                    against the example reference.
+                  </p>
                 </div>
               </CardContent>
             </Card>

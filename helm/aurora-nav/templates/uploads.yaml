@@ -1,0 +1,19 @@
+{{- if and .Values.backend.enabled (not .Values.storage.existingClaim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "aurora.claim" . }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "aurora.labels" (list . "uploads") | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [{{ .Values.storage.accessMode | quote }}]
+  {{- with .Values.global.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.storage.size | quote }}
+{{- end }}

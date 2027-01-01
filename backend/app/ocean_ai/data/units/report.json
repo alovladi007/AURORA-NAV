@@ -1,0 +1,3407 @@
+{
+  "source": "CF Standard Name Table v96",
+  "corpus_sha256": "2f06e74161122195dc57512f2851e611714c98d3ae12cce17770d0642fe3d9f6",
+  "labels": [
+    "1",
+    "1e-3",
+    "1e-3 kg m-2",
+    "1e-3 kg s-1",
+    "1e-3 s-1",
+    "1e-6",
+    "Hz",
+    "J kg-1",
+    "J kg-1 K-1",
+    "J m-2",
+    "K",
+    "K m",
+    "K s-1",
+    "K2",
+    "N m-1",
+    "N m-2",
+    "Pa",
+    "Pa m",
+    "Pa m-1",
+    "S m-1",
+    "W",
+    "W kg-1",
+    "W m-1",
+    "W m-2",
+    "W m-2 m-1",
+    "W m-2 m-1 sr-1",
+    "W m-2 sr-1",
+    "W m-3",
+    "W s m-2",
+    "dbar",
+    "degree",
+    "degree_C",
+    "degree_east",
+    "degree_north",
+    "degrees",
+    "g kg-1",
+    "g m-2",
+    "kg",
+    "kg degree_C m-2",
+    "kg m-2",
+    "kg m-2 s-1",
+    "kg m-3",
+    "kg m-3 m-1",
+    "kg m-3 s-1",
+    "kg s-1",
+    "kg2 s-2",
+    "m",
+    "m s-1",
+    "m s-2",
+    "m year-1",
+    "m-1",
+    "m-1 s-1",
+    "m-2",
+    "m-3",
+    "m2",
+    "m2 s",
+    "m2 s rad-1",
+    "m2 s-1",
+    "m2 s-2",
+    "m2 s-3",
+    "m3",
+    "m3 s-1",
+    "m3 s-2",
+    "m4 s-1",
+    "mol kg-1",
+    "mol kg-1 Pa-1",
+    "mol m-2",
+    "mol m-2 s-1",
+    "mol m-2 s-1 m-1",
+    "mol m-2 s-1 m-1 sr-1",
+    "mol m-2 s-1 sr-1",
+    "mol m-3",
+    "mol m-3 s-1",
+    "s",
+    "s-1",
+    "sr-1",
+    "year"
+  ],
+  "vocabulary": [
+    "13c",
+    "13c in",
+    "19",
+    "a",
+    "a in",
+    "abiotic",
+    "abiotic analogue",
+    "above",
+    "above geoid",
+    "above mean",
+    "above reference",
+    "above threshold",
+    "absolute",
+    "absolute salinity",
+    "absorption",
+    "absorption coefficient",
+    "accumulation",
+    "acoustic",
+    "acoustic doppler",
+    "across",
+    "across line",
+    "added",
+    "adenosine",
+    "adenosine triphosphate",
+    "adjustment",
+    "advection",
+    "advection and",
+    "aerosol",
+    "aerosol particles",
+    "age",
+    "aggregation",
+    "air",
+    "air assuming",
+    "air due",
+    "air emerging",
+    "air pressure",
+    "air scattered",
+    "air velocity",
+    "algae",
+    "algae expressed",
+    "alkalinity",
+    "alkalinity enhancement",
+    "alkalinity expressed",
+    "ambient",
+    "ambient aerosol",
+    "amount",
+    "amount due",
+    "amplitude",
+    "amplitude due",
+    "analogue",
+    "analogue expressed",
+    "analogue in",
+    "analogue partial",
+    "analogue reported",
+    "analysis",
+    "analysis of",
+    "and",
+    "and air",
+    "and no",
+    "and parameterized",
+    "and reference",
+    "and salinity",
+    "and sea",
+    "and sediment",
+    "and sedimentation",
+    "and solids",
+    "and surface",
+    "anomaly",
+    "anomaly to",
+    "aragonite",
+    "aragonite expressed",
+    "area",
+    "area due",
+    "area fraction",
+    "as",
+    "as carbon",
+    "as cations",
+    "as chlorophyll",
+    "as heat",
+    "as iron",
+    "as lowercase",
+    "as mole",
+    "as nitrogen",
+    "as phosphorus",
+    "as salt",
+    "as silicon",
+    "as wet",
+    "assuming",
+    "assuming clear",
+    "assuming reference",
+    "at",
+    "at equilibrium",
+    "at reference",
+    "at saturation",
+    "at sea",
+    "at variance",
+    "atmosphere",
+    "atmosphere mass",
+    "attenuation",
+    "attenuation coefficient",
+    "average",
+    "average sea",
+    "background",
+    "backscattering",
+    "backscattering strength",
+    "backwards",
+    "backwards scattering",
+    "baroclinic",
+    "barotropic",
+    "basal",
+    "base",
+    "bathypelagic",
+    "bathypelagic fish",
+    "beam",
+    "below",
+    "below sea",
+    "between",
+    "between sea",
+    "biharmonic",
+    "biharmonic diffusivity",
+    "biogenic",
+    "biogenic silica",
+    "biological",
+    "biological processes",
+    "biological production",
+    "biological taxon",
+    "biomass",
+    "biomass expressed",
+    "by",
+    "by air",
+    "by calcareous",
+    "by diatoms",
+    "by nanophytoplankton",
+    "by prokaryotes",
+    "by sigma",
+    "calcareous",
+    "calcareous phytoplankton",
+    "calcite",
+    "calcite expressed",
+    "carbon",
+    "carbon at",
+    "carbon by",
+    "carbon dioxide",
+    "carbon due",
+    "carbon in",
+    "carbon into",
+    "carbon per",
+    "carbonate",
+    "carbonate expressed",
+    "carotene",
+    "carotene in",
+    "cations",
+    "cations in",
+    "cfc11",
+    "change",
+    "change in",
+    "change over",
+    "chlorophyll",
+    "chlorophyll a",
+    "chlorophyll in",
+    "clear",
+    "clear sky",
+    "coefficient",
+    "coefficient of",
+    "compounds",
+    "compounds expressed",
+    "concentration",
+    "concentration of",
+    "conservative",
+    "conservative temperature",
+    "content",
+    "content due",
+    "content of",
+    "convection",
+    "conversion",
+    "conversion of",
+    "coordinate",
+    "coriolis",
+    "coriolis effect",
+    "correction",
+    "correction at",
+    "cyclone",
+    "cyclone eye",
+    "cyclone maximum",
+    "datum",
+    "defined",
+    "defined by",
+    "delta",
+    "demersal",
+    "demersal fish",
+    "denitrification",
+    "denitrification and",
+    "density",
+    "density first",
+    "density inverse",
+    "density maximum",
+    "density second",
+    "deposition",
+    "depth",
+    "depth at",
+    "depth below",
+    "depth of",
+    "derivative",
+    "derivative of",
+    "detritus",
+    "detritus expressed",
+    "dianeutral",
+    "dianeutral mixing",
+    "diatoms",
+    "diatoms expressed",
+    "diazotrophic",
+    "diazotrophic phytoplankton",
+    "difference",
+    "difference between",
+    "diffuse",
+    "diffuse downwelling",
+    "diffusion",
+    "diffusivity",
+    "diffusivity due",
+    "dioxide",
+    "dioxide abiotic",
+    "dioxide in",
+    "dioxide natural",
+    "direct",
+    "direct downwelling",
+    "direction",
+    "direction at",
+    "direction due",
+    "direction of",
+    "directional",
+    "directional spread",
+    "displacement",
+    "dissipation",
+    "dissipation of",
+    "dissipation per",
+    "dissolution",
+    "dissolved",
+    "dissolved inorganic",
+    "dissolved iron",
+    "dissolved molecular",
+    "dissolved nitrogen",
+    "dissolved organic",
+    "doppler",
+    "doppler velocity",
+    "downward",
+    "downward eastward",
+    "downward heat",
+    "downward northward",
+    "downward x",
+    "downward y",
+    "downwelling",
+    "downwelling longwave",
+    "downwelling photon",
+    "downwelling photosynthetic",
+    "downwelling radiance",
+    "downwelling radiative",
+    "downwelling shortwave",
+    "downwelling spherical",
+    "drag",
+    "drift",
+    "dry",
+    "dry aerosol",
+    "dry deposition",
+    "due",
+    "due to",
+    "dvorak",
+    "dvorak tropical",
+    "dynamics",
+    "earth",
+    "earth tide",
+    "eastward",
+    "eastward sea",
+    "eastward stress",
+    "eastward wind",
+    "eddies",
+    "eddy",
+    "eddy advection",
+    "eddy diffusion",
+    "effect",
+    "ekman",
+    "ekman drift",
+    "elemental",
+    "elemental nitrogen",
+    "ellipsoid",
+    "emerging",
+    "emerging from",
+    "emission",
+    "energy",
+    "energy at",
+    "energy content",
+    "energy dissipation",
+    "energy flux",
+    "energy of",
+    "enhancement",
+    "enrichment",
+    "enrichment of",
+    "enthalpy",
+    "epineutral",
+    "equilibrium",
+    "equilibrium ocean",
+    "equilibrium with",
+    "equivalent",
+    "equivalent due",
+    "excluding",
+    "excluding solutes",
+    "excretion",
+    "excretion by",
+    "expressed",
+    "expressed as",
+    "eye",
+    "first",
+    "first frequency",
+    "fish",
+    "fish expressed",
+    "fish in",
+    "flagellates",
+    "flagellates expressed",
+    "floor",
+    "floor depth",
+    "floor of",
+    "floor sediment",
+    "flux",
+    "flux adjustment",
+    "flux at",
+    "flux due",
+    "flux in",
+    "flux into",
+    "flux of",
+    "flux out",
+    "flux per",
+    "for",
+    "force",
+    "force per",
+    "foundation",
+    "foundation temperature",
+    "fraction",
+    "fraction of",
+    "frazil",
+    "frazil ice",
+    "frequency",
+    "frequency moment",
+    "freshwater",
+    "freshwater transport",
+    "friction",
+    "friction velocity",
+    "from",
+    "from direction",
+    "from multibeam",
+    "from rivers",
+    "from sea",
+    "from variance",
+    "geoid",
+    "geopotential",
+    "geopotential datum",
+    "geostrophic",
+    "geostrophic eastward",
+    "geostrophic northward",
+    "geostrophic sea",
+    "global",
+    "global average",
+    "gravity",
+    "gravity wave",
+    "grid",
+    "gross",
+    "gross primary",
+    "guanosine",
+    "guanosine triphosphate",
+    "gyre",
+    "heat",
+    "heat content",
+    "heat flux",
+    "heat transport",
+    "heat x",
+    "heat y",
+    "height",
+    "height above",
+    "height amplitude",
+    "height due",
+    "highest",
+    "highest tenth",
+    "horizontal",
+    "horizontal mixing",
+    "horizontal stress",
+    "hydrogen",
+    "ice",
+    "ice accumulation",
+    "ice algae",
+    "ice amount",
+    "ice and",
+    "ice area",
+    "ice basal",
+    "ice base",
+    "ice displacement",
+    "ice dynamics",
+    "ice mass",
+    "ice melt",
+    "ice mole",
+    "ice temperature",
+    "ice thermodynamics",
+    "ice thickness",
+    "ice velocity",
+    "ice x",
+    "ice y",
+    "immature",
+    "immature individuals",
+    "in",
+    "in air",
+    "in mean",
+    "in particulate",
+    "in sea",
+    "individuals",
+    "individuals of",
+    "inorganic",
+    "inorganic 13c",
+    "inorganic carbon",
+    "inorganic iron",
+    "inorganic nitrogen",
+    "inorganic phosphorus",
+    "inorganic silicon",
+    "instrument",
+    "integral",
+    "integral wrt",
+    "intensity",
+    "internal",
+    "internal stress",
+    "into",
+    "into sea",
+    "inverse",
+    "inverse frequency",
+    "iron",
+    "iron due",
+    "iron in",
+    "irradiance",
+    "irradiance in",
+    "irradiance per",
+    "isotope",
+    "isotope ratio",
+    "items",
+    "kinetic",
+    "kinetic energy",
+    "laplacian",
+    "laplacian diffusivity",
+    "large",
+    "large pelagic",
+    "lateral",
+    "latitude",
+    "layer",
+    "layer due",
+    "layer thickness",
+    "length",
+    "level",
+    "level change",
+    "level number",
+    "lid",
+    "lid pressure",
+    "line",
+    "longitude",
+    "longwave",
+    "longwave flux",
+    "low",
+    "low water",
+    "lower",
+    "lower mesopelagic",
+    "lowercase",
+    "lowercase delta",
+    "magnitude",
+    "magnitude of",
+    "mass",
+    "mass concentration",
+    "mass content",
+    "mass flux",
+    "mass fraction",
+    "mass in",
+    "mass per",
+    "mass streamfunction",
+    "mass transport",
+    "mass x",
+    "mass y",
+    "matter",
+    "matter expressed",
+    "matter in",
+    "mature",
+    "mature individuals",
+    "maximum",
+    "maximum sustained",
+    "mean",
+    "mean advection",
+    "mean height",
+    "mean period",
+    "mean sea",
+    "mean square",
+    "melt",
+    "melt pond",
+    "melting",
+    "mercury",
+    "mercury in",
+    "meridional",
+    "meridional overturning",
+    "mesopelagic",
+    "mesopelagic fish",
+    "mesopelagic micronekton",
+    "mesoscale",
+    "mesoscale eddies",
+    "mesoscale eddy",
+    "mesozooplankton",
+    "mesozooplankton expressed",
+    "micronekton",
+    "microzooplankton",
+    "microzooplankton expressed",
+    "migrant",
+    "migrant lower",
+    "minimum",
+    "minus",
+    "minus one",
+    "minus tendency",
+    "miscellaneous",
+    "miscellaneous phytoplankton",
+    "mixed",
+    "mixed layer",
+    "mixing",
+    "model",
+    "model level",
+    "mole",
+    "mole concentration",
+    "mole content",
+    "mole equivalent",
+    "mole flux",
+    "mole fraction",
+    "molecular",
+    "molecular oxygen",
+    "moles",
+    "moles of",
+    "moment",
+    "momentum",
+    "momentum diffusivity",
+    "momentum xy",
+    "multibeam",
+    "multibeam acoustic",
+    "nanophytoplankton",
+    "nanophytoplankton expressed",
+    "natural",
+    "natural analogue",
+    "net",
+    "net primary",
+    "newtonian",
+    "newtonian relaxation",
+    "nitrate",
+    "nitrite",
+    "nitrogen",
+    "nitrogen compounds",
+    "nitrogen due",
+    "nitrogen in",
+    "nitrogen into",
+    "nitrogen per",
+    "no",
+    "no aerosol",
+    "non",
+    "nonorographic",
+    "nonorographic gravity",
+    "northward",
+    "northward ocean",
+    "northward sea",
+    "northward stress",
+    "northward wind",
+    "number",
+    "number at",
+    "number concentration",
+    "number content",
+    "number in",
+    "ocean",
+    "ocean alkalinity",
+    "ocean barotropic",
+    "ocean freshwater",
+    "ocean heat",
+    "ocean kinetic",
+    "ocean layer",
+    "ocean mass",
+    "ocean meridional",
+    "ocean mixed",
+    "ocean mole",
+    "ocean momentum",
+    "ocean number",
+    "ocean potential",
+    "ocean rigid",
+    "ocean s",
+    "ocean salt",
+    "ocean tide",
+    "ocean tracer",
+    "ocean vertical",
+    "ocean viscous",
+    "ocean wet",
+    "ocean y",
+    "of",
+    "of 19",
+    "of adenosine",
+    "of air",
+    "of analysis",
+    "of aragonite",
+    "of atmosphere",
+    "of bathypelagic",
+    "of biological",
+    "of biomass",
+    "of calcareous",
+    "of calcite",
+    "of carbon",
+    "of carbonate",
+    "of cfc11",
+    "of chlorophyll",
+    "of demersal",
+    "of diatoms",
+    "of diazotrophic",
+    "of dissolved",
+    "of eastward",
+    "of elemental",
+    "of flagellates",
+    "of global",
+    "of guanosine",
+    "of highest",
+    "of hydrogen",
+    "of ice",
+    "of immature",
+    "of inorganic",
+    "of integral",
+    "of iron",
+    "of large",
+    "of mature",
+    "of mesopelagic",
+    "of mesozooplankton",
+    "of microzooplankton",
+    "of migrant",
+    "of miscellaneous",
+    "of mole",
+    "of nanophytoplankton",
+    "of nitrate",
+    "of nitrogen",
+    "of northward",
+    "of ocean",
+    "of organic",
+    "of oxidized",
+    "of oxygen",
+    "of ozone",
+    "of particulate",
+    "of phaeopigments",
+    "of phosphate",
+    "of phosphorus",
+    "of phytoplankton",
+    "of plastic",
+    "of pm10",
+    "of pm2p5",
+    "of potential",
+    "of preformed",
+    "of product",
+    "of radiative",
+    "of radio",
+    "of reduced",
+    "of sea",
+    "of silicate",
+    "of small",
+    "of snow",
+    "of surface",
+    "of suspended",
+    "of tendency",
+    "of tropical",
+    "of upward",
+    "of zooplankton",
+    "omnidirectional",
+    "on",
+    "on total",
+    "one",
+    "one times",
+    "ope",
+    "ope in",
+    "organic",
+    "organic carbon",
+    "organic detritus",
+    "organic matter",
+    "organic mercury",
+    "organic nitrogen",
+    "organic phosphorus",
+    "orographic",
+    "orographic gravity",
+    "out",
+    "out of",
+    "over",
+    "over time",
+    "overturning",
+    "overturning mass",
+    "oxidized",
+    "oxygen",
+    "oxygen in",
+    "ozone",
+    "ozone in",
+    "parameterized",
+    "parameterized dianeutral",
+    "parameterized eddy",
+    "parameterized mesoscale",
+    "parameterized submesoscale",
+    "partial",
+    "partial pressure",
+    "particles",
+    "particles due",
+    "particles expressed",
+    "particles in",
+    "particulate",
+    "particulate biogenic",
+    "particulate carbon",
+    "particulate iron",
+    "particulate matter",
+    "particulate nitrogen",
+    "particulate organic",
+    "pelagic",
+    "pelagic fish",
+    "per",
+    "per unit",
+    "period",
+    "period at",
+    "period from",
+    "pfas",
+    "pfas in",
+    "ph",
+    "phaeopigments",
+    "phaeopigments in",
+    "phosphate",
+    "phosphate in",
+    "phosphorus",
+    "phosphorus in",
+    "phosphorus per",
+    "photon",
+    "photon flux",
+    "photon radiance",
+    "photon spherical",
+    "photosynthetic",
+    "photosynthetic photon",
+    "photosynthetic radiance",
+    "photosynthetic radiative",
+    "photosynthetic spherical",
+    "phytoplankton",
+    "phytoplankton aggregation",
+    "phytoplankton expressed",
+    "plastic",
+    "plastic items",
+    "pm10",
+    "pm10 sea",
+    "pm2p5",
+    "pm2p5 sea",
+    "pole",
+    "pole tide",
+    "pond",
+    "pore",
+    "pore water",
+    "potential",
+    "potential density",
+    "potential energy",
+    "potential temperature",
+    "power",
+    "power of",
+    "practical",
+    "practical salinity",
+    "preformed",
+    "preformed dissolved",
+    "preformed salinity",
+    "pressure",
+    "pressure at",
+    "pressure difference",
+    "pressure of",
+    "pressure to",
+    "primary",
+    "primary production",
+    "primary swell",
+    "processes",
+    "product",
+    "product of",
+    "production",
+    "production by",
+    "production of",
+    "profiler",
+    "profiler in",
+    "prokaryotes",
+    "prokaryotes in",
+    "pure",
+    "radial",
+    "radial sea",
+    "radiance",
+    "radiance in",
+    "radiance per",
+    "radiation",
+    "radiation stress",
+    "radiative",
+    "radiative flux",
+    "radio",
+    "radio wave",
+    "radius",
+    "radius of",
+    "rainfall",
+    "rate",
+    "ratio",
+    "ratio of",
+    "received",
+    "received power",
+    "redistributed",
+    "reduced",
+    "reduced nitrogen",
+    "reference",
+    "reference ellipsoid",
+    "reference mole",
+    "relative",
+    "relative to",
+    "relaxation",
+    "relaxation timescale",
+    "reported",
+    "reported on",
+    "residual",
+    "residual mean",
+    "respiration",
+    "respiration by",
+    "rigid",
+    "rigid lid",
+    "rivers",
+    "runoff",
+    "runoff and",
+    "s",
+    "s coordinate",
+    "salinity",
+    "salinity at",
+    "salinity due",
+    "salinity expressed",
+    "salt",
+    "salt dry",
+    "salt flux",
+    "salt mass",
+    "salt transport",
+    "saturation",
+    "scale",
+    "scattered",
+    "scattered by",
+    "scattering",
+    "scattering coefficient",
+    "sea",
+    "sea area",
+    "sea floor",
+    "sea ice",
+    "sea level",
+    "sea salt",
+    "sea surface",
+    "sea water",
+    "second",
+    "second frequency",
+    "secondary",
+    "secondary swell",
+    "sediment",
+    "sediment dissolution",
+    "sediment pore",
+    "sedimentation",
+    "shear",
+    "shortwave",
+    "shortwave flux",
+    "shortwave radiance",
+    "sigma",
+    "sigma coordinate",
+    "sigma t",
+    "sigma theta",
+    "signal",
+    "significant",
+    "significant height",
+    "silica",
+    "silicate",
+    "silicate in",
+    "silicon",
+    "silicon in",
+    "sinking",
+    "sinking mass",
+    "sinking mole",
+    "skin",
+    "skin temperature",
+    "sky",
+    "sky and",
+    "slope",
+    "small",
+    "small pelagic",
+    "snow",
+    "snow amount",
+    "snow thickness",
+    "snow to",
+    "solids",
+    "solutes",
+    "solutes and",
+    "specific",
+    "specific turbulent",
+    "spectral",
+    "spectral density",
+    "speed",
+    "speed due",
+    "spherical",
+    "spherical irradiance",
+    "spread",
+    "square",
+    "square of",
+    "square upwave",
+    "steric",
+    "steric change",
+    "stokes",
+    "stokes drift",
+    "streamfunction",
+    "streamfunction due",
+    "strength",
+    "strength in",
+    "stress",
+    "stress at",
+    "stress correction",
+    "stress due",
+    "submesoscale",
+    "submesoscale eddy",
+    "subskin",
+    "subskin temperature",
+    "sulfur",
+    "surface",
+    "surface carbon",
+    "surface density",
+    "surface downward",
+    "surface downwelling",
+    "surface foundation",
+    "surface geostrophic",
+    "surface height",
+    "surface mean",
+    "surface partial",
+    "surface primary",
+    "surface salinity",
+    "surface sea",
+    "surface secondary",
+    "surface skin",
+    "surface snow",
+    "surface subskin",
+    "surface swell",
+    "surface temperature",
+    "surface tertiary",
+    "surface tilt",
+    "surface upwelling",
+    "surface wave",
+    "surface waves",
+    "surface wind",
+    "suspended",
+    "suspended matter",
+    "sustained",
+    "sustained wind",
+    "swell",
+    "swell wave",
+    "t",
+    "taxon",
+    "taxon expressed",
+    "taxon in",
+    "temperature",
+    "temperature and",
+    "temperature anomaly",
+    "temperature due",
+    "temperature expressed",
+    "temperature flux",
+    "tendency",
+    "tendency of",
+    "tenth",
+    "tertiary",
+    "tertiary swell",
+    "thermodynamics",
+    "thermosteric",
+    "theta",
+    "thickness",
+    "thickness defined",
+    "thickness due",
+    "threshold",
+    "tidal",
+    "tidal sea",
+    "tide",
+    "tides",
+    "tilt",
+    "time",
+    "time in",
+    "time of",
+    "times",
+    "times surface",
+    "timescale",
+    "to",
+    "to advection",
+    "to background",
+    "to biological",
+    "to convection",
+    "to conversion",
+    "to coriolis",
+    "to denitrification",
+    "to deposition",
+    "to diffusion",
+    "to direction",
+    "to dissipation",
+    "to dissolution",
+    "to dissolved",
+    "to dry",
+    "to earth",
+    "to ekman",
+    "to emission",
+    "to excretion",
+    "to flux",
+    "to gravity",
+    "to gross",
+    "to gyre",
+    "to horizontal",
+    "to lateral",
+    "to net",
+    "to newtonian",
+    "to nonorographic",
+    "to ocean",
+    "to orographic",
+    "to overturning",
+    "to parameterized",
+    "to phytoplankton",
+    "to pole",
+    "to rainfall",
+    "to relaxation",
+    "to residual",
+    "to respiration",
+    "to runoff",
+    "to sea",
+    "to sedimentation",
+    "to thermodynamics",
+    "to tides",
+    "to vertical",
+    "to volcanic",
+    "to wet",
+    "total",
+    "total scale",
+    "tracer",
+    "tracer diffusivity",
+    "tracer epineutral",
+    "tracer xy",
+    "transport",
+    "transport across",
+    "transport due",
+    "triphosphate",
+    "triphosphate in",
+    "triphosphate per",
+    "tropical",
+    "tropical cyclone",
+    "turbulent",
+    "turbulent kinetic",
+    "unit",
+    "unit area",
+    "unit mass",
+    "unit wavelength",
+    "upper",
+    "upper mesopelagic",
+    "upward",
+    "upward ocean",
+    "upward sea",
+    "upwave",
+    "upwave slope",
+    "upwelling",
+    "upwelling longwave",
+    "upwelling radiance",
+    "upwelling radiative",
+    "upwelling shortwave",
+    "variance",
+    "variance spectral",
+    "velocity",
+    "velocity and",
+    "velocity at",
+    "velocity due",
+    "velocity profiler",
+    "velocity relative",
+    "velocity to",
+    "vertical",
+    "vertical mixing",
+    "vertical momentum",
+    "vertical tracer",
+    "virtual",
+    "virtual mole",
+    "virtual salt",
+    "viscous",
+    "viscous dissipation",
+    "volcanic",
+    "volcanic ambient",
+    "volume",
+    "volume absorption",
+    "volume fraction",
+    "volume transport",
+    "vorticity",
+    "water",
+    "water absolute",
+    "water added",
+    "water alkalinity",
+    "water and",
+    "water at",
+    "water conservative",
+    "water density",
+    "water due",
+    "water excluding",
+    "water expressed",
+    "water flux",
+    "water from",
+    "water mass",
+    "water ph",
+    "water potential",
+    "water practical",
+    "water preformed",
+    "water pressure",
+    "water redistributed",
+    "water salinity",
+    "water sigma",
+    "water speed",
+    "water surface",
+    "water temperature",
+    "water velocity",
+    "water volume",
+    "water x",
+    "water y",
+    "wave",
+    "wave directional",
+    "wave drag",
+    "wave energy",
+    "wave from",
+    "wave in",
+    "wave maximum",
+    "wave mean",
+    "wave period",
+    "wave significant",
+    "wave stokes",
+    "wave to",
+    "wavelength",
+    "wavelength in",
+    "waves",
+    "weight",
+    "weight in",
+    "wet",
+    "wet deposition",
+    "wet mass",
+    "wet weight",
+    "wind",
+    "wind due",
+    "wind mixing",
+    "wind speed",
+    "wind wave",
+    "with",
+    "with pure",
+    "wrt",
+    "wrt depth",
+    "wrt time",
+    "x",
+    "x derivative",
+    "x force",
+    "x stress",
+    "x transport",
+    "x velocity",
+    "xy",
+    "xy biharmonic",
+    "xy laplacian",
+    "y",
+    "y derivative",
+    "y force",
+    "y overturning",
+    "y stress",
+    "y transport",
+    "y velocity",
+    "zinc",
+    "zinc in",
+    "zooplankton",
+    "zooplankton expressed"
+  ],
+  "records": 1245,
+  "distinct_units": 81,
+  "splits": {
+    "train": 1002,
+    "validation": 112,
+    "test": 131
+  },
+  "majority": {
+    "unit": "mol m-3",
+    "correct": 17
+  },
+  "models": {
+    "lexical": {
+      "parameters": 89551,
+      "reg": 1.0,
+      "validation": [
+        {
+          "reg": 0.003,
+          "examples": 112,
+          "top1": 90,
+          "top3": 101,
+          "accuracy": 0.8035714285714286,
+          "top3_accuracy": 0.9017857142857143,
+          "macro_recall": 0.7365714285714285,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 0.01,
+          "examples": 112,
+          "top1": 93,
+          "top3": 102,
+          "accuracy": 0.8303571428571429,
+          "top3_accuracy": 0.9107142857142857,
+          "macro_recall": 0.768,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 0.03,
+          "examples": 112,
+          "top1": 95,
+          "top3": 102,
+          "accuracy": 0.8482142857142857,
+          "top3_accuracy": 0.9107142857142857,
+          "macro_recall": 0.7794285714285715,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 0.1,
+          "examples": 112,
+          "top1": 96,
+          "top3": 103,
+          "accuracy": 0.8571428571428571,
+          "top3_accuracy": 0.9196428571428571,
+          "macro_recall": 0.7994285714285715,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 0.3,
+          "examples": 112,
+          "top1": 96,
+          "top3": 105,
+          "accuracy": 0.8571428571428571,
+          "top3_accuracy": 0.9375,
+          "macro_recall": 0.7651428571428572,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 1.0,
+          "examples": 112,
+          "top1": 98,
+          "top3": 104,
+          "accuracy": 0.875,
+          "top3_accuracy": 0.9285714285714286,
+          "macro_recall": 0.7908571428571429,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 3.0,
+          "examples": 112,
+          "top1": 95,
+          "top3": 105,
+          "accuracy": 0.8482142857142857,
+          "top3_accuracy": 0.9375,
+          "macro_recall": 0.7208571428571429,
+          "unseen_labels": 4
+        }
+      ],
+      "test": {
+        "examples": 131,
+        "top1": 111,
+        "top3": 120,
+        "accuracy": 0.8473282442748091,
+        "top3_accuracy": 0.916030534351145,
+        "macro_recall": 0.6541431541431542,
+        "unseen_labels": 3
+      }
+    },
+    "qwen": {
+      "parameters": 69069,
+      "reg": 0.01,
+      "validation": [
+        {
+          "reg": 0.003,
+          "examples": 112,
+          "top1": 98,
+          "top3": 101,
+          "accuracy": 0.875,
+          "top3_accuracy": 0.9017857142857143,
+          "macro_recall": 0.8385714285714286,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 0.01,
+          "examples": 112,
+          "top1": 99,
+          "top3": 104,
+          "accuracy": 0.8839285714285714,
+          "top3_accuracy": 0.9285714285714286,
+          "macro_recall": 0.8425714285714285,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 0.03,
+          "examples": 112,
+          "top1": 99,
+          "top3": 105,
+          "accuracy": 0.8839285714285714,
+          "top3_accuracy": 0.9375,
+          "macro_recall": 0.8065714285714286,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 0.1,
+          "examples": 112,
+          "top1": 97,
+          "top3": 106,
+          "accuracy": 0.8660714285714286,
+          "top3_accuracy": 0.9464285714285714,
+          "macro_recall": 0.7908571428571429,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 0.3,
+          "examples": 112,
+          "top1": 95,
+          "top3": 105,
+          "accuracy": 0.8482142857142857,
+          "top3_accuracy": 0.9375,
+          "macro_recall": 0.7668571428571428,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 1.0,
+          "examples": 112,
+          "top1": 88,
+          "top3": 104,
+          "accuracy": 0.7857142857142857,
+          "top3_accuracy": 0.9285714285714286,
+          "macro_recall": 0.5995238095238095,
+          "unseen_labels": 4
+        },
+        {
+          "reg": 3.0,
+          "examples": 112,
+          "top1": 78,
+          "top3": 103,
+          "accuracy": 0.6964285714285714,
+          "top3_accuracy": 0.9196428571428571,
+          "macro_recall": 0.524,
+          "unseen_labels": 4
+        }
+      ],
+      "test": {
+        "examples": 131,
+        "top1": 112,
+        "top3": 119,
+        "accuracy": 0.8549618320610687,
+        "top3_accuracy": 0.9083969465648855,
+        "macro_recall": 0.7485892485892486,
+        "unseen_labels": 3
+      }
+    }
+  },
+  "held_out": [
+    {
+      "name": "acoustic_index_of_aggregation_in_sea_water",
+      "unit": "m-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#acoustic_index_of_aggregation_in_sea_water",
+      "lexical": [
+        "1",
+        "m-2",
+        "m"
+      ],
+      "qwen": [
+        "1",
+        "mol m-2 s-1",
+        "m2 s-1"
+      ]
+    },
+    {
+      "name": "acoustic_proportion_occupied_in_sea_water",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#acoustic_proportion_occupied_in_sea_water",
+      "lexical": [
+        "1",
+        "m",
+        "m-2"
+      ],
+      "qwen": [
+        "1",
+        "kg m-2",
+        "m-2"
+      ]
+    },
+    {
+      "name": "air_pressure_at_mean_sea_level",
+      "unit": "Pa",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#air_pressure_at_mean_sea_level",
+      "lexical": [
+        "m",
+        "dbar",
+        "Pa"
+      ],
+      "qwen": [
+        "dbar",
+        "m-2",
+        "1"
+      ]
+    },
+    {
+      "name": "atmosphere_optical_thickness_due_to_sea_salt_ambient_aerosol_particles",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#atmosphere_optical_thickness_due_to_sea_salt_ambient_aerosol_particles",
+      "lexical": [
+        "1",
+        "kg m-2 s-1",
+        "m"
+      ],
+      "qwen": [
+        "1",
+        "m",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "barotropic_sea_water_x_velocity",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#barotropic_sea_water_x_velocity",
+      "lexical": [
+        "m s-1",
+        "m3 s-2",
+        "kg s-1"
+      ],
+      "qwen": [
+        "m s-1",
+        "kg s-1",
+        "K s-1"
+      ]
+    },
+    {
+      "name": "barotropic_sea_water_y_velocity",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#barotropic_sea_water_y_velocity",
+      "lexical": [
+        "m s-1",
+        "m3 s-2",
+        "kg s-1"
+      ],
+      "qwen": [
+        "m s-1",
+        "kg s-1",
+        "kg m-3"
+      ]
+    },
+    {
+      "name": "change_over_time_in_sea_water_practical_salinity",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#change_over_time_in_sea_water_practical_salinity",
+      "lexical": [
+        "1",
+        "K",
+        "kg m-3"
+      ],
+      "qwen": [
+        "1",
+        "m",
+        "K"
+      ]
+    },
+    {
+      "name": "change_over_time_in_sea_water_salinity",
+      "unit": "1e-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#change_over_time_in_sea_water_salinity",
+      "lexical": [
+        "K",
+        "g kg-1",
+        "kg m-3"
+      ],
+      "qwen": [
+        "1e-3",
+        "g kg-1",
+        "K"
+      ]
+    },
+    {
+      "name": "change_over_time_in_sea_water_specific_potential_enthalpy",
+      "unit": "J kg-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#change_over_time_in_sea_water_specific_potential_enthalpy",
+      "lexical": [
+        "kg m-3",
+        "J kg-1",
+        "K"
+      ],
+      "qwen": [
+        "J kg-1",
+        "J m-2",
+        "m2"
+      ]
+    },
+    {
+      "name": "deployment_longitude",
+      "unit": "degree_east",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#deployment_longitude",
+      "lexical": [
+        "degree_east",
+        "degree",
+        "m"
+      ],
+      "qwen": [
+        "degree_north",
+        "degree",
+        "s"
+      ]
+    },
+    {
+      "name": "difference_between_sea_surface_temperature_and_air_temperature",
+      "unit": "K",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#difference_between_sea_surface_temperature_and_air_temperature",
+      "lexical": [
+        "degree_C",
+        "K",
+        "Pa"
+      ],
+      "qwen": [
+        "degree_C",
+        "K s-1",
+        "kg m-2"
+      ]
+    },
+    {
+      "name": "downwelling_photon_flux_in_sea_water",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#downwelling_photon_flux_in_sea_water",
+      "lexical": [
+        "mol m-2 s-1",
+        "W m-2",
+        "mol m-2 s-1 m-1"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "mol m-2 s-1 m-1",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "downwelling_photon_spherical_irradiance_per_unit_wavelength_in_sea_water",
+      "unit": "mol m-2 s-1 m-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#downwelling_photon_spherical_irradiance_per_unit_wavelength_in_sea_water",
+      "lexical": [
+        "mol m-2 s-1 m-1",
+        "mol m-2 s-1",
+        "W m-2 m-1"
+      ],
+      "qwen": [
+        "mol m-2 s-1 m-1",
+        "mol m-2 s-1",
+        "mol m-2 s-1 m-1 sr-1"
+      ]
+    },
+    {
+      "name": "downwelling_photosynthetic_photon_spherical_irradiance_in_sea_water",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#downwelling_photosynthetic_photon_spherical_irradiance_in_sea_water",
+      "lexical": [
+        "mol m-2 s-1",
+        "W m-2",
+        "mol m-2 s-1 sr-1"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "W m-2",
+        "mol m-2 s-1 sr-1"
+      ]
+    },
+    {
+      "name": "downwelling_photosynthetic_spherical_irradiance_in_sea_water",
+      "unit": "W m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#downwelling_photosynthetic_spherical_irradiance_in_sea_water",
+      "lexical": [
+        "W m-2",
+        "mol m-2 s-1",
+        "W m-2 sr-1"
+      ],
+      "qwen": [
+        "W m-2",
+        "mol m-2 s-1",
+        "W m-2 sr-1"
+      ]
+    },
+    {
+      "name": "downwelling_radiative_flux_per_unit_wavelength_in_air",
+      "unit": "W m-2 m-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#downwelling_radiative_flux_per_unit_wavelength_in_air",
+      "lexical": [
+        "W m-2 m-1",
+        "W m-2",
+        "W m-2 m-1 sr-1"
+      ],
+      "qwen": [
+        "W m-2 m-1",
+        "W m-2 m-1 sr-1",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "downwelling_shortwave_flux_in_sea_water",
+      "unit": "W m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#downwelling_shortwave_flux_in_sea_water",
+      "lexical": [
+        "W m-2",
+        "kg m-2 s-1",
+        "m-1"
+      ],
+      "qwen": [
+        "W m-2",
+        "m s-1",
+        "W m-2 sr-1"
+      ]
+    },
+    {
+      "name": "eastward_sea_water_velocity_assuming_no_tide",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#eastward_sea_water_velocity_assuming_no_tide",
+      "lexical": [
+        "m s-1",
+        "m",
+        "W m-2"
+      ],
+      "qwen": [
+        "m s-1",
+        "m",
+        "K s-1"
+      ]
+    },
+    {
+      "name": "eastward_sea_water_velocity_relative_to_sea_ice",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#eastward_sea_water_velocity_relative_to_sea_ice",
+      "lexical": [
+        "m s-1",
+        "degree",
+        "s-1"
+      ],
+      "qwen": [
+        "m s-1",
+        "s-1",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "fractional_saturation_of_calcite_in_sea_water",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#fractional_saturation_of_calcite_in_sea_water",
+      "lexical": [
+        "1",
+        "m",
+        "mol m-2"
+      ],
+      "qwen": [
+        "1",
+        "kg m-2 s-1",
+        "s-1"
+      ]
+    },
+    {
+      "name": "fraction_of_time_with_sea_ice_area_fraction_above_threshold",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#fraction_of_time_with_sea_ice_area_fraction_above_threshold",
+      "lexical": [
+        "1",
+        "m2",
+        "W s m-2"
+      ],
+      "qwen": [
+        "1",
+        "m2",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "global_average_sea_level_change_due_to_change_in_ocean_mass",
+      "unit": "m",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#global_average_sea_level_change_due_to_change_in_ocean_mass",
+      "lexical": [
+        "m",
+        "kg s-1",
+        "kg m-2"
+      ],
+      "qwen": [
+        "m",
+        "kg m-2 s-1",
+        "mol m-2 s-1"
+      ]
+    },
+    {
+      "name": "integral_wrt_depth_of_product_of_potential_temperature_and_sea_water_density",
+      "unit": "kg degree_C m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#integral_wrt_depth_of_product_of_potential_temperature_and_sea_water_density",
+      "lexical": [
+        "kg degree_C m-2",
+        "1e-3 kg m-2",
+        "degree_C"
+      ],
+      "qwen": [
+        "kg degree_C m-2",
+        "1e-3 kg m-2",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "mass_concentration_of_beta_carotene_in_sea_water",
+      "unit": "kg m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mass_concentration_of_beta_carotene_in_sea_water",
+      "lexical": [
+        "kg m-3",
+        "m-3",
+        "kg"
+      ],
+      "qwen": [
+        "kg m-3",
+        "Pa",
+        "K s-1"
+      ]
+    },
+    {
+      "name": "mass_concentration_of_diazotrophic_phytoplankton_expressed_as_carbon_in_sea_water",
+      "unit": "kg m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mass_concentration_of_diazotrophic_phytoplankton_expressed_as_carbon_in_sea_water",
+      "lexical": [
+        "kg m-3",
+        "mol m-3",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "kg m-3",
+        "mol m-3",
+        "mol m-3 s-1"
+      ]
+    },
+    {
+      "name": "mass_concentration_of_phaeopigments_in_sea_water",
+      "unit": "kg m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mass_concentration_of_phaeopigments_in_sea_water",
+      "lexical": [
+        "kg m-3",
+        "m s-1",
+        "mol m-3"
+      ],
+      "qwen": [
+        "kg m-3",
+        "mol m-3",
+        "W m-2 sr-1"
+      ]
+    },
+    {
+      "name": "mass_concentration_of_picophytoplankton_expressed_as_chlorophyll_in_sea_water",
+      "unit": "kg m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mass_concentration_of_picophytoplankton_expressed_as_chlorophyll_in_sea_water",
+      "lexical": [
+        "kg m-3",
+        "kg m-2",
+        "mol m-3"
+      ],
+      "qwen": [
+        "kg m-3",
+        "s-1",
+        "W m-2 m-1 sr-1"
+      ]
+    },
+    {
+      "name": "mass_concentration_of_violaxanthin_in_sea_water",
+      "unit": "kg m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mass_concentration_of_violaxanthin_in_sea_water",
+      "lexical": [
+        "kg m-3",
+        "m-3",
+        "kg"
+      ],
+      "qwen": [
+        "kg m-3",
+        "1",
+        "kg s-1"
+      ]
+    },
+    {
+      "name": "mass_fraction_of_pm2p5_sea_salt_dry_aerosol_particles_in_air",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mass_fraction_of_pm2p5_sea_salt_dry_aerosol_particles_in_air",
+      "lexical": [
+        "1",
+        "kg m-3",
+        "kg m-2 s-1"
+      ],
+      "qwen": [
+        "1",
+        "kg m-3",
+        "s"
+      ]
+    },
+    {
+      "name": "maximum_over_coordinate_rotation_of_sea_ice_horizontal_shear_stress",
+      "unit": "N m-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#maximum_over_coordinate_rotation_of_sea_ice_horizontal_shear_stress",
+      "lexical": [
+        "s-1",
+        "Pa",
+        "1"
+      ],
+      "qwen": [
+        "s-1",
+        "m",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "minimum_depth_of_calcite_undersaturation_in_sea_water",
+      "unit": "m",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#minimum_depth_of_calcite_undersaturation_in_sea_water",
+      "lexical": [
+        "m",
+        "1",
+        "mol m-2"
+      ],
+      "qwen": [
+        "m",
+        "kg m-2 s-1",
+        "1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_biological_taxon_expressed_as_nitrogen_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_biological_taxon_expressed_as_nitrogen_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "kg m-3",
+        "m-3"
+      ],
+      "qwen": [
+        "mol m-3",
+        "mol m-2",
+        "m-3"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_calcareous_phytoplankton_expressed_as_nitrogen_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_calcareous_phytoplankton_expressed_as_nitrogen_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "kg m-3",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "mol m-3 s-1",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_diatoms_expressed_as_nitrogen_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_diatoms_expressed_as_nitrogen_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "kg m-3",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "kg m-3",
+        "kg m-2"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_diazotrophic_phytoplankton_expressed_as_nitrogen_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_diazotrophic_phytoplankton_expressed_as_nitrogen_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "kg m-3",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "kg m-3",
+        "mol m-3 s-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_dissolved_oxidized_mercury_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_dissolved_oxidized_mercury_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "kg m-3",
+        "m"
+      ],
+      "qwen": [
+        "mol m-3",
+        "m",
+        "mol m-2 s-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_miscellaneous_phytoplankton_expressed_as_carbon_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_miscellaneous_phytoplankton_expressed_as_carbon_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol m-3 s-1",
+        "kg m-3"
+      ],
+      "qwen": [
+        "mol m-3",
+        "m s-1",
+        "mol m-2"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_miscellaneous_phytoplankton_expressed_as_nitrogen_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_miscellaneous_phytoplankton_expressed_as_nitrogen_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "kg m-3",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "mol m-2",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_nanophytoplankton_expressed_as_carbon_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_nanophytoplankton_expressed_as_carbon_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol m-3 s-1",
+        "kg m-3"
+      ],
+      "qwen": [
+        "mol m-3",
+        "1",
+        "K"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_nitrate_and_nitrite_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_nitrate_and_nitrite_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "1",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "mol m-3 s-1",
+        "1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_organic_detritus_expressed_as_silicon_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_organic_detritus_expressed_as_silicon_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol m-2",
+        "kg m-3"
+      ],
+      "qwen": [
+        "mol m-3",
+        "m2",
+        "W m-2 sr-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_particulate_matter_expressed_as_manganese_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_particulate_matter_expressed_as_manganese_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol kg-1",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "kg m-2 s-1",
+        "mol m-2 s-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_particulate_matter_expressed_as_silicon_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_particulate_matter_expressed_as_silicon_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol m-2",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "kg m-2 s-1",
+        "mol m-2 s-1 m-1 sr-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_particulate_organic_matter_expressed_as_iron_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_particulate_organic_matter_expressed_as_iron_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol m-3 s-1",
+        "mol m-2 s-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "mol m-2 s-1",
+        "kg m-3"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_picophytoplankton_expressed_as_carbon_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_picophytoplankton_expressed_as_carbon_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol m-3 s-1",
+        "kg m-3"
+      ],
+      "qwen": [
+        "mol m-3",
+        "kg m-3",
+        "s-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_picophytoplankton_expressed_as_nitrogen_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_picophytoplankton_expressed_as_nitrogen_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "kg m-3",
+        "1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "kg m-3",
+        "s-1"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_preformed_dissolved_inorganic_carbon_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_preformed_dissolved_inorganic_carbon_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol m-3 s-1",
+        "g kg-1"
+      ],
+      "qwen": [
+        "mol m-3",
+        "degree",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "mole_concentration_of_prokaryotes_expressed_as_carbon_in_sea_water",
+      "unit": "mol m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_concentration_of_prokaryotes_expressed_as_carbon_in_sea_water",
+      "lexical": [
+        "mol m-3",
+        "mol m-3 s-1",
+        "kg m-3"
+      ],
+      "qwen": [
+        "mol m-3",
+        "m2",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "mole_flux_of_nitrogen_out_of_sea_floor_sediment_due_to_denitrification",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#mole_flux_of_nitrogen_out_of_sea_floor_sediment_due_to_denitrification",
+      "lexical": [
+        "mol m-2 s-1",
+        "kg m-2 s-1",
+        "mol m-2"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "kg m-2 s-1",
+        "mol m-3"
+      ]
+    },
+    {
+      "name": "moles_of_dissolved_phosphorus_per_unit_mass_in_sea_water",
+      "unit": "mol kg-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#moles_of_dissolved_phosphorus_per_unit_mass_in_sea_water",
+      "lexical": [
+        "mol kg-1",
+        "m",
+        "kg m-3"
+      ],
+      "qwen": [
+        "mol kg-1",
+        "mol m-3",
+        "kg m-2"
+      ]
+    },
+    {
+      "name": "moles_of_particulate_matter_expressed_as_carbon_per_unit_mass_in_sea_water",
+      "unit": "mol kg-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#moles_of_particulate_matter_expressed_as_carbon_per_unit_mass_in_sea_water",
+      "lexical": [
+        "mol kg-1",
+        "mol m-3",
+        "kg m-3 s-1"
+      ],
+      "qwen": [
+        "mol kg-1",
+        "mol m-2",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "moles_of_sulfur_hexafluoride_per_unit_mass_in_sea_water",
+      "unit": "mol kg-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#moles_of_sulfur_hexafluoride_per_unit_mass_in_sea_water",
+      "lexical": [
+        "mol kg-1",
+        "W m-2 m-1 sr-1",
+        "kg s-1"
+      ],
+      "qwen": [
+        "mol kg-1",
+        "mol m-3",
+        "1"
+      ]
+    },
+    {
+      "name": "northward_ocean_heat_transport",
+      "unit": "W",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#northward_ocean_heat_transport",
+      "lexical": [
+        "W",
+        "kg s-1",
+        "W m-2"
+      ],
+      "qwen": [
+        "W",
+        "m",
+        "kg m-3"
+      ]
+    },
+    {
+      "name": "northward_ocean_heat_transport_due_to_diffusion",
+      "unit": "W",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#northward_ocean_heat_transport_due_to_diffusion",
+      "lexical": [
+        "W",
+        "kg s-1",
+        "W m-2"
+      ],
+      "qwen": [
+        "W",
+        "1",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "northward_sea_water_velocity_assuming_no_tide",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#northward_sea_water_velocity_assuming_no_tide",
+      "lexical": [
+        "m s-1",
+        "m",
+        "W m-2"
+      ],
+      "qwen": [
+        "m s-1",
+        "m",
+        "kg s-1"
+      ]
+    },
+    {
+      "name": "northward_sea_water_velocity_relative_to_sea_ice",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#northward_sea_water_velocity_relative_to_sea_ice",
+      "lexical": [
+        "m s-1",
+        "degree",
+        "s-1"
+      ],
+      "qwen": [
+        "m s-1",
+        "s-1",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "number_concentration_of_bathypelagic_fish_in_sea_water",
+      "unit": "m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#number_concentration_of_bathypelagic_fish_in_sea_water",
+      "lexical": [
+        "m-3",
+        "kg m-3",
+        "mol m-3"
+      ],
+      "qwen": [
+        "m-3",
+        "mol m-3 s-1",
+        "s-1"
+      ]
+    },
+    {
+      "name": "number_concentration_of_demersal_fish_in_sea_water",
+      "unit": "m-3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#number_concentration_of_demersal_fish_in_sea_water",
+      "lexical": [
+        "m-3",
+        "kg m-3",
+        "mol m-3"
+      ],
+      "qwen": [
+        "m-3",
+        "s",
+        "mol m-3 s-1"
+      ]
+    },
+    {
+      "name": "ocean_mass_x_transport_due_to_advection",
+      "unit": "kg s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_mass_x_transport_due_to_advection",
+      "lexical": [
+        "kg s-1",
+        "W",
+        "kg m-2"
+      ],
+      "qwen": [
+        "kg s-1",
+        "kg m-3",
+        "degree"
+      ]
+    },
+    {
+      "name": "ocean_mass_y_transport_due_to_advection",
+      "unit": "kg s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_mass_y_transport_due_to_advection",
+      "lexical": [
+        "kg s-1",
+        "W",
+        "kg m-2"
+      ],
+      "qwen": [
+        "kg s-1",
+        "m s-1",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "ocean_mixed_layer_thickness_defined_by_sigma_t",
+      "unit": "m",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_mixed_layer_thickness_defined_by_sigma_t",
+      "lexical": [
+        "m",
+        "m2",
+        "kg m-3"
+      ],
+      "qwen": [
+        "m",
+        "m2",
+        "1"
+      ]
+    },
+    {
+      "name": "ocean_mixed_layer_thickness_defined_by_vertical_tracer_diffusivity_threshold",
+      "unit": "m",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_mixed_layer_thickness_defined_by_vertical_tracer_diffusivity_threshold",
+      "lexical": [
+        "m",
+        "m2 s-1",
+        "m2"
+      ],
+      "qwen": [
+        "m",
+        "m2 s-1",
+        "kg"
+      ]
+    },
+    {
+      "name": "ocean_sigma_z_coordinate",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_sigma_z_coordinate",
+      "lexical": [
+        "1",
+        "kg m-3",
+        "m"
+      ],
+      "qwen": [
+        "1",
+        "m",
+        "kg m-3"
+      ]
+    },
+    {
+      "name": "ocean_tracer_biharmonic_diffusivity_due_to_parameterized_mesoscale_eddy_advection",
+      "unit": "m4 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_tracer_biharmonic_diffusivity_due_to_parameterized_mesoscale_eddy_advection",
+      "lexical": [
+        "m2 s-1",
+        "m4 s-1",
+        "W"
+      ],
+      "qwen": [
+        "m4 s-1",
+        "m2 s-1",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "ocean_vertical_momentum_diffusivity_due_to_convection",
+      "unit": "m2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_vertical_momentum_diffusivity_due_to_convection",
+      "lexical": [
+        "m2 s-1",
+        "W m-2",
+        "kg s-1"
+      ],
+      "qwen": [
+        "m2 s-1",
+        "kg s-1",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "ocean_vertical_tracer_diffusivity",
+      "unit": "m2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_vertical_tracer_diffusivity",
+      "lexical": [
+        "m2 s-1",
+        "m",
+        "m4 s-1"
+      ],
+      "qwen": [
+        "m2 s-1",
+        "1",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "ocean_volume_x_transport",
+      "unit": "m3 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_volume_x_transport",
+      "lexical": [
+        "kg s-1",
+        "W",
+        "1e-3 kg s-1"
+      ],
+      "qwen": [
+        "m3 s-1",
+        "s",
+        "kg s-1"
+      ]
+    },
+    {
+      "name": "ocean_volume_y_transport",
+      "unit": "m3 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_volume_y_transport",
+      "lexical": [
+        "kg s-1",
+        "W",
+        "1e-3 kg s-1"
+      ],
+      "qwen": [
+        "m3 s-1",
+        "kg s-1",
+        "s"
+      ]
+    },
+    {
+      "name": "ocean_wet_mass_content_of_epipelagic_micronekton",
+      "unit": "g m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_wet_mass_content_of_epipelagic_micronekton",
+      "lexical": [
+        "g m-2",
+        "kg m-2",
+        "kg m-2 s-1"
+      ],
+      "qwen": [
+        "g m-2",
+        "mol m-2 s-1",
+        "m2 s-1"
+      ]
+    },
+    {
+      "name": "ocean_wet_mass_content_of_lower_mesopelagic_micronekton",
+      "unit": "g m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#ocean_wet_mass_content_of_lower_mesopelagic_micronekton",
+      "lexical": [
+        "g m-2",
+        "kg m-2",
+        "kg m-2 s-1"
+      ],
+      "qwen": [
+        "g m-2",
+        "kg m-2",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "salt_flux_into_sea_water_due_to_sea_ice_thermodynamics",
+      "unit": "kg m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#salt_flux_into_sea_water_due_to_sea_ice_thermodynamics",
+      "lexical": [
+        "kg m-2 s-1",
+        "W m-2",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "kg m-2 s-1",
+        "degree",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "scene_type_of_dvorak_tropical_cyclone_cloud_region",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#scene_type_of_dvorak_tropical_cyclone_cloud_region",
+      "lexical": [
+        "1",
+        "m",
+        "K"
+      ],
+      "qwen": [
+        "1",
+        "kg m-2 s-1",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "sea_floor_depth_below_sea_surface",
+      "unit": "m",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_floor_depth_below_sea_surface",
+      "lexical": [
+        "m",
+        "K",
+        "m s-1"
+      ],
+      "qwen": [
+        "m",
+        "N m-2",
+        "1e-3"
+      ]
+    },
+    {
+      "name": "sea_ice_area_fraction_where_at_or_above_threshold",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_ice_area_fraction_where_at_or_above_threshold",
+      "lexical": [
+        "1",
+        "m2",
+        "m"
+      ],
+      "qwen": [
+        "m2",
+        "degree",
+        "m"
+      ]
+    },
+    {
+      "name": "sea_ice_mole_content_of_silicon",
+      "unit": "mol m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_ice_mole_content_of_silicon",
+      "lexical": [
+        "mol m-2",
+        "mol m-2 s-1",
+        "mol m-3"
+      ],
+      "qwen": [
+        "mol m-2",
+        "mol m-2 s-1",
+        "mol m-3 s-1"
+      ]
+    },
+    {
+      "name": "sea_surface_height_correction_due_to_air_pressure_and_wind_at_high_frequency",
+      "unit": "m",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_height_correction_due_to_air_pressure_and_wind_at_high_frequency",
+      "lexical": [
+        "m",
+        "Pa",
+        "dbar"
+      ],
+      "qwen": [
+        "m",
+        "mol m-2 s-1",
+        "Pa"
+      ]
+    },
+    {
+      "name": "sea_surface_swell_wave_from_direction_at_variance_spectral_density_maximum",
+      "unit": "degree",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_swell_wave_from_direction_at_variance_spectral_density_maximum",
+      "lexical": [
+        "degree",
+        "s",
+        "m2 s"
+      ],
+      "qwen": [
+        "degree",
+        "s",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "sea_surface_swell_wave_mean_period_from_variance_spectral_density_second_frequency_moment",
+      "unit": "s",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_swell_wave_mean_period_from_variance_spectral_density_second_frequency_moment",
+      "lexical": [
+        "s",
+        "degree",
+        "m-1"
+      ],
+      "qwen": [
+        "s",
+        "W m-2",
+        "mol m-2 s-1"
+      ]
+    },
+    {
+      "name": "sea_surface_wave_maximum_steepness",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_wave_maximum_steepness",
+      "lexical": [
+        "m",
+        "s",
+        "m s-1"
+      ],
+      "qwen": [
+        "m",
+        "m2 s-1",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "sea_surface_wave_period_of_highest_wave",
+      "unit": "s",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_wave_period_of_highest_wave",
+      "lexical": [
+        "s",
+        "m",
+        "Pa"
+      ],
+      "qwen": [
+        "s",
+        "m",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "sea_surface_wave_significant_period",
+      "unit": "s",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_wave_significant_period",
+      "lexical": [
+        "s",
+        "m",
+        "Pa"
+      ],
+      "qwen": [
+        "m",
+        "s",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "sea_surface_wave_to_direction",
+      "unit": "degree",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_wave_to_direction",
+      "lexical": [
+        "degree",
+        "m",
+        "degrees"
+      ],
+      "qwen": [
+        "degree",
+        "Pa",
+        "kg s-1"
+      ]
+    },
+    {
+      "name": "sea_surface_wind_wave_mean_period_from_variance_spectral_density_first_frequency_moment",
+      "unit": "s",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_wind_wave_mean_period_from_variance_spectral_density_first_frequency_moment",
+      "lexical": [
+        "s",
+        "m-1",
+        "degree"
+      ],
+      "qwen": [
+        "s",
+        "kg m-2 s-1",
+        "m-1"
+      ]
+    },
+    {
+      "name": "sea_surface_wind_wave_mean_period_from_variance_spectral_density_inverse_frequency_moment",
+      "unit": "s",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_wind_wave_mean_period_from_variance_spectral_density_inverse_frequency_moment",
+      "lexical": [
+        "s",
+        "degree",
+        "m-1"
+      ],
+      "qwen": [
+        "s",
+        "kg s-1",
+        "m2 s rad-1"
+      ]
+    },
+    {
+      "name": "sea_surface_wind_wave_period",
+      "unit": "s",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_surface_wind_wave_period",
+      "lexical": [
+        "s",
+        "degree",
+        "m"
+      ],
+      "qwen": [
+        "s",
+        "degree",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "sea_water_ph_reported_on_total_scale",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_water_ph_reported_on_total_scale",
+      "lexical": [
+        "1",
+        "m",
+        "m s-1"
+      ],
+      "qwen": [
+        "1",
+        "kg m-3",
+        "s"
+      ]
+    },
+    {
+      "name": "sea_water_potential_temperature_at_sea_floor",
+      "unit": "K",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_water_potential_temperature_at_sea_floor",
+      "lexical": [
+        "K",
+        "degree_C",
+        "m"
+      ],
+      "qwen": [
+        "K",
+        "K s-1",
+        "degree"
+      ]
+    },
+    {
+      "name": "sea_water_speed_due_to_ekman_drift",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_water_speed_due_to_ekman_drift",
+      "lexical": [
+        "m s-1",
+        "degree",
+        "s-1"
+      ],
+      "qwen": [
+        "m s-1",
+        "degree",
+        "m"
+      ]
+    },
+    {
+      "name": "sea_water_turbidity",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_water_turbidity",
+      "lexical": [
+        "m",
+        "1",
+        "m s-1"
+      ],
+      "qwen": [
+        "m",
+        "Pa",
+        "1"
+      ]
+    },
+    {
+      "name": "sea_water_velocity_from_direction",
+      "unit": "degree",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_water_velocity_from_direction",
+      "lexical": [
+        "m s-1",
+        "degree",
+        "degrees"
+      ],
+      "qwen": [
+        "degree",
+        "m s-1",
+        "s-1"
+      ]
+    },
+    {
+      "name": "sea_water_volume",
+      "unit": "m3",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sea_water_volume",
+      "lexical": [
+        "1",
+        "m3 s-1",
+        "m-1"
+      ],
+      "qwen": [
+        "1",
+        "m3",
+        "kg m-3"
+      ]
+    },
+    {
+      "name": "sinking_mole_flux_at_sea_floor_of_particulate_organic_nitrogen_in_sea_water",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sinking_mole_flux_at_sea_floor_of_particulate_organic_nitrogen_in_sea_water",
+      "lexical": [
+        "mol m-2 s-1",
+        "mol m-3",
+        "mol m-2"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "1",
+        "m-3"
+      ]
+    },
+    {
+      "name": "sinking_mole_flux_at_the_sea_floor_of_aragonite_expressed_as_carbon_in_sea_water",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sinking_mole_flux_at_the_sea_floor_of_aragonite_expressed_as_carbon_in_sea_water",
+      "lexical": [
+        "mol m-2 s-1",
+        "mol m-3",
+        "m"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "K",
+        "m3 s-1"
+      ]
+    },
+    {
+      "name": "sinking_mole_flux_of_particulate_silicon_in_sea_water",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#sinking_mole_flux_of_particulate_silicon_in_sea_water",
+      "lexical": [
+        "mol m-2 s-1",
+        "kg m-2 s-1",
+        "mol m-3"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "kg m-2 s-1",
+        "mol m-3 s-1"
+      ]
+    },
+    {
+      "name": "spectral_width_of_radio_wave_scattered_by_air",
+      "unit": "Hz",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#spectral_width_of_radio_wave_scattered_by_air",
+      "lexical": [
+        "W",
+        "Hz",
+        "1"
+      ],
+      "qwen": [
+        "Hz",
+        "m",
+        "s-1"
+      ]
+    },
+    {
+      "name": "square_of_brunt_vaisala_frequency_in_sea_water",
+      "unit": "s-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#square_of_brunt_vaisala_frequency_in_sea_water",
+      "lexical": [
+        "m2 s-2",
+        "1",
+        "m2"
+      ],
+      "qwen": [
+        "m2 s-2",
+        "s",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "stoichiometric_solubility_product_of_calcite_in_sea_water",
+      "unit": "mol2 kg-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#stoichiometric_solubility_product_of_calcite_in_sea_water",
+      "lexical": [
+        "1",
+        "m2 s-1",
+        "mol m-2"
+      ],
+      "qwen": [
+        "1",
+        "mol m-3",
+        "mol kg-1 Pa-1"
+      ]
+    },
+    {
+      "name": "surface_carbon_dioxide_partial_pressure_difference_between_air_and_sea_water",
+      "unit": "Pa",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#surface_carbon_dioxide_partial_pressure_difference_between_air_and_sea_water",
+      "lexical": [
+        "Pa",
+        "degree_C",
+        "m2 s-1"
+      ],
+      "qwen": [
+        "Pa",
+        "m-3",
+        "s"
+      ]
+    },
+    {
+      "name": "surface_downwelling_photosynthetic_radiative_flux_in_air",
+      "unit": "W m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#surface_downwelling_photosynthetic_radiative_flux_in_air",
+      "lexical": [
+        "W m-2",
+        "mol m-2 s-1",
+        "W m-2 m-1"
+      ],
+      "qwen": [
+        "W m-2",
+        "W m-2 sr-1",
+        "W m-2 m-1"
+      ]
+    },
+    {
+      "name": "surface_downwelling_radiative_flux_in_sea_water",
+      "unit": "W m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#surface_downwelling_radiative_flux_in_sea_water",
+      "lexical": [
+        "W m-2",
+        "W m-2 m-1",
+        "m-1"
+      ],
+      "qwen": [
+        "W m-2 m-1",
+        "W m-2",
+        "W m-2 sr-1"
+      ]
+    },
+    {
+      "name": "surface_geostrophic_eastward_sea_water_velocity_assuming_mean_sea_level_for_geoid",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#surface_geostrophic_eastward_sea_water_velocity_assuming_mean_sea_level_for_geoid",
+      "lexical": [
+        "m s-1",
+        "m",
+        "W m-2"
+      ],
+      "qwen": [
+        "m s-1",
+        "m",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "surface_geostrophic_northward_sea_water_velocity_assuming_mean_sea_level_for_geoid",
+      "unit": "m s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#surface_geostrophic_northward_sea_water_velocity_assuming_mean_sea_level_for_geoid",
+      "lexical": [
+        "m s-1",
+        "m",
+        "W m-2"
+      ],
+      "qwen": [
+        "m s-1",
+        "m",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "surface_molecular_oxygen_partial_pressure_difference_between_sea_water_and_air",
+      "unit": "Pa",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#surface_molecular_oxygen_partial_pressure_difference_between_sea_water_and_air",
+      "lexical": [
+        "Pa",
+        "degree_C",
+        "m"
+      ],
+      "qwen": [
+        "Pa",
+        "m",
+        "m2 s-2"
+      ]
+    },
+    {
+      "name": "surface_upwelling_radiance_per_unit_wavelength_in_air_reflected_by_sea_water",
+      "unit": "W m-2 m-1 sr-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#surface_upwelling_radiance_per_unit_wavelength_in_air_reflected_by_sea_water",
+      "lexical": [
+        "W m-2 m-1 sr-1",
+        "W m-2 sr-1",
+        "W m-2 m-1"
+      ],
+      "qwen": [
+        "W m-2 m-1 sr-1",
+        "W m-2 sr-1",
+        "W m-2 m-1"
+      ]
+    },
+    {
+      "name": "temperature_flux_due_to_evaporation_expressed_as_heat_flux_out_of_sea_water",
+      "unit": "W m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#temperature_flux_due_to_evaporation_expressed_as_heat_flux_out_of_sea_water",
+      "lexical": [
+        "W m-2",
+        "kg m-2 s-1",
+        "K"
+      ],
+      "qwen": [
+        "W m-2",
+        "kg m-2 s-1",
+        "mol m-2 s-1 m-1"
+      ]
+    },
+    {
+      "name": "temperature_of_sensor_for_oxygen_in_sea_water",
+      "unit": "K",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#temperature_of_sensor_for_oxygen_in_sea_water",
+      "lexical": [
+        "K",
+        "1",
+        "degree_C"
+      ],
+      "qwen": [
+        "1",
+        "K",
+        "mol m-2 s-1"
+      ]
+    },
+    {
+      "name": "tendency_of_atmosphere_mass_content_of_sea_salt_dry_aerosol_particles_due_to_turbulent_deposition",
+      "unit": "kg m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_atmosphere_mass_content_of_sea_salt_dry_aerosol_particles_due_to_turbulent_deposition",
+      "lexical": [
+        "kg m-2 s-1",
+        "kg m-2",
+        "1"
+      ],
+      "qwen": [
+        "kg m-2 s-1",
+        "mol m-3 s-1",
+        "kg s-1"
+      ]
+    },
+    {
+      "name": "tendency_of_integral_wrt_depth_of_sea_water_potential_temperature_expressed_as_heat_content_due_to_parameterized_dianeutral_mixing",
+      "unit": "W m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_integral_wrt_depth_of_sea_water_potential_temperature_expressed_as_heat_content_due_to_parameterized_dianeutral_mixing",
+      "lexical": [
+        "W m-2",
+        "J m-2",
+        "kg m-2 s-1"
+      ],
+      "qwen": [
+        "W m-2",
+        "kg m-2 s-1",
+        "kg m-3"
+      ]
+    },
+    {
+      "name": "tendency_of_mole_concentration_of_dissolved_iron_in_sea_water_due_to_grazing_of_phytoplankton",
+      "unit": "mol m-3 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_mole_concentration_of_dissolved_iron_in_sea_water_due_to_grazing_of_phytoplankton",
+      "lexical": [
+        "mol m-3 s-1",
+        "mol m-3",
+        "W m-2"
+      ],
+      "qwen": [
+        "mol m-3 s-1",
+        "1",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "tendency_of_mole_concentration_of_particulate_organic_matter_expressed_as_carbon_in_sea_water_due_to_net_primary_production_by_algae",
+      "unit": "mol m-3 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_mole_concentration_of_particulate_organic_matter_expressed_as_carbon_in_sea_water_due_to_net_primary_production_by_algae",
+      "lexical": [
+        "mol m-3 s-1",
+        "mol m-3",
+        "kg m-3 s-1"
+      ],
+      "qwen": [
+        "mol m-3 s-1",
+        "kg m-2 s-1",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "tendency_of_mole_concentration_of_particulate_organic_matter_expressed_as_nitrogen_in_sea_water_due_to_gross_primary_production_by_diatoms",
+      "unit": "mol m-3 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_mole_concentration_of_particulate_organic_matter_expressed_as_nitrogen_in_sea_water_due_to_gross_primary_production_by_diatoms",
+      "lexical": [
+        "mol m-3 s-1",
+        "mol m-3",
+        "kg m-2 s-1"
+      ],
+      "qwen": [
+        "mol m-3 s-1",
+        "kg m-2 s-1",
+        "1"
+      ]
+    },
+    {
+      "name": "tendency_of_ocean_mole_content_of_dissolved_inorganic_iron",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_ocean_mole_content_of_dissolved_inorganic_iron",
+      "lexical": [
+        "mol m-2 s-1",
+        "mol m-2",
+        "mol m-3"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "kg m-2",
+        "mol m-3"
+      ]
+    },
+    {
+      "name": "tendency_of_ocean_mole_content_of_dissolved_inorganic_silicon",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_ocean_mole_content_of_dissolved_inorganic_silicon",
+      "lexical": [
+        "mol m-2 s-1",
+        "mol m-2",
+        "mol m-3"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "mol m-3",
+        "Pa"
+      ]
+    },
+    {
+      "name": "tendency_of_ocean_mole_content_of_dissolved_inorganic_silicon_due_to_runoff",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_ocean_mole_content_of_dissolved_inorganic_silicon_due_to_runoff",
+      "lexical": [
+        "mol m-2 s-1",
+        "mol m-2",
+        "W m-2"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "kg m-2 s-1",
+        "1e-3 s-1"
+      ]
+    },
+    {
+      "name": "tendency_of_ocean_mole_content_of_dissolved_organic_nitrogen_due_to_runoff",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_ocean_mole_content_of_dissolved_organic_nitrogen_due_to_runoff",
+      "lexical": [
+        "mol m-2 s-1",
+        "mol m-2",
+        "mol m-3"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "kg m-2 s-1",
+        "degree_C"
+      ]
+    },
+    {
+      "name": "tendency_of_ocean_mole_content_of_oxidized_nitrogen_compounds_expressed_as_nitrogen_due_to_deposition",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_ocean_mole_content_of_oxidized_nitrogen_compounds_expressed_as_nitrogen_due_to_deposition",
+      "lexical": [
+        "mol m-2 s-1",
+        "mol m-3",
+        "kg m-2 s-1"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "mol m-3 s-1",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "tendency_of_sea_ice_area_fraction_due_to_dynamics",
+      "unit": "s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_sea_ice_area_fraction_due_to_dynamics",
+      "lexical": [
+        "1",
+        "kg m-2 s-1",
+        "s-1"
+      ],
+      "qwen": [
+        "kg m-2 s-1",
+        "s-1",
+        "m s-1"
+      ]
+    },
+    {
+      "name": "tendency_of_sea_ice_area_fraction_due_to_ridging",
+      "unit": "s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#tendency_of_sea_ice_area_fraction_due_to_ridging",
+      "lexical": [
+        "1",
+        "kg m-2 s-1",
+        "s-1"
+      ],
+      "qwen": [
+        "1",
+        "s-1",
+        "kg m-2 s-1"
+      ]
+    },
+    {
+      "name": "thermosteric_change_in_mean_sea_level",
+      "unit": "m",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#thermosteric_change_in_mean_sea_level",
+      "lexical": [
+        "m",
+        "1",
+        "m year-1"
+      ],
+      "qwen": [
+        "m",
+        "Pa",
+        "m2 s"
+      ]
+    },
+    {
+      "name": "time_of_maximum_flood_depth",
+      "unit": "s",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#time_of_maximum_flood_depth",
+      "lexical": [
+        "m",
+        "W s m-2",
+        "degree"
+      ],
+      "qwen": [
+        "m",
+        "W s m-2",
+        "mol m-3 s-1"
+      ]
+    },
+    {
+      "name": "upward_sea_ice_basal_heat_flux",
+      "unit": "W m-2",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#upward_sea_ice_basal_heat_flux",
+      "lexical": [
+        "W m-2",
+        "m",
+        "W"
+      ],
+      "qwen": [
+        "W",
+        "kg m-2 s-1",
+        "1"
+      ]
+    },
+    {
+      "name": "upwelling_radiative_flux_per_unit_wavelength_in_air",
+      "unit": "W m-2 m-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#upwelling_radiative_flux_per_unit_wavelength_in_air",
+      "lexical": [
+        "W m-2 m-1",
+        "W m-2 m-1 sr-1",
+        "W m-2"
+      ],
+      "qwen": [
+        "W m-2 m-1",
+        "W m-2 m-1 sr-1",
+        "W m-2"
+      ]
+    },
+    {
+      "name": "vertical_component_of_ocean_xy_tracer_diffusivity",
+      "unit": "m2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#vertical_component_of_ocean_xy_tracer_diffusivity",
+      "lexical": [
+        "m2 s-1",
+        "mol m-2 s-1",
+        "m4 s-1"
+      ],
+      "qwen": [
+        "m2 s-1",
+        "1",
+        "m"
+      ]
+    },
+    {
+      "name": "virtual_mole_flux_of_dissolved_molecular_oxygen_into_sea_water",
+      "unit": "mol m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#virtual_mole_flux_of_dissolved_molecular_oxygen_into_sea_water",
+      "lexical": [
+        "mol m-2 s-1",
+        "kg m-2 s-1",
+        "mol m-3"
+      ],
+      "qwen": [
+        "mol m-2 s-1",
+        "W m-2",
+        "degree"
+      ]
+    },
+    {
+      "name": "virtual_salt_flux_into_sea_water_due_to_newtonian_relaxation",
+      "unit": "kg m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#virtual_salt_flux_into_sea_water_due_to_newtonian_relaxation",
+      "lexical": [
+        "kg m-2 s-1",
+        "W m-2",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "kg m-2 s-1",
+        "K",
+        "mol m-2 s-1"
+      ]
+    },
+    {
+      "name": "virtual_salt_flux_into_sea_water_from_rivers",
+      "unit": "kg m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#virtual_salt_flux_into_sea_water_from_rivers",
+      "lexical": [
+        "kg m-2 s-1",
+        "m3 s-1",
+        "mol m-3"
+      ],
+      "qwen": [
+        "kg m-2 s-1",
+        "m",
+        "s-1"
+      ]
+    },
+    {
+      "name": "volume_beam_attenuation_coefficient_of_radiative_flux_in_sea_water",
+      "unit": "m-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#volume_beam_attenuation_coefficient_of_radiative_flux_in_sea_water",
+      "lexical": [
+        "m-1",
+        "1",
+        "W m-2"
+      ],
+      "qwen": [
+        "m-1",
+        "K",
+        "kg m-3"
+      ]
+    },
+    {
+      "name": "volume_mixing_ratio_of_oxygen_at_stp_in_sea_water",
+      "unit": "1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#volume_mixing_ratio_of_oxygen_at_stp_in_sea_water",
+      "lexical": [
+        "1",
+        "m",
+        "m s-2"
+      ],
+      "qwen": [
+        "1",
+        "m-1",
+        "kg m-3"
+      ]
+    },
+    {
+      "name": "volume_scattering_function_of_radiative_flux_in_sea_water",
+      "unit": "m-1 sr-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#volume_scattering_function_of_radiative_flux_in_sea_water",
+      "lexical": [
+        "m-1",
+        "W m-2",
+        "W m-2 m-1"
+      ],
+      "qwen": [
+        "m-1",
+        "kg m-2 s-1",
+        "Hz"
+      ]
+    },
+    {
+      "name": "water_flux_into_sea_water_due_to_surface_drainage",
+      "unit": "kg m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#water_flux_into_sea_water_due_to_surface_drainage",
+      "lexical": [
+        "kg m-2 s-1",
+        "W m-2",
+        "mol m-3 s-1"
+      ],
+      "qwen": [
+        "kg m-2 s-1",
+        "W m-2",
+        "s"
+      ]
+    },
+    {
+      "name": "water_flux_into_sea_water_from_land_ice",
+      "unit": "kg m-2 s-1",
+      "url": "https://cfconventions.org/Data/cf-standard-names/96/build/cf-standard-name-table.html#water_flux_into_sea_water_from_land_ice",
+      "lexical": [
+        "kg m-2 s-1",
+        "W m-2",
+        "m2 s-3"
+      ],
+      "qwen": [
+        "kg m-2 s-1",
+        "m3 s-1",
+        "kg m-2"
+      ]
+    }
+  ],
+  "encoder": {
+    "id": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "width": 896,
+    "variant": "0.5",
+    "pooling": "mean",
+    "training_features_sha256": "0ad2fe9d95e28c8666d8260070bdd6d139d5fa294c0a18a68c1a90b6bfa40fd8"
+  },
+  "weights_sha256": "be85f5535d56c82d56bd1e5f066f392a291cb829b2f40ff0ff05d36cf5bb2f3b"
+}

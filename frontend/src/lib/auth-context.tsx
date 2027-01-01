@@ -1,7 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { apiPost, apiGet, setAuthToken, clearAuthToken, API_ENDPOINTS } from './api-config';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiPost, apiGet, setAuthToken, clearAuthToken, API_ENDPOINTS, APIError } from './api-config';
 
 interface User {
   id: number;
@@ -23,6 +24,7 @@ function enrichUser(user: User): User {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  sessionError: string | null;
   /** Convenience flags used across pages */
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -41,108 +43,128 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState<string | null>(null);
 
-  // Auth is enabled unless explicitly disabled. The old opt-IN gate
-  // (=== 'true') meant the stored token was never loaded on page refresh
-  // when the env var was unset — the UI looked logged-out (nav showed
-  // "Sign In") even though the session token was valid.
-  const authEnabled = process.env.NEXT_PUBLIC_ENABLE_AUTH !== 'false';
+  const client = useQueryClient();
+  const revision = useRef(0);
+  const accountId = useRef<number | null>(null);
 
-  // Load user on mount
+  // Public research queries survive account changes. Never clear tokens when
+  // invalidating a query or unmounting an account screen.
+  const publish = useCallback((next: User | null) => {
+    const id = next?.id ?? null;
+    if (accountId.current !== id) {
+      client.removeQueries({ queryKey: ['account'] });
+      accountId.current = id;
+    }
+    setSessionError(null);
+    setUser(next ? enrichUser(next) : null);
+  }, [client]);
+
+  const logout = useCallback(() => {
+    revision.current++;
+    clearAuthToken();
+    publish(null);
+    setLoading(false);
+  }, [publish]);
+
+  const refreshToken = useCallback(async () => {
+    const request = revision.current;
+    const refresh = localStorage.getItem('refresh_token');
+    if (!refresh) throw new Error('No refresh token available');
+    const current = () => revision.current === request && localStorage.getItem('refresh_token') === refresh;
+    try {
+      const response = await apiPost<{ access_token: string }>(
+        API_ENDPOINTS.AUTH.REFRESH, { refresh_token: refresh }
+      );
+      if (current()) setAuthToken(response.access_token);
+    } catch (error) {
+      if (current() && error instanceof APIError && error.status === 401) logout();
+      throw error;
+    }
+  }, [logout]);
+
   useEffect(() => {
-    if (!authEnabled) {
+    if (process.env.NEXT_PUBLIC_ENABLE_AUTH === 'false') {
       setLoading(false);
       return;
     }
 
-    const loadUser = async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
-
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
+    // Ignore outdated profile requests after sign-in, logout, tab changes or
+    // React's development remount. A temporary API outage must preserve storage.
+    const restore = async () => {
+      const request = ++revision.current;
+      setLoading(true);
+      publish(null);
+      let token = localStorage.getItem('access_token');
+      const current = () => revision.current === request && localStorage.getItem('access_token') === token;
       try {
-        const userData = await apiGet<User>(API_ENDPOINTS.AUTH.ME);
-        setUser(enrichUser(userData));
-      } catch (error) {
-        console.error('Failed to load user:', error);
-        clearAuthToken();
+        if (!token) return;
+        let profile: User;
+        try {
+          profile = await apiGet<User>(API_ENDPOINTS.AUTH.ME, { cache: 'no-store' });
+        } catch (error) {
+          if (!current()) return;
+          if (!(error instanceof APIError) || error.status !== 401) throw error;
+          if (!localStorage.getItem('refresh_token')) {
+            logout();
+            return;
+          }
+          await refreshToken();
+          if (revision.current !== request) return;
+          token = localStorage.getItem('access_token');
+          if (!token) return;
+          profile = await apiGet<User>(API_ENDPOINTS.AUTH.ME, { cache: 'no-store' });
+        }
+        if (current()) publish(profile);
+      } catch {
+        if (current()) setSessionError('We could not verify your saved session. Reload to retry or sign in again.');
       } finally {
-        setLoading(false);
+        if (revision.current === request) setLoading(false);
       }
     };
-
-    loadUser();
-  }, [authEnabled]);
+    const synchronize = (event: StorageEvent) => {
+      if (event.key === 'access_token' || event.key === null) void restore();
+    };
+    window.addEventListener('storage', synchronize);
+    void restore();
+    return () => {
+      revision.current++;
+      window.removeEventListener('storage', synchronize);
+    };
+  }, [logout, publish, refreshToken]);
 
   const login = async (email: string, password: string) => {
+    const request = ++revision.current;
     try {
-      // Login returns only tokens, not user
       const response = await apiPost<{ access_token: string; refresh_token: string }>(
-        API_ENDPOINTS.AUTH.LOGIN,
-        { email, password }
+        API_ENDPOINTS.AUTH.LOGIN, { email, password }
       );
-
+      // Validate the new identity before replacing an existing local session.
+      const profile = await apiGet<User>(API_ENDPOINTS.AUTH.ME, {
+        headers: { Authorization: `Bearer ${response.access_token}` },
+        cache: 'no-store',
+      });
+      if (request !== revision.current) throw new Error('The active session changed. Sign in again.');
+      localStorage.setItem('refresh_token', response.refresh_token);
       setAuthToken(response.access_token);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('refresh_token', response.refresh_token);
-      }
-
-      // Fetch user details after setting token
-      const userData = await apiGet<User>(API_ENDPOINTS.AUTH.ME);
-      setUser(enrichUser(userData));
-    } catch (error) {
-      console.error('Login failed:', error);
-      throw error;
+      publish(profile);
+    } finally {
+      if (request === revision.current) setLoading(false);
     }
   };
 
   const signup = async (email: string, password: string, fullName: string) => {
-    try {
-      // Signup returns only user, not tokens
-      await apiPost<User>(
-        API_ENDPOINTS.AUTH.SIGNUP,
-        { email, password, full_name: fullName }
-      );
-
-      // Login after successful signup to get tokens and set user
-      await login(email, password);
-    } catch (error) {
-      console.error('Signup failed:', error);
-      throw error;
-    }
-  };
-
-  const logout = () => {
-    clearAuthToken();
-    setUser(null);
-  };
-
-  const refreshToken = async () => {
-    try {
-      const refresh = typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
-      if (!refresh) {
-        throw new Error('No refresh token available');
-      }
-
-      const response = await apiPost<{ access_token: string }>(
-        API_ENDPOINTS.AUTH.REFRESH,
-        { refresh_token: refresh }
-      );
-
-      setAuthToken(response.access_token);
-    } catch (error) {
-      console.error('Token refresh failed:', error);
-      logout();
-      throw error;
-    }
+    const request = revision.current;
+    await apiPost<User>(API_ENDPOINTS.AUTH.SIGNUP, { email, password, full_name: fullName });
+    if (request !== revision.current) throw new Error('The active session changed. Sign in again.');
+    await login(email, password);
   };
 
   const value: AuthContextType = {
     user,
     loading,
+    sessionError,
     isAuthenticated: !!user,
     isLoading: loading,
     login,

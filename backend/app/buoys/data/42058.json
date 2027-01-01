@@ -1,0 +1,1443 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 8402,
+      "radius_m": 0.39325885,
+      "wave": {
+        "coefficients": [
+          -0.01322679485,
+          -0.118587449946,
+          -0.321604925532,
+          -0.007893034237,
+          0.082273884151,
+          0.007166955279,
+          0.104978461975,
+          0.028962723141,
+          -0.006175586766
+        ],
+        "train_n": 91519
+      },
+      "weather": {
+        "coefficients": [
+          -0.128438279774,
+          -0.276299568461,
+          -0.268177413058,
+          -0.040394643304,
+          0.045301100228,
+          0.000573265396,
+          0.091611772487,
+          0.023403438405,
+          0.001526246915,
+          0.282299831392,
+          0.018269912192,
+          0.071798923825,
+          0.047512718995,
+          0.006926699493,
+          -0.026135899058
+        ],
+        "train_n": 91434
+      }
+    },
+    "24": {
+      "calibration_n": 8378,
+      "radius_m": 0.58207652,
+      "wave": {
+        "coefficients": [
+          -0.026807291635,
+          -0.233190492447,
+          -0.327303987084,
+          -0.003517660057,
+          0.132133170808,
+          0.136530239719,
+          0.053722603185,
+          0.05715188222,
+          -0.012827564431
+        ],
+        "train_n": 91250
+      },
+      "weather": {
+        "coefficients": [
+          -0.173558445194,
+          -0.420538971067,
+          -0.248102983414,
+          -0.036215772279,
+          0.068896136651,
+          0.116391808054,
+          0.040244182014,
+          0.04782892583,
+          -0.001724020054,
+          0.372915055934,
+          -0.006762191509,
+          0.005563975511,
+          0.090381712463,
+          -0.047095999949,
+          -0.024789746541
+        ],
+        "train_n": 91166
+      }
+    },
+    "3": {
+      "calibration_n": 8420,
+      "radius_m": 0.18214072,
+      "wave": {
+        "coefficients": [
+          -0.003363546454,
+          -0.030658309572,
+          -0.317583646782,
+          -0.052948809904,
+          0.039662524873,
+          0.012339714158,
+          0.033063107704,
+          0.007571605473,
+          -0.001510027127
+        ],
+        "train_n": 91746
+      },
+      "weather": {
+        "coefficients": [
+          -0.063456458249,
+          -0.118677764858,
+          -0.284601826549,
+          -0.07640490861,
+          0.012817975203,
+          0.001833345543,
+          0.025661121361,
+          0.005883749914,
+          0.001706157245,
+          0.13699317023,
+          0.029118411187,
+          0.027086160949,
+          0.063898899362,
+          0.03301941737,
+          0.013903027753
+        ],
+        "train_n": 91661
+      }
+    },
+    "6": {
+      "calibration_n": 8414,
+      "radius_m": 0.26160915,
+      "wave": {
+        "coefficients": [
+          -0.006415156604,
+          -0.059419900027,
+          -0.325007981095,
+          -0.013786840888,
+          0.041826465977,
+          0.015366985768,
+          0.064603869456,
+          0.014561296965,
+          -0.003064368428
+        ],
+        "train_n": 91652
+      },
+      "weather": {
+        "coefficients": [
+          -0.092716856114,
+          -0.181314719283,
+          -0.279168089,
+          -0.044754036053,
+          0.003938855526,
+          0.002651689099,
+          0.053684617294,
+          0.01162895341,
+          0.001851071811,
+          0.198870483275,
+          0.034669877062,
+          0.048272389708,
+          0.079856323611,
+          0.030647202862,
+          -0.005940154501
+        ],
+        "train_n": 91567
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 0.381416,
+        "n": 611,
+        "persistence_mae_m": 0.340278
+      },
+      "coverage_pct": 89.01,
+      "gain_interval_m": [
+        0.01108,
+        0.02808
+      ],
+      "mae_m": 0.193058,
+      "n": 8591,
+      "persistence_mae_m": 0.212142,
+      "persistence_rmse_m": 0.278825,
+      "rmse_m": 0.255029,
+      "skill_pct": 8.996
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 0.597959,
+        "n": 612,
+        "persistence_mae_m": 0.514755
+      },
+      "coverage_pct": 90.1,
+      "gain_interval_m": [
+        0.01608,
+        0.05389
+      ],
+      "mae_m": 0.283901,
+      "n": 8579,
+      "persistence_mae_m": 0.318172,
+      "persistence_rmse_m": 0.408819,
+      "rmse_m": 0.366228,
+      "skill_pct": 10.771
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.174787,
+        "n": 612,
+        "persistence_mae_m": 0.178562
+      },
+      "coverage_pct": 86.97,
+      "gain_interval_m": [
+        0.00671,
+        0.01084
+      ],
+      "mae_m": 0.092398,
+      "n": 8608,
+      "persistence_mae_m": 0.101229,
+      "persistence_rmse_m": 0.136257,
+      "rmse_m": 0.125779,
+      "skill_pct": 8.724
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.241374,
+        "n": 613,
+        "persistence_mae_m": 0.227863
+      },
+      "coverage_pct": 88.5,
+      "gain_interval_m": [
+        0.01008,
+        0.01708
+      ],
+      "mae_m": 0.130104,
+      "n": 8600,
+      "persistence_mae_m": 0.143649,
+      "persistence_rmse_m": 0.191541,
+      "rmse_m": 0.174897,
+      "skill_pct": 9.429
+    }
+  },
+  "station": {
+    "first": "2005-09-01T00:00:00Z",
+    "hourly_rows": 122736,
+    "id": "42058",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 14.512,
+    "lon": -75.153,
+    "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+    "provider": "NOAA NDBC",
+    "raw_rows": 366910,
+    "source_bytes": 20623584,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=42058",
+    "wave_hours": 113327,
+    "wave_months": {
+      "2005": [],
+      "2006": [
+        4,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2007": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "2008": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2009": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "2011": [
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2013": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "2019": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "2021": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "2023": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2005": {
+      "duplicate_rows": 0,
+      "first": "2005-09-01T00:00:00Z",
+      "hourly_rows": 2911,
+      "hourly_sha256": "7809c00422fc6ab90a8c2308801f4b3d435e5247a08aac02173709b93a3f4fdb",
+      "id": "42058",
+      "last": "2005-12-31T23:00:00Z",
+      "lat": 14.98,
+      "lon": -74.99,
+      "name": "Central Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2911,
+          "missing": 0,
+          "valid": 2911
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 2911,
+          "valid": 0
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2910,
+          "missing": 1,
+          "valid": 2910
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 2911,
+          "valid": 0
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2911,
+          "missing": 0,
+          "valid": 2911
+        }
+      },
+      "raw_rows": 2911,
+      "schema": 1,
+      "source_bytes": 167016,
+      "source_sha256": "f0ae60967066cb3a78edf258dad827d3ef22263a9bb2745cc1f577818994e30a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2005.nc",
+      "wave_hours": 0,
+      "year": 2005
+    },
+    "2006": {
+      "duplicate_rows": 0,
+      "first": "2006-01-01T00:00:00Z",
+      "hourly_rows": 7367,
+      "hourly_sha256": "321706b02c0691b368c1d2e175674a25147234a4d5281da717cdedef0823fcd9",
+      "id": "42058",
+      "last": "2006-12-31T23:00:00Z",
+      "lat": 15.093,
+      "lon": -75.064,
+      "name": "Central Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7363,
+          "missing": 4,
+          "valid": 7363
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 3288,
+          "missing": 4079,
+          "valid": 3288
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7363,
+          "missing": 4,
+          "valid": 7363
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 3288,
+          "missing": 4079,
+          "valid": 3288
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7367,
+          "missing": 0,
+          "valid": 7367
+        }
+      },
+      "raw_rows": 7367,
+      "schema": 1,
+      "source_bytes": 416556,
+      "source_sha256": "d325e33d06cdd322a457f90d9ced2d7f0674fe60478ac8493ef795626fd4e5f1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2006.nc",
+      "wave_hours": 3288,
+      "year": 2006
+    },
+    "2007": {
+      "duplicate_rows": 0,
+      "first": "2007-01-01T00:00:00Z",
+      "hourly_rows": 2597,
+      "hourly_sha256": "9467489c7a86d1baab0e03e58e8176c29bc64468a734247f3006d3d9ebdcd146",
+      "id": "42058",
+      "last": "2007-05-21T09:00:00Z",
+      "lat": 15.093,
+      "lon": -75.064,
+      "name": "Central Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2593,
+          "missing": 4,
+          "valid": 2593
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 2532,
+          "missing": 64,
+          "valid": 2532
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2593,
+          "missing": 4,
+          "valid": 2593
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2533,
+          "missing": 64,
+          "valid": 2533
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2597,
+          "missing": 0,
+          "valid": 2597
+        }
+      },
+      "raw_rows": 2597,
+      "schema": 1,
+      "source_bytes": 149436,
+      "source_sha256": "f2ef07b929a0c8c99e153b053001a4f3b5da260edc5a601bee897a5e6e91cd38",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2007.nc",
+      "wave_hours": 2533,
+      "year": 2007
+    },
+    "2008": {
+      "duplicate_rows": 0,
+      "first": "2008-05-03T01:00:00Z",
+      "hourly_rows": 5830,
+      "hourly_sha256": "756e855526712c99fa257501d2cadb8747b0b335695fc771954b1935a9928b4f",
+      "id": "42058",
+      "last": "2008-12-31T22:00:00Z",
+      "lat": 14.923,
+      "lon": -74.918,
+      "name": "Central Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5808,
+          "missing": 22,
+          "valid": 5808
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5810,
+          "missing": 20,
+          "valid": 5810
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5829,
+          "missing": 1,
+          "valid": 5829
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5810,
+          "missing": 20,
+          "valid": 5810
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5830,
+          "missing": 0,
+          "valid": 5830
+        }
+      },
+      "raw_rows": 5830,
+      "schema": 1,
+      "source_bytes": 330484,
+      "source_sha256": "9a62d7f0163d458c39f4c34ed820d5acb9b0eeb03f4c5514e3baeb8ff114ffd4",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2008.nc",
+      "wave_hours": 5810,
+      "year": 2008
+    },
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-01-01T00:00:00Z",
+      "hourly_rows": 7587,
+      "hourly_sha256": "74c9bde03eeb4713e9fd42df5a0a402c1b88a8e40bc5694b039d09a25acd0e6b",
+      "id": "42058",
+      "last": "2009-11-13T12:00:00Z",
+      "lat": 14.923,
+      "lon": -74.918,
+      "name": "Central Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7587,
+          "missing": 1,
+          "valid": 7587
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7269,
+          "missing": 319,
+          "valid": 7269
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7587,
+          "missing": 1,
+          "valid": 7587
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7269,
+          "missing": 319,
+          "valid": 7269
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7587,
+          "missing": 1,
+          "valid": 7587
+        }
+      },
+      "raw_rows": 7589,
+      "schema": 1,
+      "source_bytes": 428988,
+      "source_sha256": "eb4234086571587140622e8b66a00ca2e1340b59f91ffc69b50f74c931151d0c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2009.nc",
+      "wave_hours": 7269,
+      "year": 2009
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-05-18T17:00:00Z",
+      "hourly_rows": 4039,
+      "hourly_sha256": "a5e0d6b64df12541bdf1ab60fb28af74dbd1b9875363ad0c18b46cdf0cf0d320",
+      "id": "42058",
+      "last": "2011-12-31T22:00:00Z",
+      "lat": 15.093,
+      "lon": -75.064,
+      "name": "Central Caribbean",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4039,
+          "missing": 0,
+          "valid": 4039
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 3989,
+          "missing": 50,
+          "valid": 3989
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4038,
+          "missing": 1,
+          "valid": 4038
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4038,
+          "missing": 1,
+          "valid": 4038
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 4039,
+          "missing": 0,
+          "valid": 4039
+        }
+      },
+      "raw_rows": 4039,
+      "schema": 1,
+      "source_bytes": 230188,
+      "source_sha256": "f8e1cbef9d77359016790bb65ac52058e58aafec037f2e05bb5d5dfb0946a812",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2011.nc",
+      "wave_hours": 4038,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 8600,
+      "hourly_sha256": "55eebceeb1052dfb627a82d32dec46f8d828aa72d053c850192de42bb8744f4d",
+      "id": "42058",
+      "last": "2012-12-31T22:00:00Z",
+      "lat": 14.923,
+      "lon": -74.918,
+      "name": "Central Caribbean",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8504,
+          "missing": 107,
+          "valid": 8504
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7912,
+          "missing": 699,
+          "valid": 7912
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8467,
+          "missing": 144,
+          "valid": 8467
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7912,
+          "missing": 699,
+          "valid": 7912
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8597,
+          "missing": 14,
+          "valid": 8597
+        }
+      },
+      "raw_rows": 8612,
+      "schema": 1,
+      "source_bytes": 486276,
+      "source_sha256": "7a86e7019883dc8ec1e116283824aac06fda99a557126821af11a0651b9d6191",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2012.nc",
+      "wave_hours": 7912,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-01-01T01:00:00Z",
+      "hourly_rows": 7327,
+      "hourly_sha256": "a33914b066eb40fbfbddda068e2a539feb790a3dd18037f42b839d21da191a7a",
+      "id": "42058",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 14.923,
+      "lon": -74.918,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7154,
+          "missing": 196,
+          "valid": 7154
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6435,
+          "missing": 915,
+          "valid": 6435
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7104,
+          "missing": 246,
+          "valid": 7104
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6435,
+          "missing": 915,
+          "valid": 6435
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7314,
+          "missing": 35,
+          "valid": 7314
+        }
+      },
+      "raw_rows": 7350,
+      "schema": 1,
+      "source_bytes": 415636,
+      "source_sha256": "134bc5a8abb1fc77499fd2e9243c65ff66583297f3cb5b258809cd09ea264b3e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2013.nc",
+      "wave_hours": 6435,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8721,
+      "hourly_sha256": "e740191e7643e8f98ba37ea4ef09c1eba5b2e932f99e2a9f4b18eb0004f37c49",
+      "id": "42058",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 14.923,
+      "lon": -74.918,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8721,
+          "missing": 0,
+          "valid": 8721
+        }
+      },
+      "raw_rows": 8722,
+      "schema": 1,
+      "source_bytes": 492636,
+      "source_sha256": "01af531a038da3b82bc85a6719baeedcdab9b598cb2c667e12341d172b21e78c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2014.nc",
+      "wave_hours": 8721,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8733,
+      "hourly_sha256": "5dbaa019e3a48471faa3a7290e7cb87e544b5fed5ac987bd335f1cd5346f4438",
+      "id": "42058",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 14.923,
+      "lon": -74.918,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8732,
+          "missing": 1,
+          "valid": 8732
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8732,
+          "missing": 1,
+          "valid": 8732
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8733,
+          "missing": 0,
+          "valid": 8733
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8732,
+          "missing": 1,
+          "valid": 8732
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8733,
+          "missing": 0,
+          "valid": 8733
+        }
+      },
+      "raw_rows": 8734,
+      "schema": 1,
+      "source_bytes": 493140,
+      "source_sha256": "8741916446c2edd170ca14efa24d56a6c81747fc86587788dd1e675a26fa7ca3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2015.nc",
+      "wave_hours": 8732,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8704,
+      "hourly_sha256": "1b0138b2cfb484b64e338dab35b63cf2597d331d8e7f067257835981ec1ed745",
+      "id": "42058",
+      "last": "2016-12-31T22:00:00Z",
+      "lat": 14.923,
+      "lon": -74.918,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 0,
+          "valid": 8704
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 0,
+          "valid": 8704
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 0,
+          "valid": 8704
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 0,
+          "valid": 8704
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8704,
+          "missing": 0,
+          "valid": 8704
+        }
+      },
+      "raw_rows": 8705,
+      "schema": 1,
+      "source_bytes": 491516,
+      "source_sha256": "8dab3a4e52b85a668bf9a503e5d69d45a21c89f422f4bbe3ca5fb8c5f0e6fd98",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2016.nc",
+      "wave_hours": 8704,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8475,
+      "hourly_sha256": "9b23b2995966f5e876dd8de6f7717ee329a3b53e74300f75135793520e166a22",
+      "id": "42058",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 14.389,
+      "lon": -74.803,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8471,
+          "missing": 33,
+          "valid": 43730
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8457,
+          "missing": 35306,
+          "valid": 8457
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8475,
+          "missing": 241,
+          "valid": 43522
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8457,
+          "missing": 35306,
+          "valid": 8457
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8475,
+          "missing": 9,
+          "valid": 43754
+        }
+      },
+      "raw_rows": 43764,
+      "schema": 1,
+      "source_bytes": 2454820,
+      "source_sha256": "17e04c52da1fe830053165f6459e816e9b66bf0f6db5dee5c1b990635cfd80a8",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2017.nc",
+      "wave_hours": 8457,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 3894,
+      "hourly_sha256": "1883ee3297256ff25f4a53334275bcaafdeda3f252c42b6342207fbcebc32b63",
+      "id": "42058",
+      "last": "2018-06-12T05:00:00Z",
+      "lat": 14.844,
+      "lon": -75.061,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 3894,
+          "missing": 3,
+          "valid": 23339
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 3885,
+          "missing": 19457,
+          "valid": 3885
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 3894,
+          "missing": 102,
+          "valid": 23240
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 3885,
+          "missing": 19457,
+          "valid": 3885
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 3894,
+          "missing": 8,
+          "valid": 23334
+        }
+      },
+      "raw_rows": 23342,
+      "schema": 1,
+      "source_bytes": 1311188,
+      "source_sha256": "55216117b222af41a4c98113dbfe7bd0320ea59e8454c5ae3de64e726985ccfb",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2018.nc",
+      "wave_hours": 3885,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-04-03T14:00:00Z",
+      "hourly_rows": 6522,
+      "hourly_sha256": "ee7c7735f1a9d775195f20be9b81c8fe66350e35da35c91efd49922f29667b9e",
+      "id": "42058",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 14.389,
+      "lon": -74.803,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6510,
+          "missing": 29,
+          "valid": 38914
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6425,
+          "missing": 32518,
+          "valid": 6425
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6507,
+          "missing": 223,
+          "valid": 38720
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6425,
+          "missing": 32518,
+          "valid": 6425
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6510,
+          "missing": 43,
+          "valid": 38900
+        }
+      },
+      "raw_rows": 38943,
+      "schema": 1,
+      "source_bytes": 2184844,
+      "source_sha256": "856c847df3d6248173275b6200d11c471e29808817a92b10dc4937395bd96beb",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2019.nc",
+      "wave_hours": 6425,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 4506,
+      "hourly_sha256": "cc8a95ae3dfe82d8e7cc0d8abf9fe028ae9fa1ad8714e31797b612c48b927fa1",
+      "id": "42058",
+      "last": "2020-07-06T17:00:00Z",
+      "lat": 14.389,
+      "lon": -74.803,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 4505,
+          "missing": 21,
+          "valid": 26942
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 4452,
+          "missing": 22511,
+          "valid": 4452
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4505,
+          "missing": 197,
+          "valid": 26766
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 4452,
+          "missing": 22511,
+          "valid": 4452
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 4505,
+          "missing": 25,
+          "valid": 26938
+        }
+      },
+      "raw_rows": 26963,
+      "schema": 1,
+      "source_bytes": 1513964,
+      "source_sha256": "f6781e9dd370f8ba8314a53aef3910e31c16265db12ddb7f57ecfda9a007b577",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2020.nc",
+      "wave_hours": 4452,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-05-07T08:00:00Z",
+      "hourly_rows": 3367,
+      "hourly_sha256": "b6fdca17d186659c7ecbb33fa7c10756672a46beaba2204a1883cedac4d8c054",
+      "id": "42058",
+      "last": "2021-09-24T15:00:00Z",
+      "lat": 14.394,
+      "lon": -74.816,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 3352,
+          "missing": 91,
+          "valid": 20072
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 3137,
+          "missing": 17026,
+          "valid": 3137
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 3312,
+          "missing": 331,
+          "valid": 19832
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 3137,
+          "missing": 17026,
+          "valid": 3137
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 3364,
+          "missing": 28,
+          "valid": 20135
+        }
+      },
+      "raw_rows": 20163,
+      "schema": 1,
+      "source_bytes": 1133164,
+      "source_sha256": "f21c71a114b999b68b691333c11fc2be0f4cba66596fc21710f3b75e468ff7ff",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2021.nc",
+      "wave_hours": 3137,
+      "year": 2021
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-04-13T20:00:00Z",
+      "hourly_rows": 6291,
+      "hourly_sha256": "94ecfb88a384c41a08be8fcf4f7d92b48de00d3452cb362e73c22306f87be772",
+      "id": "42058",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 14.844,
+      "lon": -75.061,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6291,
+          "missing": 48,
+          "valid": 37664
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6289,
+          "missing": 25161,
+          "valid": 12551
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6291,
+          "missing": 222,
+          "valid": 37490
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6289,
+          "missing": 25161,
+          "valid": 12551
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6291,
+          "missing": 9,
+          "valid": 37703
+        }
+      },
+      "raw_rows": 37712,
+      "schema": 1,
+      "source_bytes": 2115908,
+      "source_sha256": "e8116861671afb01d5be79622bae9831f16891724c5385b48158411e385ff406",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2023.nc",
+      "wave_hours": 6289,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 8509,
+      "hourly_sha256": "96372524f0e483e6cfc6d612e3cbffa0a8f2b0473dfdfcaf826aa3a8adaf27de",
+      "id": "42058",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 14.844,
+      "lon": -75.061,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8509,
+          "missing": 15,
+          "valid": 51034
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8503,
+          "missing": 34158,
+          "valid": 16891
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8509,
+          "missing": 276,
+          "valid": 50773
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8504,
+          "missing": 34148,
+          "valid": 16901
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8509,
+          "missing": 35,
+          "valid": 51014
+        }
+      },
+      "raw_rows": 51049,
+      "schema": 1,
+      "source_bytes": 2862780,
+      "source_sha256": "2825245d4fb784b29417ba54d8ee734676ecf61ee2012de0526e78dd3e533846",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2024.nc",
+      "wave_hours": 8504,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8756,
+      "hourly_sha256": "9fa299058377939265a0918c67666a28bc1f61f4527bf5b7d8218761e7ccf65b",
+      "id": "42058",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 14.512,
+      "lon": -75.153,
+      "name": "Central Caribbean - 210 NM SSE of Kingston, Jamaica",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8756,
+          "missing": 26,
+          "valid": 52492
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8735,
+          "missing": 35083,
+          "valid": 17435
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8756,
+          "missing": 296,
+          "valid": 52222
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8736,
+          "missing": 35077,
+          "valid": 17441
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8756,
+          "missing": 37,
+          "valid": 52481
+        }
+      },
+      "raw_rows": 52518,
+      "schema": 1,
+      "source_bytes": 2945044,
+      "source_sha256": "a5673e9f7825c7d489ab422831103416fc44b919d0f45b70f8a43df12d7532b1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/42058/42058h2025.nc",
+      "wave_hours": 8736,
+      "year": 2025
+    }
+  }
+}

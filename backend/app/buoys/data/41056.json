@@ -1,0 +1,1094 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 6863,
+      "radius_m": 0.29277914,
+      "wave": {
+        "coefficients": [
+          -0.244542554014,
+          -0.245438675142,
+          -0.246011921229,
+          -0.034964304766,
+          -0.011389451014,
+          -0.047806971534,
+          0.110088826314,
+          0.022203529685,
+          0.049075510823
+        ],
+        "train_n": 60340
+      },
+      "weather": {
+        "coefficients": [
+          -0.249635378843,
+          -0.269125639987,
+          -0.251967561979,
+          -0.056005695751,
+          -0.010448474718,
+          -0.040758071834,
+          0.115803024401,
+          0.018765604106,
+          0.051969174231,
+          0.013995060194,
+          -0.086908580922,
+          0.071092496167,
+          -0.019141081713,
+          0.007788285917,
+          -0.007806294696
+        ],
+        "train_n": 57302
+      }
+    },
+    "24": {
+      "calibration_n": 6841,
+      "radius_m": 0.3911357,
+      "wave": {
+        "coefficients": [
+          -0.439795836562,
+          -0.441439215442,
+          -0.223061128701,
+          -0.056193130225,
+          0.020592311232,
+          0.058892508241,
+          0.096152837988,
+          0.038753826895,
+          0.087249115306
+        ],
+        "train_n": 60106
+      },
+      "weather": {
+        "coefficients": [
+          -0.436730558812,
+          -0.453187482815,
+          -0.218526801752,
+          -0.075585667593,
+          0.009679309383,
+          0.053077500236,
+          0.105727797189,
+          0.03592434104,
+          0.095031913481,
+          -0.00996177848,
+          -0.101029847742,
+          0.047077492701,
+          0.025154716271,
+          -0.014489222873,
+          0.005500672026
+        ],
+        "train_n": 57096
+      }
+    },
+    "3": {
+      "calibration_n": 6885,
+      "radius_m": 0.15896715,
+      "wave": {
+        "coefficients": [
+          -0.067333393255,
+          -0.0679500826,
+          -0.272698460315,
+          -0.059160651594,
+          -0.006546268225,
+          0.001351891883,
+          0.023127201422,
+          0.005791622377,
+          0.013411429221
+        ],
+        "train_n": 60610
+      },
+      "weather": {
+        "coefficients": [
+          -0.087862041983,
+          -0.103414547158,
+          -0.27108367991,
+          -0.089804742464,
+          -0.01402018633,
+          -0.00628618041,
+          0.023436602109,
+          0.005039189039,
+          0.014845447484,
+          0.092003289003,
+          0.054571010774,
+          0.089601943898,
+          0.013281289198,
+          0.010751466178,
+          0.003202198354
+        ],
+        "train_n": 57557
+      }
+    },
+    "6": {
+      "calibration_n": 6875,
+      "radius_m": 0.21151732,
+      "wave": {
+        "coefficients": [
+          -0.129780736857,
+          -0.13052991937,
+          -0.251334229998,
+          -0.046922066635,
+          -0.01452345843,
+          -0.018742347856,
+          0.058271034079,
+          0.011640930273,
+          0.026154708874
+        ],
+        "train_n": 60512
+      },
+      "weather": {
+        "coefficients": [
+          -0.145189100351,
+          -0.163135226011,
+          -0.254606898645,
+          -0.07330944309,
+          -0.01885723878,
+          -0.017856499478,
+          0.059256972037,
+          0.009779398252,
+          0.027049425186,
+          0.062489940011,
+          -0.003710748229,
+          0.09367266443,
+          -0.00266722702,
+          0.013659941618,
+          0.003935325406
+        ],
+        "train_n": 57462
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 90.36,
+      "gain_interval_m": [
+        0.00175,
+        0.00917
+      ],
+      "mae_m": 0.141995,
+      "n": 8008,
+      "persistence_mae_m": 0.147355,
+      "persistence_rmse_m": 0.205868,
+      "rmse_m": 0.192136,
+      "skill_pct": 3.637
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 90.55,
+      "gain_interval_m": [
+        0.0096,
+        0.02814
+      ],
+      "mae_m": 0.184387,
+      "n": 7972,
+      "persistence_mae_m": 0.202852,
+      "persistence_rmse_m": 0.281766,
+      "rmse_m": 0.24837,
+      "skill_pct": 9.103
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 89.01,
+      "gain_interval_m": [
+        -0.00348,
+        -0.00123
+      ],
+      "mae_m": 0.078027,
+      "n": 8035,
+      "persistence_mae_m": 0.075603,
+      "persistence_rmse_m": 0.10938,
+      "rmse_m": 0.10593,
+      "skill_pct": -3.206
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": null,
+        "n": 0,
+        "persistence_mae_m": null
+      },
+      "coverage_pct": 89.4,
+      "gain_interval_m": [
+        -0.00181,
+        0.00182
+      ],
+      "mae_m": 0.105327,
+      "n": 8026,
+      "persistence_mae_m": 0.105338,
+      "persistence_rmse_m": 0.149817,
+      "rmse_m": 0.143294,
+      "skill_pct": 0.01
+    }
+  },
+  "station": {
+    "first": "2013-10-01T00:00:00Z",
+    "hourly_rows": 99706,
+    "id": "41056",
+    "last": "2025-12-31T23:00:00Z",
+    "lat": 18.261,
+    "lon": -65.464,
+    "name": "Vieques Island, PR",
+    "provider": "CARICOOS via NOAA NDBC",
+    "raw_rows": 554762,
+    "source_bytes": 31118892,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41056",
+    "wave_hours": 87317,
+    "wave_months": {
+      "2013": [
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "2019": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2023": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "years": [
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-10-01T00:00:00Z",
+      "hourly_rows": 2202,
+      "hourly_sha256": "1e908cee8a4f5c66134a6a1df5b61f14c60fa58e7e24272a138e95a6a90d4f9b",
+      "id": "41056",
+      "last": "2013-12-31T23:00:00Z",
+      "lat": 18.26,
+      "lon": -65.458,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2202,
+          "missing": 12,
+          "valid": 12482
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2174,
+          "missing": 10320,
+          "valid": 2174
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2199,
+          "missing": 10295,
+          "valid": 2199
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2174,
+          "missing": 10320,
+          "valid": 2174
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2202,
+          "missing": 6,
+          "valid": 12488
+        }
+      },
+      "raw_rows": 12494,
+      "schema": 1,
+      "source_bytes": 703668,
+      "source_sha256": "c6a741c46e41edfefd6b1602be76317dad4f7d8fa87ea0c17869114f67e26600",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2013.nc",
+      "wave_hours": 2174,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8370,
+      "hourly_sha256": "1b4f3061f9b34175414b039806e547dd01e4f8415a31d8c04e927ddfc888a51f",
+      "id": "41056",
+      "last": "2014-12-31T23:00:00Z",
+      "lat": 18.259,
+      "lon": -65.457,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8370,
+          "missing": 27,
+          "valid": 39554
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7515,
+          "missing": 32066,
+          "valid": 7515
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8366,
+          "missing": 31215,
+          "valid": 8366
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7515,
+          "missing": 32066,
+          "valid": 7515
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8370,
+          "missing": 18,
+          "valid": 39563
+        }
+      },
+      "raw_rows": 39581,
+      "schema": 1,
+      "source_bytes": 2220708,
+      "source_sha256": "f6630f71df8dd628bc3ff753e625b46ac57c1829385564425b686c204f9e49c9",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2014.nc",
+      "wave_hours": 7515,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8425,
+      "hourly_sha256": "49030791481e079d1c00970311208439ffc70814b4f20ce32c68bbf08461d578",
+      "id": "41056",
+      "last": "2015-12-31T23:00:00Z",
+      "lat": 18.259,
+      "lon": -65.457,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8425,
+          "missing": 99,
+          "valid": 47118
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8117,
+          "missing": 39100,
+          "valid": 8117
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8419,
+          "missing": 38798,
+          "valid": 8419
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8117,
+          "missing": 39100,
+          "valid": 8117
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8425,
+          "missing": 59,
+          "valid": 47158
+        }
+      },
+      "raw_rows": 47217,
+      "schema": 1,
+      "source_bytes": 2648156,
+      "source_sha256": "4f380a114db43e1139a7eaa86f8703eeafde22576a3e4e2040c3b704253118a3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2015.nc",
+      "wave_hours": 8117,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8255,
+      "hourly_sha256": "5ce06d40b6e4d93e057e005704dfe6821689f4802b01bffdfb3e6fdc242d56d6",
+      "id": "41056",
+      "last": "2016-12-31T23:00:00Z",
+      "lat": 18.259,
+      "lon": -65.457,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8253,
+          "missing": 140,
+          "valid": 47770
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6589,
+          "missing": 41320,
+          "valid": 6590
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8242,
+          "missing": 39667,
+          "valid": 8243
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6589,
+          "missing": 41320,
+          "valid": 6590
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8254,
+          "missing": 93,
+          "valid": 47817
+        }
+      },
+      "raw_rows": 47910,
+      "schema": 1,
+      "source_bytes": 2686964,
+      "source_sha256": "226bf3eab26a52c3632a2edcb5414910d2887ceb32701326f007657cd3747420",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2016.nc",
+      "wave_hours": 6589,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8351,
+      "hourly_sha256": "b318227c25c85ec7a90d1df2964821ca71db8c172bc4761a3f0633303de1a151",
+      "id": "41056",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8351,
+          "missing": 1161,
+          "valid": 45338
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7961,
+          "missing": 38538,
+          "valid": 7961
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 4208,
+          "missing": 42291,
+          "valid": 4208
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7961,
+          "missing": 38538,
+          "valid": 7961
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8350,
+          "missing": 66,
+          "valid": 46433
+        }
+      },
+      "raw_rows": 46499,
+      "schema": 1,
+      "source_bytes": 2607948,
+      "source_sha256": "5183823886e6fc42835e1948eaac96633cb5050d1a3a77a6b621c59d87d77a97",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2017.nc",
+      "wave_hours": 7961,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 8068,
+      "hourly_sha256": "3bb2410ce49fa3bb0b06ef07ff1a34e67c527e149ca9a8c98ea60b2e69506fcf",
+      "id": "41056",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8067,
+          "missing": 190,
+          "valid": 46622
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5047,
+          "missing": 41765,
+          "valid": 5047
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5290,
+          "missing": 41522,
+          "valid": 5290
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5047,
+          "missing": 41765,
+          "valid": 5047
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8067,
+          "missing": 136,
+          "valid": 46676
+        }
+      },
+      "raw_rows": 46812,
+      "schema": 1,
+      "source_bytes": 2625476,
+      "source_sha256": "49729008a84f430f400cc4c8873b9287d4780ec2978ef34b1621e54b5fa52ba4",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2018.nc",
+      "wave_hours": 5047,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8556,
+      "hourly_sha256": "169aefebf9e30f8f02513cb4e7708493e9a84a5cc818fad5df7d85584cb4114e",
+      "id": "41056",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8532,
+          "missing": 181,
+          "valid": 50996
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 3115,
+          "missing": 48062,
+          "valid": 3115
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8547,
+          "missing": 42630,
+          "valid": 8547
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 3115,
+          "missing": 48062,
+          "valid": 3115
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8556,
+          "missing": 16,
+          "valid": 51161
+        }
+      },
+      "raw_rows": 51177,
+      "schema": 1,
+      "source_bytes": 2869916,
+      "source_sha256": "187cc4d85e78266d257f98ce3a24030d27253370ca2b7c196fcc5f744fcd9801",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2019.nc",
+      "wave_hours": 3115,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8773,
+      "hourly_sha256": "67ea3f3a8458635e3bd9101950214c34316acc19267145c655c1b1d7c534a5f8",
+      "id": "41056",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8765,
+          "missing": 109,
+          "valid": 52377
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8715,
+          "missing": 43771,
+          "valid": 8715
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8769,
+          "missing": 43717,
+          "valid": 8769
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8713,
+          "missing": 43773,
+          "valid": 8713
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8773,
+          "missing": 25,
+          "valid": 52461
+        }
+      },
+      "raw_rows": 52486,
+      "schema": 1,
+      "source_bytes": 2943220,
+      "source_sha256": "6aa5eb820fd8bed5ad61ae1ab35b81de59a8e6c34023e54250769212b86e2e77",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2020.nc",
+      "wave_hours": 8713,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8696,
+      "hourly_sha256": "45bd56090dc36b2aca930f2a32332afedbc565c41f51fc20be99a072909e5b67",
+      "id": "41056",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5549,
+          "missing": 18776,
+          "valid": 32788
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8408,
+          "missing": 43155,
+          "valid": 8409
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8551,
+          "missing": 43012,
+          "valid": 8552
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8546,
+          "missing": 43017,
+          "valid": 8547
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8696,
+          "missing": 97,
+          "valid": 51467
+        }
+      },
+      "raw_rows": 51564,
+      "schema": 1,
+      "source_bytes": 2891588,
+      "source_sha256": "c1f88b223743d2c2b4097340d630f20ff38e92d116ff9a485cf082522bd1352a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2021.nc",
+      "wave_hours": 8546,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 7121,
+      "hourly_sha256": "c09ba41af26f9089b53a701a4bdad0e20ac0198ac23e6d4baaad481b9ea6df54",
+      "id": "41056",
+      "last": "2022-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6996,
+          "missing": 797,
+          "valid": 41221
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7035,
+          "missing": 34982,
+          "valid": 7036
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7111,
+          "missing": 34906,
+          "valid": 7112
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7036,
+          "missing": 34981,
+          "valid": 7037
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7121,
+          "missing": 51,
+          "valid": 41967
+        }
+      },
+      "raw_rows": 42018,
+      "schema": 1,
+      "source_bytes": 2357012,
+      "source_sha256": "e62c3dce95670ee5b55b47cde7ae2de96f95fe78f60094376523adc993c20a11",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2022.nc",
+      "wave_hours": 7036,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-01-01T00:00:00Z",
+      "hourly_rows": 7020,
+      "hourly_sha256": "e93b8212befee9930cf92a63439207a79d886fafbbb6f9145f711d9098b49afa",
+      "id": "41056",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6755,
+          "missing": 380,
+          "valid": 31216
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6883,
+          "missing": 24713,
+          "valid": 6883
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6292,
+          "missing": 25304,
+          "valid": 6292
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6767,
+          "missing": 24829,
+          "valid": 6767
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6777,
+          "missing": 352,
+          "valid": 31244
+        }
+      },
+      "raw_rows": 31596,
+      "schema": 1,
+      "source_bytes": 1773380,
+      "source_sha256": "1ac791d6d2cb9f3420358aa3903772a87889de249ab13e7a035a474beb9d3699",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2023.nc",
+      "wave_hours": 6767,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T06:00:00Z",
+      "hourly_rows": 7530,
+      "hourly_sha256": "f651e4ffe80701e37115916df19fe6c78360a86ac95994858f1cd27a54cabd33",
+      "id": "41056",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7462,
+          "missing": 120,
+          "valid": 43552
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7459,
+          "missing": 36212,
+          "valid": 7460
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6779,
+          "missing": 36892,
+          "valid": 6780
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7424,
+          "missing": 36247,
+          "valid": 7425
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7462,
+          "missing": 105,
+          "valid": 43567
+        }
+      },
+      "raw_rows": 43672,
+      "schema": 1,
+      "source_bytes": 2449636,
+      "source_sha256": "445165eb0dcf8406641eb1687572a3cede9d008ff63d6215eb34b073dec44a8b",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2024.nc",
+      "wave_hours": 7424,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 8339,
+      "hourly_sha256": "df71ea7e74a13b909637ef9ef5798eda0f47788ebd9baf35ab8f29239306162b",
+      "id": "41056",
+      "last": "2025-12-31T23:00:00Z",
+      "lat": 18.261,
+      "lon": -65.464,
+      "name": "Vieques Island, PR",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8338,
+          "missing": 32,
+          "valid": 41704
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8313,
+          "missing": 33423,
+          "valid": 8313
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 330,
+          "missing": 41406,
+          "valid": 330
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8313,
+          "missing": 33423,
+          "valid": 8313
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8339,
+          "missing": 5,
+          "valid": 41731
+        }
+      },
+      "raw_rows": 41736,
+      "schema": 1,
+      "source_bytes": 2341220,
+      "source_sha256": "2c52e0de4c202b234d894b7534e7960b5a9d6a4a8a444bd487d4662d912c6195",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41056/41056h2025.nc",
+      "wave_hours": 8313,
+      "year": 2025
+    }
+  }
+}

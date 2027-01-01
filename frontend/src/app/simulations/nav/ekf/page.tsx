@@ -3,45 +3,40 @@
 import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import Plot from '@/components/PlotlyChart';
-import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { SIMULATION_API, apiPost, handleAPIError } from '@/lib/api-config';
 import { adaptFullFusion } from '@/lib/sim-adapters';
 
 export default function EKFFusionPage() {
   const [useDVL, setUseDVL] = useState(true);
   const [useLBL, setUseLBL] = useState(true);
-  const [processNoise, setProcessNoise] = useState(0.01);
-  const [simulationData, setSimulationData] = useState<any>(null);
+  const [processNoise, setProcessNoise] = useState(0.5);
+  const [simulationData, setSimulationData] = useState<ReturnType<typeof adaptFullFusion> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const clearResults = () => {
+    setSimulationData(null);
+    setError(null);
+  };
 
   const runSimulation = async () => {
+    clearResults();
     setIsLoading(true);
     try {
-      // Run the REAL backend 15-state EKF (IMU + DVL + LBL + pressure
-      // fusion). Toggles map to sensor update rates: a huge divisor
-      // effectively disables that sensor's updates.
+      // The demo uses fewer than a million steps. A larger divisor skips updates.
       const response = await apiPost(SIMULATION_API.EKF_FUSION, {
         trajectory: { dt: 1.0 },
         seed: 42,
         dvl_rate_divisor: useDVL ? 2 : 1000000,
         lbl_rate_divisor: useLBL ? 2 : 1000000,
-        // Slider maps to the EKF's position process noise (m); higher values
-        // let absolute fixes dominate, lower values trust dead reckoning.
-        position_noise: Math.max(processNoise * 50, 0.05),
+        position_noise: processNoise,
       });
-
-      const adapted = adaptFullFusion(response);
-      setSimulationData({
-        ...adapted,
-        sensors_used: { ins: true, dvl: useDVL, lbl: useLBL },
-      });
-    } catch (error) {
-      console.error('Error running simulation:', error);
-      alert('Error running simulation. Make sure the backend is running.');
+      setSimulationData(adaptFullFusion(response));
+    } catch (cause) {
+      setError(handleAPIError(cause));
     } finally {
       setIsLoading(false);
     }
@@ -52,7 +47,7 @@ export default function EKFFusionPage() {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">EKF Sensor Fusion</h1>
         <p className="text-muted-foreground">
-          Extended Kalman Filter for multi-sensor navigation (INS/DVL/LBL)
+          Compare a simulated inertial track with a filter using pressure and optional DVL and LBL updates.
         </p>
       </div>
 
@@ -70,7 +65,8 @@ export default function EKFFusionPage() {
                 <Switch
                   id="useDVL"
                   checked={useDVL}
-                  onCheckedChange={setUseDVL}
+                  disabled={isLoading}
+                  onCheckedChange={value => { setUseDVL(value); clearResults(); }}
                 />
               </div>
 
@@ -79,41 +75,44 @@ export default function EKFFusionPage() {
                 <Switch
                   id="useLBL"
                   checked={useLBL}
-                  onCheckedChange={setUseLBL}
+                  disabled={isLoading}
+                  onCheckedChange={value => { setUseLBL(value); clearResults(); }}
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Process Noise: {processNoise.toFixed(4)}</Label>
-              <Slider
-                value={[processNoise * 1000]}
-                onValueChange={(value) => setProcessNoise(value[0] / 1000)}
-                min={0.1}
-                max={50}
-                step={0.1}
-              />
+              <Label htmlFor="position-noise">Position process noise · {processNoise.toFixed(2)} m</Label>
+              <input id="position-noise" className="w-full accent-accent" type="range"
+                value={processNoise} min="0.05" max="2.5" step="0.05" disabled={isLoading}
+                onChange={e => { setProcessNoise(e.target.valueAsNumber); clearResults(); }} />
             </div>
 
             <Button onClick={runSimulation} disabled={isLoading} className="w-full">
               {isLoading ? 'Running...' : 'Run Simulation'}
             </Button>
 
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             {simulationData && (
               <div className="pt-4 border-t space-y-2">
-                <h3 className="font-semibold">Results Summary</h3>
+                <h3 className="font-semibold">Horizontal error</h3>
+                <p className="text-sm text-muted-foreground">
+                  Updates · DVL {simulationData.measurement_counts.dvl_updates},
+                  LBL {simulationData.measurement_counts.lbl_updates},
+                  pressure {simulationData.measurement_counts.pressure_updates}
+                </p>
                 <div className="text-sm space-y-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final Position Error:</span>
-                    <span>{(simulationData?.final_position_error_m ?? 0).toFixed(2)}m</span>
+                    <span>{simulationData.final_position_error_m.toFixed(2)} m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">RMS Error:</span>
-                    <span>{(simulationData?.rms_position_error_m ?? 0).toFixed(2)}m</span>
+                    <span>{simulationData.rms_position_error_m.toFixed(2)} m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Max Error:</span>
-                    <span>{(simulationData?.max_position_error_m ?? 0).toFixed(2)}m</span>
+                    <span>{simulationData.max_position_error_m.toFixed(2)} m</span>
                   </div>
                 </div>
               </div>
@@ -121,13 +120,13 @@ export default function EKFFusionPage() {
           </CardContent>
         </Card>
 
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 min-w-0 space-y-4">
           {simulationData ? (
             <>
               <Card>
                 <CardHeader>
-                  <CardTitle>Position Error with Uncertainty Bounds</CardTitle>
-                  <CardDescription>EKF estimates with 3σ covariance bounds</CardDescription>
+                  <CardTitle>Horizontal error and uncertainty</CardTitle>
+                  <CardDescription>The dashed reference is three times the square root of the horizontal covariance trace.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
@@ -145,7 +144,7 @@ export default function EKFFusionPage() {
                         y: simulationData.position_uncertainty_3sigma,
                         type: 'scatter',
                         mode: 'lines',
-                        name: '3σ Bound',
+                        name: '3 × horizontal uncertainty',
                         line: { color: '#ef4444', width: 1, dash: 'dash' },
                       },
                     ]}
@@ -189,8 +188,8 @@ export default function EKFFusionPage() {
                     ]}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X (m)' },
-                      yaxis: { title: 'Y (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'East (m)' },
+                      yaxis: { title: 'North (m)', scaleanchor: 'x' },
                       showlegend: true,
                       margin: { l: 50, r: 30, t: 30, b: 50 },
                     }}
@@ -203,25 +202,25 @@ export default function EKFFusionPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Innovation Sequence</CardTitle>
-                    <CardDescription>Measurement residuals</CardDescription>
+                    <CardTitle>Unaided INS error</CardTitle>
+                    <CardDescription>Horizontal distance from the reference path</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Plot
                       data={[
                         {
                           x: simulationData.time_s,
-                          y: simulationData.innovations,
+                          y: simulationData.ins_error_m,
                           type: 'scatter',
-                          mode: 'markers',
-                          name: 'Innovation',
-                          marker: { color: '#8b5cf6', size: 3 },
+                          mode: 'lines',
+                          name: 'INS error',
+                          line: { color: '#8b5cf6', width: 2 },
                         },
                       ]}
                       layout={{
                         autosize: true,
                         xaxis: { title: 'Time (s)' },
-                        yaxis: { title: 'Innovation', zeroline: true },
+                        yaxis: { title: 'Error (m)', zeroline: true },
                         margin: { l: 50, r: 30, t: 30, b: 50 },
                       }}
                       useResizeHandler={true}
@@ -232,8 +231,8 @@ export default function EKFFusionPage() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Covariance Trace</CardTitle>
-                    <CardDescription>Filter convergence</CardDescription>
+                    <CardTitle>Horizontal covariance trace</CardTitle>
+                    <CardDescription>Sum of the estimated north and east position variances</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Plot
@@ -243,14 +242,14 @@ export default function EKFFusionPage() {
                           y: simulationData.covariance_trace,
                           type: 'scatter',
                           mode: 'lines',
-                          name: 'Trace(P)',
+                          name: 'Horizontal variance',
                           line: { color: '#f59e0b', width: 2 },
                         },
                       ]}
                       layout={{
                         autosize: true,
                         xaxis: { title: 'Time (s)' },
-                        yaxis: { title: 'Trace(P)', type: 'log' },
+                        yaxis: { title: 'Variance (m²)' },
                         margin: { l: 50, r: 30, t: 30, b: 50 },
                       }}
                       useResizeHandler={true}

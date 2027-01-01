@@ -5,51 +5,40 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import Plot from '@/components/PlotlyChart';
-import { SIMULATION_API, apiPost } from '@/lib/api-config';
+import { SIMULATION_API, apiPost, handleAPIError } from '@/lib/api-config';
 import { adaptMonteCarlo } from '@/lib/sim-adapters';
+import { DEFAULT_GYRO_NOISE_RAD_S, GyroNoiseSlider } from '../GyroNoiseSlider';
 
 export default function MonteCarloPage() {
   const [numRuns, setNumRuns] = useState(50);
   const [missionDuration, setMissionDuration] = useState(600);
-  const [gyroNoise, setGyroNoise] = useState(0.01);
+  const [gyroNoise, setGyroNoise] = useState(DEFAULT_GYRO_NOISE_RAD_S);
   const [simulationData, setSimulationData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState(0);
+  const valid = Number.isInteger(numRuns) && numRuns >= 10 && numRuns <= 200 &&
+    Number.isInteger(missionDuration) && missionDuration >= 60 && missionDuration <= 3600;
 
   const runSimulation = async () => {
     setIsLoading(true);
     setError(null);
-    setProgress(10);
+    setSimulationData(null);
 
     try {
-      // One call to the REAL backend Monte Carlo batch engine: parallel
-      // runs with per-seed randomized IMU realizations, CEP statistics
-      // computed server-side, plus genuine sample error trajectories.
-      const speed = 2.0; // m/s survey speed
       const response = await apiPost(SIMULATION_API.MONTE_CARLO, {
         simulation_type: 'ins_drift',
         n_runs: numRuns,
         seed: 42,
-        trajectory: {
-          dt: 1.0,
-          start: [0, 0],
-          end: [speed * missionDuration, 0],
-          speed,
-        },
-        // Slider scales IMU noise relative to the tactical-grade default
-        imu_config: { noise_factor: Math.max(gyroNoise / 0.01, 0.1) },
+        dt: 1.0,
+        duration_s: missionDuration,
+        gyro_noise_rad_s: gyroNoise,
         sample_trajectories: 10,
       });
-      setProgress(90);
       setSimulationData(adaptMonteCarlo(response));
-      setProgress(100);
     } catch (err) {
-      console.error('Monte Carlo simulation failed:', err);
-      setError(err instanceof Error ? err.message : 'Simulation failed');
+      setError(handleAPIError(err));
     } finally {
       setIsLoading(false);
     }
@@ -77,8 +66,8 @@ export default function MonteCarloPage() {
               <Input
                 id="runs"
                 type="number"
-                value={numRuns}
-                onChange={(e) => setNumRuns(parseInt(e.target.value))}
+                value={Number.isFinite(numRuns) ? numRuns : ''}
+                onChange={(e) => setNumRuns(e.target.valueAsNumber)}
                 min={10}
                 max={200}
               />
@@ -89,26 +78,23 @@ export default function MonteCarloPage() {
               <Input
                 id="duration"
                 type="number"
-                value={missionDuration}
-                onChange={(e) => setMissionDuration(parseInt(e.target.value))}
+                value={Number.isFinite(missionDuration) ? missionDuration : ''}
+                onChange={(e) => setMissionDuration(e.target.valueAsNumber)}
                 min={60}
                 max={3600}
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Gyro Noise (rad/s): {gyroNoise.toFixed(4)}</Label>
-              <Slider
-                value={[gyroNoise * 1000]}
-                onValueChange={(value) => setGyroNoise(value[0] / 1000)}
-                min={0.1}
-                max={50}
-                step={0.1}
-              />
+              <GyroNoiseSlider value={gyroNoise} onChange={setGyroNoise} />
+              <p className="text-sm text-muted-foreground">
+                Each run varies the per-sample noise standard deviations by up to 20%.
+              </p>
             </div>
 
-            <Button onClick={runSimulation} disabled={isLoading} className="w-full">
-              {isLoading ? `Running... ${progress}%` : 'Run Monte Carlo Simulation'}
+            {!valid && <p role="alert">Enter 10–200 runs and 60–3600 whole seconds.</p>}
+            <Button onClick={runSimulation} disabled={isLoading || !valid} className="w-full">
+              {isLoading ? 'Running simulations…' : 'Run Monte Carlo Simulation'}
             </Button>
 
             {simulationData && (
@@ -149,7 +135,7 @@ export default function MonteCarloPage() {
                 <div className="text-center text-red-700">
                   <p className="font-semibold">Error running simulation</p>
                   <p className="text-sm mt-2">{error}</p>
-                  <Button onClick={runSimulation} className="mt-4">Try Again</Button>
+                  <Button onClick={runSimulation} disabled={!valid} className="mt-4">Try Again</Button>
                 </div>
               </CardContent>
             </Card>
@@ -159,14 +145,14 @@ export default function MonteCarloPage() {
                 <CardHeader>
                   <CardTitle>Trajectory Dispersion</CardTitle>
                   <CardDescription>
-                    All {numRuns} simulation runs showing INS drift
+                    INS drift from {simulationData.samples.length} of {simulationData.runs.length} runs
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Plot
-                    data={simulationData.runs.slice(0, 50).map((run: any, idx: number) => ({
-                      x: run.trajectory.x,
-                      y: run.trajectory.y,
+                    data={simulationData.samples.map((sample: any, idx: number) => ({
+                      x: sample.x,
+                      y: sample.y,
                       type: 'scatter',
                       mode: 'lines',
                       name: `Run ${idx + 1}`,
@@ -176,8 +162,8 @@ export default function MonteCarloPage() {
                     }))}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X Position Error (m)' },
-                      yaxis: { title: 'Y Position Error (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'East Error (m)' },
+                      yaxis: { title: 'North Error (m)', scaleanchor: 'x' },
                       showlegend: false,
                       margin: { l: 60, r: 30, t: 30, b: 50 },
                     }}
@@ -220,8 +206,8 @@ export default function MonteCarloPage() {
                     ]}
                     layout={{
                       autosize: true,
-                      xaxis: { title: 'X Error (m)' },
-                      yaxis: { title: 'Y Error (m)', scaleanchor: 'x' },
+                      xaxis: { title: 'East Error (m)' },
+                      yaxis: { title: 'North Error (m)', scaleanchor: 'x' },
                       showlegend: true,
                       margin: { l: 60, r: 60, t: 30, b: 50 },
                     }}

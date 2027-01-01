@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 from numpy.typing import NDArray
 
+from app.sim.demo_inputs import DemoInputs
 from app.sim.dvl import (
     DVLConfig,
     DVLSimulator,
@@ -40,12 +41,10 @@ class SimulationRunner:
 
         Args:
             config: Simulation configuration dictionary
-            seed: Random seed for reproducibility
+            seed: Override the optional seed in config
         """
         self.config = config
-        self.seed = seed
-        self.rng = np.random.default_rng(seed)
-
+        self.seed = config.get('seed') if seed is None else seed
 
     def _apply_imu_overrides(self, imu_config):
         """Apply Monte-Carlo per-run randomization from config['imu_config'].
@@ -63,7 +62,7 @@ class SimulationRunner:
         if overrides.get('gyro_bias_init') is not None:
             imu_config.gyro_bias_init = np.asarray(overrides['gyro_bias_init'], dtype=float)
         noise_factor = overrides.get('noise_factor')
-        if noise_factor:
+        if noise_factor is not None:
             imu_config.accel_noise_density *= float(noise_factor)
             imu_config.gyro_noise_density *= float(noise_factor)
         return imu_config
@@ -80,6 +79,51 @@ class SimulationRunner:
             imu_config.rate_hz = 1.0 / dt
         return imu_config
 
+    def _demo_imu(self, controls: DemoInputs) -> IMUSimulator:
+        presets = {
+            'consumer': IMUConfig.consumer_grade,
+            'tactical': IMUConfig.tactical_grade,
+            'navigation': IMUConfig.navigation_grade,
+        }
+        imu = self._align_imu_rate(presets[controls.imu_grade](), controls.dt)
+        # The sliders supply per-sample standard deviations in SI units.
+        # Invert IMUSimulator's g/√Hz and deg/√hour conversions at this rate.
+        if controls.accel_noise_m_s2 is not None:
+            imu.accel_noise_density = controls.accel_noise_m_s2 / (9.81 * np.sqrt(imu.rate_hz))
+        if controls.gyro_noise_rad_s is not None:
+            imu.gyro_noise_density = np.degrees(controls.gyro_noise_rad_s) * np.sqrt(3600 / imu.rate_hz)
+        return IMUSimulator(self._apply_imu_overrides(imu), seed=self.seed)
+
+    @staticmethod
+    def _imu_settings(imu: IMUSimulator, grade: str) -> dict:
+        return {
+            'grade': grade,
+            'rate_hz': imu.config.rate_hz,
+            'accel_noise_density': imu.config.accel_noise_density,
+            'gyro_noise_density': imu.config.gyro_noise_density,
+            'accel_noise_m_s2': imu.accel_noise_std,
+            'gyro_noise_rad_s': imu.gyro_noise_std,
+        }
+
+    @staticmethod
+    def _demo_trajectory(controls: DemoInputs, *, dvl: bool) -> List[VehicleState]:
+        path = controls.trajectory
+        start = np.asarray(path.start)
+        if controls.duration_s is not None:
+            # Use the same timed straight line for both comparisons. Generate
+            # one spare interval to avoid floor rounding dropping the endpoint.
+            intervals = round(controls.duration_s / controls.dt)
+            end = start + np.array([(intervals + 1) * controls.dt * path.speed, 0.0])
+            states = TrajectoryGenerator.straight_line(start, end, path.speed, controls.dt)
+            return states[:intervals + 1]
+        if dvl and path.end is None:
+            return TrajectoryGenerator.lawnmower_pattern(
+                origin=start, length=500.0, width=300.0, spacing=50.0,
+                speed=path.speed, dt=controls.dt, depth=-50.0,
+            )
+        end = np.asarray(path.end or [1000.0, 0.0])
+        return TrajectoryGenerator.straight_line(start, end, path.speed, controls.dt)
+
     def run_ins_drift_demo(self) -> Dict[str, Any]:
         """
         Run INS drift demonstration.
@@ -89,31 +133,9 @@ class SimulationRunner:
         Returns:
             Results dictionary with trajectories and errors
         """
-        # Generate trajectory
-        trajectory_config = self.config.get('trajectory', {})
-        dt = trajectory_config.get('dt', 0.1)
-
-        # Create simple straight-line trajectory
-        start = np.array(trajectory_config.get('start', [0.0, 0.0]))
-        end = np.array(trajectory_config.get('end', [1000.0, 0.0]))
-        speed = trajectory_config.get('speed', 2.0)
-
-        true_states = TrajectoryGenerator.straight_line(
-            start, end, speed, dt, depth=-50.0
-        )
-
-        # IMU configuration
-        imu_grade = self.config.get('imu_grade', 'tactical')
-        if imu_grade == 'consumer':
-            imu_config = IMUConfig.consumer_grade()
-        elif imu_grade == 'navigation':
-            imu_config = IMUConfig.navigation_grade()
-        else:
-            imu_config = IMUConfig.tactical_grade()
-
-        imu_config = self._apply_imu_overrides(imu_config)
-        imu_config = self._align_imu_rate(imu_config, dt)
-        imu_simulator = IMUSimulator(imu_config, seed=self.seed)
+        controls = DemoInputs.parse(self.config, dvl=False)
+        true_states = self._demo_trajectory(controls, dvl=False)
+        imu_simulator = self._demo_imu(controls)
 
         # Run INS simulation
         ins_states, _ = simulate_ins_trajectory(
@@ -128,14 +150,12 @@ class SimulationRunner:
         # Format results
         return {
             'type': 'ins_drift',
+            'duration_s': true_states[-1].time,
+            'dt': controls.dt,
             'true_trajectory': self._format_vehicle_states(true_states),
             'ins_trajectory': self._format_ins_states(ins_states),
             'errors': errors,
-            'imu_config': {
-                'grade': imu_grade,
-                'accel_noise_density': imu_config.accel_noise_density,
-                'gyro_noise_density': imu_config.gyro_noise_density,
-            }
+            'imu_config': self._imu_settings(imu_simulator, controls.imu_grade),
         }
 
     def run_dvl_aiding_demo(self) -> Dict[str, Any]:
@@ -147,32 +167,17 @@ class SimulationRunner:
         Returns:
             Results dictionary
         """
-        # Generate trajectory (lawnmower pattern for more interesting path)
-        trajectory_config = self.config.get('trajectory', {})
-        dt = trajectory_config.get('dt', 0.1)
-
-        origin = np.array([0.0, 0.0])
-        true_states = TrajectoryGenerator.lawnmower_pattern(
-            origin=origin,
-            length=500.0,
-            width=300.0,
-            spacing=50.0,
-            speed=2.0,
-            dt=dt,
-            depth=-50.0
-        )
-
-        # IMU
-        imu_config = IMUConfig.tactical_grade()
-        imu_config = self._apply_imu_overrides(imu_config)
-        imu_config = self._align_imu_rate(imu_config, dt)
-        imu_simulator = IMUSimulator(imu_config, seed=self.seed)
+        controls = DemoInputs.parse(self.config, dvl=True)
+        true_states = self._demo_trajectory(controls, dvl=True)
+        imu_simulator = self._demo_imu(controls)
 
         # INS-only
         ins_states, _ = simulate_ins_trajectory(true_states, imu_simulator)
 
         # DVL configuration
         dvl_config = DVLConfig.standard()
+        if controls.dvl_noise_ms is not None:
+            dvl_config.velocity_noise_std = dvl_config.velocity_noise_std_ms = controls.dvl_noise_ms
         dvl_simulator = DVLSimulator(dvl_config, seed=self.seed)
 
         # DVL-aided
@@ -180,21 +185,34 @@ class SimulationRunner:
             true_states,
             ins_states,
             dvl_simulator,
-            seafloor_depth=-100.0
+            seafloor_depth=true_states[0].position[2] - controls.altitude_m
         )
 
         # Compute improvement
         improvement = compute_dvl_aiding_improvement(ins_states, aided_states, true_states)
+        if not np.isfinite(improvement['improvement_factor']):
+            improvement['improvement_factor'] = None
 
         return {
             'type': 'dvl_aiding',
+            'duration_s': true_states[-1].time,
+            'dt': controls.dt,
             'true_trajectory': self._format_vehicle_states(true_states),
             'ins_trajectory': self._format_ins_states(ins_states),
             'aided_trajectory': self._format_ins_states(aided_states),
             'improvement': improvement,
+            'imu_config': self._imu_settings(imu_simulator, controls.imu_grade),
+            'dvl_velocities': [v.tolist() if v is not None else None for v in dvl_measurements],
+            'measurement_counts': {
+                'dvl_attempts': len(dvl_measurements) - 1,
+                'dvl_updates': sum(v is not None for v in dvl_measurements),
+            },
             'dvl_config': {
                 'rate_hz': dvl_config.rate_hz,
+                'sample_rate_hz': 1.0 / controls.dt,
                 'velocity_noise_std': dvl_config.velocity_noise_std,
+                'altitude_m': controls.altitude_m,
+                'min_altitude_m': dvl_config.min_altitude_m,
                 'max_altitude_m': dvl_config.max_altitude_m,
             }
         }
@@ -604,9 +622,7 @@ def run_simulation(config: Dict[str, Any]) -> Dict[str, Any]:
         Results dictionary
     """
     sim_type = config.get('simulation_type', 'ins_drift')
-    seed = config.get('seed', None)
-
-    runner = SimulationRunner(config, seed=seed)
+    runner = SimulationRunner(config)
 
     if sim_type == 'ins_drift':
         return runner.run_ins_drift_demo()

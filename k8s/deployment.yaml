@@ -22,6 +22,7 @@ spec:
         app: aurora-backend
         version: v1
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: backend
         image: aurora-backend:latest
@@ -44,6 +45,11 @@ spec:
           value: "redis://aurora-redis:6379/0"
         - name: ENVIRONMENT
           value: "production"
+        - name: CORS_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: aurora-config
+              key: CORS_ORIGINS
         - name: DEBUG
           value: "false"
         - name: LOG_LEVEL
@@ -61,7 +67,7 @@ spec:
             cpu: "1000m"
         livenessProbe:
           httpGet:
-            path: /health
+            path: /live
             port: 8000
           initialDelaySeconds: 30
           periodSeconds: 10
@@ -69,7 +75,7 @@ spec:
           failureThreshold: 3
         readinessProbe:
           httpGet:
-            path: /health
+            path: /ready
             port: 8000
           initialDelaySeconds: 10
           periodSeconds: 5
@@ -100,6 +106,7 @@ spec:
         app: aurora-frontend
         version: v1
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: frontend
         image: aurora-frontend:latest
@@ -151,9 +158,11 @@ spec:
       labels:
         app: aurora-celery-worker
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: celery-worker
         image: aurora-backend:latest
+        imagePullPolicy: Always
         command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info", "--concurrency=4"]
         env:
         - name: DATABASE_URL
@@ -170,6 +179,8 @@ spec:
           value: "redis://aurora-redis:6379/0"
         - name: ENVIRONMENT
           value: "production"
+        - name: DEBUG
+          value: "false"
         resources:
           requests:
             memory: "512Mi"

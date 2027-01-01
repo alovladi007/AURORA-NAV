@@ -5,6 +5,25 @@ All notable changes to AURORA-NAV will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0](https://github.com/alovladi007/AURORA-NAV/compare/v1.0.0...v1.1.0) (2026-12-31)
+
+### 🚀 Features
+
+* **buoys:** add 268 station-years of NOAA observations, wave models and tests ([fb6711a](https://github.com/alovladi007/AURORA-NAV/commit/fb6711a0d66ded03d74c92e2efa90a3e83b0c0fd))
+* **deploy:** one-command Google Cloud Run deployment ([c6711fa](https://github.com/alovladi007/AURORA-NAV/commit/c6711fab4e94758fd7df2677b7472e029ba387b1))
+* **hydrography:** ship 15 validated NOAA climate fields and align sound speed calculations ([ca73f60](https://github.com/alovladi007/AURORA-NAV/commit/ca73f60b49122d3c44c0f509c5a1ba6cc98aa025))
+* **ocean-ai:** add source-grounded retrieval, a trained decoder and optional LoRA training ([9a9499f](https://github.com/alovladi007/AURORA-NAV/commit/9a9499f50fa476ab8eec952c76f5d87eaf8f1d4b))
+* **ocean:** add regional ETOPO relief, transects and historical Atlantic storm search ([e7cf7e7](https://github.com/alovladi007/AURORA-NAV/commit/e7cf7e7967e361ff4078d9340e36dfb049b5252a))
+
+### 🐛 Bug Fixes
+
+* **backend:** SQLAlchemy 2.1 compat + lint debt down to zero ([9fa4f23](https://github.com/alovladi007/AURORA-NAV/commit/9fa4f2334dcfb81d0344c7b1e958573ce004558b))
+* **frontend:** upgrade Next 14.1→15.5 + React 19 to clear critical CVEs ([d19f450](https://github.com/alovladi007/AURORA-NAV/commit/d19f4509b9c4cfba2df46eb4f5001bf7a4d2c610))
+
+### 👷 CI/CD
+
+* make every workflow that fires on main actually able to pass ([cdbe30d](https://github.com/alovladi007/AURORA-NAV/commit/cdbe30db25f7488a10507618e1e3b7dd3ecf3b15))
+
 ## 1.0.0 (2026-08-09)
 
 ### 🚀 Features

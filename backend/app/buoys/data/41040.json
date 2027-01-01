@@ -1,0 +1,1607 @@
+{
+  "models": {
+    "12": {
+      "calibration_n": 8699,
+      "radius_m": 0.34331138,
+      "wave": {
+        "coefficients": [
+          -0.001574897573,
+          -0.180950219153,
+          -0.314690923866,
+          0.005159705908,
+          0.115516556814,
+          0.00580496311,
+          0.037256830058,
+          0.03056401659,
+          0.046096138313
+        ],
+        "train_n": 125282
+      },
+      "weather": {
+        "coefficients": [
+          -0.026486252814,
+          -0.310669023491,
+          -0.277186116012,
+          -0.010860423905,
+          0.10035372793,
+          0.016634143558,
+          0.039450723174,
+          0.024372587237,
+          0.067617468643,
+          0.232753700095,
+          0.067914756775,
+          0.05420921326,
+          -0.05690958995,
+          0.047138614704,
+          -0.028265820523
+        ],
+        "train_n": 116946
+      }
+    },
+    "24": {
+      "calibration_n": 8687,
+      "radius_m": 0.48047319,
+      "wave": {
+        "coefficients": [
+          -0.002866914146,
+          -0.339424919854,
+          -0.277677765854,
+          -0.001499559361,
+          0.105479311611,
+          0.056640694015,
+          0.015515478497,
+          0.056579968168,
+          0.087157457625
+        ],
+        "train_n": 124973
+      },
+      "weather": {
+        "coefficients": [
+          -0.025412061693,
+          -0.519572175378,
+          -0.217235224201,
+          -0.006556883238,
+          0.075510021815,
+          0.052435574234,
+          0.028136273783,
+          0.049032695721,
+          0.128377173444,
+          0.320620858678,
+          0.090402431301,
+          -0.033458995982,
+          -0.023453947304,
+          0.021106403474,
+          -0.018423260114
+        ],
+        "train_n": 116649
+      }
+    },
+    "3": {
+      "calibration_n": 8708,
+      "radius_m": 0.17030869,
+      "wave": {
+        "coefficients": [
+          -0.000445757816,
+          -0.048266294178,
+          -0.340350076217,
+          -0.059050699038,
+          0.045565384137,
+          0.032720716399,
+          0.007815155869,
+          0.008107638624,
+          0.012509111833
+        ],
+        "train_n": 125582
+      },
+      "weather": {
+        "coefficients": [
+          -0.023404501744,
+          -0.111588336187,
+          -0.316921131392,
+          -0.074277842573,
+          0.031534840635,
+          0.024361966408,
+          0.007724378034,
+          0.006425308909,
+          0.0177948368,
+          0.117525545775,
+          0.077958239206,
+          0.04629773882,
+          0.008381185138,
+          0.036909035491,
+          -0.004025061831
+        ],
+        "train_n": 117212
+      }
+    },
+    "6": {
+      "calibration_n": 8705,
+      "radius_m": 0.23531366,
+      "wave": {
+        "coefficients": [
+          -0.000775136799,
+          -0.091811238507,
+          -0.327346119912,
+          -0.030373986779,
+          0.077117428507,
+          0.036270216797,
+          0.017975791878,
+          0.015506534125,
+          0.023695884119
+        ],
+        "train_n": 125382
+      },
+      "weather": {
+        "coefficients": [
+          -0.027380918542,
+          -0.181542608573,
+          -0.297864860227,
+          -0.044353431302,
+          0.060219981689,
+          0.03117378158,
+          0.018695752757,
+          0.012196379087,
+          0.033513556016,
+          0.164028637081,
+          0.080943695751,
+          0.057680584403,
+          -0.008744782515,
+          0.047826569033,
+          -0.019879467106
+        ],
+        "train_n": 117027
+      }
+    }
+  },
+  "scores": {
+    "12": {
+      "at_least_3m": {
+        "mae_m": 0.467583,
+        "n": 295,
+        "persistence_mae_m": 0.421254
+      },
+      "coverage_pct": 91.52,
+      "gain_interval_m": [
+        0.00633,
+        0.015
+      ],
+      "mae_m": 0.167107,
+      "n": 7536,
+      "persistence_mae_m": 0.177723,
+      "persistence_rmse_m": 0.282267,
+      "rmse_m": 0.267683,
+      "skill_pct": 5.973
+    },
+    "24": {
+      "at_least_3m": {
+        "mae_m": 0.657519,
+        "n": 288,
+        "persistence_mae_m": 0.578194
+      },
+      "coverage_pct": 91.62,
+      "gain_interval_m": [
+        0.01225,
+        0.03702
+      ],
+      "mae_m": 0.22672,
+      "n": 7520,
+      "persistence_mae_m": 0.251069,
+      "persistence_rmse_m": 0.370853,
+      "rmse_m": 0.334121,
+      "skill_pct": 9.698
+    },
+    "3": {
+      "at_least_3m": {
+        "mae_m": 0.229033,
+        "n": 299,
+        "persistence_mae_m": 0.21893
+      },
+      "coverage_pct": 89.78,
+      "gain_interval_m": [
+        0.00552,
+        0.00803
+      ],
+      "mae_m": 0.084702,
+      "n": 7554,
+      "persistence_mae_m": 0.091529,
+      "persistence_rmse_m": 0.139154,
+      "rmse_m": 0.134655,
+      "skill_pct": 7.458
+    },
+    "6": {
+      "at_least_3m": {
+        "mae_m": 0.326449,
+        "n": 296,
+        "persistence_mae_m": 0.309561
+      },
+      "coverage_pct": 90.43,
+      "gain_interval_m": [
+        0.00597,
+        0.00974
+      ],
+      "mae_m": 0.116611,
+      "n": 7545,
+      "persistence_mae_m": 0.124443,
+      "persistence_rmse_m": 0.197791,
+      "rmse_m": 0.191384,
+      "skill_pct": 6.293
+    }
+  },
+  "station": {
+    "first": "2005-09-01T00:00:00Z",
+    "hourly_rows": 154805,
+    "id": "41040",
+    "last": "2025-11-16T14:00:00Z",
+    "lat": 14.536,
+    "lon": -53.136,
+    "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+    "provider": "NOAA NDBC",
+    "raw_rows": 462762,
+    "source_bytes": 25999252,
+    "station_url": "https://www.ndbc.noaa.gov/station_page.php?station=41040",
+    "wave_hours": 153091,
+    "wave_months": {
+      "2005": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "2006": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "2007": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2008": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2009": [
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2010": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2011": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2012": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "2013": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2014": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2015": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2016": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2017": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2018": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2019": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2020": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2021": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2022": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "2023": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2024": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "2025": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "years": [
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "years": {
+    "2005": {
+      "duplicate_rows": 0,
+      "first": "2005-09-01T00:00:00Z",
+      "hourly_rows": 2814,
+      "hourly_sha256": "a08c483ce314f6861e4410a290f9d1a3d01b96593c167a958e7b89d8a7c39c63",
+      "id": "41040",
+      "last": "2005-12-31T23:00:00Z",
+      "lat": 14.5,
+      "lon": -53.02,
+      "name": "West Atlantic",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2811,
+          "missing": 3,
+          "valid": 2811
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 2789,
+          "missing": 25,
+          "valid": 2789
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 2811,
+          "missing": 3,
+          "valid": 2811
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 2789,
+          "missing": 25,
+          "valid": 2789
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 2814,
+          "missing": 0,
+          "valid": 2814
+        }
+      },
+      "raw_rows": 2814,
+      "schema": 1,
+      "source_bytes": 161580,
+      "source_sha256": "b4b0ca8f781c1b9b5094e0ae48c13c27d7fa85a6f2587ae1daedd0b8f5c6eb54",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2005.nc",
+      "wave_hours": 2789,
+      "year": 2005
+    },
+    "2006": {
+      "duplicate_rows": 0,
+      "first": "2006-01-01T00:00:00Z",
+      "hourly_rows": 7643,
+      "hourly_sha256": "402ae071b9c792951da37576784d205d31d80ff1a150e938007075ed20cd2573",
+      "id": "41040",
+      "last": "2006-11-30T23:00:00Z",
+      "lat": 14.48,
+      "lon": -53.039,
+      "name": "West Atlantic",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7642,
+          "missing": 1,
+          "valid": 7642
+        },
+        "dominant_wpd": {
+          "excluded": 294,
+          "hours": 7328,
+          "missing": 21,
+          "valid": 7328
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7641,
+          "missing": 2,
+          "valid": 7641
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7622,
+          "missing": 21,
+          "valid": 7622
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7643,
+          "missing": 0,
+          "valid": 7643
+        }
+      },
+      "raw_rows": 7643,
+      "schema": 1,
+      "source_bytes": 432008,
+      "source_sha256": "6e2ae5dd76dbcf545aee9a1a985d1947d34c1b2c0751d2d9e1be4eea059cf2c3",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2006.nc",
+      "wave_hours": 7622,
+      "year": 2006
+    },
+    "2007": {
+      "duplicate_rows": 0,
+      "first": "2007-05-15T12:00:00Z",
+      "hourly_rows": 5479,
+      "hourly_sha256": "ae2c065a75db9b9e5ab58c179f4c3b7f49c2391886e22d2f2e63403e4a457ce0",
+      "id": "41040",
+      "last": "2007-12-31T23:00:00Z",
+      "lat": 14.48,
+      "lon": -53.039,
+      "name": "West Atlantic",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5474,
+          "missing": 6,
+          "valid": 5474
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5232,
+          "missing": 248,
+          "valid": 5232
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5474,
+          "missing": 6,
+          "valid": 5474
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5232,
+          "missing": 248,
+          "valid": 5232
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5478,
+          "missing": 2,
+          "valid": 5478
+        }
+      },
+      "raw_rows": 5480,
+      "schema": 1,
+      "source_bytes": 310880,
+      "source_sha256": "8c4e1cc71af87dc2c0582fb8c981d7bbd05884926656d74883c9885d602f8a0c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2007.nc",
+      "wave_hours": 5232,
+      "year": 2007
+    },
+    "2008": {
+      "duplicate_rows": 0,
+      "first": "2008-01-01T00:00:00Z",
+      "hourly_rows": 6120,
+      "hourly_sha256": "d4eb1f43a3fd2f0c31f82479266108cc01bd5bc6647f6f481f348ebcb4cd1248",
+      "id": "41040",
+      "last": "2008-12-31T22:00:00Z",
+      "lat": 14.477,
+      "lon": -53.008,
+      "name": "West Atlantic",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5932,
+          "missing": 190,
+          "valid": 5932
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5737,
+          "missing": 385,
+          "valid": 5737
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5890,
+          "missing": 232,
+          "valid": 5890
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5739,
+          "missing": 383,
+          "valid": 5739
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6120,
+          "missing": 2,
+          "valid": 6120
+        }
+      },
+      "raw_rows": 6122,
+      "schema": 1,
+      "source_bytes": 346832,
+      "source_sha256": "f092927215c909e3dadd79b7ed88211a2a1be055935f4f9e9e5997cad4dc2653",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2008.nc",
+      "wave_hours": 5739,
+      "year": 2008
+    },
+    "2009": {
+      "duplicate_rows": 0,
+      "first": "2009-01-01T00:00:00Z",
+      "hourly_rows": 6759,
+      "hourly_sha256": "ff32f34cb737ede74db29c586554073c945df93302c7898039d708748a687073",
+      "id": "41040",
+      "last": "2009-12-31T22:00:00Z",
+      "lat": 14.477,
+      "lon": -53.008,
+      "name": "West Atlantic",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 6755,
+          "missing": 5,
+          "valid": 6755
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 6689,
+          "missing": 71,
+          "valid": 6689
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 6754,
+          "missing": 6,
+          "valid": 6754
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 6689,
+          "missing": 71,
+          "valid": 6689
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 6758,
+          "missing": 2,
+          "valid": 6758
+        }
+      },
+      "raw_rows": 6761,
+      "schema": 1,
+      "source_bytes": 382616,
+      "source_sha256": "1bff5e254d50e3d2e4898378bde18ad9b0126ee49d416d1c7a78c5e02d9de4f7",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2009.nc",
+      "wave_hours": 6689,
+      "year": 2009
+    },
+    "2010": {
+      "duplicate_rows": 0,
+      "first": "2010-01-01T00:00:00Z",
+      "hourly_rows": 8737,
+      "hourly_sha256": "a07d4212403e7942c8717f70f706e4de364c75bbb44b4a2807fac46d8c6b18ca",
+      "id": "41040",
+      "last": "2010-12-31T22:00:00Z",
+      "lat": 14.477,
+      "lon": -53.008,
+      "name": "West Atlantic",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8717,
+          "missing": 21,
+          "valid": 8717
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8532,
+          "missing": 206,
+          "valid": 8532
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8712,
+          "missing": 26,
+          "valid": 8712
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8532,
+          "missing": 206,
+          "valid": 8532
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8735,
+          "missing": 2,
+          "valid": 8736
+        }
+      },
+      "raw_rows": 8739,
+      "schema": 1,
+      "source_bytes": 493384,
+      "source_sha256": "038e9e116b7c3f0416ae81a8259c62b1f866506b97a965aaa87e6f2b3eb235ec",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2010.nc",
+      "wave_hours": 8532,
+      "year": 2010
+    },
+    "2011": {
+      "duplicate_rows": 0,
+      "first": "2011-01-01T00:00:00Z",
+      "hourly_rows": 7921,
+      "hourly_sha256": "090edc35fb3bac15681fff8e6ddbfa933d4e13ac98acd6f0d3155c724e61c97c",
+      "id": "41040",
+      "last": "2011-12-31T21:00:00Z",
+      "lat": 14.477,
+      "lon": -53.008,
+      "name": "West Atlantic",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 7886,
+          "missing": 36,
+          "valid": 7886
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 7586,
+          "missing": 336,
+          "valid": 7586
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 7869,
+          "missing": 53,
+          "valid": 7869
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 7586,
+          "missing": 336,
+          "valid": 7586
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 7919,
+          "missing": 3,
+          "valid": 7919
+        }
+      },
+      "raw_rows": 7923,
+      "schema": 1,
+      "source_bytes": 447688,
+      "source_sha256": "062ad99e9ba2d26536ddb2db8d8753965c118d16b8a4880b1793bf05062ba2d2",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2011.nc",
+      "wave_hours": 7586,
+      "year": 2011
+    },
+    "2012": {
+      "duplicate_rows": 0,
+      "first": "2012-01-01T00:00:00Z",
+      "hourly_rows": 6696,
+      "hourly_sha256": "781e63d38fab0c55b13ac18dc8d5e2581b1c981195acfb520fb97d47607f77df",
+      "id": "41040",
+      "last": "2012-11-08T21:00:00Z",
+      "lat": 14.477,
+      "lon": -53.008,
+      "name": "West Atlantic",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 6676,
+          "missing": 22,
+          "valid": 6676
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 6568,
+          "missing": 130,
+          "valid": 6568
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 6667,
+          "missing": 31,
+          "valid": 6667
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 6568,
+          "missing": 130,
+          "valid": 6568
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 6696,
+          "missing": 2,
+          "valid": 6696
+        }
+      },
+      "raw_rows": 6699,
+      "schema": 1,
+      "source_bytes": 379144,
+      "source_sha256": "7e818b96cf5a3e927af5d2b75eeb0cce6044a6df410811fecb11226b901b86ba",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2012.nc",
+      "wave_hours": 6568,
+      "year": 2012
+    },
+    "2013": {
+      "duplicate_rows": 0,
+      "first": "2013-03-31T23:00:00Z",
+      "hourly_rows": 6563,
+      "hourly_sha256": "ccdce718a62aa7a4d351cac6138bdce2c21e61609beaffc7401ececadfbefc6c",
+      "id": "41040",
+      "last": "2013-12-31T22:00:00Z",
+      "lat": 14.516,
+      "lon": -53.024,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6563,
+          "missing": 0,
+          "valid": 6563
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 6563,
+          "missing": 0,
+          "valid": 6563
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 6563,
+          "missing": 0,
+          "valid": 6563
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 6563,
+          "missing": 0,
+          "valid": 6563
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6563,
+          "missing": 0,
+          "valid": 6563
+        }
+      },
+      "raw_rows": 6563,
+      "schema": 1,
+      "source_bytes": 371560,
+      "source_sha256": "3453f32c96fe94956570a620330e3c57f112501a2c64072635d12cd83f80f614",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2013.nc",
+      "wave_hours": 6563,
+      "year": 2013
+    },
+    "2014": {
+      "duplicate_rows": 0,
+      "first": "2014-01-01T00:00:00Z",
+      "hourly_rows": 8677,
+      "hourly_sha256": "9e2514a137792e90f4d29de22f08947d7a609c036f2e294a23eda413ed6c4281",
+      "id": "41040",
+      "last": "2014-12-31T22:00:00Z",
+      "lat": 14.516,
+      "lon": -53.024,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8677,
+          "missing": 0,
+          "valid": 8677
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8677,
+          "missing": 0,
+          "valid": 8677
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8677,
+          "missing": 0,
+          "valid": 8677
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8677,
+          "missing": 0,
+          "valid": 8677
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8677,
+          "missing": 0,
+          "valid": 8677
+        }
+      },
+      "raw_rows": 8678,
+      "schema": 1,
+      "source_bytes": 490168,
+      "source_sha256": "fe68dffd342c7401c9e20c2cc73d3f66a66c1f0a54b04a3fb866393accd43f94",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2014.nc",
+      "wave_hours": 8677,
+      "year": 2014
+    },
+    "2015": {
+      "duplicate_rows": 0,
+      "first": "2015-01-01T00:00:00Z",
+      "hourly_rows": 8199,
+      "hourly_sha256": "e0c51322c680f880f2c98a2a7d4d7cf767163ce593acec0ed38ec82e330b54fe",
+      "id": "41040",
+      "last": "2015-12-31T22:00:00Z",
+      "lat": 14.516,
+      "lon": -53.024,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8199,
+          "missing": 0,
+          "valid": 8199
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8199,
+          "missing": 0,
+          "valid": 8199
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8199,
+          "missing": 0,
+          "valid": 8199
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8199,
+          "missing": 0,
+          "valid": 8199
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8199,
+          "missing": 0,
+          "valid": 8199
+        }
+      },
+      "raw_rows": 8200,
+      "schema": 1,
+      "source_bytes": 463232,
+      "source_sha256": "25dd88861374ad43bc210e1fceaf8d180e6cba2f8e1d5597b72ab4debbdd831a",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2015.nc",
+      "wave_hours": 8199,
+      "year": 2015
+    },
+    "2016": {
+      "duplicate_rows": 0,
+      "first": "2016-01-01T00:00:00Z",
+      "hourly_rows": 8658,
+      "hourly_sha256": "1054254d951675f49bab762a0baac642b6558c3583a5bac9eade9d8a78ace48e",
+      "id": "41040",
+      "last": "2016-12-31T22:00:00Z",
+      "lat": 14.516,
+      "lon": -53.024,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8658,
+          "missing": 0,
+          "valid": 8658
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8658,
+          "missing": 0,
+          "valid": 8658
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 8658,
+          "missing": 0,
+          "valid": 8658
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8658,
+          "missing": 0,
+          "valid": 8658
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8658,
+          "missing": 0,
+          "valid": 8658
+        }
+      },
+      "raw_rows": 8659,
+      "schema": 1,
+      "source_bytes": 488936,
+      "source_sha256": "f192cf9729b24b1bc4c0084efbce439ca7a02384441acb5d907524077e9ebe39",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2016.nc",
+      "wave_hours": 8658,
+      "year": 2016
+    },
+    "2017": {
+      "duplicate_rows": 0,
+      "first": "2017-01-01T00:00:00Z",
+      "hourly_rows": 8293,
+      "hourly_sha256": "759ad68bc4a96a16375e92cd03be923eb2dd9f3119b52c47716d3eae7777cfb9",
+      "id": "41040",
+      "last": "2017-12-31T23:00:00Z",
+      "lat": 14.541,
+      "lon": -53.323,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 1,
+      "qc": {
+        "air_pressure": {
+          "excluded": 1,
+          "hours": 8288,
+          "missing": 7158,
+          "valid": 35476
+        },
+        "dominant_wpd": {
+          "excluded": 1,
+          "hours": 8274,
+          "missing": 34360,
+          "valid": 8274
+        },
+        "sea_surface_temperature": {
+          "excluded": 1,
+          "hours": 6809,
+          "missing": 8907,
+          "valid": 33727
+        },
+        "wave_height": {
+          "excluded": 1,
+          "hours": 8274,
+          "missing": 34360,
+          "valid": 8274
+        },
+        "wind_spd": {
+          "excluded": 1,
+          "hours": 8293,
+          "missing": 14,
+          "valid": 42620
+        }
+      },
+      "raw_rows": 42635,
+      "schema": 1,
+      "source_bytes": 2391592,
+      "source_sha256": "6ea1d953244e4e9329b8acda416eaba9b9e92f94d73931c237c9cb2140f4c97e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2017.nc",
+      "wave_hours": 8274,
+      "year": 2017
+    },
+    "2018": {
+      "duplicate_rows": 0,
+      "first": "2018-01-01T00:00:00Z",
+      "hourly_rows": 8722,
+      "hourly_sha256": "f1fe695746caf6efb8f0f43f8353cd43068ec9f373dc75ee1678e19b486fcbad",
+      "id": "41040",
+      "last": "2018-12-31T23:00:00Z",
+      "lat": 14.541,
+      "lon": -53.137,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 2769,
+          "missing": 13613,
+          "valid": 13544
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8709,
+          "missing": 18448,
+          "valid": 8709
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 27157,
+          "valid": 0
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8709,
+          "missing": 18448,
+          "valid": 8709
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 3777,
+          "missing": 5068,
+          "valid": 22089
+        }
+      },
+      "raw_rows": 27157,
+      "schema": 1,
+      "source_bytes": 1524824,
+      "source_sha256": "860c03a7ebd82311b5a499d21f3fe9a0dcb1299b203277eb7f58e1b6ae98a54b",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2018.nc",
+      "wave_hours": 8709,
+      "year": 2018
+    },
+    "2019": {
+      "duplicate_rows": 0,
+      "first": "2019-01-01T00:00:00Z",
+      "hourly_rows": 8708,
+      "hourly_sha256": "d9b3b41985038562a6eedcfd62d58df1f2244c9d3489e99f425a007f9aaa7636",
+      "id": "41040",
+      "last": "2019-12-31T23:00:00Z",
+      "lat": 14.541,
+      "lon": -53.323,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6350,
+          "missing": 2404,
+          "valid": 37846
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8656,
+          "missing": 31594,
+          "valid": 8656
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 3716,
+          "missing": 18080,
+          "valid": 22170
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8656,
+          "missing": 31594,
+          "valid": 8656
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6336,
+          "missing": 2476,
+          "valid": 37774
+        }
+      },
+      "raw_rows": 40250,
+      "schema": 1,
+      "source_bytes": 2258032,
+      "source_sha256": "c936b6a10949dd0f7318229bbb1d915e7b47cac2125d7a00b21dacbc724ce226",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2019.nc",
+      "wave_hours": 8656,
+      "year": 2019
+    },
+    "2020": {
+      "duplicate_rows": 0,
+      "first": "2020-01-01T00:00:00Z",
+      "hourly_rows": 8742,
+      "hourly_sha256": "4befa9648cdd4057600f1fab6515f4e9cbcadd4c5f9c567e4449fa5290efebd0",
+      "id": "41040",
+      "last": "2020-12-31T23:00:00Z",
+      "lat": 14.541,
+      "lon": -53.323,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8729,
+          "missing": 142,
+          "valid": 51990
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8617,
+          "missing": 43515,
+          "valid": 8617
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 0,
+          "missing": 52132,
+          "valid": 0
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8617,
+          "missing": 43515,
+          "valid": 8617
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8742,
+          "missing": 29,
+          "valid": 52103
+        }
+      },
+      "raw_rows": 52132,
+      "schema": 1,
+      "source_bytes": 2923424,
+      "source_sha256": "78ee59b6ac3a2d7c2fba65b36982ae5438d1a235dd5d355c753324272bab36d1",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2020.nc",
+      "wave_hours": 8617,
+      "year": 2020
+    },
+    "2021": {
+      "duplicate_rows": 0,
+      "first": "2021-01-01T00:00:00Z",
+      "hourly_rows": 8585,
+      "hourly_sha256": "8a31d4886bff5e3f28e7f87ab1fd48ec924eabd34d2ae5cad22a6b5fb8dd3bbf",
+      "id": "41040",
+      "last": "2021-12-31T23:00:00Z",
+      "lat": 14.542,
+      "lon": -53.341,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8585,
+          "missing": 7,
+          "valid": 51429
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8561,
+          "missing": 42875,
+          "valid": 8561
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5524,
+          "missing": 18497,
+          "valid": 32939
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8561,
+          "missing": 42875,
+          "valid": 8561
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8585,
+          "missing": 16,
+          "valid": 51420
+        }
+      },
+      "raw_rows": 51436,
+      "schema": 1,
+      "source_bytes": 2884448,
+      "source_sha256": "da0954c1e3ef5f4e084d97c39a2b8dde8195b28ab9d5849373987d00edb72f2e",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2021.nc",
+      "wave_hours": 8561,
+      "year": 2021
+    },
+    "2022": {
+      "duplicate_rows": 0,
+      "first": "2022-01-01T00:00:00Z",
+      "hourly_rows": 5038,
+      "hourly_sha256": "66b66370686523b02762ed170342a13def4175c14c6eee1f7972773d28a3c5b7",
+      "id": "41040",
+      "last": "2022-07-29T23:00:00Z",
+      "lat": 14.542,
+      "lon": -53.341,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 5038,
+          "missing": 0,
+          "valid": 30205
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5013,
+          "missing": 25192,
+          "valid": 5013
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5037,
+          "missing": 145,
+          "valid": 30060
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5013,
+          "missing": 25192,
+          "valid": 5013
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 5038,
+          "missing": 11,
+          "valid": 30194
+        }
+      },
+      "raw_rows": 30205,
+      "schema": 1,
+      "source_bytes": 1695512,
+      "source_sha256": "719ce2c20106a90c37f95872d5921133261dd34ebeb0c072ac81c3da529ec97c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2022.nc",
+      "wave_hours": 5013,
+      "year": 2022
+    },
+    "2023": {
+      "duplicate_rows": 0,
+      "first": "2023-04-13T06:00:00Z",
+      "hourly_rows": 6001,
+      "hourly_sha256": "46b2b4e381d690cc2610bb9ab5b40a1b3601133b3a75fe801a49f23102e78936",
+      "id": "41040",
+      "last": "2023-12-31T23:00:00Z",
+      "lat": 14.541,
+      "lon": -53.137,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 6001,
+          "missing": 5,
+          "valid": 35982
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 5982,
+          "missing": 24042,
+          "valid": 11945
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 5991,
+          "missing": 293,
+          "valid": 35694
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 5982,
+          "missing": 24042,
+          "valid": 11945
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 6001,
+          "missing": 13,
+          "valid": 35974
+        }
+      },
+      "raw_rows": 35987,
+      "schema": 1,
+      "source_bytes": 2019304,
+      "source_sha256": "84b4d9b90ae727ee65d34e75bc0b036a9d0e6b93331f7bec165433e4f5dc97cc",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2023.nc",
+      "wave_hours": 5982,
+      "year": 2023
+    },
+    "2024": {
+      "duplicate_rows": 0,
+      "first": "2024-01-01T00:00:00Z",
+      "hourly_rows": 8784,
+      "hourly_sha256": "cc9a61c2c38ed806aca1479b6d3b896a47a1346fc3dd81a1d211ca3b63c15a1c",
+      "id": "41040",
+      "last": "2024-12-31T23:00:00Z",
+      "lat": 14.541,
+      "lon": -53.137,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 3,
+          "valid": 52700
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 8777,
+          "missing": 35162,
+          "valid": 17541
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 302,
+          "valid": 52401
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 8777,
+          "missing": 35162,
+          "valid": 17541
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 8784,
+          "missing": 14,
+          "valid": 52689
+        }
+      },
+      "raw_rows": 52703,
+      "schema": 1,
+      "source_bytes": 2955400,
+      "source_sha256": "04efe44e5cec011906ecc792a5e43b500b7be2f7563d31c32d100cf05a0991ae",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2024.nc",
+      "wave_hours": 8777,
+      "year": 2024
+    },
+    "2025": {
+      "duplicate_rows": 0,
+      "first": "2025-01-01T00:00:00Z",
+      "hourly_rows": 7666,
+      "hourly_sha256": "d2f7a6236e174a6f59861d830cc9fb4f03bf68caa5c2a3d945dabd3d12df9862",
+      "id": "41040",
+      "last": "2025-11-16T14:00:00Z",
+      "lat": 14.536,
+      "lon": -53.136,
+      "name": "NORTH EQUATORIAL ONE- 470 NM East of Martinique",
+      "outside_year_rows": 0,
+      "qc": {
+        "air_pressure": {
+          "excluded": 0,
+          "hours": 7666,
+          "missing": 23,
+          "valid": 45953
+        },
+        "dominant_wpd": {
+          "excluded": 0,
+          "hours": 7648,
+          "missing": 30695,
+          "valid": 15281
+        },
+        "sea_surface_temperature": {
+          "excluded": 0,
+          "hours": 7666,
+          "missing": 266,
+          "valid": 45710
+        },
+        "wave_height": {
+          "excluded": 0,
+          "hours": 7648,
+          "missing": 30695,
+          "valid": 15281
+        },
+        "wind_spd": {
+          "excluded": 0,
+          "hours": 7666,
+          "missing": 11,
+          "valid": 45965
+        }
+      },
+      "raw_rows": 45976,
+      "schema": 1,
+      "source_bytes": 2578688,
+      "source_sha256": "e7e6f4a8a83e810e00d24c239b96893509334cf98a7f3c5646a394df6a731a2c",
+      "source_url": "https://dods.ndbc.noaa.gov/thredds/fileServer/data/stdmet/41040/41040h2025.nc",
+      "wave_hours": 7648,
+      "year": 2025
+    }
+  }
+}
